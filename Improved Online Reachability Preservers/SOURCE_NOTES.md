@@ -6709,8 +6709,16 @@ ordering of the two budgets is allowed. Singletons certify the lower
 mass comparison at the exact budgets. The regular full witness uses
 the smaller grid counts and meets all four starting-average caps.
 [Locate the exact budget cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L31)
-· [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L60)
-· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L135).
+· [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L127)
+· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L233).
+
+The same proof handles more unequal restrictions when both retained
+counts are at least 40 and \(q^3\le4us\). For example, when \(q=256\),
+one can keep 64 layers and all 65,536 slopes. The original budgets
+can still exceed the grid budgets by less than \(q^3\) on each side,
+and either orientation is allowed.
+[Half mass bound under the product condition](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L60)
+· [Literal cutoff-three witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L148).
 
   Retaining \(m\) first-coordinate layers, with \(2\le m\le q\),
   gives regular full-three counts \((mq^3,q^5)\) and their transpose.

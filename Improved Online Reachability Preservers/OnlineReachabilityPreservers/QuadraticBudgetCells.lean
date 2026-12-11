@@ -57,25 +57,19 @@ private theorem cell_axis_scale {q n rows : ℕ} (large : 40 ≤ rows) (upper : 
 
 /-- The cutoff-three mass bound persists when each budget is rounded
 up by less than one quadratic coordinate layer. -/
-theorem half_three_mass_le_four_in_rectangular_quadratic_cells {n p N P q layers slopes cutoff : ℕ}
-    (large : 80 ≤ q) (manyLayers : q ≤ 2 * layers) (manySlopes : q^2 ≤ 2 * slopes)
+theorem half_three_mass_le_four_in_quadratic_cells_of_product {n p N P q layers slopes cutoff : ℕ}
+    (qPos : 0 < q) (layerLarge : 40 ≤ layers) (slopeLarge : 40 ≤ slopes)
+    (near : q^3 ≤ 4*(layers*slopes))
     (shape : (N = layers*q^3 ∧ P = slopes*q^3) ∨ (N = slopes*q^3 ∧ P = layers*q^3))
     (nFit : N ≤ n) (nCell : n < N + q^3) (pFit : P ≤ p) (pCell : p < P + q^3)
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
     (∑ i, (paths i).length) ≤ 4*(layers*slopes*q^3) := by
   let W := layers*slopes*q^3
-  have qPos : 0 < q := by omega
-  have layerLarge : 40 ≤ layers := by omega
-  have slopeLarge : 40 ≤ slopes := by nlinarith
   have layerPos : 0 < layers := by omega
   have slopePos : 0 < slopes := by omega
   have hn : 0 < n := (show 0 < N by rcases shape with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> positivity).trans_le nFit
   have hp : 0 < p := (show 0 < P by rcases shape with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> positivity).trans_le pFit
-  have near : q^3 ≤ 4*(layers*slopes) := calc
-    _ = q * q^2 := by ring
-    _ ≤ (2*layers)*(2*slopes) := Nat.mul_le_mul manyLayers manySlopes
-    _ = _ := by ring
   have baseProduct : N*P = layers*slopes*q^6 := by
     rcases shape with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> ring
   have baseVolume : (N*P)^2 ≤ 4*W^3 := calc
@@ -128,15 +122,34 @@ theorem half_three_mass_le_four_in_rectangular_quadratic_cells {n p N P q layers
     (by decide) (by decide) volume (by decide) (by simp) pay paths simple half three
 
 
+/-- The cutoff-three mass bound persists when each budget is rounded
+up by less than one quadratic coordinate layer. -/
+theorem half_three_mass_le_four_in_rectangular_quadratic_cells {n p N P q layers slopes cutoff : ℕ}
+    (large : 80 ≤ q) (manyLayers : q ≤ 2 * layers) (manySlopes : q^2 ≤ 2 * slopes)
+    (shape : (N = layers*q^3 ∧ P = slopes*q^3) ∨ (N = slopes*q^3 ∧ P = layers*q^3))
+    (nFit : N ≤ n) (nCell : n < N + q^3) (pFit : P ≤ p) (pCell : p < P + q^3)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (Before paths) cutoff) (three : 3 ≤ cutoff) :
+    (∑ i, (paths i).length) ≤ 4*(layers*slopes*q^3) := by
+  have qPos : 0 < q := by omega
+  have layerLarge : 40 ≤ layers := by omega
+  have slopeLarge : 40 ≤ slopes := by nlinarith
+  have near : q^3 ≤ 4*(layers*slopes) := calc
+    _ = q*q^2 := by ring
+    _ ≤ (2*layers)*(2*slopes) := Nat.mul_le_mul manyLayers manySlopes
+    _ = _ := by ring
+  exact half_three_mass_le_four_in_quadratic_cells_of_product qPos layerLarge slopeLarge near
+    shape nFit nCell pFit pCell paths simple half three
+
 /-- The cutoff-three literal comparison extends from a restricted
 quadratic budget pair to all integer budgets in the next coordinate
 cell. The full witness is the regular grid family. Singletons are used
 only to compare its mass with the exact-count half maximum. -/
-theorem localOrderDistinctExtremal_frozen_full_three_in_rectangular_quadratic_cells
-    (F : Type*) [Field F] [Fintype F] (large : 80 ≤ Fintype.card F)
+theorem localOrderDistinctExtremal_frozen_full_three_in_quadratic_cells_of_product
+    (F : Type*) [Field F] [Fintype F]
     {n p N P layers slopes length degree : ℕ}
-    (manyLayers : Fintype.card F ≤ 2 * layers)
-    (manySlopes : (Fintype.card F)^2 ≤ 2 * slopes)
+    (layerLarge : 40 ≤ layers) (slopeLarge : 40 ≤ slopes)
+    (near : (Fintype.card F)^3 ≤ 4*(layers*slopes))
     (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
     (shape : let q := Fintype.card F
       (N = layers*q^3 ∧ P = slopes*q^3 ∧ length = layers ∧ degree = slopes) ∨
@@ -157,14 +170,11 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_rectangular_quadratic_ce
         (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧ frozenListCaps n p M rows := by
   let q := Fintype.card F
   let W := layers*slopes*q^3
-  change 80 ≤ q at large
-  change q ≤ 2*layers at manyLayers
-  change q^2 ≤ 2*slopes at manySlopes
   change n < N+q^3 at nCell
   change p < P+q^3 at pCell
   have hLayers : 2 ≤ layers := by omega
-  have hSlopes : 2 ≤ slopes := by nlinarith
-  have qPos : 0 < q := by omega
+  have hSlopes : 2 ≤ slopes := by omega
+  have qPos : 0 < q := Fintype.card_pos
   have dims : (N = layers*q^3 ∧ P = slopes*q^3) ∨ (N = slopes*q^3 ∧ P = layers*q^3) :=
     shape.elim (fun h => Or.inl ⟨h.1, h.2.1⟩) (fun h => Or.inr ⟨h.1, h.2.1⟩)
   have base : q^3 ≤ N ∧ q^3 ≤ P := by
@@ -195,7 +205,7 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_rectangular_quadratic_ce
     rw [← exactMass]
     simpa only [one_mul] using paddedMass.trans (maximal padded injective paddedValid paddedFree.halfFree)
   have upper : M ≤ 4*W :=
-    half_three_mass_le_four_in_rectangular_quadratic_cells large manyLayers manySlopes dims nFit nCell pFit pCell
+    half_three_mass_le_four_in_quadratic_cells_of_product qPos layerLarge slopeLarge near dims nFit nCell pFit pCell
       paths (fun i => (simple i).2) half le_rfl
   have interval {B b width : ℕ} (bPos : 0 < b) (fit : B ≤ b) (near : b ≤ 2*B) (vol : B*width = W) :
       (M:ℝ)/(4*(b:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/b := by
@@ -215,5 +225,45 @@ theorem localOrderDistinctExtremal_frozen_full_three_in_rectangular_quadratic_ce
     exact ⟨fun _ => interval hn nFit (by omega) balance.1, fun _ => interval hp pFit (by omega) balance.2⟩
   exact ⟨paths, unique, simple, half, maximal, rows, distinct, valid, free, degrees,
     exactMass, exactMass.trans_le lower, by rw [exactMass]; exact upper, caps⟩
+
+/-- The cutoff-three literal comparison extends from a restricted
+quadratic budget pair to all integer budgets in the next coordinate
+cell. The full witness is the regular grid family. Singletons are used
+only to compare its mass with the exact-count half maximum. -/
+theorem localOrderDistinctExtremal_frozen_full_three_in_rectangular_quadratic_cells
+    (F : Type*) [Field F] [Fintype F] (large : 80 ≤ Fintype.card F)
+    {n p N P layers slopes length degree : ℕ}
+    (manyLayers : Fintype.card F ≤ 2 * layers)
+    (manySlopes : (Fintype.card F)^2 ≤ 2 * slopes)
+    (fitLayers : layers ≤ Fintype.card F) (fitSlopes : slopes ≤ (Fintype.card F)^2)
+    (shape : let q := Fintype.card F
+      (N = layers*q^3 ∧ P = slopes*q^3 ∧ length = layers ∧ degree = slopes) ∨
+      (N = slopes*q^3 ∧ P = layers*q^3 ∧ length = slopes ∧ degree = layers))
+    (nFit : N ≤ n) (nCell : n < N + (Fintype.card F)^3)
+    (pFit : P ≤ p) (pCell : p < P + (Fintype.card F)^3) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ rows : Fin P → List (Fin N), Function.Injective rows ∧
+        (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧
+        BridgeFree (Before rows) 3 ∧
+        (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+        (∑ i, (rows i).length) = layers*slopes*(Fintype.card F)^3 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧ frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  change 80 ≤ q at large
+  change q ≤ 2*layers at manyLayers
+  change q^2 ≤ 2*slopes at manySlopes
+  have hLayer : 40 ≤ layers := by omega
+  have hSlope : 40 ≤ slopes := by nlinarith
+  have near : q^3 ≤ 4*(layers*slopes) := calc
+    _ = q*q^2 := by ring
+    _ ≤ (2*layers)*(2*slopes) := Nat.mul_le_mul manyLayers manySlopes
+    _ = _ := by ring
+  exact localOrderDistinctExtremal_frozen_full_three_in_quadratic_cells_of_product F
+    hLayer hSlope near fitLayers fitSlopes shape nFit nCell pFit pCell
 
 end OnlineReachabilityPreservers
