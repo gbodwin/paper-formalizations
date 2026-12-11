@@ -8163,6 +8163,16 @@ saving gives a fitting criterion with the original degree cap.
 · [Largest count within the chosen forest](OnlineReachabilityPreservers/CappedForestTrimming.lean#L120)
 · [Fit the original caps and budgets](OnlineReachabilityPreservers/CappedForestTrimming.lean#L151).
 
+An equitable incidence coloring can be refined into its separate
+incidence components before the copy mergers. An occupied copy
+keeps its full color-class degree at that label because all rows
+of that color containing the label are in the same component.
+Thus the positive degrees retain the floor and ceiling of the
+divided original degree. The refinement also preserves each row
+sublist, bridge exclusion, incidence mass, and the two exact
+occupied copy counts given by sums of local minima.
+[Equitable refinement with exact profiles](OnlineReachabilityPreservers/EquitableComponentLayers.lean#L37).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
