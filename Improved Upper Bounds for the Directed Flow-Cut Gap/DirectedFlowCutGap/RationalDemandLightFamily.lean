@@ -1809,6 +1809,24 @@ theorem storedPriceParameters_bounds (k factor : ℕ) :
   unfold storedPriceParameterBudget
   omega
 
+/-- Binary rate and step words used to construct an original-weight family. -/
+def priceParameters (k factor : Nat) :
+    (BinaryRational.Fraction × BinaryRational.Fraction) × Nat :=
+  storedPriceParameters k factor
+
+theorem priceParameters_value (k factor : Nat) :
+    (BinaryRational.decode (priceParameters k factor).1.1).value = 2*(factor : ℚ≥0) ∧
+      (BinaryRational.decode (priceParameters k factor).1.2).value = RationalOriginalEdgeFamily.scale k :=
+  storedPriceParameters_value k factor
+
+theorem priceParameters_paid (k factor : Nat) :
+    let width := cutoffInputWidth k factor
+    let params := priceParameters k factor
+    BinaryRational.StoredBounded params.1.1 (2*width+1) ∧
+      BinaryRational.StoredBounded params.1.2 (2*width+1) ∧
+      params.2 ≤ storedPriceParameterBudget width :=
+  storedPriceParameters_bounds k factor
+
 /-- After the packed guard accepts, construct the same cuts with stored
 binary prices. Return the preparation and price-arithmetic fees separately.
 The priced corridor oracle is still evaluated over exact rationals. -/

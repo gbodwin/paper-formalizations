@@ -117,25 +117,31 @@ private theorem history_le {n L w W d r : Nat} (dim : n ≤ L) (width : w ≤ W)
       value_le_maxUpTo dim (fun j => maxUpTo W (fun u => maxUpTo (L*L) (fun i =>
         maxUpTo (RationalHorizonSourceBudget.budget L) (fee j u i))))
 
-private def originalFee (L n w d r : Nat) : Nat :=
-  maxUpTo L (fun f => maxUpTo (L*L) (fun k => MeasuredFallbackFamilyDispatch.originalBudget n w k f d r (visitsBound L)))
+private abbrev HistoryFee := Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat
 
-private theorem originalFee_le {n L w k f d r v : Nat} (factor : f ≤ L) (scale : k ≤ L*L)
+private def originalFee (fee : HistoryFee) (L n w d r : Nat) : Nat :=
+  maxUpTo L (fun f => maxUpTo (L*L) (fun k => fee n w k f d r (visitsBound L)))
+
+private theorem originalFee_le (fee : HistoryFee) {n L w k f d r v : Nat}
+    (mono : Monotone (fee n w k f d r)) (factor : f ≤ L) (scale : k ≤ L*L)
     (visits : v ≤ visitsBound L) :
-    MeasuredFallbackFamilyDispatch.originalBudget n w k f d r v ≤ originalFee L n w d r :=
+    fee n w k f d r v ≤ originalFee fee L n w d r :=
   calc
-    _ ≤ MeasuredFallbackFamilyDispatch.originalBudget n w k f d r (visitsBound L) := ordinary_visits visits
-    _ ≤ maxUpTo (L*L) (fun j => MeasuredFallbackFamilyDispatch.originalBudget n w j f d r (visitsBound L)) :=
-      value_le_maxUpTo scale (fun j => MeasuredFallbackFamilyDispatch.originalBudget n w j f d r (visitsBound L))
-    _ ≤ originalFee L n w d r := value_le_maxUpTo factor (fun g =>
-      maxUpTo (L*L) (fun j => MeasuredFallbackFamilyDispatch.originalBudget n w j g d r (visitsBound L)))
+    _ ≤ fee n w k f d r (visitsBound L) := mono visits
+    _ ≤ maxUpTo (L*L) (fun j => fee n w j f d r (visitsBound L)) :=
+      value_le_maxUpTo scale (fun j => fee n w j f d r (visitsBound L))
+    _ ≤ originalFee fee L n w d r := value_le_maxUpTo factor (fun g =>
+      maxUpTo (L*L) (fun j => fee n w j g d r (visitsBound L)))
 
 private def originalWidth (L : Nat) : Nat := max L (MeasuredFallbackParameterWidths.width L)
 
 private def processedWidth (L : Nat) : Nat := MeasuredFallbackProcessedWeights.widthFor L L+4
 
+def originalEnvelopeFor (fee : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat) (L W : Nat) : Nat :=
+  factorBudget L W+historyEnvelope L W (originalFee fee L)
+
 private def originalEnvelope (L : Nat) : Nat :=
-  factorBudget L (originalWidth L)+historyEnvelope L (originalWidth L) (originalFee L)
+  originalEnvelopeFor MeasuredFallbackFamilyDispatch.originalBudget L (originalWidth L)
 
 private def processedEnvelope (L : Nat) : Nat :=
   maxUpTo L (fun n => MeasuredFallbackProcessedWeights.budget n L)+factorBudget L (processedWidth L)+
@@ -147,9 +153,18 @@ construction fees. The envelope permits exhaustive exact-factor search
 and exponential priced-corridor visits. -/
 def budget (length : Nat) : Nat := max (originalEnvelope length) (processedEnvelope length)
 
-private theorem ordinary_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
-    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
-    MeasuredFallbackConstruction.ordinaryBudget A w source.length ≤ originalEnvelope source.length := by
+theorem originalEnvelopeFor_le {source : Bits} {n width W : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) (wide : width ≤ W)
+    (fee : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat)
+    (mono : ∀ k f d r, Monotone (fee n width k f d r)) :
+    let f := (MeasuredFallbackFactorSearch.run A w).factor
+    let k := RationalOriginalEdgeFamily.chooseScale A w (f : ℚ≥0)
+    let D := demands A w
+    let avoid := RationalOriginalEdgeFamily.light A w (f : ℚ≥0) k
+    let rounds := RationalOriginalEdgeFamily.horizon A w (f : ℚ≥0) k
+    MeasuredFallbackConstruction.factorBudget A w width+
+      fee n width k f D.length rounds (rounds*StoredPriceOracleHistory.corridorVisitCap A D avoid) ≤
+      originalEnvelopeFor fee source.length W := by
   let L := source.length
   let f := (MeasuredFallbackFactorSearch.run A w).factor
   let k := RationalOriginalEdgeFamily.chooseScale A w (f : ℚ≥0)
@@ -161,15 +176,23 @@ private theorem ordinary_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Wei
     dsimp only [f]
     rw [MeasuredFallbackFactorSearch.run_factor_exact]
     exact (RationalInstanceEdgeFactor.least_le_endpointCap A w).trans (RationalInstanceEdgeFactor.endpointCap_le_vertices A w)
-  have wide : max L (MeasuredFallbackParameterWidths.width n) ≤ originalWidth L := by
-    unfold originalWidth MeasuredFallbackParameterWidths.width
-    gcongr
   have scale : k ≤ L*L := MeasuredFallbackHorizonBound.scale_le A w dim factor
   have demand : D.length ≤ L*L := (demand_count A w).trans (Nat.mul_le_mul dim dim)
   have time : rounds ≤ RationalHorizonSourceBudget.budget L := MeasuredFallbackHorizonBound.original decoded factor
   have visits := visits_le A D avoid dim time
   exact Nat.add_le_add (factorBudget_le A w dim wide)
-    ((originalFee_le (factor.trans dim) scale visits).trans (history_le dim wide demand time (originalFee L)))
+    ((originalFee_le fee (mono k f D.length rounds) (factor.trans dim) scale visits).trans
+      (history_le dim wide demand time (originalFee fee L)))
+
+private theorem ordinary_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    MeasuredFallbackConstruction.ordinaryBudget A w source.length ≤ originalEnvelope source.length := by
+  have dim := (MeasuredRescaleWire.unpack_fields decoded).1
+  have wide : max source.length (MeasuredFallbackParameterWidths.width n) ≤ originalWidth source.length := by
+    unfold originalWidth MeasuredFallbackParameterWidths.width
+    gcongr
+  exact originalEnvelopeFor_le decoded wide MeasuredFallbackFamilyDispatch.originalBudget
+    (fun _ _ _ _ _ _ h => ordinary_visits h)
 
 private theorem processed_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
     (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
@@ -201,6 +224,11 @@ theorem drawSource_paid (source tape : Bits) :
     rcases fields with ⟨n,A,w⟩
     exact (MeasuredFallbackConstruction.drawSource_paid decoded).trans
       (max_le_max (ordinary_le decoded) (processed_le decoded))
+
+theorem processedBudget_le {source : Bits} {n : Nat} {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack source = some ⟨n,A,w⟩) :
+    MeasuredFallbackConstruction.processedBudget A w source.length ≤ budget source.length :=
+  (processed_le decoded).trans (le_max_right ..)
 
 /-- The sum of all recorded fees, including both the literal draw's
 existing fees and the additional reached fallback construction. -/
