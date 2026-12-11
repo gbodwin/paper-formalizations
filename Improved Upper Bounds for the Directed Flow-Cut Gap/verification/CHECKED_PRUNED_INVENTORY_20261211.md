@@ -1,0 +1,9 @@
+# Checked pruning in the exact edge inventory
+
+The addressed factor search now checks the largest completion before visiting a branch. If that completion fails the original demand check, every contained cut fails. Inclusion keeps the same largest completion, so only the exclusion branch needs a fresh check. A shared checked binary position patches the selected and excluded masks. The enumeration preserves the exact order of the feasible reference masks, including masks that the later restoration tests reject.
+
+`MonotoneInventoryPruning.run_value` proves the order-preserving reference prune for upward-closed predicates. `MachinePrunedMaskFeasibility.build_value` proves the addressed mask implementation refines it. `MachineCheckedFallbackInventory.build_value` proves that restoration filtering produces the same ordered minimal inventory as exhaustive mask materialization. The saved zero flags are required to represent the actual excluded set. The graph preparation supplies this equality for the original factor search. The existing ordinary and processed factor and cut equivalences apply to the refined inventory.
+
+The directed-path native case preserves both ordered singleton cuts. In the blocked-direct-arc case the checked scan still reports two eligible arcs and 4,307 units, while the total recorded work drops from 69,888,054 to 17,907,802. A separate native fixture compares the rejected root with an exhaustive sequence of mask checks. The prune can add setup work when almost every completion is feasible.
+
+`MachinePrunedMaskFeasibility.build_paid` and `MachineCheckedFallbackInventory.buildUsingFlags_paid` bound recorded work. The worst-case bound is exponential in the number of eligible arcs. Efficient general exact-factor computation, complete addressed-machine bit time, and the unrestricted dense vertex-near-linear uniform horizon at the original factor remain open.

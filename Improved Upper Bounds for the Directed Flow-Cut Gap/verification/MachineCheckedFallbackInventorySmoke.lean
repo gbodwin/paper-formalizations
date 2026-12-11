@@ -12,7 +12,7 @@ def main : IO Unit := do
   let demands : List (Edge 3) := [(0,2)]
   let ready := MachineCheckedFallbackInventory.build A demands ∅
   let original := MeasuredFallbackCutEnumeration.buildPreparedMasks A demands ∅
-  unless ready.1 == original.1 && ready.1.length == 2 && ready.2 > 0 && ready.2 < 147431797 &&
+  unless ready.1 == original.1 && ready.1.length == 2 && ready.2 > 0 &&
       (ready.1.map toCut).all (fun cut => cut == {first} || cut == {second}) do
     throw (IO.userError "the addressed inventory changed the ordered minimal masks")
   IO.println s!"PASS addressed checks preserve two ordered singleton masks, recorded {ready.2}"

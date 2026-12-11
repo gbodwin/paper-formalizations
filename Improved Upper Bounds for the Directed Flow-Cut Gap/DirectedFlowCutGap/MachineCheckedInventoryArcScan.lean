@@ -37,6 +37,13 @@ theorem scan_value {n : ℕ} (A excluded : Adjacency n) (avoid : Finset (Edge n)
   simp only [scan,List.filterMap_map,Function.comp_def,List.filter_filter,select_value A excluded avoid _ (saved _)]
   exact congrFun (List.filterMap_eq_filter (p := fun e : Edge n => decide (e ∉ avoid) && A[e.1.val][e.2.val])) _
 
+theorem scan_nodup {n : ℕ} (A excluded : Adjacency n) : (scan A excluded).1.Nodup := by
+  let avoid := Finset.univ.filter (fun e : Edge n => excluded[e.1.val][e.2.val])
+  have saved (e : Edge n) : excluded[e.1.val][e.2.val] = decide (e ∈ avoid) := by
+    simp [avoid]
+  rw [scan_value A excluded avoid saved]
+  exact ((RetainedTapeInput.allPairs_nodup n).filter _).filter _
+
 theorem scan_length {n : ℕ} (A excluded : Adjacency n) : (scan A excluded).1.length ≤ n*n := by
   have count : (RetainedTapeInput.allPairs n).length = n*n := by simp [RetainedTapeInput.allPairs]
   exact (List.length_filterMap_le _ _).trans_eq ((List.length_map _).trans count)

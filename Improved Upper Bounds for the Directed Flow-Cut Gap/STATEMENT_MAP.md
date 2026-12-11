@@ -2110,3 +2110,10 @@ prior recorded models.
 ### One addressed position for mask updates
 
 `MachineCheckedMaskEnumeration.enumerate_value` preserves the exact ordered packed subset list while reusing a single checked address per inclusion level. The addressed restoration branch uses its one checked position to test and clear the selected arc. The ledger bounds that position computation and reserves a complete vector copy for each stored update. Address computation, copying and mask feasibility remain distinct charges. The ordinary routed fixture retains 43 ordered cuts and the processed route retains 31. The exhaustive inventory and host layout obligations remain explicit.
+
+The [checked pruned inventory](verification/CHECKED_PRUNED_INVENTORY_20261211.md)
+skips an entire candidate branch when its largest completion fails the
+monotone original demand test. Inclusion reuses an already accepted
+completion. The addressed implementation and restoration filter preserve
+the exact ordered minimal inventory and therefore the typed and literal
+reference results. The recorded bound remains exponential in general.

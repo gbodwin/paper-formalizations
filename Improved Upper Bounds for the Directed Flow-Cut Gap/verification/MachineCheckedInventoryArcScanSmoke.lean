@@ -16,6 +16,6 @@ def main : IO Unit := do
   let demands : List (Fin 3 × Fin 3) := [(0,2)]
   let checked := MachineCheckedFallbackInventory.buildUsingFlags A demands excluded
   let prepared := MachineCheckedFallbackInventory.build A demands removed
-  unless checked.1 == prepared.1 && checked.2 == prepared.2+observed.2 && checked.1.isEmpty do
+  unless checked.1 == prepared.1 && checked.2 == prepared.2+observed.2 && checked.1.isEmpty && checked.2 < 69888054 do
     throw (IO.userError "the checked flags altered the prepared inventory or omitted the scan cost")
   IO.println s!"PASS the excluded direct arc blocks any feasible retained cut, recorded {checked.2}"

@@ -1150,6 +1150,7 @@ import DirectedFlowCutGap.MachinePivotFactorTrial
 import DirectedFlowCutGap.MachinePrefixDivision
 import DirectedFlowCutGap.MachinePrefixSum
 import DirectedFlowCutGap.MachineProjectedGraphFallback
+import DirectedFlowCutGap.MachinePrunedMaskFeasibility
 import DirectedFlowCutGap.MachineRationalCrossCompare
 import DirectedFlowCutGap.MachineRationalCyclePacking
 import DirectedFlowCutGap.MachineRationalNormalize
@@ -1451,6 +1452,7 @@ import DirectedFlowCutGap.MinimumShiftProgram
 import DirectedFlowCutGap.MinimumShiftRange
 import DirectedFlowCutGap.MinimumShiftTrace
 import DirectedFlowCutGap.MonadicBitSampler
+import DirectedFlowCutGap.MonotoneInventoryPruning
 import DirectedFlowCutGap.MultiplePotentialBands
 import DirectedFlowCutGap.MultiplePotentialCertificate
 import DirectedFlowCutGap.MultiplicativeWeights
