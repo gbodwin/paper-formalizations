@@ -17005,3 +17005,23 @@ three caps on arbitrary input.
 
 [Variable cap](OnlineReachabilityPreservers/HalfSixBudgetedDegree.lean#L42)
 · [Original upper degree](OnlineReachabilityPreservers/HalfSixBudgetedDegree.lean#L88)
+
+### Both degree bounds at half cutoff six
+
+For simple indexed half-six-free rows of mass M ≥ n > 0, there is a
+half-six-free witness on at most n labels and the same p row indices.
+Every label has degree between M/(4n) and 4M/n. Each row projects to an
+ordered sublist of its input row. Distinct rows share at most one label.
+The retained mass K satisfies 324K ≥ M + 2T for T nonempty input rows.
+
+After opposite pruning, separate labels above D = ⌊4M/n⌋ from the rest.
+Among the latter, deleting labels below M/(4n) costs at most M/4.
+For the high labels of total mass H, the score construction retains at
+least H/5 using at most 3H/D copies. This fits because 3H ≤ nD.
+Each copy below the lower threshold costs at most D/16 by integrality.
+Deleting all such copies costs at most 3H/16, leaving at least H/80.
+Take the larger surviving family. This gives both degree bounds together.
+The row-length bounds remain open in general and output rows may be empty.
+
+[Witness definition](OnlineReachabilityPreservers/HalfSixDegreeBounds.lean#L55)
+· [Two-sided degree theorem](OnlineReachabilityPreservers/HalfSixDegreeBounds.lean#L154)
