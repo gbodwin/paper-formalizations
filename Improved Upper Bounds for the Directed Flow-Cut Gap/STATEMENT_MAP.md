@@ -1964,3 +1964,16 @@ potential certificates before running general local trials.
 retain the binary cap and normalize it in the addressed machine before
 the exact local oracle. The conservative-potential path reuses the
 retained searches, and the compact dispatcher keeps the exact factor.
+
+For uniformly weighted directed cycles with length \(k+1\) and actual arc
+weights \(1/k\), \(k\ge 2\), `UniformCycleEdgeFactor` verifies the exact
+instance factor two and a uniformly indexed family of \(k+1\) cuts with
+original-budget marginals. `UniformCycleOrbitFactor` certifies the factor under
+relabeling. `UniformCycleWire` checks the ordered table and writes a standard
+cut frame with the unread tape. The bounded fair-bit law has twice the
+original-factor coefficient because rejection exhaustion uses the first cut.
+
+`WeakDecompositionBudgetVolume` bounds the length of the explicit exceptional
+budget cover in \([0,B]\) by \(2B/m\) for positive horizon multiplier \(m\),
+uniformly in the vertex count. Its original-budget family theorem applies
+outside that cover with the stated factor slack.
