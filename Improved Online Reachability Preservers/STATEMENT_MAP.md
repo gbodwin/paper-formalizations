@@ -10795,6 +10795,20 @@ tags and the resulting numerical bounds are inputs to this result.
 · [Girth for the actual merged supports](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L149)
 · [Budget and cap criterion for merged layers](OnlineReachabilityPreservers/CoalescedLayerCounts.lean#L164).
 
+A forest of selected layer-label incidences supplies a concrete rule
+for choosing tags. For each original label, merge just its selected
+copies and leave the others separate. Any cycle in the resulting
+support graph would omit the unselected copies, since they have at
+most one neighbor. It would then project injectively to a cycle in the
+selected forest. If a label has \(m\) occupied copies and \(s\) of them
+were selected, the output occupies \(m-(s-1)_+\) copies. Each merged
+degree is bounded by the sum of the selected degrees, and each
+unmerged vertex keeps its own degree. These formulas give an
+explicit cleaning criterion for a supplied forest.
+[Why selecting a forest preserves exclusion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L135)
+· [Exact savings from selected copies](OnlineReachabilityPreservers/ForestLayerMerging.lean#L189)
+· [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L229).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
