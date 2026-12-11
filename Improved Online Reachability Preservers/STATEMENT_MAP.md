@@ -9707,7 +9707,15 @@ girth strictly greater than \(2k\) suffices. Applying this to the
 regular high-girth family gives, at any finite cutoff, a full-free
 family for each prescribed row length of at least two. It has twice as
 many rows as vertices and vertex degree twice its row length.
-[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L172) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L286).
+[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L172) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L432).
+
+The girth condition is also necessary for simple original rows. A
+shortest incidence cycle alternates distinct row labels and distinct
+vertex labels. Use one oriented row for the river and the other
+oriented rows for its detour. Consequently both orientations exclude
+full bridges through \(k\) exactly when the original incidence graph
+has girth strictly greater than \(2k\).
+[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L325).
 
 
 The literal exact-count domains differ. At four vertices and eleven rows,

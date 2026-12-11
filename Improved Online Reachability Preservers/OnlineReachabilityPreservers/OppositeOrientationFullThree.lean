@@ -195,6 +195,152 @@ theorem bothRowOrientations_full_of_incidence_girth {I V : Type*} [DecidableEq V
     b.distinctArcs.ne ac (Prod.ext ((same a).trans (same c).symm) eq)
   exact (by decide : ∀ a c r : Bool, r ≠ a → r ≠ c → a ≠ c → False) _ _ _ raBit rcBit acBit
 
+private theorem orient_membership_bridge {I V : Type*} [DecidableEq V] {rows : I → List V}
+    (simple : ∀ i, (rows i).Nodup) {d : ℕ}
+    (b : Bridge (fun i x y => x ∈ rows i ∧ y ∈ rows i) d) :
+    Nonempty (Bridge (Before (bothRowOrientations rows)) d) := by
+  classical
+  have arc (i : Fin (d+1)) : ∃ dir, Before (bothRowOrientations rows) (b.arc i, dir)
+      (b.vertex i.castSucc) (b.vertex i.succ) :=
+    exists_rowOrientation_before (simple _) (b.arcStep i).1 (b.arcStep i).2
+      (b.distinctVertices.ne i.castSucc_lt_succ.ne)
+  obtain ⟨dir,arcStep⟩ := Classical.axiomOfChoice arc
+  obtain ⟨rev,riverStep⟩ := exists_rowOrientation_before (simple _) b.riverStep.1 b.riverStep.2
+    (b.distinctVertices.ne (by simp))
+  exact ⟨{
+    vertex := b.vertex
+    arc := fun i => (b.arc i,dir i)
+    river := (b.river,rev)
+    distinctVertices := b.distinctVertices
+    distinctArcs := fun _ _ eq => b.distinctArcs (congrArg Prod.fst eq)
+    river_ne_arc := fun i eq => b.river_ne_arc i (congrArg Prod.fst eq)
+    riverStep := riverStep
+    arcStep := arcStep }⟩
+
+private theorem membership_bridge_of_incidence_cycle {I V : Type*} {rows : I → List V}
+    {start : I ⊕ V} (walk : (pathIncidenceGraph rows).Walk start start) (cycle : walk.IsCycle) :
+    ∃ d, 2*(d+2) = walk.length ∧ Nonempty (Bridge (fun i x y => x ∈ rows i ∧ y ∈ rows i) d) := by
+  classical
+  have cornerOn : ∃ root : V, Sum.inr root ∈ walk.support := by
+    cases start with
+    | inr root => exact ⟨root,walk.start_mem_support⟩
+    | inl owner =>
+      have adjacent := walk.adj_getVert_succ (i := 0) (by have := cycle.three_le_length; omega)
+      rw [SimpleGraph.Walk.getVert_zero,zero_add] at adjacent
+      cases eq : walk.getVert 1 with
+      | inl row =>
+        have impossible : (pathIncidenceGraph rows).Adj (Sum.inl owner) (Sum.inl row) := eq ▸ adjacent
+        exact impossible.elim
+      | inr root => exact ⟨root,eq ▸ walk.getVert_mem_support 1⟩
+  obtain ⟨root,on⟩ := cornerOn
+  let w := walk.rotate (Sum.inr root) on
+  have wc : w.IsCycle := cycle.rotate on
+  have length : w.length = walk.length := SimpleGraph.Walk.length_rotate _ _ _
+  have even (j : ℕ) (fits : 2*j ≤ w.length) : ∃ x : V, w.getVert (2*j) = Sum.inr x := by
+    induction j with
+    | zero => exact ⟨root,by simp⟩
+    | succ j ih =>
+      obtain ⟨x,first⟩ := ih (by omega)
+      have firstStep := w.adj_getVert_succ (i := 2*j) (by omega)
+      have secondStep := w.adj_getVert_succ (i := 2*j+1) (by omega)
+      rw [first] at firstStep
+      cases middle : w.getVert (2*j+1) with
+      | inr y =>
+        have impossible : (pathIncidenceGraph rows).Adj (Sum.inr x) (Sum.inr y) := middle ▸ firstStep
+        exact impossible.elim
+      | inl row =>
+        rw [middle,show 2*j+1+1 = 2*(j+1) by omega] at secondStep
+        cases last : w.getVert (2*(j+1)) with
+        | inl owner =>
+          have impossible : (pathIncidenceGraph rows).Adj (Sum.inl row) (Sum.inl owner) := last ▸ secondStep
+          exact impossible.elim
+        | inr y => exact ⟨y,rfl⟩
+  have odd (j : ℕ) (fits : 2*j < w.length) : ∃ i : I, w.getVert (2*j+1) = Sum.inl i := by
+    obtain ⟨x,first⟩ := even j fits.le
+    have step := w.adj_getVert_succ (i := 2*j) fits
+    rw [first] at step
+    cases middle : w.getVert (2*j+1) with
+    | inr y =>
+      have impossible : (pathIncidenceGraph rows).Adj (Sum.inr x) (Sum.inr y) := middle ▸ step
+      exact impossible.elim
+    | inl i => exact ⟨i,rfl⟩
+  have evenLength : 2*(w.length/2) = w.length := by
+    by_contra!
+    have last : 2*(w.length/2)+1 = w.length := by omega
+    obtain ⟨i,row⟩ := odd (w.length/2) (by omega)
+    rw [last,SimpleGraph.Walk.getVert_length] at row
+    cases row
+  let d := w.length/2-2
+  have size : 2*(d+2) = w.length := by
+    have lower := wc.three_le_length
+    dsimp only [d]; omega
+  let corners (j : Fin (d+2)) := (even j (by have := j.isLt; omega)).choose
+  let owners (j : Fin (d+2)) := (odd j (by have := j.isLt; omega)).choose
+  have atCorner (j : Fin (d+2)) : w.getVert (2*j.val) = Sum.inr (corners j) := (even j (by have := j.isLt; omega)).choose_spec
+  have atOwner (j : Fin (d+2)) : w.getVert (2*j.val+1) = Sum.inl (owners j) := (odd j (by have := j.isLt; omega)).choose_spec
+  have cornersDistinct : Function.Injective corners := by
+    intro i j eq
+    have pos := i.isLt
+    have pos' := j.isLt
+    have same := wc.getVert_injOn' (show 2*i.val ≤ w.length-1 by omega)
+      (show 2*j.val ≤ w.length-1 by omega) ((atCorner i).trans ((congrArg Sum.inr eq).trans (atCorner j).symm))
+    exact Fin.ext (by omega)
+  have ownersDistinct : Function.Injective owners := by
+    intro i j eq
+    have pos := i.isLt
+    have pos' := j.isLt
+    have same := wc.getVert_injOn' (show 2*i.val+1 ≤ w.length-1 by omega)
+      (show 2*j.val+1 ≤ w.length-1 by omega) ((atOwner i).trans ((congrArg Sum.inl eq).trans (atOwner j).symm))
+    exact Fin.ext (by omega)
+  have first (j : Fin (d+2)) : corners j ∈ rows (owners j) := by
+    have step := w.adj_getVert_succ (i := 2*j.val) (by have := j.isLt; omega)
+    rw [atCorner j, atOwner j] at step
+    exact step
+  have next (j : Fin (d+1)) : corners j.succ ∈ rows (owners j.castSucc) := by
+    have step := w.adj_getVert_succ (i := 2*j.val+1) (by have := j.isLt; omega)
+    rw [show 2*j.val+1 = 2*j.castSucc.val+1 by rfl,atOwner j.castSucc,
+      show 2*j.castSucc.val+1+1 = 2*j.succ.val by simp; omega, atCorner j.succ] at step
+    exact step
+  have wrap : corners 0 ∈ rows (owners (Fin.last (d+1))) := by
+    let j := Fin.last (d+1)
+    have step := w.adj_getVert_succ (i := 2*j.val+1) (by have := j.isLt; omega)
+    have endIndex : 2*j.val+1+1 = w.length := by simp [j]; omega
+    rw [atOwner j,endIndex,SimpleGraph.Walk.getVert_length] at step
+    have base : root = corners 0 := by
+      have initial := atCorner 0
+      simpa using initial
+    exact base ▸ step
+  refine ⟨d,size.trans length,⟨{
+    vertex := corners
+    arc := owners ∘ Fin.castSucc
+    river := owners (Fin.last (d+1))
+    distinctVertices := cornersDistinct
+    distinctArcs := ownersDistinct.comp (Fin.castSucc_injective _)
+    river_ne_arc := fun j eq => (Fin.ne_of_lt (Fin.castSucc_lt_last j)) (ownersDistinct eq).symm
+    riverStep := ⟨wrap,first _⟩
+    arcStep := fun j => ⟨first _,next j⟩ }⟩⟩
+
+/-- Excluding full bridges in both orientations is equivalent to exclusion
+of incidence cycles up to twice the cutoff. -/
+theorem bothRowOrientations_full_iff_incidence_girth {I V : Type*} [DecidableEq V]
+    (rows : I → List V) (simple : ∀ i, (rows i).Nodup) (cutoff : ℕ) :
+    BridgeFree (Before (bothRowOrientations rows)) cutoff ↔
+      ((2*cutoff : ℕ) : ℕ∞) < (pathIncidenceGraph rows).egirth := by
+  refine ⟨?_,bothRowOrientations_full_of_incidence_girth simple⟩
+  intro free
+  by_contra! short
+  have hasCycle : ¬ (pathIncidenceGraph rows).IsAcyclic := by
+    intro acyclic
+    rw [acyclic.egirth_eq_top] at short
+    exact ENat.natCast_ne_top _ (top_le_iff.mp short)
+  obtain ⟨start,walk,cycle,minLength⟩ := SimpleGraph.exists_egirth_eq_length.mpr hasCycle
+  obtain ⟨d,length,bridge⟩ := membership_bridge_of_incidence_cycle walk cycle
+  have fits : d+2 ≤ cutoff := by
+    rw [minLength] at short
+    have le : walk.length ≤ 2*cutoff := by exact_mod_cast short
+    omega
+  exact bridge.elim (fun b => (orient_membership_bridge simple b).elim (free fits).false)
+
 /-- Reindex both orientations of a regular family after proving full exclusion. -/
 theorem regular_rows_in_both_orientations {n p length degree cutoff : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup) (long : 2 ≤ length)
