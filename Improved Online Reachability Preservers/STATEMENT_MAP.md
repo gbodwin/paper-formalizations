@@ -10809,6 +10809,18 @@ explicit cleaning criterion for a supplied forest.
 · [Exact savings from selected copies](OnlineReachabilityPreservers/ForestLayerMerging.lean#L189)
 · [Frozen caps and budgets under the forest criterion](OnlineReachabilityPreservers/ForestLayerMerging.lean#L229).
 
+Choose eligible labels and form the graph of their occupied copies.
+A spanning forest of this graph gives a choice of copies with the
+same connected components, including at least one selected copy of
+every eligible occupied label. Forest mergers across \(c\ge 1\) layer
+tags save at most \(c-1\) occupied vertex copies. The bound counts
+selected occupied incidences after dropping labels with no selected
+copies. If the vertex budget requires a larger reduction, this
+forest criterion alone cannot attain it.
+[Select eligible copies by a spanning forest](OnlineReachabilityPreservers/SpanningLayerForest.lean#L26)
+· [Bound the total savings](OnlineReachabilityPreservers/SpanningLayerForest.lean#L77)
+· [Resulting lower bound on occupied labels](OnlineReachabilityPreservers/SpanningLayerForest.lean#L166).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
