@@ -2155,3 +2155,8 @@ gives a quadratic-variable, cubic-row exact factor system for every ordered
 weighted directed cycle. The literal decision is equivalent to the least
 integer instance factor. The checked elimination can still have
 superpolynomial runtime.
+
+[Shortest demanded cycle intervals](verification/CYCLE_CARDINALITY_LP_20261211.md#shortest-demand-rows)
+give a quadratic-row LP at the literal exact-factor entry. Only the shortest
+threshold-reaching cyclic interval at each start is needed in each cut
+cardinality class. Lean checks the equivalence to the full reference system.
