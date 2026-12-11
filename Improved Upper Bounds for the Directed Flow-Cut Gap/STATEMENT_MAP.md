@@ -2022,3 +2022,11 @@ to the original labels and retains the original-total factor bound.
 `UniformCycleWire.drawRationalOrbit` samples that family and preserves the
 exact unread tape. The bounded fair-tape law has a factor of two for fallback
 to the first rotation.
+
+`MachineGraphFactorWire` verifies the least exact instance factor from a
+well-formed original graph frame. The reached program derives its support,
+cap, demands and cut inventory before invoking addressed bisection and
+terminal sign checks. The trial allowance keeps the exhaustive inventory
+length. The setup allowance uses the earlier indexed setup bound and the
+addressed search allowance. Parsing and the host-ledger operations retain
+their existing cost models.
