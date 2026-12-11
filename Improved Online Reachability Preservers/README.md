@@ -15396,13 +15396,28 @@ opposite partners. The aligned path split and trim leave at least
 original vertex contributes at most one incomplete degree copy.
 The complete copies each carry at least \(\lfloor4M/n\rfloor-1\)
 incidences. All relevant copies fit the original vertex budget, and
-charging their actual count permits the lower-cap peel without a
+charging the copy slots over the selected vertices permits the lower-cap peel without a
 degree trim.
 
 The witness preserves half-five exclusion, both original budgets
 and all four original-average caps, with mass at least \(M/200\).
 There is a distinct nonempty version. The criterion allows
 opposite overlaps of arbitrary size.
-[Count complete and incomplete degree copies](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L15)
-· [Indexed vertex concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L174)
-· [Distinct nonempty vertex concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L231).
+[Count complete and incomplete degree copies](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L16)
+· [Indexed vertex concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L223)
+· [Distinct nonempty vertex concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L285).
+
+### Half-five cleaning with concentrated mass on both supports
+
+For simple half-five-free input with positive original budgets at
+most \(M\), suppose a rectangle on at most half the original
+vertices and half the original paths contains at least \(3M/5\)
+incidences. Apply the partner repair inside that rectangle. The
+selected row count leaves enough room for every aligned path piece,
+and the selected vertex count leaves enough room for all degree
+copies. Charging both counts in the lower-cap peel gives a witness
+of mass at least \(M/400\). The witness stays within both original
+budgets and meets all four original-average caps. Both the indexed
+and distinct nonempty results allow any size of opposite overlap.
+[Indexed rectangle concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L307)
+· [Distinct nonempty rectangle concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L392).
