@@ -4506,6 +4506,21 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Joint cover for row-specific tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L161)
   · [Conditional cleaning with row-specific tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L267).
 
+  For fixed origins and signs, first minimize each source
+  row’s opposition debit at a prescribed tolerance. Then minimize
+  over integer tolerances from zero through the first saturated
+  one, \(\lceil L/2\rceil\). Clamping larger tolerances to that
+  endpoint preserves every chosen comparison’s eligibility and
+  preserves the debit. Adding the unchanged corner charges gives
+  the minimum among all rowwise tolerances and eligible choices.
+  This bound is at most the optimum with a shared tolerance, and
+  the same sparse retention inequality gives conditional cleaning.
+
+  [Best choice of comparisons at prescribed tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L51)
+  · [Exact minimum over all row tolerances](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L146)
+  · [Comparison with a shared tolerance](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L183)
+  · [Conditional cleaning at the optimal debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalRowwiseBandDebit.lean#L196).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
