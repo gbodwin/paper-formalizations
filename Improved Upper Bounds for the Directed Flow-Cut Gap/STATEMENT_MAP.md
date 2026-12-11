@@ -2006,3 +2006,11 @@ verifies the exact reference bisection result and trial count for the supplied
 coordinate vector, cut inventory and positive cap. Its control and trial fees
 have separate bounds. Projection and initial row construction retain their
 existing ledgers.
+
+`MachineNaturalDivision` performs each binary long-division comparison and
+subtraction with addressed word tables and verifies quotient and remainder
+for padded operands, including a zero divisor. Host recursion sequences the
+calls. `MachineUniformCycleFactorWire` returns the exact instance factor for
+a checked ordered cycle with a positive uniform rational arc weight. Its
+degree-six work bound covers the addressed scalar calls after host parsing
+and graph certification.
