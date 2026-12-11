@@ -2149,3 +2149,9 @@ strengthens the tuned family at marginal `40 a w(e)`. The adaptive multiplier
 uses only the number of positively weighted actual arcs. A sharper fixed
 multiplier test counts only arcs that survive reweighting. Both results keep
 the original total, marginal factor, and demands.
+
+[Cardinality LP for rational cycles](verification/CYCLE_CARDINALITY_LP_20261211.md)
+gives a quadratic-variable, cubic-row exact factor system for every ordered
+weighted directed cycle. The literal decision is equivalent to the least
+integer instance factor. The checked elimination can still have
+superpolynomial runtime.
