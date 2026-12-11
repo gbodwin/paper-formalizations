@@ -97,21 +97,72 @@ theorem half_three_mass_scaled_le_min_of_ratio_eleven_fifths {n p width cutoff :
       _ = _ := by ring
   exact half_three_mass_scaled_le_min_of_volume hn hp smallCharge volume paths simple half three
 
-private theorem exists_dyadic_slope_scale {a : ℕ} (large : 8192^3 ≤ a) :
-    ∃ m slopes : ℕ, 0 < m ∧ 4096 ≤ slopes ∧ slopes ≤ 2^m ∧
+/-- At sufficiently large width, the shifted cubic estimate gives
+the required cap for budgets within a factor five halves. -/
+theorem half_three_mass_scaled_le_min_of_ratio_five_halves {n p width cutoff : ℕ}
+    (hn : 0 < n) (hp : 0 < p) (ratio : 2*max n p ≤ 5*min n p)
+    (large : 65536 ≤ width) (scale : 16*max n p ≤ 65*width^3)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (half : HalfBridgeFree (SourceAudit.BeforeIn paths) cutoff) (three : 3 ≤ cutoff) :
+    64*(∑ i, (paths i).length) ≤ 255*(min n p*width) := by
+  let a := max n p
+  let b := min n p
+  let M := ∑ i, (paths i).length
+  let S := M-M/256-(256*n+p)
+  have cube : S^3 ≤ 6*(n*p)^2 :=
+    half_three_latest_intersection_shifted_mass_cube_le hn hp paths simple half three 255
+  have na : n ≤ a := le_max_left _ _
+  have pa : p ≤ a := le_max_right _ _
+  have charge : 256*n+p ≤ 643*b := by change 2*a ≤ 5*b at ratio; omega
+  have smallCharge : 64*(256*n+p) ≤ b*width := calc
+    _ ≤ 41152*b := by omega
+    _ ≤ width*b := Nat.mul_le_mul_right _ (by omega)
+    _ = _ := Nat.mul_comm _ _
+  have exactProduct : n*p = a*b := by
+    rcases le_total n p with h | h
+    · simp [a,b,max_eq_right h,min_eq_left h,Nat.mul_comm]
+    · simp [a,b,max_eq_left h,min_eq_right h]
+  have volume : 32*(n*p)^2 ≤ 325*(b*width)^3 := calc
+    _ = (16*a)*((2*a)*b^2) := by rw [exactProduct]; ring
+    _ ≤ (65*width^3)*((5*b)*b^2) := Nat.mul_le_mul scale (Nat.mul_le_mul_right _ ratio)
+    _ = _ := by ring
+  by_contra! excess
+  change 255*(b*width) < 64*M at excess
+  have floor : 256*(M/256) ≤ M := Nat.mul_div_le _ _
+  have gap : 252*(b*width) < 64*S := by dsimp only [S]; omega
+  have cap : 32*(64*S)^3 ≤ 32*(252*(b*width))^3 := calc
+    _ = 64^3*(32*S^3) := by ring
+    _ ≤ 64^3*(6*(32*(n*p)^2)) := by
+      convert Nat.mul_le_mul_left (64^3) (Nat.mul_le_mul_left 32 cube) using 1
+      ring
+    _ ≤ 64^3*(6*(325*(b*width)^3)) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ volume)
+    _ = (64^3*6*325)*(b*width)^3 := by ring
+    _ ≤ (32*252^3)*(b*width)^3 := Nat.mul_le_mul_right _ (by decide)
+    _ = _ := by ring
+  exact (not_lt_of_ge cap) (Nat.mul_lt_mul_of_pos_left
+    (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0)) (by decide))
+
+private theorem exists_dyadic_slope_scale {a exponent : ℕ} (wide : 13 ≤ exponent) (large : 8^exponent ≤ a) :
+    ∃ m slopes : ℕ, 0 < m ∧ 2^(exponent-1) ≤ slopes ∧ slopes ≤ 2^m ∧
       slopes*(2^m)^2 ≤ a ∧ a ≤ 4*(slopes*(2^m)^2) ∧
-      32*a ≤ 127*(2^m)^3 ∧ 16*a ≤ 66*slopes^3 := by
+      64*a ≤ 255*(2^m)^3 ∧ 16*a ≤ 65*slopes^3 := by
   let m := Nat.log 8 a
   let q := 2^m
-  have aPos : 0 < a := Nat.lt_of_lt_of_le (by decide) large
-  have size : 13 ≤ m := Nat.le_log_of_pow_le (by decide) (by exact large)
-  have qLarge : 8192 ≤ q := Nat.pow_le_pow_right (by decide : 0 < 2) size
+  have aPos : 0 < a := Nat.lt_of_lt_of_le (by positivity) large
+  have size : exponent ≤ m := Nat.le_log_of_pow_le (by decide) large
+  have baseLarge : 4096 ≤ 2^(exponent-1) := Nat.pow_le_pow_right (by decide : 0 < 2) (show 12 ≤ exponent-1 by omega)
+  have baseFit : 2^exponent ≤ q := Nat.pow_le_pow_right (by decide : 0 < 2) size
+  have halfFit : 2^(exponent-1)*2 ≤ q := by
+    rw [← pow_succ, Nat.sub_add_cancel (show 1 ≤ exponent by omega)]
+    exact baseFit
+  have qLarge : 8192 ≤ q := (Nat.mul_le_mul_right 2 baseLarge).trans halfFit
   have power : q^3 = 8^m := by dsimp only [q]; rw [← pow_mul,Nat.mul_comm,pow_mul]; norm_num
   have lower : q^3 ≤ a := power.trans_le (Nat.pow_log_le_self 8 aPos.ne')
   have upper : a < 8*q^3 := calc
     _ < 8^(m+1) := Nat.lt_pow_succ_log_self (by decide : 1 < 8) a
     _ = _ := by rw [power,pow_succ,Nat.mul_comm]
-  by_cases small : 32*a ≤ 127*q^3
+  by_cases small : 64*a ≤ 255*q^3
   · have cube : q*q^2 = q^3 := by ring
     refine ⟨m,q,by omega,by omega,le_rfl,?_,?_,small,by omega⟩
     · change q*q^2 ≤ a
@@ -126,9 +177,9 @@ private theorem exists_dyadic_slope_scale {a : ℕ} (large : 8192^3 ≤ a) :
     have squarePos : 0 < r^2 := by dsimp only [r]; positivity
     have rCube : r^3 = 8*q^3 := by dsimp only [r]; ring
     have aSmall : a ≤ r^3 := upper.le.trans_eq rCube.symm
-    have slopesLarge : 4096 ≤ slopes := (Nat.le_div_iff_mul_le squarePos).mpr (by
+    have slopesLarge : 2^(exponent-1) ≤ slopes := (Nat.le_div_iff_mul_le squarePos).mpr (by
       calc
-        _ = 16384*q^2 := by dsimp only [r]; ring
+        _ = (2^(exponent-1)*4)*q^2 := by dsimp only [r]; ring
         _ ≤ (2*q)*q^2 := Nat.mul_le_mul_right _ (by omega)
         _ = 2*q^3 := by ring
         _ ≤ _ := by omega)
@@ -142,44 +193,44 @@ private theorem exists_dyadic_slope_scale {a : ℕ} (large : 8192^3 ≤ a) :
       _ ≤ (slopes+1)*r^2 := last.le
       _ ≤ (4*slopes)*r^2 := Nat.mul_le_mul_right _ (by omega)
       _ = _ := by ring
-    have ratio : 127*q ≤ 128*(slopes+1) := by
+    have ratio : 255*q ≤ 256*(slopes+1) := by
       apply Nat.le_of_mul_le_mul_right (c := q^2) _ (by positivity)
       calc
-        _ = 127*q^3 := by ring
-        _ ≤ 32*a := by omega
-        _ ≤ 32*((slopes+1)*r^2) := Nat.mul_le_mul_left _ last.le
+        _ = 255*q^3 := by ring
+        _ ≤ 64*a := by omega
+        _ ≤ 64*((slopes+1)*r^2) := Nat.mul_le_mul_left _ last.le
         _ = _ := by dsimp only [r]; ring
-    have square : 16129*q^2 ≤ 16384*(slopes+1)^2 := calc
-      _ = (127*q)^2 := by ring
-      _ ≤ (128*(slopes+1))^2 := Nat.pow_le_pow_left ratio 2
+    have square : 65025*q^2 ≤ 65536*(slopes+1)^2 := calc
+      _ = (255*q)^2 := by ring
+      _ ≤ (256*(slopes+1))^2 := Nat.pow_le_pow_left ratio 2
       _ = _ := by ring
-    have rough : 16129*(16*a) ≤ 1048576*(slopes+1)^3 := calc
-      _ ≤ 16129*(16*((slopes+1)*r^2)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ last.le)
-      _ = (64*(slopes+1))*(16129*q^2) := by dsimp only [r]; ring
-      _ ≤ (64*(slopes+1))*(16384*(slopes+1)^2) := Nat.mul_le_mul_left _ square
+    have rough : 65025*(16*a) ≤ 4194304*(slopes+1)^3 := calc
+      _ ≤ 65025*(16*((slopes+1)*r^2)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ last.le)
+      _ = (64*(slopes+1))*(65025*q^2) := by dsimp only [r]; ring
+      _ ≤ (64*(slopes+1))*(65536*(slopes+1)^2) := Nat.mul_le_mul_left _ square
       _ = _ := by ring
-    have rounded : 2048^3*(16129*(16*a)) ≤ 2048^3*(16129*(66*slopes^3)) := calc
-      _ ≤ 2048^3*(1048576*(slopes+1)^3) := Nat.mul_le_mul_left _ rough
-      _ = 1048576*(2048*(slopes+1))^3 := by ring
-      _ ≤ 1048576*(2049*slopes)^3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 3)
-      _ = (1048576*2049^3)*slopes^3 := by ring
-      _ ≤ (2048^3*16129*66)*slopes^3 := Nat.mul_le_mul_right _ (by decide)
+    have rounded : 2048^3*(65025*(16*a)) ≤ 2048^3*(65025*(65*slopes^3)) := calc
+      _ ≤ 2048^3*(4194304*(slopes+1)^3) := Nat.mul_le_mul_left _ rough
+      _ = 4194304*(2048*(slopes+1))^3 := by ring
+      _ ≤ 4194304*(2049*slopes)^3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 3)
+      _ = (4194304*2049^3)*slopes^3 := by ring
+      _ ≤ (2048^3*65025*65)*slopes^3 := Nat.mul_le_mul_right _ (by decide)
       _ = _ := by ring
-    have volume : 16*a ≤ 66*slopes^3 := Nat.le_of_mul_le_mul_left
-      (Nat.le_of_mul_le_mul_left rounded (by decide : 0 < (2048:ℕ)^3)) (by decide : 0 < 16129)
+    have volume : 16*a ≤ 65*slopes^3 := Nat.le_of_mul_le_mul_left
+      (Nat.le_of_mul_le_mul_left rounded (by decide : 0 < (2048:ℕ)^3)) (by decide : 0 < 65025)
     exact ⟨m+1,slopes,by omega,slopesLarge,by rw [rEq]; exact slopesFit,
       by rw [rEq]; exact fit,by rw [rEq]; exact envelope,by rw [rEq]; omega,volume⟩
 
 private theorem exists_layer_width_with_reserve {a b q slopes : ℕ}
-    (ordered : b ≤ a) (ratio : 5*a ≤ 11*b) (large : 4096 ≤ slopes) (slopeFit : slopes ≤ q)
-    (budget : slopes*q^2 ≤ a) (envelope : 32*a ≤ 127*q^3) :
+    (ordered : b ≤ a) (ratio : 2*a ≤ 5*b) (large : 4096 ≤ slopes) (slopeFit : slopes ≤ q)
+    (budget : slopes*q^2 ≤ a) (envelope : 64*a ≤ 255*q^3) :
     ∃ layers : ℕ, 2 ≤ layers ∧ layers ≤ q ∧ (layers+1)*q^2 ≤ b ∧
       b ≤ 4*(layers*q^2) ∧ b*slopes ≤ a*layers+2*a := by
   let available := min q (b/q^2)
   let layers := available-1
   have qLarge : 4096 ≤ q := large.trans slopeFit
   have squarePos : 0 < q^2 := by positivity
-  have enough : 7*q^2 ≤ a := (Nat.mul_le_mul_right _ (by omega : 7 ≤ slopes)).trans budget
+  have enough : 8*q^2 ≤ a := (Nat.mul_le_mul_right _ (by omega : 8 ≤ slopes)).trans budget
   have availableLarge : 3 ≤ available := le_min (by omega)
     ((Nat.le_div_iff_mul_le squarePos).mpr (by omega))
   have layerLarge : 2 ≤ layers := by dsimp only [layers]; omega
@@ -191,9 +242,9 @@ private theorem exists_layer_width_with_reserve {a b q slopes : ℕ}
   refine ⟨layers,layerLarge,layerFit,reserve,?_,?_⟩
   · rcases le_total q (b/q^2) with full | restricted
     · have fullLayers : layers+1 = q := addBack.trans (min_eq_left full)
-      have scale : 127*q^3 ≤ 128*(layers*q^2) := calc
-        _ = (127*q)*q^2 := by ring
-        _ ≤ (128*layers)*q^2 := Nat.mul_le_mul_right _ (by omega)
+      have scale : 255*q^3 ≤ 256*(layers*q^2) := calc
+        _ = (255*q)*q^2 := by ring
+        _ ≤ (256*layers)*q^2 := Nat.mul_le_mul_right _ (by omega)
         _ = _ := by ring
       omega
     · have fractionLayers : layers+1 = b/q^2 := addBack.trans (min_eq_right restricted)
@@ -255,12 +306,13 @@ private theorem literal_full_three_with_spare_layer {n p v r q : ℕ} (large : 1
     ⟨joined,joinedDistinct,joinedRows,joinedFree,by rw [joinedMass]; omega⟩
   rwa [vertexSum,pathSum] at combined
 
-/-- At cutoff three, when both budgets are at least `8192³` and within
-a factor eleven fifths, a full-three witness meets both budgets and the four
-starting-average caps at the literal half maximum. It keeps at least
-one sixteenth of the maximum. -/
-theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fifths {n p : ℕ}
-    (large : 8192^3 ≤ min n p) (ratio : 5*max n p ≤ 11*min n p) :
+private theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_of_mass_bound
+    {n p exponent : ℕ} (wide : 13 ≤ exponent) (large : 8^exponent ≤ min n p)
+    (ratio : 2*max n p ≤ 5*min n p)
+    (massBound : ∀ width, 2^(exponent-1) ≤ width → 16*max n p ≤ 65*width^3 →
+      ∀ paths : Fin p → List (Fin n), (∀ i, (paths i).Nodup) →
+      HalfBridgeFree (SourceAudit.BeforeIn paths) 3 →
+      64*(∑ i, (paths i).length) ≤ 255*(min n p*width)) :
     ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
       (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
       (∀ other : Fin p → List (Fin n), Function.Injective other →
@@ -273,16 +325,18 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fift
         frozenListCaps n p M rows := by
   let a := max n p
   let b := min n p
-  have bPos : 0 < b := Nat.lt_of_lt_of_le (by decide) large
+  have bPos : 0 < b := Nat.lt_of_lt_of_le (by positivity) large
   have hn : 0 < n := bPos.trans_le (min_le_left _ _)
   have hp : 0 < p := bPos.trans_le (min_le_right _ _)
   have ba : b ≤ a := (min_le_left n p).trans (le_max_left n p)
   obtain ⟨m,slopes,mPos,slopeLarge,slopeFit,slopeBudget,slopeCover,globalEnvelope,cubic⟩ :=
-    exists_dyadic_slope_scale (large.trans ba)
+    exists_dyadic_slope_scale wide (large.trans ba)
+  have slopeLargeNat : 4096 ≤ slopes :=
+    (Nat.pow_le_pow_right (by decide : 0 < 2) (show 12 ≤ exponent-1 by omega)).trans slopeLarge
   let q := 2^m
-  have qLarge : 4096 ≤ q := slopeLarge.trans slopeFit
+  have qLarge : 4096 ≤ q := slopeLargeNat.trans slopeFit
   obtain ⟨layers,layerLarge,layerFit,reserve,layerCover,product⟩ :=
-    exists_layer_width_with_reserve ba ratio slopeLarge slopeFit slopeBudget globalEnvelope
+    exists_layer_width_with_reserve ba ratio slopeLargeNat slopeFit slopeBudget globalEnvelope
   let V := layers*q^2
   let R := slopes*q^2
   let W := V*slopes
@@ -325,7 +379,7 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fift
         _ = (layers+1)*q^2 := by dsimp only [V]; ring
         _ ≤ b := reserve
         _ = _ := nv.symm
-      have pathCap : p ≤ 4*q^3 := by change 32*a ≤ 127*q^3 at globalEnvelope; omega
+      have pathCap : p ≤ 4*q^3 := by change 64*a ≤ 255*q^3 at globalEnvelope; omega
       exact literal_full_three_with_spare_layer (by omega) spare fit.2 pathCap rows injective present free
     · have rowLe : p ≤ n := by omega
       simpa only [one_mul] using exists_literal_full_disjoint_copies_with_singletons (t := 1)
@@ -343,10 +397,10 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fift
   have witnessLe : (∑ i, (rows i).length) ≤ M :=
     candidateMass.trans (maximal candidate candidateDistinct candidateRows candidateFree.halfFree)
   have lower : W ≤ M := massExact.symm.trans_le witnessLe
-  have upper : 16*M ≤ 63*(b*slopes) := half_three_mass_scaled_le_min_of_ratio_eleven_fifths hn hp ratio slopeLarge
-    cubic paths (fun i => (valid i).2) half le_rfl
-  have delta : 128*a ≤ b*slopes := calc
-    _ ≤ 384*b := by change 5*a ≤ 11*b at ratio; omega
+  have upper : 64*M ≤ 255*(b*slopes) :=
+    massBound slopes slopeLarge cubic paths (fun i => (valid i).2) half
+  have delta : 512*a ≤ b*slopes := calc
+    _ ≤ 1536*b := by change 2*a ≤ 5*b at ratio; omega
     _ ≤ slopes*b := Nat.mul_le_mul_right _ (by omega)
     _ = _ := Nat.mul_comm _ _
   have lowerSmall : M ≤ 4*(b*slopes) := by omega
@@ -379,6 +433,53 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fift
     _ ≤ 4*((4*V)*slopes) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ layerCover)
     _ = _ := by rw [massExact]; dsimp only [W]; ring
   exact ⟨paths,distinct,valid,half,maximal,v,fit.1,r,fit.2,rows,injective,present,free,witnessLe,retain,caps⟩
+
+/-- At cutoff three, when both budgets are at least `8192³` and within
+a factor eleven fifths, a full-three witness meets both budgets and the four
+starting-average caps at the literal half maximum. It keeps at least
+one sixteenth of the maximum. -/
+theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_eleven_fifths {n p : ℕ}
+    (large : 8192^3 ≤ min n p) (ratio : 5*max n p ≤ 11*min n p) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v),
+        Function.Injective rows ∧ (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 16*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  apply localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_of_mass_bound (exponent := 13)
+    (by decide) large (by omega)
+  intro width largeWidth scale paths simple half
+  have relaxed : 16*max n p ≤ 66*width^3 :=
+    scale.trans (Nat.mul_le_mul_right _ (by decide))
+  have bound := half_three_mass_scaled_le_min_of_ratio_eleven_fifths (n := n) (p := p)
+    (by have := (min_le_left n p); omega) (by have := (min_le_right n p); omega)
+    ratio largeWidth relaxed paths simple half le_rfl
+  omega
+
+/-- At cutoff three, all budgets above the larger threshold and
+within a factor five halves admit the same comparison and caps. -/
+theorem localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_five_halves {n p : ℕ}
+    (large : 131072^3 ≤ min n p) (ratio : 2*max n p ≤ 5*min n p) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v),
+        Function.Injective rows ∧ (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 16*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  apply localOrderDistinctExtremal_frozen_full_three_at_budget_ratio_of_mass_bound (exponent := 17)
+    (by decide) large ratio
+  intro width largeWidth scale paths simple half
+  exact half_three_mass_scaled_le_min_of_ratio_five_halves (n := n) (p := p)
+    (by have := (min_le_left n p); omega) (by have := (min_le_right n p); omega)
+    ratio largeWidth scale paths simple half le_rfl
 
 /-- At cutoff three, when both budgets are at least `8192³` and within
 a factor two, a full-three witness meets both budgets and the four
