@@ -64,19 +64,29 @@ private theorem length_ofLength {C : Type} (choices : List C) (k : Nat) :
   | zero => simp [ofLength]
   | succ k ih => simp [ofLength,List.length_flatMap,ih,pow_succ,Nat.mul_comm]
 
-private def families {n : Nat} (A : Adjacency n) (w : Weights n) : List (List (Finset (Edge n))) :=
+private def familiesWithin {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cap : Nat) : List (List (Finset (Edge n))) :=
   let choices := inventory A w
-  (List.range ((eligible A w).card+1)).flatMap fun i => ofLength choices (i+1)
+  (List.range cap).flatMap fun i => ofLength choices (i+1)
 
-private theorem mem_families {n : Nat} (A : Adjacency n) (w : Weights n) (L : List (Finset (Edge n))) :
-    L ∈ families A w ↔ 0 < L.length ∧ L.length ≤ (eligible A w).card+1 ∧
+private def families {n : Nat} (A : Adjacency n) (w : Weights n) : List (List (Finset (Edge n))) :=
+  familiesWithin A w ((eligible A w).card+1)
+
+private theorem mem_familiesWithin {n : Nat} (A : Adjacency n) (w : Weights n)
+    (cap : Nat) (L : List (Finset (Edge n))) :
+    L ∈ familiesWithin A w cap ↔ 0 < L.length ∧ L.length ≤ cap ∧
       ∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w := by
-  simp only [families,List.mem_flatMap,List.mem_range,mem_ofLength,mem_inventory]
+  simp only [familiesWithin,List.mem_flatMap,List.mem_range,mem_ofLength,mem_inventory]
   constructor
   · rintro ⟨i,fit,len,all⟩
     exact ⟨by omega,by omega,all⟩
   · rintro ⟨nonempty,bound,all⟩
     exact ⟨L.length-1,by omega,by omega,all⟩
+
+private theorem mem_families {n : Nat} (A : Adjacency n) (w : Weights n) (L : List (Finset (Edge n))) :
+    L ∈ families A w ↔ 0 < L.length ∧ L.length ≤ (eligible A w).card+1 ∧
+      ∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w :=
+  mem_familiesWithin A w _ L
 
 def familyCount {n : Nat} (A : Adjacency n) (w : Weights n) : Nat := (families A w).length
 
@@ -95,7 +105,7 @@ theorem familyCount_le {n : Nat} (A : Adjacency n) (w : Weights n) :
       intro j member
       obtain ⟨i,hi,rfl⟩ := List.mem_map.mp member
       exact each i hi)
-  simpa only [familyCount,families,List.length_flatMap,List.length_map,List.length_range,Nat.nsmul_eq_mul,limit]
+  simpa only [familyCount,families,familiesWithin,List.length_flatMap,List.length_map,List.length_range,Nat.nsmul_eq_mul,limit]
     using added
 
 private def frequency {n : Nat} (L : List (Finset (Edge n))) (e : Edge n) : ℚ≥0 :=
@@ -104,8 +114,11 @@ private def frequency {n : Nat} (L : List (Finset (Edge n))) (e : Edge n) : ℚ�
 def loss {n : Nat} (A : Adjacency n) (w : Weights n) (L : List (Finset (Edge n))) : ℚ≥0 :=
   (eligible A w).sup fun e => frequency L e / originalWeight A w e
 
+def searchWithin {n : Nat} (A : Adjacency n) (w : Weights n) (cap : Nat) : Option (List (Finset (Edge n))) :=
+  (familiesWithin A w cap).minOn? (loss A w)
+
 def search {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) :=
-  (families A w).minOn? (loss A w)
+  searchWithin A w ((eligible A w).card+1)
 
 theorem search_minimum {n : Nat} (A : Adjacency n) (w : Weights n) {L R : List (Finset (Edge n))}
     (found : search A w = some L) (positive : 0 < R.length) (short : R.length ≤ (eligible A w).card+1)
@@ -121,6 +134,41 @@ private theorem weight_at_eligible {n : Nat} (A : Adjacency n) (w : Weights n) {
   have adjacent := (mem_graphEdges _ _).mp (arcSet_value A ▸ actual)
   have exactWeight := (originalWeight_eq A w e).trans (actualEdgeWeight_of_adj _ _ adjacent)
   exact ⟨positive,congrArg (fun r : ℝ≥0 => (r : ℝ)) exactWeight⟩
+
+theorem searchWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
+    (R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)
+    (good : ∀ X ∈ R, Good A w X ∧ X ⊆ eligible A w)
+    (marginal : ∀ e ∈ eligible A w,
+      (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
+    ∃ L, searchWithin A w cap = some L ∧ 0 < L.length ∧ L.length ≤ cap ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  have witness := (mem_familiesWithin A w cap R).mpr ⟨nonempty,short,good⟩
+  obtain ⟨L,found⟩ := Option.isSome_iff_exists.mp (List.isSome_minOn?_of_mem (f := loss A w) witness)
+  obtain ⟨positive,bound,valid⟩ := (mem_familiesWithin A w cap L).mp (List.minOn?_mem found)
+  have score : loss A w L ≤ loss A w R := by
+    rw [← List.minOn_eq_of_minOn?_eq_some found]
+    exact List.apply_minOn_le_of_mem witness
+  have capScore : loss A w R ≤ 2*(a : ℚ≥0) := by
+    apply Finset.sup_le
+    intro e member
+    obtain ⟨paid,exactWeight⟩ := weight_at_eligible A w member
+    apply (div_le_iff₀ paid).mpr
+    apply (NNRat.cast_le (K := ℝ)).mp
+    simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat,exactWeight]
+      using marginal e member
+  refine ⟨L,found,positive,bound,valid,fun e => ?_⟩
+  by_cases member : e ∈ eligible A w
+  · have paid := (weight_at_eligible A w member).1
+    have weight := (div_le_iff₀ paid).mp ((Finset.le_sup (f := fun e => frequency L e / originalWeight A w e)
+      member).trans (score.trans capScore))
+    simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat] using
+      (NNRat.cast_le (K := ℝ)).mpr weight
+  · have zero : L.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
+      (fun X occurs picked => member ((valid X occurs).2 (of_decide_eq_true picked)))
+    rw [zero,Nat.cast_zero,zero_div]
+    positivity
 
 private theorem witness_exists {n : Nat} (A : Adjacency n) (w : Weights n) :
     let α := ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))
