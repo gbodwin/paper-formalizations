@@ -4475,6 +4475,22 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Strict reduction in the example](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L205)
   · [Capped witness for the example](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L215).
 
+  Fix the cut origins, signs and band width. On each source row,
+  compare the cost of its band with the sum of the individual
+  charges of eligible comparisons. If the band is cheaper,
+  it can handle every eligible comparison from that source.
+  Ineligible comparisons always contribute their individual
+  charges. The sum of the rowwise minima and the unchanged
+  corner charges is exactly the smallest debit among these
+  choices. This counts erasures through the same upper-bound
+  formula, and the sparse budget again gives a conditional
+  half-six cleaner.
+
+  [Choose the cheaper charge at each source](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L46)
+  · [Exact minimum debit for fixed origins and signs](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L175)
+  · [Bound from using every eligible case](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L196)
+  · [Conditional cleaning with the minimum debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionOptimalBandDebit.lean#L207).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When
