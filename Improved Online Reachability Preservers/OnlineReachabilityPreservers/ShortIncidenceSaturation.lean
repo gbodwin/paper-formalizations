@@ -122,20 +122,25 @@ theorem localOrderAdmissible_appendIncidence {I V : Type*} [LinearOrder I] [Deci
     obtain ⟨old,arc,river⟩ := project fits b
     exact free fits old (by rwa [arc,river])
 
+/-- Increasing the length in one row by one increases total mass by one. -/
+theorem sum_row_lengths_of_single_increment {I V : Type*} [Fintype I] [DecidableEq I]
+    {rows updated : I → List V} (i : I) (same : ∀ j, j ≠ i → updated j = rows j)
+    (added : (updated i).length = (rows i).length+1) :
+    ∑ j, (updated j).length = (∑ j, (rows j).length)+1 := by
+  have before := Finset.sum_erase_add Finset.univ (fun j => (rows j).length) (Finset.mem_univ i)
+  have after := Finset.sum_erase_add Finset.univ (fun j => (updated j).length) (Finset.mem_univ i)
+  have unchanged : ∑ j ∈ Finset.univ.erase i, (updated j).length =
+      ∑ j ∈ Finset.univ.erase i, (rows j).length := by
+    apply Finset.sum_congr rfl
+    intro j on
+    rw [same j (Finset.mem_erase.mp on).1]
+  rw [unchanged,added] at after
+  omega
+
 private theorem appendIncidence_balance {n p : ℕ} (rows : Fin p → List (Fin n))
     (i : Fin p) (x : Fin n) :
-    ∑ r, (appendIncidence rows i x r).length = (∑ r, (rows r).length)+1 := by
-  have before := Finset.sum_erase_add Finset.univ (fun r => (rows r).length) (Finset.mem_univ i)
-  have after := Finset.sum_erase_add Finset.univ (fun r => (appendIncidence rows i x r).length) (Finset.mem_univ i)
-  have same : ∑ r ∈ Finset.univ.erase i, (appendIncidence rows i x r).length =
-      ∑ r ∈ Finset.univ.erase i, (rows r).length := by
-    apply Finset.sum_congr rfl
-    intro r on
-    rw [appendIncidence,Function.update_of_ne (Finset.mem_erase.mp on).1]
-  have added : (appendIncidence rows i x i).length = (rows i).length+1 := by
-    simp [appendIncidence]
-  rw [same,added] at after
-  omega
+    ∑ r, (appendIncidence rows i x r).length = (∑ r, (rows r).length)+1 :=
+  sum_row_lengths_of_single_increment i (fun r h => Function.update_of_ne h _ _) (by simp [appendIncidence])
 
 private theorem appendIncidence_simple {I V : Type*} [DecidableEq I] {rows : I → List V}
     (simple : ∀ r, (rows r).Nodup) {i : I} {x : V} (fresh : x ∉ rows i) :
@@ -161,6 +166,33 @@ theorem indexed_maximum_short_incidence_walk {n p k : ℕ} {half : Bool} {rows :
   have maximal := maximum _ (appendIncidence_simple simple fresh) legal
   rw [appendIncidence_balance] at maximal
   omega
+
+/-- In a family excluding half-bridges through size two, a new simple row
+of length at least two stays distinct from all unchanged distinct rows. -/
+theorem distinct_of_single_row_change {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows updated : I → List V} {k : ℕ} (i : I) (distinct : Function.Injective rows)
+    (same : ∀ j, j ≠ i → updated j = rows j) (simple : (updated i).Nodup)
+    (long : 2 ≤ (updated i).length) (two : 2 ≤ k)
+    (halfFree : HalfBridgeFree (SourceAudit.BeforeIn updated) k) : Function.Injective updated := by
+  let a := (updated i)[0]'(by omega)
+  let b := (updated i)[1]'(by omega)
+  have compare : SourceAudit.BeforeIn updated i a b := by
+    refine ⟨List.getElem_mem _,List.getElem_mem _,?_⟩
+    simpa only [a,b,simple.idxOf_getElem] using (show (0:ℕ) < 1 by decide)
+  have different (j : I) (outside : j ≠ i) (eq : updated i = updated j) : False := by
+    have parallel : SourceAudit.BeforeIn updated j a b := by
+      unfold SourceAudit.BeforeIn at *
+      rwa [← eq]
+    exact no_parallel_list_steps halfFree two outside.symm compare parallel
+  intro r s eq
+  by_cases hr : r = i <;> by_cases hs : s = i
+  · exact hr.trans hs.symm
+  · subst r
+    exact (different s hs eq).elim
+  · subst s
+    exact (different r hr eq.symm).elim
+  · apply distinct
+    rwa [same r hr,same s hs] at eq
 
 /-- The same saturation holds for distinct nonempty families. At cutoff
 at least two, a new row of length at least two cannot equal another row. -/
@@ -195,26 +227,7 @@ theorem literal_maximum_short_incidence_walk {n p k : ℕ} {half : Bool} {rows :
       intro nil
       simp [nil] at long
     · simpa only [same r eq] using nonempty r
-  let a := (updated i)[0]'(by omega)
-  let b := (updated i)[1]'(by omega)
-  have compare : SourceAudit.BeforeIn updated i a b := by
-    refine ⟨List.getElem_mem _,List.getElem_mem _,?_⟩
-    simpa only [a,b,(simpleUpdated i).idxOf_getElem] using (show (0:ℕ) < 1 by decide)
-  have different (j : Fin p) (outside : j ≠ i) (eq : updated i = updated j) : False := by
-    have parallel : SourceAudit.BeforeIn updated j a b := by
-      unfold SourceAudit.BeforeIn at *
-      rwa [← eq]
-    exact no_parallel_list_steps halfFree two outside.symm compare parallel
-  have distinctUpdated : Function.Injective updated := by
-    intro r s eq
-    by_cases hr : r = i <;> by_cases hs : s = i
-    · exact hr.trans hs.symm
-    · subst r
-      exact (different s hs eq).elim
-    · subst s
-      exact (different r hr eq.symm).elim
-    · apply distinct
-      rwa [same r hr,same s hs] at eq
+  have distinctUpdated := distinct_of_single_row_change i distinct same (simpleUpdated i) long two halfFree
   have maximal := maximum updated simpleUpdated nonemptyUpdated distinctUpdated legal
   change (∑ r, (appendIncidence rows i x r).length) ≤ ∑ r, (rows r).length at maximal
   rw [appendIncidence_balance] at maximal

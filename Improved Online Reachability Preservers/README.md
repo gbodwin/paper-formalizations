@@ -14369,4 +14369,25 @@ distinct nonempty maximum has the same property at \(k\ge 2\).
 A duplicate of the enlarged row would give a parallel comparison,
 excluded already at size two.
 
-[Bridge cycle](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L124) · [Preservation under an append](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L105) · [Indexed maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L152) · [Distinct nonempty maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L167).
+[Bridge cycle](OnlineReachabilityPreservers/MarkedCyclePairCleaning.lean#L124) · [Preservation under an append](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L105) · [Indexed maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L157) · [Distinct nonempty maximum](OnlineReachabilityPreservers/ShortIncidenceSaturation.lean#L199).
+
+### Feasible positions for a missing vertex
+
+For an admissible family, when a single row gains comparisons while
+retaining its prior order, check each added comparison individually. A bridge uses any row at most
+once, so a violation uses at most one added comparison. This applies
+both to full exclusion and to half exclusion in the original arrival order.
+
+For simple rows, insert a missing vertex \(x\) at position \(t\). If
+\(x\to u\) would enable a forbidden bridge, then \(t\) must exceed the
+original rank of \(u\). If \(v\to x\) would enable a forbidden bridge, then \(t\) must be
+at most the original rank of \(v\). These bounds characterize all legal
+positions. A legal position exists exactly when every required predecessor
+precedes every required successor.
+
+At an exact maximum, a legal insertion would increase mass by one within
+the same budgets. Every missing incidence therefore has two forbidden
+comparisons \(x\to u\) and \(v\to x\) with the rank of \(v\) at most the rank
+of \(u\). The distinct nonempty form takes cutoff at least two.
+
+[One-row comparison test](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L34) · [Position bounds](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L159) · [Existence criterion](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L188) · [Indexed maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L234) · [Distinct nonempty maximum](OnlineReachabilityPreservers/IncidenceInsertionObstructions.lean#L277).
