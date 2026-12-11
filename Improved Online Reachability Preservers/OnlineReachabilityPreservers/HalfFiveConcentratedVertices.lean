@@ -1,7 +1,7 @@
 import OnlineReachabilityPreservers.HalfFiveConcentratedRows
 import OnlineReachabilityPreservers.HalfFiveDenseRectangle
 
-/-! Keep the original half-five caps when most mass uses few vertices. -/
+/-! Half-five cleaning for incidence mass concentrated on a small support. -/
 
 set_option autoImplicit false
 
@@ -72,11 +72,9 @@ private theorem fitted_vertex_concentration_mass {M K R loss : ℕ}
       congrArg (fun x : ℝ => (M:ℝ)*x) balance, sq_nonneg (M:ℝ)]
   exact_mod_cast (le_of_mul_le_mul_right reserve mPos)
 
-private theorem vertex_concentration_lower_cap_charges {n M R full short : ℕ}
-    (hn : 0 < n) (degree : 2 ≤ 4*M/n)
-    (shortFit : 2*short ≤ n) (fullMass : (4*M/n-1)*full ≤ R) :
-    let d := (M-1)/(4*n)
-    15*(d*full) ≤ R ∧ 8*(d*short) ≤ M := by
+private theorem vertex_concentration_full_copy_charge {n M R full : ℕ}
+    (hn : 0 < n) (degree : 2 ≤ 4*M/n) (fullMass : (4*M/n-1)*full ≤ R) :
+    15*(((M-1)/(4*n))*full) ≤ R := by
   let d := (M-1)/(4*n)
   have byVertex : 4*(d*n) ≤ M := calc
     _ = d*(4*n) := by ring
@@ -87,15 +85,8 @@ private theorem vertex_concentration_lower_cap_charges {n M R full short : ℕ}
     have paid := Nat.mul_le_mul_left 4 byVertex
     convert paid using 1; ring
   have dFull : 15*d ≤ 4*M/n-1 := by omega
-  have completed : 15*(d*full) ≤ R := by
-    rw [← Nat.mul_assoc]
-    exact (Nat.mul_le_mul_right full dFull).trans fullMass
-  have remainingSmall : 8*(d*short) ≤ M := calc
-    _ = (4*d)*(2*short) := by ring
-    _ ≤ (4*d)*n := Nat.mul_le_mul_left _ shortFit
-    _ = 4*(d*n) := by ring
-    _ ≤ _ := byVertex
-  exact ⟨completed, remainingSmall⟩
+  rw [← Nat.mul_assoc]
+  exact (Nat.mul_le_mul_right full dFull).trans fullMass
 
 private theorem vertex_concentration_peel_charge {n p q M R full short : ℕ}
     (hn : 0 < n) (degree : 2 ≤ 4*M/n)
@@ -104,8 +95,16 @@ private theorem vertex_concentration_peel_charge {n p q M R full short : ℕ}
     M + 200 * (((M-1)/(4*n))*(full+short) + ((M-1)/(4*p))*q) ≤ 200*R := by
   let d := (M-1)/(4*n)
   let l := (M-1)/(4*p)
-  obtain ⟨completed, remainingSmall⟩ :=
-    vertex_concentration_lower_cap_charges hn degree shortFit fullMass
+  have completed := vertex_concentration_full_copy_charge hn degree fullMass
+  have byVertex : 4*(d*n) ≤ M := calc
+    _ = d*(4*n) := by ring
+    _ ≤ M-1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
+  have remainingSmall : 8*(d*short) ≤ M := calc
+    _ = (4*d)*(2*short) := by ring
+    _ ≤ (4*d)*n := Nat.mul_le_mul_left _ shortFit
+    _ = 4*(d*n) := by ring
+    _ ≤ _ := byVertex
   have byRow : 4*(l*q) ≤ M := calc
     _ ≤ 4*(l*p) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ qFit)
     _ = l*(4*p) := by ring
@@ -118,33 +117,39 @@ private theorem vertex_concentration_peel_charge {n p q M R full short : ℕ}
   omega
 
 private theorem rectangle_concentration_peel_charge {n p r q M K full short : ℕ}
-    (hn : 0 < n) (positive : 0 < M) (degree : 2 ≤ 4*M/n)
-    (shortFit : 2*short ≤ n) (fullMass : (4*M/n-1)*full ≤ K)
-    (fewRows : 2*r ≤ p) (rowCount : (2*M)*q ≤ (2*M)*r+p*K)
-    (remaining : 36*M ≤ 115*K) :
+    (hn : 0 < n) (hp : 0 < p) (positive : 0 < M) (degree : 2 ≤ 4*M/n)
+    (support : p*short+n*r ≤ n*p) (fullMass : (4*M/n-1)*full ≤ K)
+    (rowCount : (2*M)*q ≤ (2*M)*r+p*K) (remaining : 5*M ≤ 16*K) :
     M + 400 * (((M-1)/(4*n))*(full+short) + ((M-1)/(4*p))*q) ≤ 400*K := by
   let d := (M-1)/(4*n)
   let l := (M-1)/(4*p)
-  obtain ⟨completed, remainingSmall⟩ :=
-    vertex_concentration_lower_cap_charges hn degree shortFit fullMass
+  have completed := vertex_concentration_full_copy_charge hn degree fullMass
+  have byVertex : 4*(d*n) ≤ M := calc
+    _ = d*(4*n) := by ring
+    _ ≤ M-1 := Nat.div_mul_le_self _ _
+    _ ≤ M := Nat.sub_le _ _
   have byRow : 4*(l*p) ≤ M := calc
     _ = l*(4*p) := by ring
     _ ≤ M-1 := Nat.div_mul_le_self _ _
     _ ≤ M := Nat.sub_le _ _
-  have count : (2*M)*q ≤ p*(M+K) := calc
-    _ ≤ (2*M)*r+p*K := rowCount
-    _ = (2*r)*M+p*K := by ring
-    _ ≤ p*M+p*K := Nat.add_le_add_right (Nat.mul_le_mul_right M fewRows) _
-    _ = p*(M+K) := by ring
-  have path : 8*(l*q) ≤ M+K := by
-    apply Nat.le_of_mul_le_mul_left _ positive
+  have combined : 4*(d*short+l*r) ≤ M := by
+    apply Nat.le_of_mul_le_mul_left (c := n*p) _ (Nat.mul_pos hn hp)
+    calc
+      _ = (4*(d*n))*(p*short)+(4*(l*p))*(n*r) := by ring
+      _ ≤ M*(p*short)+M*(n*r) :=
+        Nat.add_le_add (Nat.mul_le_mul_right _ byVertex) (Nat.mul_le_mul_right _ byRow)
+      _ = M*(p*short+n*r) := by ring
+      _ ≤ M*(n*p) := Nat.mul_le_mul_left _ support
+      _ = _ := by ring
+  have path : 8*(l*q) ≤ 8*(l*r)+K := by
+    apply Nat.le_of_mul_le_mul_left (c := M) _ positive
     calc
       _ = (4*l)*((2*M)*q) := by ring
-      _ ≤ (4*l)*(p*(M+K)) := Nat.mul_le_mul_left _ count
-      _ = (4*(l*p))*(M+K) := by ring
-      _ ≤ _ := Nat.mul_le_mul_right _ byRow
+      _ ≤ (4*l)*((2*M)*r+p*K) := Nat.mul_le_mul_left _ rowCount
+      _ = M*(8*(l*r))+(4*(l*p))*K := by ring
+      _ ≤ M*(8*(l*r))+M*K := Nat.add_le_add_left (Nat.mul_le_mul_right _ byRow) _
+      _ = _ := by ring
   change 15*(d*full) ≤ K at completed
-  change 8*(d*short) ≤ M at remainingSmall
   change M + 400 * (d*(full+short)+l*q) ≤ 400*K
   simp only [Nat.mul_add]
   omega
@@ -156,9 +161,11 @@ private theorem regularization_list_frozen_half_five_of_packed_vertex_support
     (hn : 0 < n) (hp : 0 < p) (dense : 8*n ≤ M) (long : p ≤ M)
     (qFit : Fintype.card I ≤ p) (width : ∀ i, (rows i).length ≤ 4*M/p)
     (upper : (∑ i, (rows i).length) ≤ M)
-    (A : Finset (Fin n)) (few : 2*A.card ≤ n)
+    (A : Finset (Fin n))
     (support : ∀ i v, v ∈ rows i → v ∈ A)
-    (enough : ∀ complete remainder : ℕ, 2*remainder ≤ n →
+    (fits : ∀ complete remainder : ℕ, remainder ≤ A.card →
+      (4*M/n-1)*complete ≤ (∑ i, (rows i).length) → complete+remainder ≤ n)
+    (enough : ∀ complete remainder : ℕ, remainder ≤ A.card →
       (4*M/n-1)*complete ≤ (∑ i, (rows i).length) →
       M + retention * (((M-1)/(4*n))*(complete+remainder) + ((M-1)/(4*p))*Fintype.card I) ≤
         retention*(∑ i, (rows i).length)) :
@@ -189,18 +196,8 @@ private theorem regularization_list_frozen_half_five_of_packed_vertex_support
   obtain ⟨complete, remainder, count, remainderBound, completeMass⟩ :=
     oppositeCohortCopiedRows_supported_profile rows simple unique D Dwide A
   change C.card = complete+remainder at count
-  have shortFit : 2*remainder ≤ n := (Nat.mul_le_mul_left _ remainderBound).trans few
-  have capacity := packed_degree_trim_capacity hn dense
-  change 16*M ≤ 4*((D-1)*n)+8*n at capacity
-  have longFit : 2*complete ≤ n := by
-    apply Nat.le_of_mul_le_mul_left (c := D-1) _ (by omega)
-    calc
-      _ = 2*((D-1)*complete) := by ring
-      _ ≤ 2*(∑ i, (rows i).length) := Nat.mul_le_mul_left _ completeMass
-      _ ≤ 2*M := Nat.mul_le_mul_left _ upper
-      _ ≤ _ := by omega
-  have fit : C.card ≤ n := by omega
-  have charge := enough complete remainder shortFit completeMass
+  have fit : C.card ≤ n := by rw [count]; exact fits complete remainder remainderBound completeMass
+  have charge := enough complete remainder remainderBound completeMass
   have copyFree := oppositeCohortCopiedRows_halfFive D simple free
   have copyDegree := (oppositeCohortCopiedRows_profile D Dwide unique).1
   refine regularization_list_frozen_of_rounded_peel_rectangle (half := true) (k := 5)
@@ -275,8 +272,21 @@ theorem regularization_list_frozen_half_five_of_concentrated_vertices {n p : ℕ
     exact onSupport ((sub j).subset onKept)
   refine regularization_list_frozen_half_five_of_packed_vertex_support (retention := 200)
     fitted fittedSimple fittedFree fittedUnique hn hp highN long
-    (by simpa only [Fintype.card_fin] using qFit) width remainUpper A few fittedSupport ?_
-  intro complete remainder shortFit completeMass
+    (by simpa only [Fintype.card_fin] using qFit) width remainUpper A fittedSupport ?_ ?_
+  · intro complete remainder remainderBound completeMass
+    have capacity := packed_degree_trim_capacity hn highN
+    have longFit : 2*complete ≤ n := by
+      apply Nat.le_of_mul_le_mul_left (c := 4*M/n-1) _ (by
+        have := (Nat.le_div_iff_mul_le hn).mpr (show 2*n ≤ 4*M by omega)
+        omega)
+      calc
+        _ = 2*((4*M/n-1)*complete) := by ring
+        _ ≤ 2*(∑ i, (fitted i).length) := Nat.mul_le_mul_left _ completeMass
+        _ ≤ 2*M := Nat.mul_le_mul_left _ remainUpper
+        _ ≤ _ := by omega
+    omega
+  intro complete remainder remainderBound completeMass
+  have shortFit : 2*remainder ≤ n := (Nat.mul_le_mul_left _ remainderBound).trans few
   simpa only [Fintype.card_fin] using
     (vertex_concentration_peel_charge hn (by apply (Nat.le_div_iff_mul_le hn).mpr; omega)
       shortFit completeMass qFit remainLower)
@@ -301,14 +311,15 @@ theorem regularization_literal_frozen_half_five_of_concentrated_vertices {n p : 
         (fun i => (valid i).2) free hn hp dense long A few concentrated)
   exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
 
-/-- A rectangle carrying three fifths of the original mass and using at
-most half the vertices and paths yields all four half-five starting caps.
-Both fitted supports are charged directly, with no path or degree trim. -/
-theorem regularization_list_frozen_half_five_of_concentrated_rectangle {n p : ℕ}
+/-- Rectangle concentration with uneven support sizes. Each selected
+axis uses at most three quarters of its budget, and the two selected
+fractions sum to at most one. -/
+theorem regularization_list_frozen_half_five_of_asymmetric_concentrated_rectangle {n p : ℕ}
     (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
     (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
-    (A : Finset (Fin n)) (B : Finset (Fin p)) (fewV : 2*A.card ≤ n) (fewI : 2*B.card ≤ p)
+    (A : Finset (Fin n)) (B : Finset (Fin p)) (fewV : 4*A.card ≤ 3*n) (fewI : 4*B.card ≤ 3*p)
+    (supportBudget : p*A.card+n*B.card ≤ n*p)
     (concentrated : 3*(∑ i, (rows i).length) ≤ 5*listRectangleMass rows A B) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
@@ -352,25 +363,37 @@ theorem regularization_list_frozen_half_five_of_concentrated_rectangle {n p : �
     exact (sum_le_sum fun i _ => (card_le_card inter_subset_left).trans_eq
       (List.toFinset_card_of_nodup (simple i))).trans (sum_le_sum_of_subset (subset_univ B))
   have freeThree : HalfBridgeFree (Before selected) 3 := fun _ h => selectedFree (h.trans (by decide))
-  obtain ⟨kept, sub, unique, retain⟩ :=
+  obtain ⟨repair, subRepair, uniqueRepair, retain⟩ :=
     exists_twelve_twenty_thirds_partner_repair selected selectedSimple freeThree
+  have repairSimple (i : Fin r) : (repair i).Nodup :=
+    (subRepair i).nodup (selectedSimple i)
+  let K := (5*M+15)/16
+  have positive : 0 < M := hn.trans_le dense
+  have repairLower : 5*M ≤ 16*(∑ i, (repair i).length) := by
+    rw [massSelected] at retain
+    omega
+  have KFit : K ≤ ∑ i, (repair i).length := by dsimp [K]; omega
+  obtain ⟨kept, smaller, unique, exactK⟩ :=
+    exists_partner_unique_sublist_of_exact_mass repair repairSimple uniqueRepair KFit
+  have sub (i : Fin r) : (kept i).Sublist (selected i) := (smaller i).trans (subRepair i)
   have keptSimple (i : Fin r) : (kept i).Nodup := (sub i).nodup (selectedSimple i)
   have keptFree := localOrderAdmissible_of_sublist (half := true) selectedSimple sub selectedFree
-  let K := ∑ i, (kept i).length
-  have positive : 0 < M := hn.trans_le dense
-  have keptUpper : K ≤ M := (sum_le_sum fun i _ => (sub i).length_le).trans selectedUpper
-  have keptLower : 36*M ≤ 115*K := by rw [massSelected] at retain; omega
+  have halfMass : 2*K ≤ M := by dsimp [K]; omega
+  have keptUpper : K ≤ M := by omega
+  have keptLower : 5*M ≤ 16*K := by dsimp [K]; omega
   obtain ⟨sizes, pieces, pieceSimple, pieceFree, pieceUnique, width, mass, degrees, count⟩ :=
     exists_aligned_path_pieces_with_row_count_bound kept keptSimple keptFree unique hp long
   let J := Σₗ i : Fin r, Fin (sizes i)
+  rw [exactK] at mass count
   change 2*M*Fintype.card J ≤ 2*M*r+p*K at count
   have fit : Fintype.card J ≤ p := by
     apply Nat.le_of_mul_le_mul_left (c := 2*M) _ (by positivity)
     calc
       _ ≤ 2*M*r+p*K := count
-      _ = (2*r)*M+p*K := by ring
-      _ ≤ p*M+p*M := Nat.add_le_add (Nat.mul_le_mul_right _ fewI) (Nat.mul_le_mul_left _ keptUpper)
-      _ = _ := by ring
+      _ ≤ (2*M)*p := by
+        have byRows := Nat.mul_le_mul_right M (show 4*r ≤ 3*p from fewI)
+        have byMass := Nat.mul_le_mul_left p halfMass
+        nlinarith only [byRows, byMass]
   have pieceSupport (i : J) (v : Fin n) (on : v ∈ pieces i) : v ∈ A := by
     have live : 0 < (occurrences (fun j => (pieces j).toFinset) v).card :=
       card_pos.mpr ⟨i, mem_occurrences.mpr (List.mem_toFinset.mpr on)⟩
@@ -380,13 +403,64 @@ theorem regularization_list_frozen_half_five_of_concentrated_rectangle {n p : �
       List.mem_toFinset.mp ((mem_occurrences (marks := fun i => (kept i).toFinset)).mp hit)
     exact onSupport ((sub j).subset onKept)
   have highN : 8*n ≤ M := by have := Nat.mul_le_mul_left 8 (le_max_left n p); omega
+  have Dwide : 2 ≤ 4*M/n := (Nat.le_div_iff_mul_le hn).mpr (by omega)
   refine regularization_list_frozen_half_five_of_packed_vertex_support (retention := 400)
     pieces pieceSimple pieceFree pieceUnique hn hp highN long fit width
-    (mass.trans_le keptUpper) A fewV pieceSupport ?_
-  intro complete remainder shortFit completeMass
+    (mass.trans_le keptUpper) A pieceSupport ?_ ?_
+  · intro complete remainder remainderBound completeMass
+    have capacity := packed_degree_trim_capacity hn highN
+    have longFit : 4*complete ≤ n := by
+      apply Nat.le_of_mul_le_mul_left (c := 4*M/n-1) _ (by omega)
+      calc
+        _ = 4*((4*M/n-1)*complete) := by ring
+        _ ≤ 4*(∑ i, (pieces i).length) := Nat.mul_le_mul_left _ completeMass
+        _ = 4*K := by rw [mass]
+        _ ≤ _ := by omega
+    omega
+  intro complete remainder remainderBound completeMass
   rw [mass] at completeMass ⊢
-  exact rectangle_concentration_peel_charge hn positive
-    ((Nat.le_div_iff_mul_le hn).mpr (by omega)) shortFit completeMass fewI count keptLower
+  have support : p*remainder+n*r ≤ n*p :=
+    (Nat.add_le_add_right (Nat.mul_le_mul_left p remainderBound) _).trans supportBudget
+  exact rectangle_concentration_peel_charge hn hp positive Dwide support completeMass count keptLower
+
+/-- Uneven rectangle supports for distinct nonempty input and output. -/
+theorem regularization_literal_frozen_half_five_of_asymmetric_concentrated_rectangle {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (distinct : Function.Injective rows)
+    (valid : ∀ i, rows i ≠ [] ∧ (rows i).Nodup) (free : HalfBridgeFree (Before rows) 5)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
+    (A : Finset (Fin n)) (B : Finset (Fin p)) (fewV : 4*A.card ≤ 3*n) (fewI : 4*B.card ≤ 3*p)
+    (supportBudget : p*A.card+n*B.card ≤ n*p)
+    (concentrated : 3*(∑ i, (rows i).length) ≤ 5*listRectangleMass rows A B) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 5 ∧ M ≤ 400*(∑ i, (clean i).length) ∧
+      (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  obtain ⟨v, vFit, q, qFit, clean, injective, live, simple, allowed, retain, upper, caps⟩ :=
+    regularization_list_frozen_distinct_of_indexed (half := true) (retention := 400) rows distinct
+      (fun i => (valid i).1) (fun i => (valid i).2) free (by decide) hn hp dense (by decide)
+      (fun long => regularization_list_frozen_half_five_of_asymmetric_concentrated_rectangle rows
+        (fun i => (valid i).2) free hn hp dense long A B fewV fewI supportBudget concentrated)
+  exact ⟨v, vFit, q, qFit, clean, injective, fun i => ⟨live i, simple i⟩, allowed, retain, upper, caps⟩
+
+/-- A rectangle carrying three fifths of the original mass and using at
+most half the vertices and paths yields all four half-five starting caps.
+Every piece of the retained repair and every degree copy fit the budgets. -/
+theorem regularization_list_frozen_half_five_of_concentrated_rectangle {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 5) (hn : 0 < n) (hp : 0 < p)
+    (dense : n ≤ ∑ i, (rows i).length) (long : p ≤ ∑ i, (rows i).length)
+    (A : Finset (Fin n)) (B : Finset (Fin p)) (fewV : 2*A.card ≤ n) (fewI : 2*B.card ≤ p)
+    (concentrated : 3*(∑ i, (rows i).length) ≤ 5*listRectangleMass rows A B) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 5 ∧
+      M ≤ 400*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ frozenListCaps n p M clean := by
+  apply regularization_list_frozen_half_five_of_asymmetric_concentrated_rectangle rows simple free
+    hn hp dense long A B (by omega) (by omega) _ concentrated
+  have scaled := Nat.add_le_add (Nat.mul_le_mul_left p fewV) (Nat.mul_le_mul_left n fewI)
+  apply Nat.le_of_mul_le_mul_left (c := 2) _ (by decide)
+  convert scaled using 1 <;> ring
 
 /-- Rectangle concentration for distinct nonempty input and output. -/
 theorem regularization_literal_frozen_half_five_of_concentrated_rectangle {n p : ℕ}

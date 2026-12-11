@@ -15404,8 +15404,8 @@ and all four original-average caps, with mass at least \(M/200\).
 There is a distinct nonempty version. The criterion allows
 opposite overlaps of arbitrary size.
 [Count complete and incomplete degree copies](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L16)
-· [Indexed vertex concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L223)
-· [Distinct nonempty vertex concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L285).
+· [Indexed vertex concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L220)
+· [Distinct nonempty vertex concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L295).
 
 ### Half-five cleaning with concentrated mass on both supports
 
@@ -15419,5 +15419,14 @@ copies. Charging both counts in the lower-cap peel gives a witness
 of mass at least \(M/400\). The witness stays within both original
 budgets and meets all four original-average caps. Both the indexed
 and distinct nonempty results allow any size of opposite overlap.
-[Indexed rectangle concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L307)
-· [Distinct nonempty rectangle concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L392).
+[Indexed rectangle concentration criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L449)
+· [Distinct nonempty rectangle concentration witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L466).
+
+The rectangle may also be uneven. Each selected support may use up
+to three quarters of its own budget, provided the two fractions sum
+to at most one. The same \(3M/5\) mass threshold gives the same
+\(M/400\) guarantee and all four original-average caps. Retain
+exactly \(\lceil5M/16\rceil\) incidences of the partner repair before
+splitting so every subsequent path piece and degree copy fits.
+[Indexed uneven rectangle criterion](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L317)
+· [Distinct nonempty uneven rectangle witness](OnlineReachabilityPreservers/HalfFiveConcentratedVertices.lean#L427).
