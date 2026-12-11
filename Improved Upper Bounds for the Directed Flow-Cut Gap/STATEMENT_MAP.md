@@ -1977,3 +1977,14 @@ original-factor coefficient because rejection exhaustion uses the first cut.
 budget cover in \([0,B]\) by \(2B/m\) for positive horizon multiplier \(m\),
 uniformly in the vertex count. Its original-budget family theorem applies
 outside that cover with the stated factor slack.
+
+`UniformCycleOrbitFactor.build_sound` transports the short ordered family to
+the original labels and retains its original-budget marginals.
+`UniformCycleWire.drawOrbit_enough` and `drawOrbit_fair_factor` verify the
+literal relabeled sampler under the same parser and fair-tape hypotheses.
+
+`ExactEdgeFactorRightStability.lean` establishes local right stability within
+one integer unit at fixed vertex count and budget, with an existential radius.
+`WeakDecompositionOpenBudgetWindows` uses strict dyadic factor thresholds to
+obtain right-open windows with the same volume bound and a family outside that
+cover under the stated hypotheses.

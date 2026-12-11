@@ -64,7 +64,7 @@ theorem exists_degree_ordered_relabel {n : ℕ} (A : Adjacency n) :
   simp only [degree_relabel]
   exact Tuple.monotone_sort (outDegree A) ordered
 
-private theorem relabel_edges {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n) :
+theorem relabel_edges {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n) :
     (graphEdges (graph (relabel e A))).map (Equiv.prodCongr e e).toEmbedding = graphEdges (graph A) := by
   ext p
   rw [Finset.mem_map_equiv,mem_graphEdges,mem_graphEdges,relabel_adj]
@@ -108,6 +108,31 @@ private theorem cutCost_eq_sum {n : ℕ} (G : Digraph (Fin n)) {X : Finset (Edge
   apply Finset.sum_congr ?_ (fun _ _ => rfl)
   exact Finset.filter_eq_self.mpr fun e present => (mem_graphEdges G e).mp (subset present)
 
+theorem transfer_cut {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n) (w : Edge n → ℝ≥0)
+    {X : Finset (Edge n)}
+    (valid : IsIntegralEdgeCut (graph (relabel e A)) X
+      (edgeThresholdDemands (graph (relabel e A)) (fun f => w (Equiv.prodCongr e e f)))) :
+    IsIntegralEdgeCut (graph A) (X.map (Equiv.prodCongr e e).toEmbedding) (edgeThresholdDemands (graph A) w) := by
+  let E := Equiv.prodCongr e e
+  let G := graph A
+  let H := graph (relabel e A)
+  let adj : ∀ a b, H.Adj a b ↔ G.Adj (e a) (e b) := relabel_adj e A
+  let inv := FiniteGraphRelabeling.inverse_adj e adj
+  intro s t far p
+  have remote : (e.symm s,e.symm t) ∈ edgeThresholdDemands H (fun f => w (E f)) := by
+    change (1 : ℝ≥0∞) ≤ edgeDistance H (fun f => w (E f)) (e.symm s) (e.symm t)
+    change (1 : ℝ≥0∞) ≤ edgeDistance G w s t at far
+    rw [le_edgeDistance_iff] at far ⊢
+    intro q
+    have anyPath : ∀ path : SimplePath G (e (e.symm s)) (e (e.symm t)),
+        (1 : ℝ≥0∞) ≤ (path.edgeWeight w : ℝ≥0∞) := by
+      rwa [e.apply_symm_apply,e.apply_symm_apply]
+    simpa only [mapPath_weight] using anyPath (FiniteGraphRelabeling.mapPath e adj q)
+  obtain ⟨f,onPath,selected⟩ := valid (e.symm s) (e.symm t) remote
+    (FiniteGraphRelabeling.mapPath e.symm inv p)
+  rw [mapPath_edges,Finset.mem_map_equiv] at onPath
+  exact ⟨E f,onPath,Finset.mem_map_of_mem _ selected⟩
+
 theorem transfer_factor {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n)
     (w : Edge n → ℝ≥0) {α : ℝ}
     (bound : HasEdgeRoundingFactor (graph (relabel e A)) (fun p => w ((Equiv.prodCongr e e) p)) α) :
@@ -116,8 +141,6 @@ theorem transfer_factor {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n)
   let E := Equiv.prodCongr e e
   let G := graph A
   let H := graph (relabel e A)
-  let adj : ∀ a b, H.Adj a b ↔ G.Adj (e a) (e b) := relabel_adj e A
-  let inv := FiniteGraphRelabeling.inverse_adj e adj
   refine ⟨bound.nonneg,fun c => ?_⟩
   obtain ⟨X,subset,valid,cheap⟩ := bound.round (fun p => c (E p))
   have original : X.map E.toEmbedding ⊆ graphEdges G := by
@@ -125,20 +148,7 @@ theorem transfer_factor {n : ℕ} (e : Equiv.Perm (Fin n)) (A : Adjacency n)
     rw [← relabel_edges e A,Finset.mem_map_equiv]
     exact subset (Finset.mem_map_equiv.mp selected)
   refine ⟨X.map E.toEmbedding,original,?_,?_⟩
-  · intro s t far p
-    have remote : (e.symm s,e.symm t) ∈ edgeThresholdDemands H (fun f => w (E f)) := by
-      change (1 : ℝ≥0∞) ≤ edgeDistance H (fun f => w (E f)) (e.symm s) (e.symm t)
-      change (1 : ℝ≥0∞) ≤ edgeDistance G w s t at far
-      rw [le_edgeDistance_iff] at far ⊢
-      intro q
-      have anyPath : ∀ path : SimplePath G (e (e.symm s)) (e (e.symm t)),
-          (1 : ℝ≥0∞) ≤ (path.edgeWeight w : ℝ≥0∞) := by
-        rwa [e.apply_symm_apply,e.apply_symm_apply]
-      simpa only [mapPath_weight] using anyPath (FiniteGraphRelabeling.mapPath e adj q)
-    obtain ⟨f,onPath,selected⟩ := valid (e.symm s) (e.symm t) remote
-      (FiniteGraphRelabeling.mapPath e.symm inv p)
-    rw [mapPath_edges,Finset.mem_map_equiv] at onPath
-    exact ⟨E f,onPath,Finset.mem_map_of_mem _ selected⟩
+  · exact transfer_cut e A w valid
   · have cost : edgeCutCost G c (X.map E.toEmbedding) = edgeCutCost H (fun f => c (E f)) X := by
       rw [cutCost_eq_sum G original,cutCost_eq_sum H subset,Finset.sum_map]
       rfl
