@@ -8108,6 +8108,22 @@ index recording both the original layer and the component.
 [Partition by incidence components](OnlineReachabilityPreservers/IncidenceComponentLayers.lean#L16)
 · [Refine all layers](OnlineReachabilityPreservers/IncidenceComponentLayers.lean#L85).
 
+If each component layer selects at most one label for a merger,
+the graph of selected incidences is a forest of stars. In an
+example with two outer layers and \(m\) center labels, each center
+has one length-two row in each layer and a private second label
+on each row. The original two-layer forest can save at most one
+occupied copy. With the component tags, all center pairs can be
+merged simultaneously. The resulting family uses \(3m\) occupied
+labels from the original \(4m\) copies, retains all \(4m\)
+incidences, and excludes both bridge modes at every cutoff.
+[One selected label per component](OnlineReachabilityPreservers/StarLayerForest.lean#L14)
+· [Identify the original components](OnlineReachabilityPreservers/StarLayerForest.lean#L190)
+· [Original two-layer limit](OnlineReachabilityPreservers/StarLayerForest.lean#L240)
+· [Exact refined copy count](OnlineReachabilityPreservers/StarLayerForest.lean#L140)
+· [Bridge exclusion](OnlineReachabilityPreservers/StarLayerForest.lean#L254)
+· [Exact retained mass](OnlineReachabilityPreservers/StarLayerForest.lean#L280).
+
 ### Arrival order of shared later terminal rows
 
 At a fixed terminal, one pattern's last prefix row can be another
