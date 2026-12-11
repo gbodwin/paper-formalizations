@@ -4357,10 +4357,10 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   under the same sparse row and retention bounds.
 
   [Exact aligned-rank test](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L11)
-  · [The mixed mask covers all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L85)
-  · [Total erasures from selected bands and exceptional cases](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L145)
-  · [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L180)
-  · [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L194).
+  · [The mixed mask covers all active constraints](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L226)
+  · [Total erasures from selected bands and exceptional cases](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L238)
+  · [Comparison at zero error width](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L247)
+  · [Cleaning from the mixed repair debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L261).
 
   On an opposite comparison graph with opposite signs at
   the ends of every edge, the required origin sums become
@@ -4399,9 +4399,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
 
   [Marginal count for exceptional comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L29)
   · [Bound the debit from a graph of selected comparisons](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L55)
-  · [Choose origins before applying the conditional cleaner](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L107)
-  · [Choose phase labels on a forest](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L143)
-  · [Cleaning from the selected-forest debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L176).
+  · [Choose origins before applying the conditional cleaner](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L120)
+  · [Choose phase labels on a forest](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L156)
+  · [Cleaning from the selected-forest debit](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedGraphDebit.lean#L189).
 
   An opposite comparison contributes no exceptional phase cost when
   both ordered spans are at least the block width. It is therefore
@@ -4456,6 +4456,24 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Combine modular origin choices](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L66)
   · [Separate interval test for an embedded cycle](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L102)
   · [Conditional cleaning from local origin choices](OnlineReachabilityPreservers/HalfSixShiftedReflectionGraphPieces.lean#L131).
+
+  Choose which opposite comparisons will use the boundary
+  band. The band is then charged only on their source rows.
+  Other comparisons keep their individual marginal charges.
+  For a selected comparison graph with compatible reflected
+  centers, the numerical budget can be checked before choosing
+  origins. The four-row example with ten incidences has band
+  source mass four at width four and tolerance one. Charging
+  the selected sources lowers the total debit from 22 to 10.
+  The resulting budget gives a capped half-six-free witness
+  with at least half the original incidences.
+
+  [Choose which comparisons the band covers](OnlineReachabilityPreservers/HalfSixShiftedReflectionExceptionDebit.lean#L182)
+  · [Cost on selected source rows](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L11)
+  · [Comparison with the whole-input charge](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L29)
+  · [Conditional cleaner with reflected centers](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L71)
+  · [Strict reduction in the example](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L205)
+  · [Capped witness for the example](OnlineReachabilityPreservers/HalfSixShiftedReflectionSelectedSourceDebit.lean#L215).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal

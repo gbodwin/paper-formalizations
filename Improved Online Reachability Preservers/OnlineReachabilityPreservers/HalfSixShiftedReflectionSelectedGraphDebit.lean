@@ -59,10 +59,7 @@ theorem halfSixExceptionalRepairDebit_le_selected_graph {n r L : ℕ} (rows : Fi
       halfSixOppositeCaseFitsBand rows origin sign T pair) :
     halfSixExceptionalRepairDebit rows origin sign T span ≤ halfSixSelectedGraphRepairDebit rows selected L T span := by
   have bandMass : (∑ i, (halfSixBandLimitedRows rows origin sign T i).length) ≤ ∑ i, (rows i).length := by
-    apply sum_le_sum
-    intro i _
-    unfold halfSixBandLimitedRows
-    split <;> simp
+    exact sum_le_sum fun i _ => halfSixRowsForBand_length_le rows _ i
   have opposites : halfSixSignedOppositePairDebitOn rows origin sign
       (halfSixExceptionalOppositeCases rows origin sign T) ≤
         ∑ pair ∈ (halfSixSignedOppositeCases rows).filter (fun e => ¬ selected.Adj e.1 e.2.1),
@@ -75,6 +72,27 @@ theorem halfSixExceptionalRepairDebit_le_selected_graph {n r L : ℕ} (rows : Fi
   unfold halfSixExceptionalRepairDebit halfSixSelectedGraphRepairDebit
   exact Nat.add_le_add (Nat.add_le_add_left (Nat.mul_le_mul_left _ bandMass) _) opposites
 
+
+/-- An aligned reflected center certifies a chosen opposite comparison. -/
+theorem halfSixOppositeCaseFitsBand_of_reflected_centers {n r L : ℕ}
+    (rows : Fin r → List (Fin n)) (origin : Fin r → Fin L) (sign : Fin r → Bool)
+    (positive : 0 < L) (selected : SimpleGraph (Fin r)) (T : ℕ) (center : Fin r → Fin r → ℕ)
+    (different : ∀ i j, selected.Adj i j → sign i ≠ sign j)
+    (near : ∀ i j, selected.Adj i j → ∀ x, x ∈ rows i → x ∈ rows j →
+      center i j ≤ (rows i).idxOf x + (rows j).idxOf x + T ∧
+        (rows i).idxOf x + (rows j).idxOf x ≤ center i j + T)
+    (rules : ∀ i j, selected.Adj i j →
+      (↑(origin i).val : ZMod L) + ↑(origin j).val = -((center i j : ZMod L) + 1)) :
+    ∀ pair ∈ halfSixSignedOppositeCases rows, selected.Adj pair.1 pair.2.1 →
+      halfSixOppositeCaseFitsBand rows origin sign T pair := by
+  rintro ⟨i, j, x, y⟩ actual linked
+  obtain ⟨_, forward, reverse⟩ := (mem_filter.mp actual).2
+  let h := center i j + ((origin i).val + (origin j).val)
+  have modulus : h % L = L - 1 := phaseOriginRank_residue positive (rules i j linked)
+  have first := (near i j linked x forward.1 reverse.2.1).1
+  have second := (near i j linked y forward.2.1 reverse.1).2
+  exact ⟨different i j linked, (exists_aligned_reflectionRank_iff positive).mp
+    ⟨h, modulus, by dsimp only [h]; omega, by dsimp only [h]; omega⟩⟩
 
 /-- Choose origins to handle the comparisons on a selected graph.
 The sufficient debit for the other comparisons depends only on
@@ -93,14 +111,9 @@ theorem exists_halfSixExceptionalRepairDebit_le_selected_graph {n r L : ℕ}
   obtain ⟨origin, rules⟩ := exists_phaseOrigins_of_closed_walks selected positive sign
     (fun u v => -((center u v : ZMod L) + 1)) different closed
   refine ⟨origin, halfSixExceptionalRepairDebit_le_selected_graph rows origin sign positive selected T span ?_⟩
-  rintro ⟨i, j, x, y⟩ actual linked
-  obtain ⟨_, forward, reverse⟩ := (mem_filter.mp actual).2
-  let h := center i j + ((origin i).val + (origin j).val)
-  have modulus : h % L = L - 1 := phaseOriginRank_residue positive (rules i j linked)
-  have first := (near i j linked x forward.1 reverse.2.1).1
-  have second := (near i j linked y forward.2.1 reverse.1).2
-  exact ⟨different i j linked, (exists_aligned_reflectionRank_iff positive).mp
-    ⟨h, modulus, by dsimp only [h]; omega, by dsimp only [h]; omega⟩⟩
+  exact halfSixOppositeCaseFitsBand_of_reflected_centers rows origin sign positive selected T center
+    different near rules
+
 
 /-- The selected-graph cleaning criterion uses a budget calculated
 before choosing origins for the signed shifts. -/
