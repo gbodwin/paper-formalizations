@@ -1799,3 +1799,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Literal off-diagonal residual sampler](verification/RATIONAL_LOOPLESS_RESIDUAL_SAMPLER_20261211.md) selects the newly certified compact family on the original graph. It proves exact behavior on earlier budget routes and the finite-tape law at the original universal factor.
 
 [Measured off-diagonal residual singleton](verification/MEASURED_OFF_DIAGONAL_RESIDUAL_SINGLETON_20261211.md) returns the original-valid paid cut with the entire tape when the off-diagonal residual is subunit. The stored binary certificate and measured parser share the original mass bound.
+
+[Off-diagonal residual quotas](verification/RATIONAL_OFF_DIAGONAL_RESIDUAL_QUOTAS_20261211.md) handles unit and near-unit residuals with a positive certified lower factor by direct quota construction. It also reduces the unrestricted compact-family statement to graphs without self-loops.
