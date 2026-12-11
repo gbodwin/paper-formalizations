@@ -5337,8 +5337,8 @@ witness retains at least \(M/1152\).
 · [Erase with intact three-bridge rows](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L233)
 · [Construct the candidate packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L165)
 · [Charge to original incidences](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L235)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L706)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L962).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L847)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1130).
 
 The original return count can be restricted further to triangles
 whose closing row exceeds \(L\). The closing row of any new nested
@@ -5350,8 +5350,8 @@ the restricted count suffices for both the indexed \(M/64\) and
 distinct nonempty \(M/1152\) guarantees.
 [Record each intact short row](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L138)
 · [Restrict the original charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L221)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L686)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L939).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L827)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1107).
 
 Keep at most one nonempty piece for each original full three-bridge
 river and first arc, and for a final arc that arrives before its
@@ -5365,8 +5365,8 @@ output-average caps give indexed \(M/64\) and distinct nonempty
 [Role-sensitive projection](OnlineReachabilityPreservers/CyclicSplits.lean#L1782)
 · [Terminal cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L206)
 · [Role-sensitive packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L93)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L484)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L727).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L576)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L868).
 
 Only the two relevant corners of each protected bridge comparison
 have to stay in the same piece. Mark these corners on their original
@@ -5381,8 +5381,8 @@ guarantees \(M/64\) and \(M/1152\) are the same for the respective forms.
 · [Marked vertices and their aligned chunks](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L341)
 · [Terminal cover with corner protection](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
 · [Packing of protected corners](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L27)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L662)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L754).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L803)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L895).
 
 The original closing comparison of a nested return needs two
 predecessors in its closing row. Count an earlier return terminal
@@ -5392,8 +5392,8 @@ The same \(M/64\) charge allowance now applies to this smaller original set.
 
 [Original interior terminal set](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L172)
 · [Project the terminal charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L192)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L509)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L780).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L601)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L921).
 
 A cover can choose either the closing-row incidence or the
 final-arc incidence for each original interior return on an overlong
@@ -5405,8 +5405,8 @@ retention guarantees and output-average caps stay in force.
 
 [Original interior return pair](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L48)
 · [Lift the original terminal cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L140)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L534)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L807).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L626)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L948).
 
 The positive packing width \(L\) may instead be chosen directly. Write
 \(C=\lfloor L/2\rfloor+1\). There are at most \(r\) short pieces
@@ -5414,8 +5414,25 @@ and at most \(\lfloor M/C\rfloor\) longer pieces. Thus the path
 budget fits when \(r+\lfloor M/C\rfloor\le p\). Apply the same
 combined charge and linked-component conditions at the chosen width.
 
-[Chosen-width indexed result](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L637)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L913).
+[Chosen-width indexed result](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L729)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1054).
+
+Each nonempty short piece already uses one incidence. For
+\(B=\min(r,M)\) and \(C=\lfloor L/2\rfloor+1\), the nonempty
+piece count is at most \(Q=B+\lfloor(M-B)/C\rfloor\).
+With \(Q\le p\), charge the peel on a vertex set \(A\)
+containing all original occupied labels. The combined budget is
+\(64E+16(D|A|+LQ)\le63M\), where \(E\) counts the supplied
+cover of earlier interior return pairs on overlong rows, or the
+cover formed from the per-terminal minima. The output retains
+at least \(M/64\), or \(M/1152\) in the distinct nonempty form,
+with both budgets and all four output-average caps.
+
+[Peeling on a covering support](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
+· [Nonempty piece bound](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L247)
+· [Indexed result with a supplied cover](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L753)
+· [Indexed result with terminal minima](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L777)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1079).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
@@ -5425,8 +5442,8 @@ with \(Lq\le Lr+2M\). The combined budget
 \(64E+16(Dn+Lr)\le31M\) gives the same retention and four
 output-average caps with the linked-component packing.
 
-[Indexed joint charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L610)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L886).
+[Indexed joint charge](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L702)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1027).
 
 At each terminal vertex, consider interior returns with an overlong
 closing row. Choose all their closing incidences at that vertex or
@@ -5438,8 +5455,8 @@ packing, budget, and output-average hypotheses.
 [Original closing rows](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L67)
 · [Original final rows](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L74)
 · [Cover using the smaller set per vertex](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L82)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L560)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L835).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L652)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L976).
 
 Several required corner pairs on a long row can fit in separate pieces.
 Form the components generated by those pairs and the whole aligned
@@ -5453,8 +5470,8 @@ for indexed rows and \(M/1152\) for distinct nonempty rows.
 · [Pack the linked components](OnlineReachabilityPreservers/HalfFiveLocalPartnerCleaning.lean#L531)
 · [Required bridge corner pairs](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L193)
 · [Half-six terminal packing](OnlineReachabilityPreservers/HalfSixShortThreeRowsTerminalPacking.lean#L202)
-· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L585)
-· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L861).
+· [Indexed output caps](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L677)
+· [Distinct nonempty output](OnlineReachabilityPreservers/HalfSixOriginalEarlyReturnCharge.lean#L1002).
 
 When two-step returns cannot switch copies, a half-six bridge from
 vertex splitting a half-six-free input projects to a directed
@@ -7419,9 +7436,9 @@ The output keeps at least
 outputs at cutoffs \(k\ge2\), using sublists as the supplied rows
 in the distinct nonempty version.
 [Packing budget and peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L12)
-· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L177)
-· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L265)
-· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L324).
+· [Quarter-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L221)
+· [Indexed retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L309)
+· [Distinct nonempty retained-rectangle cleaning](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L368).
 
 The rectangle test follows from a test on the retained system of mass \(K\).
 Use reference widths \(\lfloor2K/(49n)\rfloor\) and \(\lfloor2K/(49p)\rfloor\).
@@ -7484,7 +7501,7 @@ mass condition suffices. The indexed theorem uses the existing
 low-mass witness for \(M\le392\max(n,p)\). The distinct nonempty version
 gives \(M/7128\) with a same-index sublist of the original input and
 \(k\ge2\).
-[Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L57)
+[Peeling charge](OnlineReachabilityPreservers/MarkedComponentQuarterOutput.lean#L137)
 · [Additive quarter bound](OnlineReachabilityPreservers/FullMarkedExactQuarterOutput.lean#L121)
 · [Copied row-component charge](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L19)
 · [Exact quarter selection](OnlineReachabilityPreservers/FullMarkedQuarterCharge.lean#L87)

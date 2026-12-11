@@ -243,6 +243,150 @@ theorem earlierNestedReturnArcTerminals_card_le_original {I J V : Type*}
     (fun {_ _ _} => steps) (fun {_ _ _} => apart)
   exact restricted.trans (card_le_card (originalEarlierReturnArcTerminalsOn_subset rows _))
 
+/-- Count nonempty pieces after allowing one incidence for each short piece. -/
+def occupiedPackingPieceBound (r M L : ℕ) : ℕ :=
+  let B := min r M
+  B + (M-B)/(L/2+1)
+
+/-- Charge the occupied rectangle. Each nonempty short piece consumes
+one incidence before the remaining mass pays for the long pieces. -/
+private theorem regularization_list_output_average_half_six_of_occupied_packing_and_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n))
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (packing :
+      ∃ (sizes : Fin r → ℕ) (pieces : (Σₗ i : Fin r, Fin (sizes i)) → List (Fin n)),
+        (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+        (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+        (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+          (occurrences (fun i => (rows i).toFinset) v).card) ∧
+        ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin r, Fin (sizes i))).card ≤ r ∧
+        ∀ (deleted : Finset ((Σₗ i : Fin r, Fin (sizes i)) × Fin n)),
+          (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+            (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+          let kept := erasePieceIncidences pieces deleted
+          HalfBridgeFree (Before kept) 6 ∧
+            (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+              ∑ i, (rows i).length)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i c t, L < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  classical
+  let M := ∑ i, (rows i).length
+  let C := L/2+1
+  obtain ⟨sizes, pieces, proper, width, step, apart, intact, mass, degrees, remainder, repair⟩ :=
+    packing
+  let J := Σₗ i : Fin r, Fin (sizes i)
+  let parent : J → Fin r := Sigma.fst
+  let alive : Finset J := univ.filter fun i => pieces i ≠ []
+  let full : Finset J := alive.filter fun i => L/2 < (pieces i).length
+  let short : Finset J := alive \ full
+  have shortCount : short.card ≤ r := by
+    apply (card_le_card (show short ⊆ ({i ∈ univ | (pieces i).length ≤ L/2} : Finset J) from ?_)).trans remainder
+    intro i on
+    obtain ⟨live,small⟩ := mem_sdiff.mp on
+    exact mem_filter.mpr ⟨mem_univ _,Nat.le_of_not_gt (fun h => small (mem_filter.mpr ⟨live,h⟩))⟩
+  have fullSubset : full ⊆ alive := filter_subset _ _
+  have counted : short.card + full.card = alive.card := card_sdiff_add_card_eq_card fullSubset
+  have shortFee : short.card ≤ ∑ i ∈ short, (pieces i).length := calc
+    _ = ∑ _ ∈ short, (1:ℕ) := by simp
+    _ ≤ _ := sum_le_sum fun i on =>
+      Nat.pos_of_ne_zero (fun h => ((mem_filter.mp (mem_sdiff.mp on).1).2) (List.length_eq_zero_iff.mp h))
+  have fullFee : C*full.card ≤ ∑ i ∈ full, (pieces i).length := calc
+    _ = ∑ _ ∈ full, C := by simp [Nat.mul_comm]
+    _ ≤ _ := sum_le_sum fun i h => Nat.succ_le_of_lt (mem_filter.mp h).2
+  have splitMass : short.card + C*full.card ≤ M := calc
+    _ ≤ (∑ i ∈ short, (pieces i).length) + ∑ i ∈ full, (pieces i).length :=
+      Nat.add_le_add shortFee fullFee
+    _ = ∑ i ∈ alive, (pieces i).length := sum_sdiff fullSubset
+    _ ≤ ∑ i : J, (pieces i).length := sum_le_sum_of_subset (subset_univ alive)
+    _ = M := mass
+  let B := min r M
+  have shortLe : short.card ≤ B := le_min shortCount (Nat.le_trans (Nat.le_add_right _ _) splitMass)
+  have cPos : 0 < C := Nat.succ_pos _
+  have pieceCount : alive.card ≤ occupiedPackingPieceBound r M L := by
+    change alive.card ≤ B + (M-B)/C
+    by_cases count : alive.card ≤ B
+    · exact count.trans (Nat.le_add_right _ _)
+    have parts : (alive.card-B) + (B-short.card) = full.card := by omega
+    have shortPart : (B-short.card) + short.card = B := by omega
+    have bill : C*(alive.card-B)+B ≤ M := calc
+      _ = C*(alive.card-B)+((B-short.card)+short.card) := by rw [shortPart]
+      _ ≤ C*(alive.card-B)+(C*(B-short.card)+short.card) := by
+        exact Nat.add_le_add_left
+          (Nat.add_le_add_right (by
+            simpa only [Nat.one_mul] using Nat.mul_le_mul_right (B-short.card) cPos) _) _
+      _ = short.card + C*((alive.card-B)+(B-short.card)) := by ring
+      _ = short.card + C*full.card := by rw [parts]
+      _ ≤ M := splitMass
+    have sub : alive.card-B ≤ (M-B)/C :=
+      (Nat.le_div_iff_mul_le cPos).2 (by
+        have bound : C*(alive.card-B) ≤ M-B := by omega
+        exact Nat.mul_comm _ _ ▸ bound)
+    omega
+  have mono : Monotone parent := by
+    intro i j on
+    rcases Sigma.Lex.le_def.mp on with ord | ⟨same, _⟩
+    · exact ord.le
+    · exact same.le
+  obtain ⟨T, included, hit, terminalCover⟩ :=
+    exists_nested_terminal_cover_of_original_interior_cover parent mono
+      (fun i => L < (rows i).length) original covers
+      (fun {_ _} apart same left right => by
+        by_contra! shortRow
+        exact apart (intact same shortRow left right))
+      (fun {i x y} => @step i x y) (fun {i j x} => @apart i j x)
+  have charged : 64*T.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M :=
+    (Nat.add_le_add_right (Nat.mul_le_mul_left _ hit) _).trans chargeBudget
+  obtain ⟨safe, ledger⟩ := repair T terminalCover
+  let kept := erasePieceIncidences pieces T
+  rw [inter_eq_right.mpr included] at ledger
+  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces T i
+  have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤ D := by
+    apply le_trans (card_le_card (show occurrences (fun i => (kept i).toFinset) v ⊆
+      occurrences (fun i => (pieces i).toFinset) v from ?_)) ((degrees v).trans_le (degree v))
+    intro i on
+    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp
+      ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp on))))
+  have supported (i : J) (v : Fin n) (on : v ∈ kept i) : v ∈ vertices := by
+    have inPieces := (sub i).subset on
+    have appears : i ∈ occurrences (fun j => (pieces j).toFinset) v :=
+      mem_occurrences.mpr (List.mem_toFinset.mpr inPieces)
+    have originalOn : 0 < (occurrences (fun j => (rows j).toFinset) v).card := by
+      rw [← degrees v]
+      exact Finset.card_pos.mpr ⟨i,appears⟩
+    obtain ⟨j,on⟩ := Finset.card_pos.mp originalOn
+    exact vertexSupport j v (List.mem_toFinset.mp ((mem_occurrences
+      (marks := fun j => (rows j).toFinset)).mp on))
+  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
+    regularization_list_output_average_peel_charge_after_caps_on_support (half := true) (k := 6) (n := n) (p := p)
+      kept (fun i => (sub i).nodup (proper i)) safe vertices alive
+      (by simpa using card_le_univ vertices) (pieceCount.trans rowFit) supported
+      (fun i live => mem_filter.mpr ⟨mem_univ _,fun empty =>
+        live (List.sublist_nil.mp (empty ▸ sub i))⟩)
+      (fun i => (sub i).length_le.trans (width i)) keptDegree
+  have countReal : ((∑ i, (kept i).length : ℕ):ℝ) + T.card = M := by exact_mod_cast ledger
+  have lReal : (alive.card:ℝ) ≤ occupiedPackingPieceBound r M L := by exact_mod_cast pieceCount
+  have rowReal : (L:ℝ)*alive.card ≤ L*occupiedPackingPieceBound r M L :=
+    mul_le_mul_of_nonneg_left lReal (by positivity)
+  have eReal : (64:ℝ)*T.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*(M:ℝ) := by
+    exact_mod_cast charged
+  have enough : M ≤ 64*(∑ i, (clean i).length) := by
+    exact_mod_cast (show (M:ℝ) ≤ 64*((∑ i, (clean i).length : ℕ):ℝ) by
+      linarith only [countReal,rowReal,eReal,retained])
+  have after : (∑ i, (kept i).length) + T.card = M := ledger
+  exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+
 /-- The actual row count fits whenever the short remainders and the
 mass bound on the longer pieces fit together. -/
 private theorem regularization_list_output_average_half_six_of_packing_width_and_cover
@@ -275,78 +419,26 @@ private theorem regularization_list_output_average_half_six_of_packing_width_and
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
       M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
-  classical
   let M := ∑ i, (rows i).length
+  let B := min r M
   let C := L/2+1
-  obtain ⟨sizes, pieces, proper, width, step, apart, intact, mass, degrees, remainder, repair⟩ :=
-    packing
-  let J := Σₗ i : Fin r, Fin (sizes i)
-  let parent : J → Fin r := Sigma.fst
-  let full : Finset J := univ.filter fun i => L/2 < (pieces i).length
-  have shortCount : (univ \ full).card ≤ r := by
-    have same : univ \ full = univ.filter fun i => (pieces i).length ≤ L/2 := by
-      ext i
-      simp [full]
-    rwa [same]
-  have fullMass : C*full.card ≤ M := calc
-    _ = ∑ _ ∈ full, C := by simp [Nat.mul_comm]
-    _ ≤ ∑ i ∈ full, (pieces i).length :=
-      sum_le_sum fun i h => Nat.succ_le_of_lt (mem_filter.mp h).2
-    _ ≤ ∑ i : J, (pieces i).length := sum_le_sum_of_subset (subset_univ full)
-    _ = M := mass
-  have size : L+1 ≤ 2*C := by dsimp [C]; omega
-  have fullCount : full.card ≤ M/C :=
-    (Nat.le_div_iff_mul_le (by dsimp [C]; omega)).2 (by simpa [Nat.mul_comm] using fullMass)
-  have counted : Fintype.card J = (univ \ full).card + full.card := by
-    rw [← card_univ]
-    exact (card_sdiff_add_card_eq_card (subset_univ full)).symm
-  have pFit : Fintype.card J ≤ p := by
-    rw [counted]
-    exact (Nat.add_le_add shortCount fullCount).trans rowFit
-  have rowBudget : L*Fintype.card J ≤ L*r+2*M := by
-    have fullFee : L*full.card ≤ 2*M := calc
-      _ ≤ (2*C)*full.card := Nat.mul_le_mul_right _ (by omega)
-      _ = 2*(C*full.card) := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ fullMass
-    rw [counted, Nat.mul_add]
-    exact Nat.add_le_add (Nat.mul_le_mul_left _ shortCount) fullFee
-  have mono : Monotone parent := by
-    intro i j on
-    rcases Sigma.Lex.le_def.mp on with ord | ⟨same, _⟩
-    · exact ord.le
-    · exact same.le
-  obtain ⟨T, included, hit, terminalCover⟩ :=
-    exists_nested_terminal_cover_of_original_interior_cover parent mono
-      (fun i => L < (rows i).length) original covers
-      (fun {_ _} apart same left right => by
-        by_contra! shortRow
-        exact apart (intact same shortRow left right))
-      (fun {i x y} => @step i x y) (fun {i j x} => @apart i j x)
-  have charged : 64*T.card + 16*(D*n + L*r) ≤ 31*M :=
-    (Nat.add_le_add_right (Nat.mul_le_mul_left _ hit) _).trans chargeBudget
-  obtain ⟨safe, ledger⟩ := repair T terminalCover
-  let kept := erasePieceIncidences pieces T
-  rw [inter_eq_right.mpr included] at ledger
-  have sub (i : J) : (kept i).Sublist (pieces i) := erasePieceIncidences_sublist pieces T i
-  have keptDegree (v : Fin n) : (occurrences (fun i => (kept i).toFinset) v).card ≤ D := by
-    apply le_trans (card_le_card (show occurrences (fun i => (kept i).toFinset) v ⊆
-      occurrences (fun i => (pieces i).toFinset) v from ?_)) ((degrees v).trans_le (degree v))
-    intro i on
-    exact mem_occurrences.mpr (List.mem_toFinset.mpr ((sub i).subset (List.mem_toFinset.mp
-      ((mem_occurrences (marks := fun j => (kept j).toFinset)).mp on))))
-  obtain ⟨v,vf,q,qf,clean,valid,allowed,retained,within,caps⟩ :=
-    regularization_list_output_average_peel_charge_after_caps (half := true) (k := 6) (n := n) (p := p)
-      kept (fun i => (sub i).nodup (proper i)) safe (by simp) pFit
-      (fun i => (sub i).length_le.trans (width i)) keptDegree
-  have countReal : ((∑ i, (kept i).length : ℕ):ℝ) + T.card = M := by exact_mod_cast ledger
-  have lReal : (L:ℝ)*Fintype.card J ≤ L*r+2*(M:ℝ) := by exact_mod_cast rowBudget
-  have eReal : (64:ℝ)*T.card + 16*(D*n + L*r) ≤ 31*(M:ℝ) := by exact_mod_cast charged
-  have enough : M ≤ 64*(∑ i, (clean i).length) := by
-    simp only [Fintype.card_fin] at retained
-    exact_mod_cast (show (M:ℝ) ≤ 64*((∑ i, (clean i).length : ℕ):ℝ) by
-      linarith only [countReal,lReal,eReal,retained])
-  have after : (∑ i, (kept i).length) + T.card = M := ledger
-  exact ⟨v,vf,q,qf,clean,valid,allowed,enough,within.trans (by omega),caps⟩
+  let Q := occupiedPackingPieceBound r M L
+  have b0 : B ≤ r := min_le_left _ _
+  have cap : Q ≤ r + M/C := Nat.add_le_add b0 (Nat.div_le_div_right (Nat.sub_le _ _))
+  have rowBill : L*Q ≤ L*r+2*M := calc
+    _ ≤ L*(r+M/C) := Nat.mul_le_mul_left _ cap
+    _ = L*r+L*(M/C) := Nat.mul_add _ _ _
+    _ ≤ _ := Nat.add_le_add_left (by
+      calc
+        L*(M/C) ≤ (2*C)*(M/C) := Nat.mul_le_mul_right _ (by dsimp [C]; omega)
+        _ = 2*((M/C)*C) := by ring
+        _ ≤ 2*M := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)) _
+  apply regularization_list_output_average_half_six_of_occupied_packing_and_cover
+    rows (cap.trans rowFit) univ (fun _ _ _ => mem_univ _) degree packing original covers
+  simp only [card_univ,Fintype.card_fin]
+  exact (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.add_le_add_left rowBill _)) _).trans (by
+    change 64*original.card + 16*(D*n + (L*r+2*M)) ≤ 63*M
+    omega)
 
 /-- The combined degree, row, and cover cost can be charged before
 packing. The original row count contributes its actual width cost. -/
@@ -656,6 +748,55 @@ theorem regularization_list_output_average_half_six_of_linked_corner_packing_cha
     (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
     original covers (card.symm ▸ chargeBudget)
 
+/-- A supplied cover and the occupied support control the loss at a
+chosen width. The budget counts only nonempty pieces. -/
+theorem regularization_list_output_average_half_six_of_occupied_linked_packing_cover
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (widthPos : 0 < L)
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (original : Finset (Fin r × Fin n))
+    (covers : ∀ i c t, L < (rows i).length →
+      OriginalEarlierInteriorReturnTerminalPair rows i c t → (i,t) ∈ original ∨ (c,t) ∈ original)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      64*original.card + 16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  exact regularization_list_output_average_half_six_of_occupied_packing_and_cover
+    rows rowFit vertices vertexSupport degree
+    (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
+    original covers chargeBudget
+
+/-- Use only the supplied occupied support in the degree charge and
+the incidence-funded bound on nonempty pieces in the row charge. -/
+theorem regularization_list_output_average_half_six_of_occupied_linked_packing_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (widthPos : 0 < L)
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      let overlong := fun i => L < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) +
+        16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
+    (fun i => L < (rows i).length)
+  exact regularization_list_output_average_half_six_of_occupied_linked_packing_cover
+    rows simple half unique widthPos rowFit vertices vertexSupport degree fits
+    original covers (card.symm ▸ chargeBudget)
+
 /-- The half-six packing and original return charge only require
 the marked three-bridge corners and their whole aligned chunks to fit.
 The witness keeps both budgets and at least `M/64` with output averages. -/
@@ -932,6 +1073,33 @@ theorem regularization_literal_output_average_half_six_of_linked_corner_packing_
       (retention := 64) (by decide) hn hp vertexMass dense pCap
       (regularization_list_output_average_half_six_of_linked_corner_packing_charge
         rows simple half unique widthPos rowFit degree fits chargeBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
+
+/-- The occupied-support charge also gives a distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_occupied_linked_packing_charge
+    {n p r D L : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (widthPos : 0 < L)
+    (rowFit : occupiedPackingPieceBound r (∑ i, (rows i).length) L ≤ p)
+    (vertices : Finset (Fin n)) (vertexSupport : ∀ i v, v ∈ rows i → v ∈ vertices)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (chargeBudget : let M := ∑ i, (rows i).length
+      let overlong := fun i => L < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) +
+        16*(D*vertices.card + L*occupiedPackingPieceBound r M L) ≤ 63*M) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_occupied_linked_packing_charge
+        rows simple half unique widthPos rowFit vertices vertexSupport degree fits chargeBudget)
   exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 /-- The same original-return criterion gives a distinct nonempty

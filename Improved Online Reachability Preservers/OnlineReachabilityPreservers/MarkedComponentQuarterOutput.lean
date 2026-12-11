@@ -52,27 +52,52 @@ theorem quarterComponentBinBudget {q m : ℕ} (positive : 0 < q) :
       have extra : 3*(W*(m/C)) ≤ 4*m := by simpa only [Nat.mul_assoc] using otherCharge
       omega
 
-/-- Peeling after width-capping loses at most the two charges determined
-by the widths and copied alphabet sizes. -/
-theorem regularization_list_output_average_peel_charge_after_caps {W J : Type*}
+/-- Peeling from a rectangle containing every incidence charges only
+its supplied rows and vertices. -/
+theorem regularization_list_output_average_peel_charge_after_caps_on_support {W J : Type*}
     [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
     {k n p D L : ℕ} (after : J → List W)
     (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
-    (vSize : Fintype.card W ≤ n) (iSize : Fintype.card J ≤ p)
+    (vertices : Finset W) (rows : Finset J)
+    (vSize : vertices.card ≤ n) (iSize : rows.card ≤ p)
+    (vertexSupport : ∀ i v, v ∈ after i → v ∈ vertices)
+    (rowSupport : ∀ i, after i ≠ [] → i ∈ rows)
     (length : ∀ i, (after i).length ≤ L)
     (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
       ((∑ i, (after i).length : ℕ) : ℝ) ≤ (∑ i, (clean i).length : ℕ) +
-        ((D : ℝ)/4 * Fintype.card W + (L : ℝ)/4 * Fintype.card J) ∧
+        ((D : ℝ)/4 * vertices.card + (L : ℝ)/4 * rows.card) ∧
       (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
   let M := ∑ i, (after i).length
   let Z (i : J) := (after i).toFinset
   have total : (∑ i, (Z i).card) = M :=
     sum_congr rfl (fun i _ => List.toFinset_card_of_nodup (afterSimple i))
-  obtain ⟨A,_,B,_,keep,minDegree,minLength⟩ := rectanglePaths_prune Z (univ : Finset W) (univ : Finset J)
+  have supported (i : J) : Z i ⊆ vertices := fun _ h =>
+    vertexSupport i _ (List.mem_toFinset.mp h)
+  have inputMass : (∑ i : rows, (rectanglePaths Z vertices rows i).card) = M := by
+    calc
+      _ = ∑ i : rows, (Z i.val).card := by
+        apply sum_congr rfl
+        intro i _
+        apply Finset.card_bij (fun v _ => v.val)
+        · intro v on
+          exact (mem_filter.mp on).2
+        · intro v _ w _ eq
+          exact Subtype.ext eq
+        · intro v on
+          exact ⟨⟨v,supported i.val on⟩,mem_filter.mpr ⟨mem_attach _ _,on⟩,rfl⟩
+      _ = ∑ i ∈ rows, (Z i).card := (sum_subtype rows (fun _ => Iff.rfl) (fun i => (Z i).card)).symm
+      _ = ∑ i, (Z i).card := sum_subset (subset_univ rows) (by
+        intro i _ outside
+        have empty : after i = [] := by
+          by_contra live
+          exact outside (rowSupport i live)
+        simp [Z,empty])
+      _ = M := total
+  obtain ⟨A,aSub,B,bSub,keep,minDegree,minLength⟩ := rectanglePaths_prune Z vertices rows
     (show (0:ℝ) ≤ (D:ℝ)/4 by positivity) (show (0:ℝ) ≤ (L:ℝ)/4 by positivity)
-  simp only [rectanglePaths_univ_mass, total, card_univ] at keep
+  rw [inputMass] at keep
   let restricted := restrictListPaths after A B
   have restrictedSimple (i : B) : (restricted i).Nodup := restrictListPath_nodup (afterSimple i.val) A
   have marks : (fun i => (restricted i).toFinset) = rectanglePaths Z A B :=
@@ -100,12 +125,31 @@ theorem regularization_list_output_average_peel_charge_after_caps {W J : Type*}
   obtain ⟨clean,cleanSimple,cleanLegal,cleanMass,cleanCaps⟩ :=
     listOutputAverageCaps_relabel restricted restrictedSimple half legal cap
   refine ⟨Fintype.card A, ?_, Fintype.card B, ?_, clean, cleanSimple, cleanLegal, ?_, ?_, cleanCaps⟩
-  · simpa only [Fintype.card_coe] using (card_le_univ A).trans vSize
-  · simpa only [Fintype.card_coe] using (card_le_univ B).trans iSize
+  · simpa only [Fintype.card_coe] using (card_le_card aSub).trans vSize
+  · simpa only [Fintype.card_coe] using (card_le_card bSub).trans iSize
   · rw [cleanMass, mass]
     linarith only [keep]
   · rw [cleanMass, mass]
     exact (rectanglePaths_mass_le Z A B).trans_eq total
+
+/-- Peeling after width-capping loses at most the two charges determined
+by the widths and copied alphabet sizes. -/
+theorem regularization_list_output_average_peel_charge_after_caps {W J : Type*}
+    [LinearOrder W] [Fintype W] [LinearOrder J] [Fintype J] {half : Bool}
+    {k n p D L : ℕ} (after : J → List W)
+    (afterSimple : ∀ i, (after i).Nodup) (legalAfter : localOrderAdmissible half k after)
+    (vSize : Fintype.card W ≤ n) (iSize : Fintype.card J ≤ p)
+    (length : ∀ i, (after i).length ≤ L)
+    (degree : ∀ v, (occurrences (fun i => (after i).toFinset) v).card ≤ D) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      ((∑ i, (after i).length : ℕ) : ℝ) ≤ (∑ i, (clean i).length : ℕ) +
+        ((D : ℝ)/4 * Fintype.card W + (L : ℝ)/4 * Fintype.card J) ∧
+      (∑ i, (clean i).length) ≤ (∑ i, (after i).length) ∧ listOutputAverageCaps clean := by
+  simpa only [card_univ] using
+    regularization_list_output_average_peel_charge_after_caps_on_support after afterSimple legalAfter
+      univ univ (by simpa only [card_univ] using vSize) (by simpa only [card_univ] using iSize)
+      (fun _ _ _ => mem_univ _) (fun _ _ => mem_univ _) length degree
 
 /-- Peel after width-capping when the total charge allows the
 desired retention factor at the witness's own averages. -/
