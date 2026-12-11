@@ -150,6 +150,41 @@ private theorem weight_at_eligible {n : Nat} (A : Adjacency n) (w : Weights n) {
   have exactWeight := (originalWeight_eq A w e).trans (actualEdgeWeight_of_adj _ _ adjacent)
   exact ⟨positive,congrArg (fun r : ℝ≥0 => (r : ℝ)) exactWeight⟩
 
+theorem loss_eq_of_counts {n : Nat} (A : Adjacency n) (w : Weights n)
+    {L R : List (Finset (Edge n))} (length : L.length = R.length)
+    (same : ∀ e ∈ eligible A w, L.countP (fun X => decide (e ∈ X)) = R.countP (fun X => decide (e ∈ X))) :
+    loss A w L = loss A w R := by
+  unfold loss
+  apply Finset.sup_congr rfl
+  intro e member
+  simp only [frequency,length,same e member]
+
+theorem loss_le_of_marginals {n a : Nat} (A : Adjacency n) (w : Weights n) (R : List (Finset (Edge n)))
+    (marginal : ∀ e ∈ eligible A w,
+      (R.countP (fun X => decide (e ∈ X)) : ℝ)/(R.length : ℝ) ≤ 2*(a : ℝ)*(weights w e : ℝ)) :
+    loss A w R ≤ 2*(a : ℚ≥0) := by
+  apply Finset.sup_le
+  intro e member
+  obtain ⟨paid,exactWeight⟩ := weight_at_eligible A w member
+  apply (div_le_iff₀ paid).mpr
+  apply (NNRat.cast_le (K := ℝ)).mp
+  simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat,exactWeight]
+    using marginal e member
+
+theorem marginal_of_loss_le {n a : Nat} (A : Adjacency n) (w : Weights n) {L : List (Finset (Edge n))}
+    (valid : ∀ X ∈ L, X ⊆ eligible A w) (bounded : loss A w L ≤ 2*(a : ℚ≥0)) (e : Edge n) :
+    (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*(a : ℝ)*(originalWeight A w e : ℝ) := by
+  by_cases member : e ∈ eligible A w
+  · have paid := (weight_at_eligible A w member).1
+    have weight := (div_le_iff₀ paid).mp ((Finset.le_sup (f := fun e => frequency L e / originalWeight A w e)
+      member).trans bounded)
+    simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat] using
+      (NNRat.cast_le (K := ℝ)).mpr weight
+  · have zero : L.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
+      (fun X occurs picked => member (valid X occurs (of_decide_eq_true picked)))
+    rw [zero,Nat.cast_zero,zero_div]
+    positivity
+
 private theorem minimum_of_witness {n a : Nat} (A : Adjacency n) (w : Weights n)
     (space : List (List (Finset (Edge n)))) {R : List (Finset (Edge n))}
     (witness : R ∈ space) (valid : ∀ L ∈ space, ∀ X ∈ L, X ⊆ eligible A w)
@@ -163,25 +198,7 @@ private theorem minimum_of_witness {n a : Nat} (A : Adjacency n) (w : Weights n)
   have score : loss A w L ≤ loss A w R := by
     rw [← List.minOn_eq_of_minOn?_eq_some found]
     exact List.apply_minOn_le_of_mem witness
-  have capScore : loss A w R ≤ 2*(a : ℚ≥0) := by
-    apply Finset.sup_le
-    intro e member
-    obtain ⟨paid,exactWeight⟩ := weight_at_eligible A w member
-    apply (div_le_iff₀ paid).mpr
-    apply (NNRat.cast_le (K := ℝ)).mp
-    simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat,exactWeight]
-      using marginal e member
-  refine ⟨L,found,selected,fun e => ?_⟩
-  by_cases member : e ∈ eligible A w
-  · have paid := (weight_at_eligible A w member).1
-    have weight := (div_le_iff₀ paid).mp ((Finset.le_sup (f := fun e => frequency L e / originalWeight A w e)
-      member).trans (score.trans capScore))
-    simpa only [frequency,NNRat.cast_div,NNRat.cast_natCast,NNRat.cast_mul,NNRat.cast_ofNat] using
-      (NNRat.cast_le (K := ℝ)).mpr weight
-  · have zero : L.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
-      (fun X occurs picked => member (valid L selected X occurs (of_decide_eq_true picked)))
-    rw [zero,Nat.cast_zero,zero_div]
-    positivity
+  exact ⟨L,found,selected,marginal_of_loss_le A w (valid L selected) (score.trans (loss_le_of_marginals A w R marginal))⟩
 
 theorem searchInventoryWithin_of_witness {n cap a : Nat} (A : Adjacency n) (w : Weights n)
     (choices R : List (Finset (Edge n))) (nonempty : 0 < R.length) (short : R.length ≤ cap)

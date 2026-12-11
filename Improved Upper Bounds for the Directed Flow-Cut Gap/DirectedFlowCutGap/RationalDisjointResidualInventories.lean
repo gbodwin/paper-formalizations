@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.RationalResidualComponentHorizon
+import DirectedFlowCutGap.UniformInventorySignatures
 
 /-! Optimize the short fixed-length cut inventory separately in each
 residual component, then align the original-demand cuts. -/
@@ -9,8 +10,8 @@ open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights demands)
 open RationalEdgeDecomposition (Good originalWeight originalWeight_eq)
 open RationalExactEdgeOracle (Edge arcSet arcSet_value)
-open RationalShortUniformSearch (eligible eligible_value searchInventoryAtLength searchInventoryAtLength_of_witness
-  orderedInventoryCount orderedInventoryCount_eq)
+open RationalShortUniformSearch (eligible eligible_value loss loss_eq_of_counts loss_le_of_marginals marginal_of_loss_le
+  orderedInventoryCount orderedInventoryCount_eq searchInventoryAtLength searchInventoryAtLength_of_witness)
 open RationalCertifiedShortUniformSearch (constraints)
 open RationalCertifiedResidualUniform (certifiedPaid certifiedPaid_subset residualBound residualBound_subset edge_mem_residualBound_of_path)
 open RationalResidualComponentHorizon (labels componentSize witness_of_componentSize)
@@ -140,15 +141,53 @@ private theorem project_mem_blockCandidates {n : Nat} (A : Adjacency n) (w : Wei
     exact ⟨e,onPath,Finset.mem_inter.mpr ⟨inX,Finset.mem_filter.mpr
       ⟨bounded,(owner_on_residual_path path e onPath).trans ownerSource⟩⟩⟩
 
-def blockSearch {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) : Option (List (Finset (Edge n))) :=
-  searchInventoryAtLength A w (blockCandidates A w b) (componentSize A w+1)
+private def present {n : Nat} (axis : List (Edge n)) (X : Finset (Edge n)) (i : Fin axis.length) : Bool :=
+  decide (axis.get i ∈ X)
 
-theorem blockSearch_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+private theorem column_score {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n)
+    {L R : List (Finset (Edge n))} (length : L.length = R.length)
+    (left : ∀ X ∈ L, X ∈ blockCandidates A w b) (right : ∀ X ∈ R, X ∈ blockCandidates A w b)
+    (same : UniformInventorySignatures.signature (present (coordinates A w b)) L =
+      UniformInventorySignatures.signature (present (coordinates A w b)) R) : loss A w L = loss A w R := by
+  apply loss_eq_of_counts A w length
+  intro e _
+  by_cases coordinate : e ∈ coordinates A w b
+  · obtain ⟨i,read⟩ := List.mem_iff_get.mp coordinate
+    have count := congrArg (fun v : Vector Nat (coordinates A w b).length => v[i.val]) same
+    simpa only [UniformInventorySignatures.signature,Vector.getElem_ofFn,present,read] using count
+  · have absent (X : Finset (Edge n)) (listed : X ∈ blockCandidates A w b) : e ∉ X := fun hit => by
+      have within := ((mem_blockCandidates A w b X).mp listed).1 hit
+      rw [← coordinates_value A w b] at within
+      exact coordinate (List.mem_toFinset.mp within)
+    have leftZero : L.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
+      (fun X member picked => absent X (left X member) (of_decide_eq_true picked))
+    have rightZero : R.countP (fun X => decide (e ∈ X)) = 0 := List.countP_eq_zero.mpr
+      (fun X member picked => absent X (right X member) (of_decide_eq_true picked))
+    exact leftZero.trans rightZero.symm
+
+def blockStates {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) (T : Nat) : List (List (Finset (Edge n))) :=
+  let axis := coordinates A w b
+  let candidates := blockCandidates A w b
+  UniformInventorySignatures.states (present axis) candidates T
+
+theorem blockStates_length_le {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) (T : Nat) :
+    (blockStates A w b T).length ≤ (T+1)^(blockArcs A w b).card := by
+  have distinct : (coordinates A w b).Nodup := (RetainedTapeInput.allPairs_nodup n).filter _
+  have count := (List.toFinset_card_of_nodup distinct).symm.trans (congrArg Finset.card (coordinates_value A w b))
+  rw [← count]
+  exact UniformInventorySignatures.states_length_le _ _ _
+
+def blockSearchByCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) : Option (List (Finset (Edge n))) :=
+  let axis := coordinates A w b
+  let candidates := blockCandidates A w b
+  UniformInventorySignatures.minimize (present axis) candidates (componentSize A w+1) (loss A w)
+
+private theorem projectedWitness {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
     let α := efg n (totalEdgeWeight (graph A) (weights w))
     let T := componentSize A w+1
-    ∃ L, blockSearch A w b = some L ∧ L.length = T ∧
-      (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
-      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+    ∃ L : List (Finset (Edge n)), L.length = T ∧ (∀ X ∈ L, X ∈ blockCandidates A w b) ∧
+      ∀ e ∈ eligible A w, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(α : ℝ)*(weights w e : ℝ) := by
   let α := efg n (totalEdgeWeight (graph A) (weights w))
   obtain ⟨L,length,valid,marginal⟩ := witness_of_componentSize A w
   let project (X : Finset (Edge n)) := X ∩ blockArcs A w b
@@ -165,9 +204,44 @@ theorem blockSearch_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n)
       exact decide_eq_true (Finset.mem_inter.mp (of_decide_eq_true selected)).1
     rw [List.length_map]
     exact (div_le_div_of_nonneg_right (Nat.cast_le.mpr fewer) (by positivity)).trans (marginal e)
-  exact searchInventoryAtLength_of_witness (a := α) A w (blockCandidates A w b) (L.map project)
-    (by simpa only [List.length_map] using length)
+  exact ⟨L.map project,by simpa only [List.length_map] using length,projected,score⟩
+
+def blockSearch {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) : Option (List (Finset (Edge n))) :=
+  searchInventoryAtLength A w (blockCandidates A w b) (componentSize A w+1)
+
+theorem blockSearch_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    ∃ L, blockSearch A w b = some L ∧ L.length = T ∧
+      (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  let α := efg n (totalEdgeWeight (graph A) (weights w))
+  obtain ⟨R,length,projected,score⟩ := projectedWitness A w b
+  exact searchInventoryAtLength_of_witness (a := α) A w (blockCandidates A w b) R length
     (fun Y found => ((mem_blockCandidates A w b Y).mp found).1.trans (blockEligible A w b)) projected score
+
+theorem blockSearchByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    ∃ L, blockSearchByCounts A w b = some L ∧ L.length = T ∧
+      (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  let α := efg n (totalEdgeWeight (graph A) (weights w))
+  obtain ⟨R,length,projected,score⟩ := projectedWitness A w b
+  have sameScore (Q R : List (Finset (Edge n)))
+      (inStates : Q ∈ blockStates A w b (componentSize A w+1)) (len : R.length = componentSize A w+1)
+      (right : ∀ X ∈ R, X ∈ blockCandidates A w b)
+      (same : UniformInventorySignatures.signature (present (coordinates A w b)) Q =
+        UniformInventorySignatures.signature (present (coordinates A w b)) R) : loss A w Q = loss A w R := by
+    have q := UniformInventorySignatures.states_sound (present (coordinates A w b)) (blockCandidates A w b) _ inStates
+    exact column_score A w b (q.1.trans len.symm) q.2 right same
+  obtain ⟨Y,found,exactLength,all,minimal⟩ := UniformInventorySignatures.minimize_spec (present (coordinates A w b))
+    (blockCandidates A w b) (loss A w) sameScore length projected
+  have bound := minimal.trans (loss_le_of_marginals (a := α) A w R score)
+  have eligibleY (X : Finset (Edge n)) (member : X ∈ Y) : X ⊆ eligible A w :=
+    ((mem_blockCandidates A w b X).mp (all X member)).1.trans (blockEligible A w b)
+  refine ⟨Y,found,exactLength,all,fun e => ?_⟩
+  simpa only [exactLength] using marginal_of_loss_le A w eligibleY bound e
 
 private theorem found {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
     (blockSearch A w b).isSome := by
@@ -185,6 +259,24 @@ theorem blockCuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
       (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
   obtain ⟨L,result,spec⟩ := blockSearch_spec A w b
   have chosen : blockCuts A w b = L := Option.get_of_eq_some _ result
+  simpa only [chosen] using spec
+
+private theorem foundByCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    (blockSearchByCounts A w b).isSome := by
+  obtain ⟨L,result,_⟩ := blockSearchByCounts_spec A w b
+  exact Option.isSome_of_eq_some result
+
+def blockCutsByCounts {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) : List (Finset (Edge n)) :=
+  (blockSearchByCounts A w b).get (foundByCounts A w b)
+
+theorem blockCutsByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    let L := blockCutsByCounts A w b
+    L.length = T ∧ (∀ X ∈ L, X ∈ blockCandidates A w b) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  obtain ⟨L,result,spec⟩ := blockSearchByCounts_spec A w b
+  have chosen : blockCutsByCounts A w b = L := Option.get_of_eq_some _ result
   simpa only [chosen] using spec
 
 private theorem blockSize_le {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
@@ -211,52 +303,63 @@ theorem familyCount_le {n : Nat} (A : Adjacency n) (w : Weights n) :
     _ ≤ ∑ _ : Fin n, (2^c)^(c+1) := Finset.sum_le_sum fun b _ => each b
     _ = _ := by simp [c]
 
-private def blockAt {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n)
-    (i : Fin (componentSize A w+1)) : Finset (Edge n) :=
-  (blockCuts A w b).get (Fin.cast (blockCuts_spec A w b).1.symm i)
+theorem blockStates_final_length_le {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let c := componentSize A w
+    (blockStates A w b (c+1)).length ≤ (c+2)^c := by
+  let c := componentSize A w
+  exact (blockStates_length_le A w b (c+1)).trans
+    (Nat.pow_le_pow_right (by positivity) (blockSize_le A w b))
 
-private theorem blockAt_scope {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n)
-    (i : Fin (componentSize A w+1)) : blockAt A w b i ∈ blockCandidates A w b :=
-  (blockCuts_spec A w b).2.1 _ (List.get_mem _ _)
+private def blockAt {n T : Nat} (select : Fin n → List (Finset (Edge n)))
+    (length : ∀ b, (select b).length = T) (b : Fin n) (i : Fin T) : Finset (Edge n) :=
+  (select b).get (Fin.cast (length b).symm i)
+
+private def align {n T : Nat} (P : Finset (Edge n)) (select : Fin n → List (Finset (Edge n)))
+    (length : ∀ b, (select b).length = T) : List (Finset (Edge n)) :=
+  let slots (b : Fin n) : Vector (Finset (Edge n)) T :=
+    let selected := select b
+    Vector.ofFn fun i => selected.get (Fin.cast (length b).symm i)
+  let plans := Vector.ofFn slots
+  List.ofFn fun (i : Fin T) => P ∪ Finset.univ.biUnion fun b : Fin n => plans[b.val][i.val]
+
+private theorem align_value {n T : Nat} (P : Finset (Edge n)) (select : Fin n → List (Finset (Edge n)))
+    (length : ∀ b, (select b).length = T) :
+    align P select length = List.ofFn fun i : Fin T =>
+      P ∪ Finset.univ.biUnion (fun b : Fin n => blockAt select length b i) := by
+  simp only [align,Vector.getElem_ofFn,blockAt]
 
 def cuts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
-  let T := componentSize A w+1
-  let slots (b : Fin n) : Vector (Finset (Edge n)) T :=
-    let selected := blockCuts A w b
-    Vector.ofFn fun i => selected.get (Fin.cast (blockCuts_spec A w b).1.symm i)
-  let plans := Vector.ofFn slots
-  let fixed := certifiedPaid A w
-  List.ofFn fun (i : Fin T) => fixed ∪ Finset.univ.biUnion fun b : Fin n => plans[b.val][i.val]
+  align (certifiedPaid A w) (blockCuts A w) (fun b => (blockCuts_spec A w b).1)
 
-private theorem cuts_value {n : Nat} (A : Adjacency n) (w : Weights n) :
-    cuts A w = List.ofFn fun i : Fin (componentSize A w+1) =>
-      certifiedPaid A w ∪ Finset.univ.biUnion (fun b : Fin n => blockAt A w b i) := by
-  simp only [cuts,Vector.getElem_ofFn,blockAt]
+def cutsByCounts {n : Nat} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
+  align (certifiedPaid A w) (blockCutsByCounts A w) (fun b => (blockCutsByCounts_spec A w b).1)
 
 private theorem ofFn_get_length {C : Type} (xs : List C) {T : Nat} (size : xs.length = T) :
     (List.ofFn (fun i : Fin T => xs.get (Fin.cast size.symm i))) = xs := by
   subst T
   exact List.ofFn_get xs
 
-/-- Keep original demand validity and the exact factor-two marginal bound
-while enumerating each component's inventory separately. -/
-theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+private theorem align_spec {n T : Nat} (A : Adjacency n) (w : Weights n) (positiveT : 0 < T)
+    (select : Fin n → List (Finset (Edge n))) (length : ∀ b, (select b).length = T)
+    (admitted : ∀ b X, X ∈ select b → X ∈ blockCandidates A w b)
+    (marginal : ∀ b e, ((select b).countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤
+      2*(efg n (totalEdgeWeight (graph A) (weights w)) : ℝ)*(originalWeight A w e : ℝ)) :
     let α := efg n (totalEdgeWeight (graph A) (weights w))
-    let T := componentSize A w+1
-    let L := cuts A w
+    let L := align (certifiedPaid A w) select length
     L.length = T ∧ (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧ ∀ e,
       (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
   let α := efg n (totalEdgeWeight (graph A) (weights w))
-  let T := componentSize A w+1
   let P := certifiedPaid A w
-  let family (i : Fin T) := P ∪ Finset.univ.biUnion (fun b : Fin n => blockAt A w b i)
-  have admissible (b : Fin n) (i : Fin T) := (mem_blockCandidates A w b _).mp (blockAt_scope A w b i)
+  let family (i : Fin T) := P ∪ Finset.univ.biUnion (fun b : Fin n => blockAt select length b i)
+  have admissible (b : Fin n) (i : Fin T) :=
+    (mem_blockCandidates A w b (blockAt select length b i)).mp
+      (admitted b _ (List.get_mem _ (Fin.cast (length b).symm i)))
   have paidEligible : P ⊆ eligible A w := Finset.sdiff_subset
   have actual : eligible A w ⊆ graphEdges (graph A) := by
     rw [eligible_value]
     exact Finset.filter_subset _ _
-  change (cuts A w).length = T ∧ _
-  rw [cuts_value]
+  change (align P select length).length = T ∧ _
+  rw [align_value]
   refine ⟨List.length_ofFn,?_,?_⟩
   · intro X occurs
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp occurs
@@ -279,7 +382,7 @@ theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       exact ⟨e,by simpa only [surviving,SimplePath.changeGraph_edges] using there,
         Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨b,Finset.mem_univ _,cut⟩)⟩
   · intro e
-    have positive : 0 < (T : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos _)
+    have positive : 0 < (T : ℝ) := Nat.cast_pos.mpr positiveT
     rw [countP_ofFn_eq_card family (fun X => e ∈ X)]
     by_cases paid : e ∈ P
     · obtain ⟨supported,unconstrained⟩ := Finset.mem_sdiff.mp (certifiedPaid_subset A w paid)
@@ -293,9 +396,9 @@ theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
       apply le_trans _ allowance
       apply (div_le_iff₀ positive).mpr
       rw [one_mul]
-      exact_mod_cast (Finset.card_filter_le _ _).trans_eq (by simp [T])
+      exact_mod_cast (Finset.card_filter_le _ _).trans_eq (by simp)
     · let b := owner A w e.1
-      have event (i : Fin T) : e ∈ family i ↔ e ∈ blockAt A w b i := by
+      have event (i : Fin T) : e ∈ family i ↔ e ∈ blockAt select length b i := by
         constructor
         · intro found
           obtain ⟨j,_,selected⟩ := Finset.mem_biUnion.mp ((Finset.mem_union.mp found).resolve_left paid)
@@ -304,10 +407,30 @@ theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
         · intro selected
           exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨b,Finset.mem_univ _,selected⟩)
       simp_rw [event]
-      rw [← countP_ofFn_eq_card (blockAt A w b) (fun X => e ∈ X)]
-      change ((List.ofFn (fun i : Fin T => (blockCuts A w b).get (Fin.cast (blockCuts_spec A w b).1.symm i))).countP
+      rw [← countP_ofFn_eq_card (blockAt select length b) (fun X => e ∈ X)]
+      change ((List.ofFn (fun i : Fin T => (select b).get (Fin.cast (length b).symm i))).countP
         (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ _
-      rw [ofFn_get_length (blockCuts A w b) (blockCuts_spec A w b).1]
-      exact (blockCuts_spec A w b).2.2 e
+      rw [ofFn_get_length (select b) (length b)]
+      exact marginal b e
+
+/-- Keep original demand validity and the exact factor-two marginal bound
+while enumerating each component's inventory separately. -/
+theorem cuts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    let L := cuts A w
+    L.length = T ∧ (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  exact align_spec A w (Nat.succ_pos _) (blockCuts A w) (fun b => (blockCuts_spec A w b).1)
+    (fun b => (blockCuts_spec A w b).2.1) (fun b => (blockCuts_spec A w b).2.2)
+
+theorem cutsByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let α := efg n (totalEdgeWeight (graph A) (weights w))
+    let T := componentSize A w+1
+    let L := cutsByCounts A w
+    L.length = T ∧ (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧ ∀ e,
+      (L.countP (fun X => decide (e ∈ X)) : ℝ)/(T : ℝ) ≤ 2*(α : ℝ)*(originalWeight A w e : ℝ) := by
+  exact align_spec A w (Nat.succ_pos _) (blockCutsByCounts A w) (fun b => (blockCutsByCounts_spec A w b).1)
+    (fun b => (blockCutsByCounts_spec A w b).2.1) (fun b => (blockCutsByCounts_spec A w b).2.2)
 
 end DirectedFlowCutGap.RationalDisjointResidualInventories
