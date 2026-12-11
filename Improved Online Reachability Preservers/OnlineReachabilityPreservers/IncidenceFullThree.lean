@@ -51,7 +51,7 @@ private theorem incidenceRowsFullThree {I V : Type*} [DecidableEq V] {hit : I �
 
 /-- Turn regular finite incidence sets into literal rows with full-three
 exclusion in any order, preserving both exact budgets and the mass. -/
-theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
+theorem fullThreeRows_of_finiteIncidence_with_incidence {I V : Type*} [Fintype I] [Fintype V]
     (hit : I → V → Prop) [DecidableRel hit]
     (pairUnique : IncidencePairUnique hit) (noTriangle : IncidenceNoTriangle hit)
     {n p length degree : ℕ} (vCard : Fintype.card V = n) (iCard : Fintype.card I = p)
@@ -62,7 +62,8 @@ theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
-      listOutputAverageCaps rows := by
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
   classical
   let label := Fintype.equivFinOfCardEq iCard
   let vertex := Fintype.equivFinOfCardEq vCard
@@ -92,15 +93,18 @@ theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
     exact label.symm.injective (pairUnique (vertex.symm.injective.ne different)
       ((contains i x).mp xOn) ((contains i y).mp yOn)
       ((contains j x).mp (eq ▸ xOn)) ((contains j y).mp (eq ▸ yOn)))
-  have free : BridgeFree (Before rows) 3 := by
-    apply incidenceRowsFullThree (hit := fun i v => hit (label.symm i) (vertex.symm v))
-    · intro a b x y apart ax ay bx by_
-      exact label.symm.injective (pairUnique (vertex.symm.injective.ne apart) ax ay bx by_)
-    · intro a b r x y z ab ra rb xy yz xz ax ay by_ bz rx rz
-      exact noTriangle (label.symm.injective.ne ab) (label.symm.injective.ne ra) (label.symm.injective.ne rb)
-        (vertex.symm.injective.ne xy) (vertex.symm.injective.ne yz) (vertex.symm.injective.ne xz)
-        ax ay by_ bz rx rz
-    · exact fun i v => (contains i v).mp
+  have uniquePairs : IncidencePairUnique (fun i v => v ∈ rows i) := by
+    intro a b x y apart ax ay bx by_
+    exact label.symm.injective (pairUnique (vertex.symm.injective.ne apart)
+      ((contains a x).mp ax) ((contains a y).mp ay) ((contains b x).mp bx) ((contains b y).mp by_))
+  have noTriangles : IncidenceNoTriangle (fun i v => v ∈ rows i) := by
+    intro a b r x y z ab ra rb xy yz xz ax ay by_ bz rx rz
+    exact noTriangle (label.symm.injective.ne ab) (label.symm.injective.ne ra) (label.symm.injective.ne rb)
+      (vertex.symm.injective.ne xy) (vertex.symm.injective.ne yz) (vertex.symm.injective.ne xz)
+      ((contains a x).mp ax) ((contains a y).mp ay) ((contains b y).mp by_)
+      ((contains b z).mp bz) ((contains r x).mp rx) ((contains r z).mp rz)
+  have free : BridgeFree (Before rows) 3 :=
+    incidenceRowsFullThree uniquePairs noTriangles rows (fun _ _ on => on)
   have degrees (v) : (occurrences (fun i => (rows i).toFinset) v).card = degree := by
     have same : occurrences (fun i => (rows i).toFinset) v =
         ((univ : Finset I).filter (fun i => hit i (vertex.symm v))).map label.toEmbedding := by
@@ -122,7 +126,25 @@ theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
     · intro i
       rw [lengths]
       exact ⟨div_le_self (by positivity) (by norm_num),le_rfl⟩
-  exact ⟨rows,injective,fun i => ⟨simple i,lengths i⟩,free,by simp [lengths],degrees,caps⟩
+  exact ⟨rows,injective,fun i => ⟨simple i,lengths i⟩,free,by simp [lengths],degrees,caps,uniquePairs,noTriangles⟩
+
+/-- Regular full-three rows with prescribed incidence degrees and exact budgets. -/
+theorem fullThreeRows_of_finiteIncidence {I V : Type*} [Fintype I] [Fintype V]
+    (hit : I → V → Prop) [DecidableRel hit]
+    (pairUnique : IncidencePairUnique hit) (noTriangle : IncidenceNoTriangle hit)
+    {n p length degree : ℕ} (vCard : Fintype.card V = n) (iCard : Fintype.card I = p)
+    (rowSize : ∀ i, (univ.filter (hit i)).card = length)
+    (vertexSize : ∀ v, (univ.filter (fun i => hit i v)).card = degree)
+    (long : 2 ≤ length) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows := by
+  obtain ⟨rows, unique, lengths, free, mass, degrees, caps, _, _⟩ :=
+    fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle
+      vCard iCard rowSize vertexSize long
+  exact ⟨rows,unique,lengths,free,mass,degrees,caps⟩
 
 variable {F : Type*} [Field F]
 

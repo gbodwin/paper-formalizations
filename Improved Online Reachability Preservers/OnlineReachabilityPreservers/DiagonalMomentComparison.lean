@@ -1120,4 +1120,157 @@ theorem localOrderDistinctExtremal_frozen_full_three_near_hermitian_budgets (F :
   exact localOrderDistinctExtremal_frozen_full_three_in_hermitian_volume_range F
     large shape nBounds.1 pBounds.1 product
 
+/-- Using both orientations extends the cutoff-three starting-average
+comparison to a field budget with twice the number of rows. -/
+theorem localOrderDistinctExtremal_frozen_full_three_at_doubled_hermitian_budgets
+    (F : Type*) [Field F] [Fintype F] (large : 8 ≤ Fintype.card F) {n p N P : ℕ}
+    (shape : let q := Fintype.card F
+      (N = q^7 ∧ P = 2*q^8) ∨ (N = q^8 ∧ P = 2*q^7))
+    (nFits : N ≤ n) (pFits : P ≤ p) (product : n*p ≤ 4*(Fintype.card F)^15) :
+    ∃ paths : Fin p → List (Fin n), Function.Injective paths ∧
+      (∀ i, paths i ≠ [] ∧ (paths i).Nodup) ∧ HalfBridgeFree (Before paths) 3 ∧
+      (∀ other : Fin p → List (Fin n), Function.Injective other →
+        (∀ i, other i ≠ [] ∧ (other i).Nodup) → HalfBridgeFree (Before other) 3 →
+        (∑ i, (other i).length) ≤ ∑ i, (paths i).length) ∧
+      let M := ∑ i, (paths i).length
+      let q := Fintype.card F
+      ∃ v ≤ n, ∃ r ≤ p, ∃ rows : Fin r → List (Fin v), Function.Injective rows ∧
+        (∀ i, rows i ≠ [] ∧ (rows i).Nodup) ∧ BridgeFree (Before rows) 3 ∧
+        (∑ i, (rows i).length) = 2*((q^2-1)*(q^3-1)*q^5) ∧
+        (∑ i, (rows i).length) ≤ M ∧ M ≤ 4*(∑ i, (rows i).length) ∧
+        frozenListCaps n p M rows := by
+  let q := Fintype.card F
+  change (N = q^7 ∧ P = 2*q^8) ∨ (N = q^8 ∧ P = 2*q^7) at shape
+  have qLarge : 8 ≤ q := large
+  have qPos : 0 < q := Fintype.card_pos
+  let a := q^2-1
+  let b := q^3-1
+  let W := a*b*q^5
+  have qSquare : 64 ≤ q^2 := Nat.pow_le_pow_left qLarge 2
+  have qOrder : q^7 ≤ q^8 := Nat.pow_le_pow_right qPos (by decide)
+  have aTwo : 2 ≤ a := by dsimp [a]; omega
+  have bTwo : 2 ≤ b := by
+    have scale : q^2 ≤ q^3 := Nat.pow_le_pow_right qPos (by decide)
+    dsimp [a,b] at *; omega
+  have aFits : a ≤ q^2 := Nat.sub_le _ _
+  have bFits : b ≤ q^3 := Nat.sub_le _ _
+  have aRoom : a*q^5+q^5 = q^7 := by
+    calc
+      _ = (a+1)*q^5 := by ring
+      _ = _ := by
+        rw [show a+1 = q^2 from Nat.sub_add_cancel (one_le_pow₀ (by omega))]
+        ring
+  have bRoom : b*q^5+q^5 = q^8 := by
+    calc
+      _ = (b+1)*q^5 := by ring
+      _ = _ := by
+        rw [show b+1 = q^3 from Nat.sub_add_cancel (one_le_pow₀ (by omega))]
+        ring
+  have Npos : 0 < N := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have Ppos : 0 < P := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> positivity
+  have hn : 0 < n := Npos.trans_le nFits
+  have hp : 0 < p := Ppos.trans_le pFits
+  have vol : N*P = 2*q^15 := by rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> ring
+  have prodFit : 1*(n*p) ≤ 2*(N*P) := by
+    rw [Nat.one_mul, vol, show 2*(2*q^15) = 4*q^15 by ring]
+    exact product
+  obtain ⟨nCap,pCap⟩ := budget_axis_bounds_of_product Npos Ppos nFits pFits prodFit
+  simp only [Nat.one_mul] at nCap pCap
+  have nCeiling : n ≤ 2*q^8 := nCap.trans (Nat.mul_le_mul_left 2 (by
+    rcases shape with ⟨rfl,_⟩ | ⟨rfl,_⟩
+    · exact qOrder
+    · exact le_rfl))
+  have pCeiling : p ≤ 4*q^8 := calc
+    _ ≤ 2*P := pCap
+    _ ≤ 2*(2*q^8) := Nat.mul_le_mul_left 2 (by
+      rcases shape with ⟨_,rfl⟩ | ⟨_,rfl⟩
+      · exact le_rfl
+      · exact Nat.mul_le_mul_left 2 qOrder)
+    _ = _ := by ring
+  obtain ⟨v,r,len,deg,fieldShape,vFit,rFit,spare,lenPos,nBase,pBase⟩ :
+      ∃ v r len deg : ℕ,
+        ((v = a*q^5 ∧ r = b*q^5 ∧ len = a ∧ deg = b) ∨
+          (v = b*q^5 ∧ r = a*q^5 ∧ len = b ∧ deg = a)) ∧
+        v ≤ N ∧ 2*r ≤ P ∧ q^5 ≤ N-v ∧ 0 < len ∧ N*deg ≤ q^10 ∧ P*len ≤ 2*q^10 := by
+    rcases shape with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · refine ⟨a*q^5,b*q^5,a,b,Or.inl ⟨rfl,rfl,rfl,rfl⟩,
+        by omega,by omega,by omega,by omega,?_,?_⟩
+      · exact (Nat.mul_le_mul_left _ bFits).trans_eq (by ring)
+      · exact (Nat.mul_le_mul_left _ aFits).trans_eq (by ring)
+    · refine ⟨b*q^5,a*q^5,b,a,Or.inr ⟨rfl,rfl,rfl,rfl⟩,
+        by omega,by omega,by omega,by omega,?_,?_⟩
+      · exact (Nat.mul_le_mul_left _ aFits).trans_eq (by ring)
+      · exact (Nat.mul_le_mul_left _ bFits).trans_eq (by ring)
+  have spareInOriginal : q^5 ≤ n-v := spare.trans (Nat.sub_le_sub_right nFits _)
+  have reserve : p ≤ (n-v)^2/4 := by
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+    calc
+      _ ≤ 16*q^8 := by omega
+      _ ≤ q^2*q^8 := Nat.mul_le_mul_right _ (by omega)
+      _ = (q^5)^2 := by ring
+      _ ≤ _ := Nat.pow_le_pow_left spareInOriginal _
+  obtain ⟨rows,unique,lengths,free,mass,degrees,_⟩ :=
+    hermitian_full_three_rows_in_both_orientations F aTwo bTwo aFits bFits fieldShape
+  have present (i) : rows i ≠ [] ∧ (rows i).Nodup :=
+    ⟨List.length_pos_iff.mp ((lengths i).2.symm ▸ lenPos),(lengths i).1⟩
+  obtain ⟨padded,paddedDistinct,paddedValid,paddedFree,paddedMass⟩ :=
+    literal_full_extend_with_reserve rows unique present free (vFit.trans nFits) (rFit.trans pFits) reserve
+  obtain ⟨paths,distinct,valid,half,best,_,_⟩ :=
+    localOrderDistinctExtremal_isDense (k := 3) true hp ⟨padded,paddedDistinct,paddedValid,paddedFree.halfFree⟩
+  let M := ∑ i, (paths i).length
+  have pairBalance : v*deg = W ∧ r*len = W := by
+    rcases fieldShape with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩ <;> constructor <;> dsimp only [W] <;> ring
+  have exactMass : (∑ i, (rows i).length) = 2*W := by
+    rw [mass,Nat.mul_assoc,pairBalance.2]
+  have retain : (∑ i, (rows i).length) ≤ M :=
+    paddedMass.trans (best padded paddedDistinct paddedValid paddedFree.halfFree)
+  have lower : 2*W ≤ M := exactMass.symm.trans_le retain
+  have massFit := (hermitian_restricted_mass_bounds (by omega : 4 ≤ q)).2.1
+  have balance : 2*q^10 ≤ 2*W+4*q^8 := by dsimp only [W,a,b]; omega
+  have square : (n*p)^2 ≤ 4*(2*q^10)^3 := calc
+    _ ≤ (4*q^15)^2 := Nat.pow_le_pow_left product 2
+    _ = 16*q^30 := by ring
+    _ ≤ 32*q^30 := Nat.mul_le_mul_right _ (by decide)
+    _ = _ := by ring
+  have limit : 68*q^8 ≤ 2*q^10 := calc
+    _ ≤ (2*q^2)*q^8 := Nat.mul_le_mul_right _ (by omega)
+    _ = _ := by ring
+  have upper : M ≤ 4*(2*W) :=
+    half_three_mass_le_four_of_product_factor_two hn hp square balance (by omega) paths
+      (fun i => (valid i).2) half le_rfl
+  have small : q^10 ≤ 2*W := (hermitian_restricted_mass_bounds (by omega : 4 ≤ q)).2.2
+  have nScaled : n*deg ≤ 2*q^10 := calc
+    _ ≤ (2*N)*deg := Nat.mul_le_mul_right _ nCap
+    _ = 2*(N*deg) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ nBase
+  have pScaled : p*len ≤ 4*q^10 := calc
+    _ ≤ (2*P)*len := Nat.mul_le_mul_right _ pCap
+    _ = 2*(P*len) := by ring
+    _ ≤ 2*(2*q^10) := Nat.mul_le_mul_left _ pBase
+    _ = _ := by ring
+  have capsAt {budget actual width : ℕ} (pos : 0 < budget) (fit : actual ≤ budget)
+      (actualMass : actual*width = 2*W) (capacity : budget*width ≤ 4*q^10) :
+      (M:ℝ)/(4*(budget:ℝ)) ≤ width ∧ (width:ℝ) ≤ 4*(M:ℝ)/budget := by
+    have enough : 2*W ≤ budget*width := actualMass.symm.trans_le (Nat.mul_le_mul_right _ fit)
+    have lengthCap : budget*width ≤ 4*M := capacity.trans (Nat.mul_le_mul_left _ (small.trans lower))
+    have realPos : (0:ℝ) < budget := Nat.cast_pos.mpr pos
+    have lowerReal : (M:ℝ) ≤ 4*((budget:ℝ)*width) :=
+      by exact_mod_cast upper.trans (Nat.mul_le_mul_left 4 enough)
+    have upperReal : (budget:ℝ)*width ≤ 4*(M:ℝ) := by exact_mod_cast lengthCap
+    refine ⟨(div_le_iff₀ (by positivity)).mpr ?_, (le_div_iff₀ realPos).mpr ?_⟩
+    · convert lowerReal using 1
+      ring
+    · simpa only [mul_comm (width:ℝ)] using upperReal
+  have vBalance : v*(2*deg) = 2*W := by rw [← pairBalance.1]; ring
+  have rBalance : (2*r)*len = 2*W := by rw [← pairBalance.2]; ring
+  have vScaled : n*(2*deg) ≤ 4*q^10 := by
+    rw [show n*(2*deg) = 2*(n*deg) by ring]
+    exact (Nat.mul_le_mul_left 2 nScaled).trans_eq (by ring)
+  have caps : frozenListCaps n p M rows := by
+    simp only [frozenListCaps,degrees,fun i => (lengths i).2]
+    exact ⟨fun _ => capsAt hn (vFit.trans nFits) vBalance vScaled,
+      fun _ => capsAt hp (rFit.trans pFits) rBalance pScaled⟩
+  exact ⟨paths,distinct,valid,half,best,v,vFit.trans nFits,2*r,rFit.trans pFits,rows,unique,present,
+    free,exactMass,retain,exactMass ▸ upper,caps⟩
+
 end OnlineReachabilityPreservers

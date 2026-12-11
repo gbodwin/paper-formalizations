@@ -1,5 +1,6 @@
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import OnlineReachabilityPreservers.IncidenceFullThree
+import OnlineReachabilityPreservers.OppositeOrientationFullThree
 
 /-! Regular full-three-free affine Hermitian incidence families. -/
 
@@ -416,7 +417,7 @@ theorem localOrderDistinctExtremal_frozen_full_three_at_hermitian_budgets (F : T
 line keeps one point in each selected layer, and each selected point keeps
 one line with each selected slope. Both incidence orientations exclude
 full bridges through size three. -/
-theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]
+theorem hermitian_full_three_rows_on_slopes_and_layers_with_incidence (F : Type*) [Field F] [Fintype F]
     {layers slopes n p length degree : ℕ}
     (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
     (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
@@ -427,7 +428,8 @@ theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fi
       (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
       (∑ i, (rows i).length) = p*length ∧
       (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
-      listOutputAverageCaps rows := by
+      listOutputAverageCaps rows ∧ IncidencePairUnique (fun i v => v ∈ rows i) ∧
+      IncidenceNoTriangle (fun i v => v ∈ rows i) := by
   classical
   let q := Fintype.card F
   obtain ⟨ν,avoids⟩ := exists_missing_quadratic_value (F := F)
@@ -505,9 +507,52 @@ theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fi
     change slopes*(q^2*(q^2*q)) = _
     ring
   rcases shape with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩
-  · exact fullThreeRows_of_finiteIncidence hit pairUnique noTriangle vertexCard rowCard rowSize vertexSize layersTwo
-  · exact fullThreeRows_of_finiteIncidence (fun x r => hit r x)
+  · exact fullThreeRows_of_finiteIncidence_with_incidence hit pairUnique noTriangle vertexCard rowCard rowSize vertexSize layersTwo
+  · exact fullThreeRows_of_finiteIncidence_with_incidence (fun x r => hit r x)
       (IncidencePairUnique.swap (hit := hit) pairUnique) (IncidenceNoTriangle.swap (hit := hit) noTriangle)
       rowCard vertexCard vertexSize rowSize slopesTwo
+
+/-- Independently restricted Hermitian layers and slopes give regular full-three rows. -/
+theorem hermitian_full_three_rows_on_slopes_and_layers (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ}
+    (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
+    (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
+    (shape : let q := Fintype.card F
+      (n = layers*q^5 ∧ p = slopes*q^5 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^5 ∧ p = layers*q^5 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin p → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = degree) ∧
+      listOutputAverageCaps rows := by
+  obtain ⟨rows, unique, lengths, free, mass, degrees, caps, _, _⟩ :=
+    hermitian_full_three_rows_on_slopes_and_layers_with_incidence
+      F layersTwo slopesTwo layersFit slopesFit shape
+  exact ⟨rows,unique,lengths,free,mass,degrees,caps⟩
+
+/-- A restricted Hermitian family can use both row orientations. The
+vertex labels and row lengths stay fixed, and the number of rows and
+all vertex degrees double. -/
+theorem hermitian_full_three_rows_in_both_orientations (F : Type*) [Field F] [Fintype F]
+    {layers slopes n p length degree : ℕ}
+    (layersTwo : 2 ≤ layers) (slopesTwo : 2 ≤ slopes)
+    (layersFit : layers ≤ (Fintype.card F)^2) (slopesFit : slopes ≤ (Fintype.card F)^3)
+    (shape : let q := Fintype.card F
+      (n = layers*q^5 ∧ p = slopes*q^5 ∧ length = layers ∧ degree = slopes) ∨
+      (n = slopes*q^5 ∧ p = layers*q^5 ∧ length = slopes ∧ degree = layers)) :
+    ∃ rows : Fin (2*p) → List (Fin n), Function.Injective rows ∧
+      (∀ i, (rows i).Nodup ∧ (rows i).length = length) ∧ BridgeFree (Before rows) 3 ∧
+      (∑ i, (rows i).length) = 2*p*length ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = 2*degree) ∧
+      listOutputAverageCaps rows := by
+  obtain ⟨rows, _, lengths, _, _, degrees, _, pair, triangle⟩ :=
+    hermitian_full_three_rows_on_slopes_and_layers_with_incidence
+      F layersTwo slopesTwo layersFit slopesFit shape
+  have long : 2 ≤ length := by
+    rcases shape with ⟨_,_,rfl,_⟩ | ⟨_,_,rfl,_⟩
+    · exact layersTwo
+    · exact slopesTwo
+  exact regular_full_three_rows_in_both_orientations rows (fun i => (lengths i).1)
+    long (fun i => (lengths i).2) degrees pair triangle
 
 end OnlineReachabilityPreservers

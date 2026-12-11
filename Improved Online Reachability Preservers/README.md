@@ -6744,8 +6744,8 @@ starting-average conclusion at \((q^7,q^8)\) and \((q^8,q^7)\)
 for a finite field of order \(q\ge3\). In both orientations the
 full witness uses the exact budgets and has mass \(q^{10}\) between
 \(M/4\) and \(M\) at the literal half maximum.
-[Hermitian construction and its transpose](OnlineReachabilityPreservers/HermitianThreeRows.lean#L305)
-· [Starting-average witness at Hermitian budgets](OnlineReachabilityPreservers/HermitianThreeRows.lean#L376).
+[Hermitian construction and its transpose](OnlineReachabilityPreservers/HermitianThreeRows.lean#L306)
+· [Starting-average witness at Hermitian budgets](OnlineReachabilityPreservers/HermitianThreeRows.lean#L377).
 
 For prime \(q\) and any \(k\ge2\), a moment-curve construction gives
 \(q^k\) distinct simple rows on \(q^k\) vertices. Each row has length \(q\),
@@ -6822,7 +6822,7 @@ At least \(q^5\) labels remain for exact-count padding in either
 orientation. The literal half maximum lies in \([W,4W]\),
 and the restricted full witness fits both budgets and satisfies
 the four caps at the half maximum's starting averages.
-[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L419) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1095).
+[Independent Hermitian restrictions](OnlineReachabilityPreservers/HermitianThreeRows.lean#L516) · [Half mass bound](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L801) · [Starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1095).
 
 The starting-average comparison also holds when both budgets are at
 least their field dimensions and \(8np\le11q^{15}\). This permits
@@ -6842,6 +6842,16 @@ Hermitian witness works up to \(np\le3q^{15}\) when both budgets
 are at least their field dimensions. It satisfies all four
 starting-average caps and retains at least one quarter of the half maximum.
 [Hermitian mass bound for three times the base product](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L853) · [Hermitian starting-average witness](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1063).
+
+Keeping both orientations of each restricted Hermitian row doubles the
+number of rows, the incidence mass and each vertex degree. The
+comparisons still exclude full bridges through three. The cutoff-three
+starting-average comparison now covers budgets at least
+\((q^7,2q^8)\) or \((q^8,2q^7)\) with \(np\le4q^{15}\)
+and field order \(q\ge8\). The doubled restricted witness fits
+both budgets and retains at least one quarter of the literal half
+maximum.
+[Preservation under both orientations](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L62) · [Doubled Hermitian rows](OnlineReachabilityPreservers/HermitianThreeRows.lean#L536) · [Starting-average witness with doubled rows](OnlineReachabilityPreservers/DiagonalMomentComparison.lean#L1125).
 
 
 At either cutoff below two and feasible positive literal budgets, use
