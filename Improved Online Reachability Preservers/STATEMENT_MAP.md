@@ -5286,6 +5286,26 @@ while keeping all original incidences.
 · [Split satisfies the other hypotheses](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L57)
 · [Created bridge](OnlineReachabilityPreservers/HalfSixNestedRiverAudit.lean#L78).
 
+For a fitted opposite-safe partition with full-three and half-six
+exclusion in the original rows, a nested right return can be broken
+at the terminal of its river piece or at the same vertex in its
+earlier final arc. A cover chooses at least one of those incidences
+for every candidate. Its exact erasure loss counts each occupied
+incidence once. The two left endpoints can be fixed to the first
+vertex of the outer piece and the immediate predecessor of the river
+terminal in the inner piece. In an all-size full-free input with
+two nested rivers, the returns use the same final-arc incidence.
+One erasure keeps 21 of the 22 incidences and restores half-six exclusion.
+When a supplied packing fits both original budgets and upper widths,
+a charge for this cover and the quarter-width peeling costs gives
+a witness regular at its own averages with the specified retention.
+[Boundary rank test](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L47)
+· [Cheaper endpoint cover](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L141)
+· [Exact cover erasure](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L158)
+· [Output-average caps](OnlineReachabilityPreservers/HalfSixNestedTerminalCover.lean#L195)
+· [One shared return incidence](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L114)
+· [Retain 21 incidences](OnlineReachabilityPreservers/HalfSixNestedTerminalCoverAudit.lean#L164).
+
 When two-step returns cannot switch copies, a half-six bridge from
 vertex splitting a half-six-free input projects to a directed
 three-cycle at the terminal of a full three-bridge. Two inequalities on
