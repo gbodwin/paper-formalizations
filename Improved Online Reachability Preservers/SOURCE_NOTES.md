@@ -4088,6 +4088,19 @@ these counts equals the previous rounded row term.
 · [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
 · [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
 
+At a phase, minimize over covers satisfying the same sufficient
+shifted constraints whose surviving blocks fit the prescribed
+row count. The score adds the cover size to both rounded fees
+evaluated on the surviving supports. The full occupied incidence
+set is a feasible cover with empty surviving support. A useful
+retention factor still requires the total cost to meet the stated
+budget inequality. On any phase where the prescribed mask fits,
+the optimized cost is at most its surviving-support charge.
+
+[Minimum charge over covers that fit](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L56)
+· [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
+· [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

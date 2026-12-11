@@ -4170,6 +4170,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
   · [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
 
+  The cover can also minimize the erasure and peeling charges
+  together. Require the remaining occupied blocks to fit the row
+  budget. Charge the erased incidences and the occupied vertices
+  and blocks that survive them. An average of these minimum costs
+  over any nonempty collection of phases gives a cleaning criterion
+  with both budgets and all four output-average caps.
+
+  [Minimum charge over covers that fit](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L56)
+  · [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
+  · [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

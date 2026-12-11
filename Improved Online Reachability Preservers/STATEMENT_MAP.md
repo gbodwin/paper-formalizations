@@ -6091,6 +6091,19 @@ caps under the same row, width and degree hypotheses.
 · [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
 · [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
 
+Minimizing the actual surviving-support charge permits phases
+whose raw split exceeds the available row budget. Each cover
+under consideration leaves at most the allowed number of
+occupied blocks, and the score uses those blocks and their
+occupied labels. For any nonempty set of phase profiles, the
+average of the optimized charges suffices for the indexed
+retention statement under the given simplicity, half-six,
+positive width and degree assumptions.
+
+[Minimum charge over covers that fit](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L56)
+· [Compare with the prescribed mask when it fits](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L74)
+· [Cleaning from optimized surviving charges](OnlineReachabilityPreservers/HalfSixMinimumSurvivingSupportCover.lean#L84).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
