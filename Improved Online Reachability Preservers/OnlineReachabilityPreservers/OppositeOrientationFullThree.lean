@@ -206,15 +206,14 @@ def selectedRowOrientations {I V : Type*} (rows : I → List V) (selected : I �
     {tag : I × Bool // tag.2 = true → selected tag.1} → List V :=
   fun tag => bothRowOrientations rows tag.val
 
-/-- Full exclusion is preserved by adding the reverse copies of rows whose
-incidence vertices lie on no cycles of at most twice the cutoff. -/
-theorem selectedRowOrientations_full_of_no_short_cycles {I V : Type*} [DecidableEq V]
-    {rows : I → List V} {cutoff : ℕ} {selected : I → Prop} (simple : ∀ i, (rows i).Nodup)
-    (free : BridgeFree (Before rows) cutoff)
-    (safe : ∀ i, selected i → NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i)) :
-    BridgeFree (Before (selectedRowOrientations rows selected)) cutoff := by
-  intro d fits
-  refine ⟨fun bridge => ?_⟩
+private theorem selectedRowOrientations_project_bridge {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {cutoff d : ℕ} {selected : I → Prop} (simple : ∀ i, (rows i).Nodup)
+    (safe : ∀ i, selected i → NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i))
+    (fits : d+2 ≤ cutoff) (bridge : Bridge (Before (selectedRowOrientations rows selected)) d) :
+    (∀ t : {tag : I × Bool // tag.2 = true → selected tag.1},
+        (t = bridge.river ∨ ∃ i, t = bridge.arc i) → t.val.2 = false) ∧
+      ∃ c : Bridge (Before rows) d, c.river = bridge.river.val.1 ∧
+        ∀ i, c.arc i = (bridge.arc i).val.1 := by
   let b := bridge.mapPaths Subtype.val Subtype.val_injective
     (after := Before (bothRowOrientations rows)) (fun _ _ _ step => step)
   by_cases reversed : ∃ tag, tag.2 = true ∧ (tag = b.river ∨ ∃ i, tag = b.arc i)
@@ -227,27 +226,234 @@ theorem selectedRowOrientations_full_of_no_short_cycles {I V : Type*} [Decidable
         exact (bridge.arc i).property reverse
     have same := b.owners_eq_river_of_one_owner_no_short_cycle Prod.fst
       (fun {i x} on => (mem_bothRowOrientations rows i x).mp on) fits tag used (safe _ picked)
-    exact same_parent_orientations_no_bridge simple b same
+    exact (same_parent_orientations_no_bridge simple b same).elim
   have forward (tag : I × Bool) (used : tag = b.river ∨ ∃ i, tag = b.arc i) : tag.2 = false := by
     cases h : tag.2
     · rfl
     · exact (reversed ⟨tag,h,used⟩).elim
-  have riverForward := forward b.river (Or.inl rfl)
-  have arcForward (i) := forward (b.arc i) (Or.inr ⟨i,rfl⟩)
-  have beforeForward {tag : I × Bool} {x y : V} (h : tag.2 = false)
-      (step : Before (bothRowOrientations rows) tag x y) : Before rows tag.1 x y := by
-    rcases tag with ⟨j,dir⟩
-    cases h
-    exact step
-  exact (free fits).elim {
-    vertex := b.vertex
-    arc := fun i => (b.arc i).1
-    river := b.river.1
-    distinctVertices := b.distinctVertices
-    distinctArcs := fun i j equal => b.distinctArcs (Prod.ext equal ((arcForward i).trans (arcForward j).symm))
-    river_ne_arc := fun i equal => b.river_ne_arc i (Prod.ext equal (riverForward.trans (arcForward i).symm))
-    riverStep := beforeForward riverForward b.riverStep
-    arcStep := fun i => beforeForward (arcForward i) (b.arcStep i) }
+  refine ⟨?_,?_⟩
+  · intro t used
+    refine forward t.val ?_
+    obtain river | ⟨i,arc⟩ := used
+    · exact Or.inl (congrArg Subtype.val river)
+    · exact Or.inr ⟨i,congrArg Subtype.val arc⟩
+  · have riverForward := forward b.river (Or.inl rfl)
+    have arcForward (i) := forward (b.arc i) (Or.inr ⟨i,rfl⟩)
+    have beforeForward {tag : I × Bool} {x y : V} (h : tag.2 = false)
+        (step : Before (bothRowOrientations rows) tag x y) : Before rows tag.1 x y := by
+      rcases tag with ⟨j,dir⟩
+      cases h
+      exact step
+    refine ⟨{
+      vertex := b.vertex
+      arc := fun i => (b.arc i).1
+      river := b.river.1
+      distinctVertices := b.distinctVertices
+      distinctArcs := fun i j equal => b.distinctArcs (Prod.ext equal ((arcForward i).trans (arcForward j).symm))
+      river_ne_arc := fun i equal => b.river_ne_arc i (Prod.ext equal (riverForward.trans (arcForward i).symm))
+      riverStep := beforeForward riverForward b.riverStep
+      arcStep := fun i => beforeForward (arcForward i) (b.arcStep i)  }, rfl, fun _ => rfl⟩
+
+/-- Full exclusion is preserved by adding the reverse copies of rows whose
+incidence vertices lie on no cycles of at most twice the cutoff. -/
+theorem selectedRowOrientations_full_of_no_short_cycles {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {cutoff : ℕ} {selected : I → Prop} (simple : ∀ i, (rows i).Nodup)
+    (free : BridgeFree (Before rows) cutoff)
+    (safe : ∀ i, selected i → NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i)) :
+    BridgeFree (Before (selectedRowOrientations rows selected)) cutoff := by
+  intro d fits
+  refine ⟨fun bridge => ?_⟩
+  obtain ⟨_,c,_,_⟩ := selectedRowOrientations_project_bridge simple safe fits bridge
+  exact (free fits).false c
+
+/-- Selective reversal preserves half exclusion when the forward rows
+retain their original relative arrival order. -/
+theorem selectedRowOrientations_half_of_no_short_cycles {I V : Type*} [DecidableEq V] [LinearOrder I]
+    {rows : I → List V} {cutoff : ℕ} {selected : I → Prop}
+    [tagOrder : LinearOrder {tag : I × Bool // tag.2 = true → selected tag.1}]
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) cutoff)
+    (safe : ∀ i, selected i → NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i))
+    (arrival : ∀ {a b : {tag : I × Bool // tag.2 = true → selected tag.1}},
+      a.val.2 = false → b.val.2 = false → @LT.lt _ tagOrder.toLT a b → a.val.1 < b.val.1) :
+    HalfBridgeFree (Before (selectedRowOrientations rows selected)) cutoff := by
+  intro d fits bridge prior
+  obtain ⟨forward,c,river,arc⟩ := selectedRowOrientations_project_bridge simple safe fits bridge
+  apply free fits c
+  rw [arc,river]
+  exact arrival (forward _ (Or.inr ⟨_,rfl⟩)) (forward _ (Or.inl rfl)) prior
+
+/-- Replace one arrival by the reverse copy of a row outside short cycles. -/
+def exchangeForSafeReverse {I V : Type*} [DecidableEq I] (rows : I → List V)
+    (removed source : I) (i : I) : List V :=
+  if i = removed then (rows source).reverse else rows i
+
+/-- The replacement can use the removed arrival slot. The chronological
+comparison between any two surviving forward rows remains unchanged. -/
+theorem exchangeForSafeReverse_halfFree {I V : Type*} [LinearOrder I] [DecidableEq V]
+    {rows : I → List V} {cutoff : ℕ} (removed source : I) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) cutoff)
+    (safe : NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl source)) :
+    HalfBridgeFree (Before (exchangeForSafeReverse rows removed source)) cutoff := by
+  let selected (i : I) := i = source
+  let Tag := {t : I × Bool // t.2 = true → selected t.1}
+  let index (i : I) : Tag :=
+    if i = removed then ⟨(source,true),fun _ => rfl⟩ else ⟨(i,false),by simp⟩
+  have injective : Function.Injective index := by
+    intro i j eq
+    have pair := congrArg Subtype.val eq
+    by_cases hi : i = removed <;> by_cases hj : j = removed
+    · exact hi.trans hj.symm
+    · simp [index,hi,hj] at pair
+    · simp [index,hi,hj] at pair
+    · simpa [index,hi,hj] using pair
+  have sameRow (i) : selectedRowOrientations rows selected (index i) =
+      exchangeForSafeReverse rows removed source i := by
+    by_cases hi : i = removed <;> simp [selectedRowOrientations,exchangeForSafeReverse,index,hi,bothRowOrientations]
+  intro d fits b prior
+  let lifted := b.mapPaths index injective
+    (after := Before (selectedRowOrientations rows selected)) (fun i _ _ h => by
+      unfold SourceAudit.BeforeIn
+      rw [sameRow]
+      exact h)
+  have selectedSafe (i) (pick : selected i) :
+      NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i) := by
+    change i = source at pick
+    simpa only [pick] using safe
+  obtain ⟨forward,c,river,arc⟩ := selectedRowOrientations_project_bridge simple selectedSafe fits lifted
+  have project (j : I) (bit : (index j).val.2 = false) : (index j).val.1 = j := by
+    by_cases erased : j = removed
+    · simp [index,erased] at bit
+    · simp [index,erased]
+  have riverParent := project b.river (forward _ (Or.inl rfl))
+  have arcParent := project (b.arc (Fin.last d)) (forward _ (Or.inr ⟨_,rfl⟩))
+  apply free fits c
+  exact (arc _).trans arcParent ▸ river.trans riverParent ▸ prior
+
+private theorem exchangeForSafeReverse_balance {n p : ℕ}
+    (rows : Fin p → List (Fin n)) (removed source : Fin p) :
+    (∑ i, (exchangeForSafeReverse rows removed source i).length)+(rows removed).length =
+      (∑ i, (rows i).length)+(rows source).length := by
+  let updated := exchangeForSafeReverse rows removed source
+  have originalSum := Finset.sum_erase_add Finset.univ (fun i => (rows i).length) (Finset.mem_univ removed)
+  have updatedSum := Finset.sum_erase_add Finset.univ (fun i => (updated i).length) (Finset.mem_univ removed)
+  have eq : ∑ i ∈ (Finset.univ.erase removed), (updated i).length =
+      ∑ i ∈ (Finset.univ.erase removed), (rows i).length := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    simp [updated,exchangeForSafeReverse,(Finset.mem_erase.mp hi).1]
+  rw [eq] at updatedSum
+  have length : (updated removed).length = (rows source).length := by
+    simp [updated,exchangeForSafeReverse]
+  change (∑ i, (updated i).length)+(rows removed).length = (∑ i, (rows i).length)+(rows source).length
+  omega
+
+/-- At an indexed half-free maximum, every row outside short incidence cycles
+has minimum length. Otherwise its safe reverse can replace a shorter row. -/
+theorem safe_row_minimal_length_at_half_maximum {n p cutoff : ℕ}
+    {rows : Fin p → List (Fin n)} (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) cutoff)
+    (maximum : ∀ other : Fin p → List (Fin n), (∀ i, (other i).Nodup) →
+      HalfBridgeFree (Before other) cutoff → ∑ i, (other i).length ≤ ∑ i, (rows i).length)
+    (source : Fin p) (safe : NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl source)) :
+    ∀ removed, (rows source).length ≤ (rows removed).length := by
+  intro removed
+  let updated := exchangeForSafeReverse rows removed source
+  have updatedSimple (i) : (updated i).Nodup := by
+    by_cases hi : i = removed
+    · simpa [updated,exchangeForSafeReverse,hi] using simple source
+    · simpa [updated,exchangeForSafeReverse,hi] using simple i
+  have optimal := maximum updated updatedSimple (exchangeForSafeReverse_halfFree removed source simple free safe)
+  have balance := exchangeForSafeReverse_balance rows removed source
+  change (∑ i, (updated i).length)+(rows removed).length =
+    (∑ i, (rows i).length)+(rows source).length at balance
+  omega
+
+/-- At a literal half-free maximum, the same exchange preserves distinct
+nonempty rows. An exchanged row of length at least two cannot duplicate
+any surviving row because half exclusion rules out a parallel comparison. -/
+theorem safe_row_minimal_length_at_literal_half_maximum {n p cutoff : ℕ}
+    {rows : Fin p → List (Fin n)} (simple : ∀ i, (rows i).Nodup)
+    (distinct : Function.Injective rows) (nonempty : ∀ i, rows i ≠ []) (two : 2 ≤ cutoff)
+    (free : HalfBridgeFree (Before rows) cutoff)
+    (maximum : ∀ other : Fin p → List (Fin n), (∀ i, (other i).Nodup) →
+      Function.Injective other → (∀ i, other i ≠ []) → HalfBridgeFree (Before other) cutoff →
+      ∑ i, (other i).length ≤ ∑ i, (rows i).length)
+    (source : Fin p) (safe : NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl source)) :
+    ∀ removed, (rows source).length ≤ (rows removed).length := by
+  intro removed
+  by_contra short
+  have shorter : (rows removed).length < (rows source).length := Nat.lt_of_not_ge short
+  have long : 2 ≤ (rows source).length := by
+    have positive := List.length_pos_of_ne_nil (nonempty removed)
+    omega
+  let updated := exchangeForSafeReverse rows removed source
+  have stays (i) (hi : i ≠ removed) : updated i = rows i := by
+    simp [updated,exchangeForSafeReverse,hi]
+  have newRow : updated removed = (rows source).reverse := by
+    simp [updated,exchangeForSafeReverse]
+  have updatedSimple (i) : (updated i).Nodup := by
+    by_cases hi : i = removed
+    · subst i
+      simpa only [newRow,List.nodup_reverse] using simple source
+    · simpa only [stays i hi] using simple i
+  have updatedNonempty (i) : updated i ≠ [] := by
+    by_cases hi : i = removed
+    · subst i
+      intro eq
+      exact nonempty source (by simpa only [newRow,List.reverse_reverse,List.reverse_nil] using congrArg List.reverse eq)
+    · simpa only [stays i hi] using nonempty i
+  have updatedFree : HalfBridgeFree (Before updated) cutoff :=
+    exchangeForSafeReverse_halfFree removed source simple free safe
+  have newLong : 2 ≤ (updated removed).length := by
+    simpa only [newRow,List.length_reverse] using long
+  let x := (updated removed)[0]'(by omega)
+  let y := (updated removed)[1]'(by omega)
+  have comparison : Before updated removed x y := by
+    refine ⟨List.getElem_mem _,List.getElem_mem _,?_⟩
+    simpa only [x,y,(updatedSimple removed).idxOf_getElem] using (show (0 : ℕ) < 1 by decide)
+  have unequal (j : Fin p) (other : j ≠ removed) (eq : updated removed = updated j) : False := by
+    have parallel : Before updated j x y := by
+      unfold SourceAudit.BeforeIn at *
+      rw [← eq]
+      exact comparison
+    exact no_parallel_list_steps updatedFree two other.symm comparison parallel
+  have updatedDistinct : Function.Injective updated := by
+    intro i j eq
+    by_cases hi : i = removed <;> by_cases hj : j = removed
+    · exact hi.trans hj.symm
+    · subst i
+      exact (unequal j hj eq).elim
+    · subst j
+      exact (unequal i hi eq.symm).elim
+    · apply distinct
+      rwa [stays i hi,stays j hj] at eq
+  have optimal := maximum updated updatedSimple updatedDistinct updatedNonempty updatedFree
+  have balance := exchangeForSafeReverse_balance rows removed source
+  change (∑ i, (updated i).length)+(rows removed).length =
+    (∑ i, (rows i).length)+(rows source).length at balance
+  omega
+
+/-- Every longer-than-average row at a literal half-free maximum belongs
+to an incidence cycle of length at most twice the cutoff. -/
+theorem long_row_short_incidence_cycle_at_literal_half_maximum {n p cutoff : ℕ}
+    {rows : Fin p → List (Fin n)} (simple : ∀ i, (rows i).Nodup)
+    (distinct : Function.Injective rows) (nonempty : ∀ i, rows i ≠ []) (two : 2 ≤ cutoff)
+    (free : HalfBridgeFree (Before rows) cutoff)
+    (maximum : ∀ other : Fin p → List (Fin n), (∀ i, (other i).Nodup) →
+      Function.Injective other → (∀ i, other i ≠ []) → HalfBridgeFree (Before other) cutoff →
+      ∑ i, (other i).length ≤ ∑ i, (rows i).length)
+    (source : Fin p) (long : (∑ i, (rows i).length)/p < (rows source).length) :
+    ∃ c : (pathIncidenceGraph rows).Walk (.inl source) (.inl source),
+      c.IsCycle ∧ c.length ≤ 2*cutoff := by
+  classical
+  by_contra absent
+  have safe : NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl source) := fun c cycle =>
+    lt_of_not_ge (fun short => absent ⟨c,cycle,short⟩)
+  have minimal := safe_row_minimal_length_at_literal_half_maximum simple distinct nonempty two free maximum source safe
+  have bound := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => minimal i)
+  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at bound
+  have hp : 0 < p := source.pos
+  exact long.not_ge ((Nat.le_div_iff_mul_le hp).mpr (Nat.mul_comm _ _ ▸ bound))
 
 private theorem orient_membership_bridge {I V : Type*} [DecidableEq V] {rows : I → List V}
     (simple : ∀ i, (rows i).Nodup) {d : ℕ}

@@ -9707,7 +9707,7 @@ girth strictly greater than \(2k\) suffices. Applying this to the
 regular high-girth family gives, at any finite cutoff, a full-free
 family for each prescribed row length of at least two. It has twice as
 many rows as vertices and vertex degree twice its row length.
-[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L194) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L486).
+[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L194) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L692).
 
 The girth condition is also necessary for simple original rows. A
 shortest incidence cycle alternates distinct row labels and distinct
@@ -9715,7 +9715,7 @@ vertex labels. Use one oriented row for the river and the other
 oriented rows for its detour. Consequently both orientations exclude
 full bridges through \(k\) exactly when the original incidence graph
 has girth strictly greater than \(2k\).
-[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L379).
+[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L585).
 
 
 The literal exact-count domains differ. At four vertices and eleven rows,
@@ -10092,14 +10092,31 @@ edges inherit the same pattern bounds, so the subdivision can repeat. [Degree-on
 
 ### Reversing selected rows outside short cycles
 
-A full-bridge-free family of simple rows stays full-bridge-free through
-cutoff `k` after adding the reverse copies of selected rows, provided each
-selected row's incidence vertex lies on no cycle of length at most `2k`. Short cycles
-elsewhere in the incidence graph are allowed. A bridge using a reverse copy
+A simple row family with full exclusion through cutoff `k` retains that
+exclusion after adding reverse copies of selected rows whose incidence
+vertices lie on no cycle of length at most `2k`. Short cycles elsewhere in
+the incidence graph are allowed. A bridge using a reverse copy
 would have every row projecting to the same original row. Its two possible
 orientations have opposite comparisons, and a larger bridge needs more than
 two distinct rows. A bridge using only forward copies would already occur in
-the original family. This construction concerns full bridges and imposes no
-row-count or average-cap guarantee.
+the original family.
 
-[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L211).
+[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L259).
+
+### Selective reversal at exact half-bridge maxima
+
+Selective reversal also preserves half exclusion through the same cutoff
+when the forward copies retain their relative arrival order. A reverse
+copy of a row outside the short incidence cycles may therefore take the
+arrival slot of any other row. The exact vertex and row budgets stay
+fixed. When the reverse row is longer than the removed row, this exchange
+increases total incidence mass. The distinct nonempty version uses
+half-two exclusion to certify that the longer reverse row is distinct.
+
+It follows that every row outside incidence cycles of length at most `2k`
+has minimum row length at an indexed half-free maximum through cutoff `k`.
+The same holds at a distinct nonempty maximum when `k ≥ 2`. In that case,
+every longer-than-average row lies on an incidence cycle of length at
+most `2k`.
+
+[Half-bridge preservation with arrival order](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L271) · [Indexed maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L352) · [Distinct nonempty maximum](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L374) · [Cycles through longer-than-average rows](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L438).
