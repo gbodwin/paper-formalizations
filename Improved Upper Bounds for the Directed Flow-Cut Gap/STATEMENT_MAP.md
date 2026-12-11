@@ -1773,3 +1773,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Constrained-arc uniform horizon](verification/SHORT_UNIFORM_CONSTRAINED_MARGINAL_20261211.md) only counts positive nonloop arcs whose target marginal at coefficient two is below one. The proof lifts each projected cut to a valid original cut. Dense instances may still have quadratically many constrained arcs.
 
 [Certified constrained search](verification/RATIONAL_CERTIFIED_SHORT_UNIFORM_SEARCH_20261211.md) computes a sound horizon from a lower factor certificate and realizes it for rational graph inputs. When the certified constraint set is empty, the eligible cut is returned directly in one slot. The other route uses exact exhaustive search within the computed horizon.
+
+[Certified short uniform literal sampler](verification/RATIONAL_CERTIFIED_SHORT_UNIFORM_WIRE_20261211.md) realizes the smaller certified horizon on the existing literal source. An all-paid graph returns one cut with zero random reads even at zero trials. The other route proves exact finite rejection, original validity and marginal bound, and the unread suffix under the stated tape budget.
