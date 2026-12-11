@@ -1797,3 +1797,5 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 [Minimal residual cut inventories](verification/MINIMAL_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact fixed-length optimum when dominated admissible cuts are removed. The measured trie bound applies to the retained candidates.
 
 [Measured residual cut pruning](verification/MEASURED_MINIMAL_PRUNING_20261211.md) keeps the complete ordered output and trie key charge while recording proper-subset comparisons and visits over the candidate lists.
+
+[Retained residual cut antichains](verification/MINIMAL_RESIDUAL_CUT_ANTICHAIN_20261211.md) bound the component candidate count and recorded trie key budget using the middle binomial in the actual residual coordinate count.

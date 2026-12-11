@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.RationalResidualComponentHorizon
 import DirectedFlowCutGap.MeasuredMinimalInventoryCuts
+import DirectedFlowCutGap.MinimalInventoryAntichain
 
 /-! Optimize the short fixed-length cut inventory separately in each
 residual component, then align the original-demand cuts. -/
@@ -811,5 +812,34 @@ theorem cutsWithMeasuredPruning_pruning_le {n : Nat} (A : Adjacency n) (w : Weig
       m*(m*(r*(r+1)+2*r+2)+1) := by
   simp only [cutsWithMeasuredPruning,Vector.toList_ofFn,List.map_ofFn,List.sum_ofFn]
   exact Finset.sum_le_sum fun b _ => (blockMeasuredMinimalCandidates_spec A w b).2
+
+theorem blockMinimalCandidates_sperner {n : Nat} (A : Adjacency n) (w : Weights n) (b : Fin n) :
+    let r := (blockArcs A w b).card
+    (blockMinimalCandidates A w b).length ≤ r.choose (r/2) := by
+  have distinct : (coordinates A w b).Nodup := (RetainedTapeInput.allPairs_nodup n).filter _
+  have mapped : ((coordinates A w b).sublists.map List.toFinset).Nodup := by
+    apply distinct.sublists.map_on
+    intro L left R right same
+    exact MinimalInventoryAntichain.sublist_toFinset_injective distinct
+      (List.mem_sublists.mp left) (List.mem_sublists.mp right) same
+  have choicesDistinct : (blockCandidates A w b).Nodup := mapped.filter _
+  have inside (Y : Finset (Edge n)) (member : Y ∈ blockCandidates A w b) : Y ⊆ blockArcs A w b :=
+    ((mem_blockCandidates A w b Y).mp member).1
+  exact MinimalInventoryAntichain.minimal_distinct_bound _ _ inside choicesDistinct
+
+theorem cutsWithMeasuredPruning_key_le {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let T := componentSize A w+1
+    (cutsWithMeasuredPruning A w).2.2 ≤ ∑ b : Fin n,
+      let k := (coordinates A w b).length
+      let r := (blockArcs A w b).card
+      T*CachedInventoryStates.trieRoundBudget k (r.choose (r/2)*T^k) T := by
+  let T := componentSize A w+1
+  have old : (cutsWithMeasuredPruning A w).2.2 = (cutsByMinimalCounts A w).2 :=
+    congrArg Prod.snd (cutsWithMeasuredPruning_value A w)
+  rw [old]
+  refine (cutsByMinimalCounts_steps_le A w).trans (Finset.sum_le_sum fun b _ => ?_)
+  unfold CachedInventoryStates.trieRoundBudget
+  exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _
+    (Nat.mul_le_mul_right _ (blockMinimalCandidates_sperner A w b)))
 
 end DirectedFlowCutGap.RationalDisjointResidualInventories
