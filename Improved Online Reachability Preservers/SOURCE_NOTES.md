@@ -7701,3 +7701,35 @@ satisfy the same directed-cycle condition. If the surviving mass is \(K\) and th
 still measured against \(M\).
 
 [Cycle bound two below the proposed bridge](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L91) · [Safe convex split through the shorter cycle cutoff](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L250) · [Original caps after an earlier loss](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L370) · [Indexed frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L404) · [Distinct nonempty frozen witness](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L432) · [Opposite pairs and directed triangles](OnlineReachabilityPreservers/IncidenceShortCycleSplitPreservation.lean#L466).
+
+### Splitting through cutoff five with opposite comparisons excluded
+
+At cutoff five the directed-triangle restriction can be removed.
+The proposed bridge has at most four arcs. Adjacent projected
+arcs cannot have the same parent because the pieces are disjoint.
+The first and last cannot share a parent because the original
+river's direction would then be parallel or opposite to a
+comparison on that parent. Thus any remaining repeated parent
+occurs two steps apart. If the comparison needed to shortcut
+those steps ran backward, the parent would supply a comparison
+opposite to the single intervening arc.
+
+An interior arc cannot use another piece of the river's parent.
+Convexity puts that piece before or after the river interval.
+With at most four arcs in the chain this forces an old parallel
+or opposite comparison. The shortened bridge therefore keeps
+the river and final parents, including the half-mode chronology.
+
+In half mode, the vertex split needs only the exclusion of
+projected returns of length at most two, which follows from
+excluding opposite comparisons. Full exclusion is already
+preserved by vertex splitting. With both splits available, the original
+budgets and caps are attained with mass at least \(M/16\) in
+both bridge modes through cutoff five. The literal version
+uses cutoff at least two. After earlier deletions, the same
+proof uses the original-average margin \(8(r+2)M \le 9rK\) when
+the surviving rows of mass \(K\) have no opposite comparisons.
+Applying this cleaning to unrestricted inputs still requires
+controlling the mass lost when removing opposite comparisons.
+
+[Projection of a split bridge](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L18) · [Consecutive width blocks](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L222) · [Original caps after an earlier loss](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L245) · [Indexed cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L282) · [Distinct nonempty cleaning](OnlineReachabilityPreservers/HalfFiveOppositeOnlySplit.lean#L296).
