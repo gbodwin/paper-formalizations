@@ -3639,8 +3639,32 @@ under the combined charge condition.
 
 [Occupied vertex indexing](OnlineReachabilityPreservers/HalfSixShiftedVertexBlocks.lean#L240)
 · [Shifted row lengths and capped copy degree](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L19)
-· [Indexed retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L34)
-· [Distinct nonempty retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L65).
+· [Indexed retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L60)
+· [Distinct nonempty retention after both shifts](OnlineReachabilityPreservers/HalfSixTwoAxisPhases.lean#L85).
+
+A local vertex phase can separate either of the two joins at a
+backward terminal or keep its river and final prefix-arc incidences
+together. On simple half-six-free input with unique intersections,
+this test preserves half-six exclusion after the vertex split. For
+a vertex of positive degree \(a\) and offset \(s<D\), the number of
+occupied copies is exactly \(1+\lfloor(a-1+s)/D\rfloor\). A vertex
+of degree zero contributes nothing. If every vertex has an allowable
+offset, choosing the smallest one at each vertex minimizes the label
+count for this local test. The minimum equals
+the unshifted count plus one per vertex whose allowable offsets
+all require an extra block. A shift satisfying this count and the
+subsequent masked row conditions gives the same retention bounds
+and all four caps. In the eight-row example, width three admits
+a local safe phase even though every phase separates the original
+terminal pair.
+
+[Exact occupied vertex count](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L50)
+· [Local terminal test](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L118)
+· [Exact budget for the local test](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L154)
+· [Count unavoidable extra copies](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L188)
+· [Indexed output with the local test](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L214)
+· [Distinct nonempty output with the local test](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L241)
+· [Strict width-three example](OnlineReachabilityPreservers/HalfSixVertexPhaseBudget.lean#L273).
 
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal

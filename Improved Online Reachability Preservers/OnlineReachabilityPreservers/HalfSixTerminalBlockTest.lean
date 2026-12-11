@@ -455,6 +455,18 @@ theorem uniqueTerminalRows_terminal_pattern_pair {v : Fin 16}
   obtain ⟨r,_,b⟩ := terminal_triangle_shape _ _ _ (r₀.symm.trans a₀) (a₁.symm.trans b₁) (r₂.symm.trans b₂)
   exact ⟨p.terminal.symm.trans (r₂.trans (congrArg terminalTarget r)), r, b⟩
 
+/-- The terminal fixture has only one directed cycle in the required
+orientation through its designated terminal. -/
+theorem uniqueTerminalRows_terminal_pattern_cycle {v : Fin 16}
+    (p : HalfSixTerminalPattern uniqueTerminalRows v) :
+    p.cycle 0 = 6 ∧ p.cycle 1 = 7 ∧ p.cycle 2 = 0 := by
+  obtain ⟨terminal,_,_⟩ := uniqueTerminalRows_terminal_pattern_pair p
+  obtain ⟨outFrom,outTo⟩ := (terminal_comparison ..).mp p.outStep
+  obtain ⟨midFrom,midTo⟩ := (terminal_comparison ..).mp p.middleStep
+  obtain ⟨inFrom,inTo⟩ := (terminal_comparison ..).mp p.inStep
+  exact terminal_cycle_shape _ _ _ (outFrom.symm.trans terminal) (outTo.symm.trans midFrom)
+    (midTo.symm.trans inFrom) (inTo.symm.trans terminal)
+
 end SourceAudit
 
 end OnlineReachabilityPreservers
