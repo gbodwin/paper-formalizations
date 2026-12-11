@@ -1265,6 +1265,7 @@ import DirectedFlowCutGap.MeasuredLooplessLiteralBudget
 import DirectedFlowCutGap.MeasuredLooplessSingletonWire
 import DirectedFlowCutGap.MeasuredMandatoryMask
 import DirectedFlowCutGap.MeasuredMemoryDriver
+import DirectedFlowCutGap.MeasuredMinimalInventoryCuts
 import DirectedFlowCutGap.MeasuredMultiplicityCover
 import DirectedFlowCutGap.MeasuredMultiplicityCoverBounds
 import DirectedFlowCutGap.MeasuredMultiplicityForms
@@ -1346,6 +1347,8 @@ import DirectedFlowCutGap.MeteredPreparedDraw
 import DirectedFlowCutGap.MeteredSortedLabelledDraw
 import DirectedFlowCutGap.MeteredSortedLabels
 import DirectedFlowCutGap.MeteredSurplusSlots
+import DirectedFlowCutGap.MinimalInventoryAntichain
+import DirectedFlowCutGap.MinimalInventoryCuts
 import DirectedFlowCutGap.MinimumClosureCut
 import DirectedFlowCutGap.MinimumClosureOptimizer
 import DirectedFlowCutGap.MinimumClosureProblem
@@ -1574,6 +1577,7 @@ import DirectedFlowCutGap.PackingZeroRowConstruction
 import DirectedFlowCutGap.PackingZeroRowProgram
 import DirectedFlowCutGap.PaidCacheTrace
 import DirectedFlowCutGap.PaidCanonicalSlotsRom
+import DirectedFlowCutGap.PaidClosureSequentialFairTape
 import DirectedFlowCutGap.PaidDirectEdgeCost
 import DirectedFlowCutGap.PaidDirectEdgeWire
 import DirectedFlowCutGap.PaidEdgeRoundCost
@@ -2065,6 +2069,7 @@ import DirectedFlowCutGap.VertexRounding
 import DirectedFlowCutGap.VertexSourceCacheLayout
 import DirectedFlowCutGap.VertexSourceTerminalLayout
 import DirectedFlowCutGap.VertexToEdgeReduction
+import DirectedFlowCutGap.WeakComponentExactFactor
 import DirectedFlowCutGap.WeakCutExactMarginal
 import DirectedFlowCutGap.WeakDecomposition
 import DirectedFlowCutGap.WeakDecompositionBounds

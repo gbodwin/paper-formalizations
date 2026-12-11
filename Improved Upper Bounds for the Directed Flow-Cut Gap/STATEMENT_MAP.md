@@ -1839,3 +1839,13 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Paid singleton closure check](verification/MEASURED_PAID_SINGLETON_CLOSURE_20261211.md) checks the maximal paid nonloop cut against the original threshold demand list when the subunit test fails. It characterizes exactly when a subset of that certified paid set can solve every original demand and preserves the literal mask and unread tape. The proof bounds recorded validation and output charges by literal source length.
 
 [Paid closure priority and sequential fallback](verification/MEASURED_PAID_CLOSURE_SEQUENTIAL_DRAW_20261211.md) composes the checked paid mask with the prior full fallback frame, preserving the entire prior optional output on refusal and recording both reached fees.
+
+[Minimal residual cut inventories](verification/MINIMAL_RESIDUAL_COUNT_STATES_20261211.md) preserve the exact fixed-length optimum when dominated admissible cuts are removed. The measured trie bound applies to the retained candidates.
+
+[Measured residual cut pruning](verification/MEASURED_MINIMAL_PRUNING_20261211.md) keeps the complete ordered output and trie key charge while recording proper-subset comparisons and visits over the candidate lists.
+
+[Retained residual cut antichains](verification/MINIMAL_RESIDUAL_CUT_ANTICHAIN_20261211.md) bound the component candidate count and recorded trie key budget using the middle binomial in the actual residual coordinate count.
+
+[Paid-first fair-tape contract](verification/PAID_CLOSURE_SEQUENTIAL_FAIR_TAPE_20261211.md) verifies cut validity, exact suffix and the existing source-length tape budget for the concrete literal dispatcher. Approval gives a point mass with coefficient two and refusal preserves the earlier law.
+
+[Exact rational factor by weak components](verification/WEAK_COMPONENT_EXACT_FACTOR_20261211.md) computes the original instance factor as the maximum of the factors of the represented components, retaining zero-weight connectors in the full graph. The per-block exhaustive solver and its remaining runtime obligations are unchanged.
