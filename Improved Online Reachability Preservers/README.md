@@ -4138,6 +4138,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
   · [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
 
+  When eligible reversals end at the same residue in a target group,
+  their survival intervals are nested. The group count is then the
+  largest individual survival count. For one source incidence and
+  phase, aligning the eligible target ends attains this minimum over
+  target origins with the source origin fixed.
+
+  [Survival test at the terminal residue](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L10)
+  · [Lower bound from the largest individual count](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L73)
+  · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
+  · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

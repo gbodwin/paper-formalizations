@@ -6056,6 +6056,18 @@ hypotheses.
 · [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
 · [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
 
+The maximum individual reverse survival count is a lower bound
+for a target-group union. It equals the union count when the
+eligible ending residues agree, and an explicit retuning of the
+target origins attains it for one fixed incidence and source
+phase. The construction fixes the source origin and changes
+only rows in the target group with eligible reverses.
+
+[Survival test at the terminal residue](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L10)
+· [Lower bound from the largest individual count](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L73)
+· [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
+· [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

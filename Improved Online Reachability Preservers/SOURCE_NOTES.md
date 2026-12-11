@@ -4046,6 +4046,22 @@ outside the union over its rows by the width.
 · [Exact grouped mean from ranks](OnlineReachabilityPreservers/HalfSixJointPhaseCharge.lean#L2126)
 · [Rounded cost from ranks](OnlineReachabilityPreservers/HalfSixGroupedEndpointCharge.lean#L69).
 
+A reverse comparison stays in one block when its clipped rank
+span fits within the residue at its ending rank. With equal
+ending residues, the target rows therefore use nested survival
+sets. The group union has cardinality equal to the maximum of
+the row survival counts. For one source incidence and phase,
+adjust only the target origins of rows with an eligible reverse
+to make their terminal residues zero. Eligibility stays fixed
+because it only uses the source origin. This gives a minimum
+for that individual union over all assignments fixing the source
+origin.
+
+[Survival test at the terminal residue](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L10)
+· [Lower bound from the largest individual count](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L73)
+· [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
+· [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
