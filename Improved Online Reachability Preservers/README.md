@@ -3836,8 +3836,25 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Aligned phase test with simplified terminal condition](OnlineReachabilityPreservers/HalfSixProjectedCorners.lean#L108)
   · [Exact sum of shared vertex rank gaps](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L62)
   · [Common offset from a total rank-gap bound](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L135)
-  · [Safe offset choices from per-vertex rank charges](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L215)
-  · [Strict independent-offset example](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L252).
+  · [Safe offset choices from per-vertex rank charges](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L281)
+  · [Strict independent-offset example](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L303).
+
+  Restricting to a set of vertices keeps the arrival rank of every
+  retained vertex and can only remove alignment and terminal
+  intervals. For simple half-six-free input with \(3\le n\le M\),
+  select \(\lfloor n/3\rfloor\) vertices of largest total incidence
+  weight. This retains at least \(M/5\). If the per-vertex interval
+  charge is below the original width \(D=\lfloor4M/n\rfloor\), the
+  aligned shifts can keep every vertex already within the degree
+  cap at offset zero. The degree split fits the original vertex
+  budget and preserves half-six exclusion and all incidences of
+  the slice. The path budget and final four average bounds still
+  require a row construction.
+
+  [Rank preservation for retained vertices](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L23)
+  · [Interval charge under vertex restriction](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L56)
+  · [Leave low-degree vertices at offset zero](OnlineReachabilityPreservers/HalfSixOppositeGapCharge.lean#L254)
+  · [Aligned slice inside the original vertex budget](OnlineReachabilityPreservers/HalfSixAlignedVertexSlice.lean#L131).
 
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal

@@ -170,10 +170,11 @@ noncomputable def halfSixAlignmentTerminalRankIntervals (paths : I → List V) (
 
 /-- A per-vertex width bound allows independent shifts that align all
 opposite comparisons and keep all backward terminal pairs together. -/
-theorem exists_shift_aligning_opposite_and_terminal_ranks {paths : I → List V} {D : ℕ}
+theorem exists_shift_aligning_opposite_and_terminal_ranks_with_low_degree_zero {paths : I → List V} {D : ℕ}
     (half : HalfBridgeFree (Before paths) 3)
     (charge : ∀ x, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths x, (ranks.2-ranks.1)) < D) :
     ∃ shift : V → Fin D,
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D → (shift v).val = 0) ∧
       let rank (i : I) (x : V) := (listVertexArrivalRank paths i x+(shift x).val)/D
       RankedOppositeReturnsStayTogether paths rank ∧
         ∀ v (terminal : HalfSixTerminalPattern paths v), terminal.cycle 2 < terminal.cycle 0 →
@@ -188,13 +189,38 @@ theorem exists_shift_aligning_opposite_and_terminal_ranks {paths : I → List V}
       dsimp only
       rw [river,prefixRow]
       exact predecessor_count_mono _ (le_of_not_gt (half (by decide) p.triangle))
-  have available (v : V) : ∃ s : Fin D, ∀ a ∈ halfSixAlignmentTerminalRankIntervals paths v,
-      (a.1+s.val)/D = (a.2+s.val)/D := by
-    obtain ⟨s,fit,keeps⟩ := exists_block_shift_of_short_intervals
-      (halfSixAlignmentTerminalRankIntervals paths v) Prod.fst Prod.snd (ordered v) (charge v)
-    exact ⟨⟨s,fit⟩,keeps⟩
-  choose shift keeps using available
-  refine ⟨shift,?_,?_⟩
+  have within (v : V) (a : ℕ × ℕ) (on : a ∈ halfSixAlignmentTerminalRankIntervals paths v) :
+      a.1 < (occurrences (fun i => (paths i).toFinset) v).card ∧
+        a.2 < (occurrences (fun i => (paths i).toFinset) v).card := by
+    rcases mem_union.mp on with opposite | terminal
+    · obtain ⟨pair,fit,rfl⟩ := mem_image.mp opposite
+      obtain ⟨left,right⟩ := mem_inter.mp (mem_filter.mp fit).2
+      exact ⟨listVertexArrivalRank_lt_degree (List.mem_toFinset.mp left),
+        listVertexArrivalRank_lt_degree (List.mem_toFinset.mp right)⟩
+    · obtain ⟨pair,fit,rfl⟩ := mem_image.mp terminal
+      obtain ⟨p,_,river,prefixRow⟩ := (mem_filter.mp fit).2
+      dsimp only
+      rw [river,prefixRow]
+      have onRiver : v ∈ paths p.triangle.river :=
+        (congrArg (fun u => u ∈ paths p.triangle.river) p.terminal).mp p.triangle.riverStep.2.1
+      have onPrefix : v ∈ paths (p.triangle.arc 1) :=
+        (congrArg (fun u => u ∈ paths (p.triangle.arc 1)) p.terminal).mp (p.triangle.arcStep 1).2.1
+      exact ⟨listVertexArrivalRank_lt_degree onRiver,listVertexArrivalRank_lt_degree onPrefix⟩
+  have available (v : V) : ∃ s : Fin D,
+      ((occurrences (fun i => (paths i).toFinset) v).card ≤ D → s.val = 0) ∧
+      ∀ a ∈ halfSixAlignmentTerminalRankIntervals paths v, (a.1+s.val)/D = (a.2+s.val)/D := by
+    by_cases low : (occurrences (fun i => (paths i).toFinset) v).card ≤ D
+    · have positive : 0 < D := (Nat.zero_le _).trans_lt (charge v)
+      let zero : Fin D := ⟨0,positive⟩
+      refine ⟨zero,fun _ => rfl,?_⟩
+      intro a on
+      obtain ⟨left,right⟩ := within v a on
+      simp only [zero,Nat.add_zero,Nat.div_eq_of_lt (left.trans_le low),Nat.div_eq_of_lt (right.trans_le low)]
+    · obtain ⟨s,fit,keeps⟩ := exists_block_shift_of_short_intervals
+        (halfSixAlignmentTerminalRankIntervals paths v) Prod.fst Prod.snd (ordered v) (charge v)
+      exact ⟨⟨s,fit⟩,fun h => (low h).elim,keeps⟩
+  choose shift noShift keeps using available
+  refine ⟨shift,noShift,?_,?_⟩
   · intro i j x y first last _
     have both {a b : I} {u v : V} (early : a < b) (distinct : u ≠ v)
         (ua : u ∈ paths a) (ub : u ∈ paths b) (va : v ∈ paths a) (vb : v ∈ paths b) :
@@ -210,17 +236,31 @@ theorem exists_shift_aligning_opposite_and_terminal_ranks {paths : I → List V}
     exact keeps v _ (mem_union.mpr (Or.inr (mem_image.mpr ⟨(terminal.triangle.river,terminal.triangle.arc 1),
       mem_filter.mpr ⟨mem_univ _,terminal,back,rfl,rfl⟩,rfl⟩)))
 
+/-- A per-vertex width bound allows independent shifts that align all
+opposite comparisons and keep all backward terminal pairs together. -/
+theorem exists_shift_aligning_opposite_and_terminal_ranks {paths : I → List V} {D : ℕ}
+    (half : HalfBridgeFree (Before paths) 3)
+    (charge : ∀ x, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths x, (ranks.2-ranks.1)) < D) :
+    ∃ shift : V → Fin D,
+      let rank (i : I) (x : V) := (listVertexArrivalRank paths i x+(shift x).val)/D
+      RankedOppositeReturnsStayTogether paths rank ∧
+        ∀ v (terminal : HalfSixTerminalPattern paths v), terminal.cycle 2 < terminal.cycle 0 →
+          rank terminal.triangle.river v = rank (terminal.triangle.arc 1) v := by
+  obtain ⟨shift,_,aligned,keeps⟩ := exists_shift_aligning_opposite_and_terminal_ranks_with_low_degree_zero half charge
+  exact ⟨shift,aligned,keeps⟩
+
 /-- The selected aligned shifts preserve half-six exclusion without
 requiring unique pairwise row intersections. -/
-theorem exists_shiftedListVertexPaths_halfFree_six_of_alignment_terminal_charge {paths : I → List V} {D : ℕ}
+theorem exists_shiftedListVertexPaths_halfFree_six_of_alignment_terminal_charge_with_low_degree_zero {paths : I → List V} {D : ℕ}
     (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
     (charge : ∀ x, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths x, (ranks.2-ranks.1)) < D) :
     ∃ shift : V → Fin D,
+      (∀ v, (occurrences (fun i => (paths i).toFinset) v).card ≤ D → (shift v).val = 0) ∧
       RankedOppositeReturnsStayTogether paths (fun i x => (listVertexArrivalRank paths i x+(shift x).val)/D) ∧
         HalfBridgeFree (Before (shiftedListVertexPaths paths D (fun x => (shift x).val))) 6 := by
   have halfThree : HalfBridgeFree (Before paths) 3 := fun _ fits => half (fits.trans (by decide))
-  obtain ⟨shift,align,keeps⟩ := exists_shift_aligning_opposite_and_terminal_ranks halfThree charge
-  refine ⟨shift,align,?_⟩
+  obtain ⟨shift,zero,align,keeps⟩ := exists_shift_aligning_opposite_and_terminal_ranks_with_low_degree_zero halfThree charge
+  refine ⟨shift,zero,align,?_⟩
   let rank (i : I) (x : V) := (listVertexArrivalRank paths i x+(shift x).val)/D
   apply rankedListVertexPaths_halfFree_six_of_aligned_opposite_returns simple half rank align
   intro v terminal ⟨⟨_,_,out,_,_,incoming,apart⟩,_⟩
@@ -235,6 +275,17 @@ theorem exists_shiftedListVertexPaths_halfFree_six_of_alignment_terminal_charge 
     have lower : rank terminal.triangle.river v ≤ rank (terminal.triangle.arc 1) v :=
       monotone (le_of_not_gt (half (by decide) terminal.triangle))
     exact le_antisymm upper lower
+
+/-- The selected aligned shifts preserve half-six exclusion without
+requiring unique pairwise row intersections. -/
+theorem exists_shiftedListVertexPaths_halfFree_six_of_alignment_terminal_charge {paths : I → List V} {D : ℕ}
+    (simple : ∀ i, (paths i).Nodup) (half : HalfBridgeFree (Before paths) 6)
+    (charge : ∀ x, (∑ ranks ∈ halfSixAlignmentTerminalRankIntervals paths x, (ranks.2-ranks.1)) < D) :
+    ∃ shift : V → Fin D,
+      RankedOppositeReturnsStayTogether paths (fun i x => (listVertexArrivalRank paths i x+(shift x).val)/D) ∧
+        HalfBridgeFree (Before (shiftedListVertexPaths paths D (fun x => (shift x).val))) 6 := by
+  obtain ⟨shift,_,align,safe⟩ := exists_shiftedListVertexPaths_halfFree_six_of_alignment_terminal_charge_with_low_degree_zero simple half charge
+  exact ⟨shift,align,safe⟩
 
 namespace SourceAudit
 
