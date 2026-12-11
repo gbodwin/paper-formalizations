@@ -6860,7 +6860,7 @@ girth strictly greater than \(2k\) suffices. Applying this to the
 regular high-girth family gives, at any finite cutoff, a full-free
 family for each prescribed row length of at least two. It has twice as
 many rows as vertices and vertex degree twice its row length.
-[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L172) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L432).
+[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L194) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L486).
 
 The girth condition is also necessary for simple original rows. A
 shortest incidence cycle alternates distinct row labels and distinct
@@ -6868,7 +6868,7 @@ vertex labels. Use one oriented row for the river and the other
 oriented rows for its detour. Consequently both orientations exclude
 full bridges through \(k\) exactly when the original incidence graph
 has girth strictly greater than \(2k\).
-[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L325).
+[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L379).
 
 
 At either cutoff below two and feasible positive literal budgets, use
@@ -14321,3 +14321,17 @@ is at most \(12M/25\). In the additional dense range, the two trimming
 bounds leave at least \(29M/60\) for peeling.
 
 [Indexed path-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L413) · [Distinct nonempty path-mean witness](OnlineReachabilityPreservers/HalfFiveShortMean.lean#L446) · [Indexed degree-mean witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L437) · [Distinct nonempty degree-mean witness](OnlineReachabilityPreservers/HalfFiveShortDegreeMean.lean#L470).
+
+### Reversing selected rows outside short cycles
+
+A full-bridge-free family of simple rows stays full-bridge-free through
+cutoff `k` after adding the reverse copies of selected rows, provided each
+selected row's incidence vertex lies on no cycle of length at most `2k`. Short cycles
+elsewhere in the incidence graph are allowed. A bridge using a reverse copy
+would have every row projecting to the same original row. Its two possible
+orientations have opposite comparisons, and a larger bridge needs more than
+two distinct rows. A bridge using only forward copies would already occur in
+the original family. This construction concerns full bridges and imposes no
+row-count or average-cap guarantee.
+
+[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L211).

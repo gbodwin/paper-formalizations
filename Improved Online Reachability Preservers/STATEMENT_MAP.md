@@ -5400,7 +5400,7 @@ of an incidence graph. Girth above \(2k\) lifts its full bridge
 exclusion through \(k\). Girth above four makes the global opposite
 pruning exactly equal to assembling the relabeled local pruned rows.
 [Relabeled rows](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L14)
-· [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1281)
+· [Pairwise intersections](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1348)
 · [Bridge exclusion](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L105)
 · [Local pruning](OnlineReachabilityPreservers/HighGirthSupportTemplate.lean#L135).
 
@@ -6320,7 +6320,7 @@ This rules out a universal guarantee for the proposed two-class
 repair. The existential cleaning statement remains open.
 [Finite involutions](OnlineReachabilityPreservers/FiniteReducedWordPermutations.lean#L104)
 · [Large-girth supports](OnlineReachabilityPreservers/ReducedWordIncidenceGirth.lean#L151)
-· [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1266)
+· [Confinement of short bridges](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1333)
 · [Mass lost in triangle supports](OnlineReachabilityPreservers/HalfBridgeTriangleGluing.lean#L156).
 
 Complete row graphs strengthen this obstruction at any prescribed finite
@@ -9707,7 +9707,7 @@ girth strictly greater than \(2k\) suffices. Applying this to the
 regular high-girth family gives, at any finite cutoff, a full-free
 family for each prescribed row length of at least two. It has twice as
 many rows as vertices and vertex degree twice its row length.
-[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L172) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L432).
+[Exact cutoff-three condition](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L142) · [High-girth preservation](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L194) · [Regular family at any cutoff](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L486).
 
 The girth condition is also necessary for simple original rows. A
 shortest incidence cycle alternates distinct row labels and distinct
@@ -9715,7 +9715,7 @@ vertex labels. Use one oriented row for the river and the other
 oriented rows for its detour. Consequently both orientations exclude
 full bridges through \(k\) exactly when the original incidence graph
 has girth strictly greater than \(2k\).
-[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L325).
+[Exact girth characterization](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L379).
 
 
 The literal exact-count domains differ. At four vertices and eleven rows,
@@ -10089,3 +10089,17 @@ exactly two of the new vertices in each phase. The resulting masks still
 have induced maximum degree one, retain the three-fifths bound on average,
 and keep each edge in at most three sevenths of the phases. The four new
 edges inherit the same pattern bounds, so the subdivision can repeat. [Degree-one masks](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L77) · [Repeatable endpoint counts](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L261) · [Edge-frequency bound](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L280) · [Average mass](OnlineReachabilityPreservers/ThreeVertexSubdivisionPhases.lean#L338).
+
+### Reversing selected rows outside short cycles
+
+A full-bridge-free family of simple rows stays full-bridge-free through
+cutoff `k` after adding the reverse copies of selected rows, provided each
+selected row's incidence vertex lies on no cycle of length at most `2k`. Short cycles
+elsewhere in the incidence graph are allowed. A bridge using a reverse copy
+would have every row projecting to the same original row. Its two possible
+orientations have opposite comparisons, and a larger bridge needs more than
+two distinct rows. A bridge using only forward copies would already occur in
+the original family. This construction concerns full bridges and imposes no
+row-count or average-cap guarantee.
+
+[Cycle condition](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1169) · [Bridge owners](OnlineReachabilityPreservers/IncidenceGirthCleaning.lean#L1311) · [Selected reverse copies](OnlineReachabilityPreservers/OppositeOrientationFullThree.lean#L211).

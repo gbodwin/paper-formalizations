@@ -167,16 +167,10 @@ theorem bothRowOrientations_full_three_iff {I V : Type*} [DecidableEq V]
       (fun eq => rb (congrArg Prod.fst eq)) left right river
     exact (free (by decide : 1+2≤3)).elim bridge
 
-/-- With sufficiently large incidence girth, the same two orientations
-preserve full exclusion through the prescribed cutoff. -/
-theorem bothRowOrientations_full_of_incidence_girth {I V : Type*} [DecidableEq V]
-    {rows : I → List V} {cutoff : ℕ} (simple : ∀ i, (rows i).Nodup)
-    (girth : ((2*cutoff : ℕ) : ℕ∞) < (pathIncidenceGraph rows).egirth) :
-    BridgeFree (Before (bothRowOrientations rows)) cutoff := by
-  intro d fits
-  refine ⟨fun b => ?_⟩
-  have same := b.owners_eq_river_of_egirth Prod.fst
-    (fun {i x} on => (mem_bothRowOrientations rows i x).mp on) fits girth
+private theorem same_parent_orientations_no_bridge {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {d : ℕ} (simple : ∀ i, (rows i).Nodup)
+    (b : Bridge (Before (bothRowOrientations rows)) d)
+    (same : ∀ i, (b.arc i).1 = b.river.1) : False := by
   by_cases zero : d = 0
   · subst d
     exact b.river_ne_arc 0
@@ -194,6 +188,66 @@ theorem bothRowOrientations_full_of_incidence_girth {I V : Type*} [DecidableEq V
   have acBit : (b.arc a).2 ≠ (b.arc c).2 := fun eq =>
     b.distinctArcs.ne ac (Prod.ext ((same a).trans (same c).symm) eq)
   exact (by decide : ∀ a c r : Bool, r ≠ a → r ≠ c → a ≠ c → False) _ _ _ raBit rcBit acBit
+
+/-- With sufficiently large incidence girth, the same two orientations
+preserve full exclusion through the prescribed cutoff. -/
+theorem bothRowOrientations_full_of_incidence_girth {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {cutoff : ℕ} (simple : ∀ i, (rows i).Nodup)
+    (girth : ((2*cutoff : ℕ) : ℕ∞) < (pathIncidenceGraph rows).egirth) :
+    BridgeFree (Before (bothRowOrientations rows)) cutoff := by
+  intro d fits
+  refine ⟨fun b => ?_⟩
+  have same := b.owners_eq_river_of_egirth Prod.fst
+    (fun {i x} on => (mem_bothRowOrientations rows i x).mp on) fits girth
+  exact same_parent_orientations_no_bridge simple b same
+
+/-- Keep every forward row and the reverse copies of the selected rows. -/
+def selectedRowOrientations {I V : Type*} (rows : I → List V) (selected : I → Prop) :
+    {tag : I × Bool // tag.2 = true → selected tag.1} → List V :=
+  fun tag => bothRowOrientations rows tag.val
+
+/-- Full exclusion is preserved by adding the reverse copies of rows whose
+incidence vertices lie on no cycles of at most twice the cutoff. -/
+theorem selectedRowOrientations_full_of_no_short_cycles {I V : Type*} [DecidableEq V]
+    {rows : I → List V} {cutoff : ℕ} {selected : I → Prop} (simple : ∀ i, (rows i).Nodup)
+    (free : BridgeFree (Before rows) cutoff)
+    (safe : ∀ i, selected i → NoShortCycleAt (pathIncidenceGraph rows) cutoff (.inl i)) :
+    BridgeFree (Before (selectedRowOrientations rows selected)) cutoff := by
+  intro d fits
+  refine ⟨fun bridge => ?_⟩
+  let b := bridge.mapPaths Subtype.val Subtype.val_injective
+    (after := Before (bothRowOrientations rows)) (fun _ _ _ step => step)
+  by_cases reversed : ∃ tag, tag.2 = true ∧ (tag = b.river ∨ ∃ i, tag = b.arc i)
+  · obtain ⟨tag,reverse,used⟩ := reversed
+    have picked : selected tag.1 := by
+      obtain river | ⟨i,arc⟩ := used
+      · subst tag
+        exact bridge.river.property reverse
+      · subst tag
+        exact (bridge.arc i).property reverse
+    have same := b.owners_eq_river_of_one_owner_no_short_cycle Prod.fst
+      (fun {i x} on => (mem_bothRowOrientations rows i x).mp on) fits tag used (safe _ picked)
+    exact same_parent_orientations_no_bridge simple b same
+  have forward (tag : I × Bool) (used : tag = b.river ∨ ∃ i, tag = b.arc i) : tag.2 = false := by
+    cases h : tag.2
+    · rfl
+    · exact (reversed ⟨tag,h,used⟩).elim
+  have riverForward := forward b.river (Or.inl rfl)
+  have arcForward (i) := forward (b.arc i) (Or.inr ⟨i,rfl⟩)
+  have beforeForward {tag : I × Bool} {x y : V} (h : tag.2 = false)
+      (step : Before (bothRowOrientations rows) tag x y) : Before rows tag.1 x y := by
+    rcases tag with ⟨j,dir⟩
+    cases h
+    exact step
+  exact (free fits).elim {
+    vertex := b.vertex
+    arc := fun i => (b.arc i).1
+    river := b.river.1
+    distinctVertices := b.distinctVertices
+    distinctArcs := fun i j equal => b.distinctArcs (Prod.ext equal ((arcForward i).trans (arcForward j).symm))
+    river_ne_arc := fun i equal => b.river_ne_arc i (Prod.ext equal (riverForward.trans (arcForward i).symm))
+    riverStep := beforeForward riverForward b.riverStep
+    arcStep := fun i => beforeForward (arcForward i) (b.arcStep i) }
 
 private theorem orient_membership_bridge {I V : Type*} [DecidableEq V] {rows : I → List V}
     (simple : ∀ i, (rows i).Nodup) {d : ℕ}

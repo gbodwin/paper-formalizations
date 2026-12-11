@@ -1165,6 +1165,10 @@ section SupportProjection
 
 variable {I J V : Type*} [DecidableEq V]
 
+/-- Every cycle through the given vertex has length above twice the cutoff. -/
+def NoShortCycleAt {A : Type*} (G : SimpleGraph A) (k : ℕ) (a : A) : Prop :=
+  ∀ c : G.Walk a a, c.IsCycle → 2*k < c.length
+
 omit [DecidableEq V] in
 private theorem incidenceCycleVertex_first_occurrences {d : ℕ} (corners : Fin (d+2) → V)
     (slots : Fin (d+2) → I) (distinct : Function.Injective corners) {t : ℕ} (bound : t≤2*(d+2))
@@ -1184,11 +1188,11 @@ private theorem incidenceCycleVertex_first_occurrences {d : ℕ} (corners : Fin 
     contradiction
 
 omit [DecidableEq V] in
-private theorem incidence_head_eq_last_of_egirth {paths : I → List V} {d cutoff : ℕ}
+private theorem incidence_head_eq_last_of_no_short_cycle {paths : I → List V} {d cutoff : ℕ}
     (corners : Fin (d+2) → V) (slots : Fin (d+2) → I) (distinct : Function.Injective corners)
     (on : ∀ i, corners i∈paths (slots i) ∧ corners (i+1)∈paths (slots i))
-    (short : d+2≤cutoff) (girth : ((2*cutoff : ℕ) : ℕ∞)<(pathIncidenceGraph paths).egirth) :
-    slots (Fin.last (d+1))=slots 0 := by
+    (short : d+2≤cutoff)
+    (safe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl (slots 0))) : slots (Fin.last (d+1))=slots 0 := by
   classical
   let G := pathIncidenceGraph paths
   let v : I ⊕ V := .inr (corners 0)
@@ -1232,35 +1236,98 @@ private theorem incidence_head_eq_last_of_egirth {paths : I → List V} {d cutof
     have shortened := rest.length_bypass_le_length
     change rest.bypass.length+1≤2*cutoff
     omega
-  exact (girth.not_ge (cycleFree.egirth_le_length.trans (ENat.natCast_le_natCast.mpr small)))
+  have member : g∈cycle.support := by
+    change g∈v::rest.bypass.support
+    exact List.mem_cons_of_mem _ rest.bypass.start_mem_support
+  have long := safe (cycle.rotate g member) (cycleFree.rotate member)
+  exact (not_lt_of_ge small) ((Walk.length_rotate cycle g member) ▸ long)
+
+omit [DecidableEq V] in
+private theorem incidence_slots_prev_eq_of_no_short_cycle {paths : I → List V} {d cutoff : ℕ}
+    (corners : Fin (d+2) → V) (slots : Fin (d+2) → I) (distinct : Function.Injective corners)
+    (on : ∀ i, corners i∈paths (slots i) ∧ corners (i+1)∈paths (slots i)) (short : d+2≤cutoff)
+    (i : Fin (d+1))
+    (safe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl (slots i.succ))) : slots i.castSucc=slots i.succ := by
+  let shift (j : Fin (d+2)) := j+i.succ
+  have injective : Function.Injective shift := fun a b equal => add_right_cancel equal
+  have complete (j) : (corners ∘ shift) j∈paths ((slots ∘ shift) j) ∧
+      (corners ∘ shift) (j+1)∈paths ((slots ∘ shift) j) := by
+    change corners (j+i.succ)∈paths (slots (j+i.succ)) ∧
+      corners (j+1+i.succ)∈paths (slots (j+i.succ))
+    rw [add_right_comm j (1 : Fin (d+2)) i.succ]
+    exact on (shift j)
+  have move : shift (Fin.last (d+1))=i.castSucc := by
+    apply Fin.ext
+    change (d+1+(i.val+1))%(d+2)=i.val
+    rw [show d+1+(i.val+1)=i.val+(d+2) by omega,Nat.add_mod_right,Nat.mod_eq_of_lt (Nat.lt_succ_of_lt i.isLt)]
+  have first : shift 0=i.succ := zero_add _
+  have localSafe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl ((slots ∘ shift) 0)) := by
+    simpa only [Function.comp_apply,first] using safe
+  have same := incidence_head_eq_last_of_no_short_cycle (corners ∘ shift) (slots ∘ shift)
+    (distinct.comp injective) complete short localSafe
+  simpa only [Function.comp_apply,move,first] using same
+
+omit [DecidableEq V] in
+private theorem incidence_slots_constant_at_safe_owner {paths : I → List V} {d cutoff : ℕ}
+    (corners : Fin (d+2) → V) (slots : Fin (d+2) → I) (distinct : Function.Injective corners)
+    (on : ∀ i, corners i∈paths (slots i) ∧ corners (i+1)∈paths (slots i)) (short : d+2≤cutoff)
+    (t : Fin (d+2))
+    (safe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl (slots t))) : ∀ i, slots i=slots t := by
+  let offset := t - Fin.last (d+1)
+  let shift (j : Fin (d+2)) := j+offset
+  have injective : Function.Injective shift := fun a b equal => add_right_cancel equal
+  have complete (j) : (corners ∘ shift) j∈paths ((slots ∘ shift) j) ∧
+      (corners ∘ shift) (j+1)∈paths ((slots ∘ shift) j) := by
+    change corners (j+offset)∈paths (slots (j+offset)) ∧
+      corners (j+1+offset)∈paths (slots (j+offset))
+    rw [add_right_comm j (1 : Fin (d+2)) offset]
+    exact on (shift j)
+  have last : shift (Fin.last (d+1))=t := by
+    dsimp only [shift,offset]
+    abel
+  have all (i : Fin (d+2)) : (slots ∘ shift) i=slots t := by
+    induction i using Fin.reverseInduction with
+    | last => exact congrArg slots last
+    | cast i later =>
+      have localSafe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl ((slots ∘ shift) i.succ)) := by
+        simpa only [later] using safe
+      exact (incidence_slots_prev_eq_of_no_short_cycle (corners ∘ shift) (slots ∘ shift)
+        (distinct.comp injective) complete short i localSafe).trans later
+  intro i
+  have unshift : shift (i-offset)=i := sub_add_cancel _ _
+  simpa only [Function.comp_apply,unshift] using all (i-offset)
 
 omit [DecidableEq V] in
 private theorem incidence_slots_constant_of_egirth {paths : I → List V} {d cutoff : ℕ}
     (corners : Fin (d+2) → V) (slots : Fin (d+2) → I) (distinct : Function.Injective corners)
     (on : ∀ i, corners i∈paths (slots i) ∧ corners (i+1)∈paths (slots i))
     (short : d+2≤cutoff) (girth : ((2*cutoff : ℕ) : ℕ∞)<(pathIncidenceGraph paths).egirth) :
-    ∀ i, slots i=slots 0 := by
-  have step (i : Fin (d+1)) : slots i.castSucc=slots i.succ := by
-    let shift (j : Fin (d+2)) := j+i.succ
-    have injective : Function.Injective shift := fun a b equal => add_right_cancel equal
-    have complete (j) : (corners ∘ shift) j∈paths ((slots ∘ shift) j) ∧
-      (corners ∘ shift) (j+1)∈paths ((slots ∘ shift) j) := by
-      change corners (j+i.succ)∈paths (slots (j+i.succ)) ∧
-        corners (j+1+i.succ)∈paths (slots (j+i.succ))
-      rw [add_right_comm j (1 : Fin (d+2)) i.succ]
-      exact on (shift j)
-    have move : shift (Fin.last (d+1))=i.castSucc := by
-      apply Fin.ext
-      change (d+1+(i.val+1))%(d+2)=i.val
-      rw [show d+1+(i.val+1)=i.val+(d+2) by omega,Nat.add_mod_right,Nat.mod_eq_of_lt (Nat.lt_succ_of_lt i.isLt)]
-    have first : shift 0=i.succ := zero_add _
-    have same := incidence_head_eq_last_of_egirth (corners ∘ shift) (slots ∘ shift)
-      (distinct.comp injective) complete short girth
-    simpa only [Function.comp_apply,move,first] using same
+    ∀ i, slots i=slots 0 :=
+  incidence_slots_constant_at_safe_owner corners slots distinct on short 0 (fun _ cycle =>
+    ENat.natCast_lt_natCast.mp (girth.trans_le cycle.egirth_le_length))
+
+/-- If one owner of a short bridge lies on no short incidence cycle, every
+row of the bridge has that owner. -/
+theorem Bridge.owners_eq_river_of_one_owner_no_short_cycle {pieces : J → List V}
+    {paths : I → List V} {d cutoff : ℕ} (b : Bridge (Before pieces) d) (owner : J → I)
+    (on : ∀ {i x}, x∈pieces i → x∈paths (owner i)) (short : d+2≤cutoff)
+    (tag : J) (used : tag=b.river ∨ ∃ i, tag=b.arc i)
+    (safe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl (owner tag))) : ∀ i, owner (b.arc i)=owner b.river := by
+  let slots := owner ∘ incidenceSlots b
+  have members (i : Fin (d+2)) : b.vertex i∈paths (slots i) ∧ b.vertex (i+1)∈paths (slots i) :=
+    ⟨on (incidence_slot_corners b i).1,on (incidence_slot_corners b i).2⟩
+  obtain ⟨t, matching⟩ : ∃ t, slots t=owner tag := by
+    obtain river | ⟨i,arc⟩ := used
+    · refine ⟨Fin.last (d+1),?_⟩
+      simp [slots,incidenceSlots,river]
+    · refine ⟨i.castSucc,?_⟩
+      simp [slots,incidenceSlots,arc]
+  have localSafe : NoShortCycleAt (pathIncidenceGraph paths) cutoff (.inl (slots t)) := by
+    simpa only [matching] using safe
+  have same := incidence_slots_constant_at_safe_owner b.vertex slots b.distinctVertices members short t localSafe
   intro i
-  induction i using Fin.induction with
-  | zero => rfl
-  | succ i earlier => exact (step i).symm.trans earlier
+  have equal := (same i.castSucc).trans (same (Fin.last (d+1))).symm
+  simpa only [slots,Function.comp_apply,incidenceSlots,Fin.snoc_castSucc,Fin.snoc_last] using equal
 
 /-- A short bridge cannot move between supports in a high-girth incidence graph. -/
 theorem Bridge.owners_eq_river_of_egirth {pieces : J → List V} {paths : I → List V} {d cutoff : ℕ}
