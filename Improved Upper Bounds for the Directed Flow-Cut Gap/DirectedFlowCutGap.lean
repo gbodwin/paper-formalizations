@@ -1920,6 +1920,7 @@ import DirectedFlowCutGap.ShortPotentialBandFamily
 import DirectedFlowCutGap.ShortcutContraction
 import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.ShortcutReachability
+import DirectedFlowCutGap.SmallComponentSequentialDraw
 import DirectedFlowCutGap.SmallWeightEdgeFactor
 import DirectedFlowCutGap.SortedHeavyResidual
 import DirectedFlowCutGap.SortedSurplusGuard

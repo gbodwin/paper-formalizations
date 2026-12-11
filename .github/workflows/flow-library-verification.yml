@@ -158,6 +158,16 @@ jobs:
         run: >-
           lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
           "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/MeasuredSmallComponentsSmoke.lean"
+      - name: Check the shared threshold computation for component factors
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SharedDemandSmallComponentsSmoke.lean"
+      - name: Check the shared component factor in the paid-first sequential draw
+        if: github.ref_name == 'codex/flow-addressed-solver-control-20261130'
+        run: >-
+          lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run
+          "Improved Upper Bounds for the Directed Flow-Cut Gap/verification/SmallComponentSequentialSmoke.lean"
       - &flow_recheck
         name: Recheck source identity
         run: |

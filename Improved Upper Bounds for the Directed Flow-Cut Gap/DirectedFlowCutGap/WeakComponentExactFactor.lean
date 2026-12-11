@@ -524,6 +524,147 @@ theorem measuredSmallComponents_paid {n width : Nat} (A : Adjacency n) (w : Weig
     (scan.trans_eq (by rw [List.length_finRange])))
   exact Nat.add_le_add total (blocks.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ length) _))
 
+private def checkCaps {n : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) : List (Fin n) → Bool × Nat
+  | [] => (true,1)
+  | b :: tail =>
+    let block := restriction A labels b
+    let support := MeasuredFallbackSupport.build block.1 w
+    let more := checkCaps A w labels tail
+    (decide (support.cap ≤ 2) && more.1,block.2+support.scalarWork+more.2+5)
+
+private theorem checkCaps_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) (blocks : List (Fin n)) :
+    (checkCaps A w labels blocks).1 = true ↔
+      ∀ b ∈ blocks, endpointCap (restrictMatrix A (fun s => labels[s.val]) b) w ≤ 2 := by
+  induction blocks with
+  | nil => simp [checkCaps]
+  | cons b tail ih =>
+    simp only [checkCaps,Bool.and_eq_true,decide_eq_true_eq,MeasuredFallbackSupport.build_cap,
+      restriction_value,ih,List.forall_mem_cons]
+
+private theorem checkCaps_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (labels : Vector (Fin n) n) (blocks : List (Fin n)) (positive : 1 ≤ width)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (checkCaps A w labels blocks).2 ≤ blocks.length*(restrictionBudget n+n*n*(4*(width+1))+5)+1 := by
+  induction blocks with
+  | nil => simp [checkCaps]
+  | cons b tail ih =>
+    have matrix := restriction_paid A labels b
+    have support := MeasuredFallbackSupport.build_paid (restriction A labels b).1 w positive fit
+    simp only [checkCaps,List.length_cons,Nat.add_mul,Nat.one_mul]
+    omega
+
+private def checkAllEmpty {n : Nat} (A : Adjacency n) (w : Weights n) : Bool × Nat :=
+  let ds := ChargedEdgeThresholdDemands.demands A w
+  let check := StoredCorridorClosure.check A ds.1 ∅
+  (check.1,ds.2+check.2)
+
+private theorem checkAllEmpty_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (checkAllEmpty A w).1 = emptyCutAccepted A w := by
+  simp only [checkAllEmpty,ChargedEdgeThresholdDemands.demands_value,smallFactor_empty_value]
+
+private theorem checkAllEmpty_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (checkAllEmpty A w).2 ≤ ChargedEdgeThresholdDemands.demandBudget n width+
+      StoredCorridorClosure.checkBudget n (n*n) := by
+  have ds := ChargedEdgeThresholdDemands.demands_paid A w (fun s t => fit (s,t))
+  have ready := StoredCorridorClosure.check_paid A (ChargedEdgeThresholdDemands.demands A w).1 ∅
+  have count : (ChargedEdgeThresholdDemands.demands A w).1.length ≤ n*n := by
+    rw [ChargedEdgeThresholdDemands.demands_value]
+    exact demandCount A w
+  have mono : StoredCorridorClosure.checkBudget n (ChargedEdgeThresholdDemands.demands A w).1.length ≤
+      StoredCorridorClosure.checkBudget n (n*n) := by
+    unfold StoredCorridorClosure.checkBudget
+    exact Nat.add_le_add_right (Nat.add_le_add_left
+      (MeasuredDirectDemandClosure.packedChecksBudget_mono le_rfl count) _) _
+  exact Nat.add_le_add ds (ready.trans mono)
+
+/-- Check the positive endpoint guard on each component, then compute
+threshold demands and empty-cut feasibility only once on the original graph. -/
+def sharedSmallComponents {n : Nat} (A : Adjacency n) (w : Weights n) : Option Nat × Nat :=
+  let labels := AutomaticWeakLabels.derive A
+  let vertices := pickLabels labels.1 (List.finRange n)
+  let passed := checkCaps A w labels.1 vertices.1
+  let preparation := labels.2+vertices.2+passed.2
+  if passed.1 then
+    let empty := checkAllEmpty A w
+    (some (if empty.1 then 0 else 1),preparation+empty.2+4)
+  else (none,preparation+4)
+
+theorem sharedSmallComponents_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (sharedSmallComponents A w).1 = (measuredSmallComponents A w).1 := by
+  rw [measuredSmallComponents_value,smallComponents_value]
+  let L := (AutomaticWeakLabels.derive A).1
+  let label (s : Fin n) := L[s.val]
+  let labels := (pickLabels L (List.finRange n)).1
+  let gate := (checkCaps A w L labels).1
+  have listed : labels = represented label := pickLabels_value L _
+  have membership (b : Fin n) : b ∈ labels ↔ b ∈ Finset.univ.image label := by
+    rw [listed,← represented_toFinset label,List.mem_toFinset]
+  have condition : gate = true ↔
+      ∀ b ∈ Finset.univ.image label, endpointCap (restrictMatrix A label b) w ≤ 2 := by
+    simp only [gate,checkCaps_value,membership,label]
+  have gate_eq : (checkCaps A w (AutomaticWeakLabels.derive A).1
+      (pickLabels (AutomaticWeakLabels.derive A).1 (List.finRange n)).1).1 = gate := rfl
+  simp only [sharedSmallComponents,gate_eq]
+  cases pass : gate with
+  | false =>
+    have refusal := fun passes => Bool.false_ne_true (pass.symm.trans (condition.mpr passes))
+    simp only [Bool.false_eq_true,ite_false]
+    exact (ite_eq_right refusal).symm
+  | true =>
+    have passes := condition.mp pass
+    have small : leastSupported A w ≤ 1 := by
+      rw [← leastByComponent_eq]
+      apply Finset.sup_le
+      intro b mem
+      rw [leastSupported_eq]
+      exact RationalInstanceEdgeFactor.least_le_one_of_endpointCap_le_two _ _ (passes b mem)
+    have result : (if (checkAllEmpty A w).1 then 0 else 1) = leastSupported A w := by
+      rw [checkAllEmpty_value]
+      cases empty : emptyCutAccepted A w with
+      | true =>
+        simpa only [ite_true,leastSupported_eq] using
+          ((RationalInstanceEdgeFactor.emptyCutAccepted_zero A w).mp empty).symm
+      | false =>
+        have nonzero : leastSupported A w ≠ 0 := by
+          intro zero
+          have leastZero : least A w = 0 := (leastSupported_eq A w).symm.trans zero
+          exact Bool.false_ne_true
+            (empty.symm.trans ((RationalInstanceEdgeFactor.emptyCutAccepted_zero A w).mpr leastZero))
+        simp only [ite_false,Bool.false_eq_true]
+        omega
+    rw [ite_eq_left rfl,ite_eq_left passes]
+    exact congrArg some result
+
+def sharedSmallBudget (n width : Nat) : Nat :=
+  AutomaticWeakLabels.budget n+pickBudget n n+
+    (n*(restrictionBudget n+n*n*(4*(width+1))+5)+1)+
+    (ChargedEdgeThresholdDemands.demandBudget n width+StoredCorridorClosure.checkBudget n (n*n))+4
+
+theorem sharedSmallComponents_paid {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (positive : 1 ≤ width) (fit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] width) :
+    (sharedSmallComponents A w).2 ≤ sharedSmallBudget n width := by
+  let L := (AutomaticWeakLabels.derive A).1
+  let reps := pickLabels L (List.finRange n)
+  have scan := pickLabels_paid L (List.finRange n)
+  rw [List.length_finRange] at scan
+  have length : reps.1.length ≤ n := by
+    rw [show reps.1 = (List.finRange n).filter (fun b => decide
+        (b ∈ Finset.univ.image (fun s : Fin n => L[s.val]))) from pickLabels_value L _]
+    exact (List.length_filter_le ..).trans_eq List.length_finRange
+  have caps := (checkCaps_paid A w L reps.1 positive fit).trans
+    (Nat.add_le_add_right (Nat.mul_le_mul_right _ length) _)
+  have paid := checkAllEmpty_paid A w fit
+  have labels := AutomaticWeakLabels.derive_paid A
+  have initial := Nat.add_le_add (Nat.add_le_add labels scan) caps
+  unfold sharedSmallComponents sharedSmallBudget
+  dsimp only
+  split
+  · exact Nat.add_le_add_right (Nat.add_le_add initial paid) _
+  · exact Nat.add_le_add_right (initial.trans (Nat.le_add_right ..)) _
+
 end
 
 end DirectedFlowCutGap.WeakComponentExactFactor

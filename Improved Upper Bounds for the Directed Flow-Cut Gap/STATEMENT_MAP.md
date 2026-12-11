@@ -1819,3 +1819,5 @@ In the off-diagonal quota fixtures, the positive self-loop is decisive for the e
 [Checked small weak components](verification/CHECKED_SMALL_COMPONENT_FACTOR_20261211.md) give the exact integer factor with no feasibility trials when each component has at most two positive nonloop tails or at most two such heads. The optional route has a polynomial budget for its recorded fees and refuses any component beyond that guard.
 
 [Measured small-component preparation](verification/MEASURED_COMPONENT_PREPARATION_20261211.md) preserves the checked optional factor and additionally meters representative selection, indexed matrix and label reads, label comparisons, and the addressed restriction-table construction.
+
+[One threshold query in the checked sequential fallback](verification/SHARED_DEMAND_COMPONENT_SEQUENTIAL_20261211.md) uses one reached global empty-cut check after all represented blocks pass the endpoint guard. The paid-first sequential entry preserves its literal frame, unread tape and fair-tape distribution.
