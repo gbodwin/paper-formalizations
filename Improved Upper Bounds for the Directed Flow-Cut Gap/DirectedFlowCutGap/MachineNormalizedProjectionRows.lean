@@ -242,7 +242,27 @@ theorem differenceUsing_bounds (raw : RawArithmetic) {n width : ℕ} {a b : Row 
 
 def endpoint {n : ℕ} (row : Row (n+1)) := endpointUsing recordedRaw row
 def difference {n : ℕ} (a b : Row n) := differenceUsing recordedRaw a b
-def stepBudget (width : ℕ) : ℕ := stepBudgetUsing recordedRaw width
+def stepBudget (width : ℕ) : ℕ :=
+  4096*(width+1)^2+16+MachineRationalNormalize.budget (3*width+2)
+
+theorem legacy_stepBudget_eq (width : ℕ) : stepBudget width =
+    4096*(width+1)^2+16+MachineRationalNormalize.budget (3*width+2) := rfl
+
+private theorem stored_width_positive {q : Fraction} {width : ℕ} (fits : StoredBounded q width) :
+    1 ≤ width := by
+  have nonempty : q.den ≠ [] := by
+    intro empty
+    have positive := q.den_pos
+    rw [empty] at positive
+    exact (Nat.lt_irrefl 0) positive
+  exact (List.length_pos_iff.mpr nonempty).trans_le fits.2
+
+private theorem recorded_budget_le {width : ℕ} (positive : 1 ≤ width) :
+    stepBudgetUsing recordedRaw width ≤ stepBudget width := by
+  unfold stepBudgetUsing stepBudget
+  dsimp only [recordedRaw]
+  have linear : 768 ≤ 512*(width+1) := by omega
+  nlinarith [Nat.mul_le_mul_right (width+1) linear]
 
 theorem endpoint_words {n : ℕ} (row : Row (n+1)) : (endpoint row).1 = (MeasuredRationalRows.endpoint row).1 :=
   endpointUsing_words recordedRaw row
@@ -251,11 +271,13 @@ theorem difference_words {n : ℕ} (a b : Row n) : (difference a b).1 = (Measure
   differenceUsing_words recordedRaw a b
 
 theorem endpoint_bounds {n width : ℕ} {row : Row (n+1)} (fits : row.Fits width) :
-    (endpoint row).1.Fits (3*width+2) ∧ (endpoint row).2 ≤ (n+1)*stepBudget width :=
-  endpointUsing_bounds recordedRaw fits
+    (endpoint row).1.Fits (3*width+2) ∧ (endpoint row).2 ≤ (n+1)*stepBudget width := by
+  obtain ⟨fields,work⟩ := endpointUsing_bounds recordedRaw fits
+  exact ⟨fields,work.trans (Nat.mul_le_mul_left (n+1) (recorded_budget_le (stored_width_positive fits.1)))⟩
 
 theorem difference_bounds {n width : ℕ} {a b : Row n} (aFit : a.Fits width) (bFit : b.Fits width) :
-    (difference a b).1.Fits (3*width+2) ∧ (difference a b).2 ≤ (n+1)*stepBudget width :=
-  differenceUsing_bounds recordedRaw aFit bFit
+    (difference a b).1.Fits (3*width+2) ∧ (difference a b).2 ≤ (n+1)*stepBudget width := by
+  obtain ⟨fields,work⟩ := differenceUsing_bounds recordedRaw aFit bFit
+  exact ⟨fields,work.trans (Nat.mul_le_mul_left (n+1) (recorded_budget_le (stored_width_positive aFit.1)))⟩
 
 end DirectedFlowCutGap.MachineNormalizedProjectionRows
