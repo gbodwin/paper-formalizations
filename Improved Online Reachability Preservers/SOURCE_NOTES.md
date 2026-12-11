@@ -6700,6 +6700,18 @@ maximum’s starting averages.
 · [Bound the half-three mass](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L15)
 · [Literal Lemma 39 witness in the rectangular range](OnlineReachabilityPreservers/RectangularQuadraticHalfMass.lean#L60).
 
+For \(q\ge80\), the cutoff-three conclusion also holds throughout
+the integer budget cells around the restricted quadratic family.
+The layer-side budget ranges from \(\lceil q/2\rceil q^3\) to strictly
+below \((q+1)q^3\). The slope-side budget ranges from
+\(\lceil q^2/2\rceil q^3\) to strictly below \((q^2+1)q^3\). Either
+ordering of the two budgets is allowed. Singletons certify the lower
+mass comparison at the exact budgets. The regular full witness uses
+the smaller grid counts and meets all four starting-average caps.
+[Locate the exact budget cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L31)
+· [Bound half-three mass through the cell](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L60)
+· [Literal Lemma 39 witness](OnlineReachabilityPreservers/QuadraticBudgetCells.lean#L135).
+
   Retaining \(m\) first-coordinate layers, with \(2\le m\le q\),
   gives regular full-three counts \((mq^3,q^5)\) and their transpose.
   Choose \(m=q-1\) when \(q\ge16\). For either base budget
