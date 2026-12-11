@@ -4149,6 +4149,17 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
   · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
 
+  For each phase profile, choose a smallest cover of the active
+  corner and opposite constraints. A corner cut needs one of its
+  two incidences. An opposite constraint can be met by any of
+  the four incidences on the two rows. Averaging the minimum
+  cover sizes with the same rounded support charges gives a
+  cleaning criterion at least as strong as the prescribed mask.
+
+  [Minimum constraint cover exists](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L41)
+  · [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
+  · [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
+
   For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
   their maximum degree, and let \(E\) count the chosen per-terminal
   incidences for interior returns on overlong closing rows. When

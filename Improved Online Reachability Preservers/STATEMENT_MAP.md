@@ -6068,6 +6068,18 @@ only rows in the target group with eligible reverses.
 · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
 · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
 
+The grouped rounded charge may use a smallest cover of the
+sufficient shifted corner and opposite constraints at every
+profile. This yields a charge at most the grouped charge of
+the prescribed first-endpoint mask, with identical support
+fees. The indexed regularization theorem keeps both original
+count budgets, its stated retention and all four output-average
+caps under the same row, width and degree hypotheses.
+
+[Minimum constraint cover exists](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L41)
+· [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
+· [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When

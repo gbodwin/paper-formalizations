@@ -4062,6 +4062,19 @@ origin.
 · [Exact count when terminal residues align](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L150)
 · [Choose origins attaining the minimum for one incidence and phase](OnlineReachabilityPreservers/HalfSixAlignedGroupReversePhases.lean#L183).
 
+The existing shifted repair hypotheses give a finite cover
+problem at each profile. Active corner comparisons contribute
+a two-incidence constraint. An active crossing with a surviving
+reverse requires one of the four corresponding incidences.
+The original mark set is a valid cover. Minimize over subsets
+of the occupied incidences, then average these minima. Each
+group profile has its actual row count, and the scaled sum of
+these counts equals the previous rounded row term.
+
+[Minimum constraint cover exists](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L41)
+· [Minimum charge bounded by the prescribed mask charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L65)
+· [Cleaning from the minimum cover charge](OnlineReachabilityPreservers/HalfSixMinimumPhaseCover.lean#L77).
+
 For \(r\) retained rows, let \(L=\lfloor3M/p\rfloor\), let \(D\) bound
 their maximum degree, and let \(E\) count the chosen per-terminal
 incidences for interior returns on overlong closing rows. When
