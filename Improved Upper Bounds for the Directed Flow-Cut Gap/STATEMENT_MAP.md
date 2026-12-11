@@ -1788,4 +1788,6 @@ open. See the [measured construction scope](verification/MEASURED_FALLBACK_CONST
 
 [Binary-addressed fallback mass](verification/MEASURED_FALLBACK_BIT_ADDRESSED_DRAW_20261211.md) replaces checked host shortcuts for the measured mass reads with binary row and column walks. The same literal output and ordered cuts are preserved, with a source-length bound for the recorded work. That bound still leaves host bank materialization and other structural costs open.
 
-[Positive residual arc count](verification/RATIONAL_RESIDUAL_GUARD_DOMINANCE_20261211.md) gives a sufficient condition for the original-factor vertex-count horizon. Large-budget acceptance already implies residual acceptance when the surviving positive residual arcs are loopless.
+[Positive residual arc count](verification/RATIONAL_RESIDUAL_GUARD_DOMINANCE_20261211.md) gives a sufficient condition for the original-factor vertex-count horizon. Large-budget acceptance already implies residual acceptance when the surviving positive residual arcs are loopless. When the count condition fails, the exact residual mass can still certify the family.
+
+[Measured record-bank construction](verification/MEASURED_FALLBACK_PACKED_BANKS_20261211.md) accounts for the row and cell layout in every reached mass scan, including the source-length bound for the literal entry. Host array access and the overall addressed-machine bit bound remain open.
