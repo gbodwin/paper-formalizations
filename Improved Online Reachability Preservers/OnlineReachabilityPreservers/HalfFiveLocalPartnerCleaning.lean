@@ -386,6 +386,61 @@ private theorem protectedAlignedPathLabel_fiber_le {n p L : ℕ} (rows : Fin p �
         simpa [protectedAlignedPathLabel, short, hit] using label
       exact (mem_oppositeChunk rows L i key rank x).mpr ⟨List.mem_toFinset.mp inRow,same⟩
 
+private theorem split_of_local_opposite_partners_with_labels {n p L : ℕ} {A : Type*} [DecidableEq A]
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 2) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) (label : Fin p → Fin n → A)
+    (fits : ∀ i a, ((rows i).toFinset.filter fun x => label i x = a).card ≤ L)
+    (chunk : ∀ {i x y}, x ∈ rows i → y ∈ rows i →
+      oppositeChunkKey rows L i x = oppositeChunkKey rows L i y → label i x = label i y)
+    (short : ∀ {i x y}, x ∈ rows i → y ∈ rows i → (rows i).length ≤ L → label i x = label i y) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧
+      AlignedOppositePieces rows pieces (fun i => i.fst) ∧
+      (∀ ⦃i x⦄, x ∈ pieces i → x ∈ rows i.fst) ∧
+      (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+      (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+      (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+      (∀ ⦃i j x y⦄, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j →
+        label i.fst x = label i.fst y → i = j) ∧
+      (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let links (i : Fin p) (x y : Fin n) := x ∈ rows i ∧ y ∈ rows i ∧ label i x = label i y
+  have pools (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups := by
+    refine CappedPathPartition.of_labels _ _ (label i) _ (fits i) ?_
+    intro x y on
+    exact ⟨List.mem_toFinset.mpr on.1, List.mem_toFinset.mpr on.2.1, on.2.2⟩
+  obtain ⟨sizes, pieces, pieceSimple, profile, width, mass, degrees, remainder⟩ :=
+    split_of_capped_path_partitions_preserving simple links pools
+      (fun sizes pieces => (∀ i, (pieces i).length ≤ L) →
+        AlignedOppositePieces rows pieces (fun i => i.fst) ∧
+        (∀ ⦃i x⦄, x ∈ pieces i → x ∈ rows i.fst) ∧
+        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+        (∀ ⦃i j x y⦄, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j →
+          label i.fst x = label i.fst y → i = j))
+      (fun sizes pieces pieceSimple members covers steps apart together width => by
+        have aligned := alignedOppositePieces_of_packed_chunks rows free unique positive width
+          (fun {_ _} h => covers h) (fun {_ _ _ _} same left right key =>
+            together same left right ⟨members left, same.symm ▸ members right,
+              chunk (members left) (same.symm ▸ members right) key⟩)
+        refine ⟨aligned, fun {_ _} h => members h, fun {_ _ _} h => steps h, fun {_ _ _} h => apart h, ?_, ?_⟩
+        · intro i j same narrow onI onJ
+          obtain ⟨x, left⟩ := List.exists_mem_of_ne_nil (pieces i) onI
+          obtain ⟨y, right⟩ := List.exists_mem_of_ne_nil (pieces j) onJ
+          exact together same left right ⟨members left, same.symm ▸ members right,
+            short (members left) (same.symm ▸ members right) narrow⟩
+        · intro i j x y same left right equal
+          exact together same left right ⟨members left, same.symm ▸ members right, equal⟩)
+  obtain ⟨aligned, members, steps, apart, intact, cohabit⟩ := profile width
+  exact ⟨sizes, pieces, pieceSimple, aligned, fun {i x} => @members i x, fun {i x y} => @steps i x y, fun {i j x} => @apart i j x,
+    fun {i j} => @intact i j, fun {i j x y} => @cohabit i j x y, width, mass, degrees, remainder⟩
+
 /-- Keep all marked vertices of each row in one aligned piece when
 their chunk saturation fits the cap. Every short row stays intact,
 and the mass, degrees, and short-piece count have the same guarantees. -/
@@ -407,44 +462,21 @@ theorem split_of_local_opposite_partners_with_protected_vertices {n p L : ℕ}
       (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
         (occurrences (fun i => (rows i).toFinset) v).card) ∧
       ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
-  classical
-  let label := protectedAlignedPathLabel rows L marked
-  let links (i : Fin p) (x y : Fin n) := x ∈ rows i ∧ y ∈ rows i ∧ label i x = label i y
-  have pools (i : Fin p) : ∃ groups, CappedPathPartition (rows i).toFinset (links i) L groups := by
-    refine CappedPathPartition.of_labels _ _ (label i) _ (protectedAlignedPathLabel_fiber_le rows marked i positive (fits i)) ?_
-    intro x y on
-    exact ⟨List.mem_toFinset.mpr on.1, List.mem_toFinset.mpr on.2.1, on.2.2⟩
-  obtain ⟨sizes, pieces, pieceSimple, profile, width, mass, degrees, remainder⟩ :=
-    split_of_capped_path_partitions_preserving simple links pools
-      (fun sizes pieces => (∀ i, (pieces i).length ≤ L) →
-        AlignedOppositePieces rows pieces (fun i => i.fst) ∧
-        (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
-        (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
-        (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
-        (∀ ⦃i j x y⦄, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j →
-          x ∈ marked i.fst → y ∈ marked i.fst → i = j))
-      (fun sizes pieces pieceSimple members covers steps apart together width => by
-        have aligned := alignedOppositePieces_of_packed_chunks rows free unique positive width
-          (fun {_ _} h => covers h) (fun {_ _ _ _} same left right key =>
-            together same left right ⟨members left, same.symm ▸ members right,
-              protectedAlignedPathLabel_eq_of_chunk (members left) (same.symm ▸ members right) key⟩)
-        refine ⟨aligned, fun {_ _ _} h => steps h, fun {_ _ _} h => apart h, ?_, ?_⟩
-        · intro i j same short onI onJ
-          obtain ⟨x, left⟩ := List.exists_mem_of_ne_nil (pieces i) onI
-          obtain ⟨y, right⟩ := List.exists_mem_of_ne_nil (pieces j) onJ
-          exact together same left right ⟨members left, same.symm ▸ members right,
-            by simp [label, protectedAlignedPathLabel, short]⟩
-        · intro i j x y same left right markX markY
-          have inRowY : y ∈ rows i.fst := same.symm ▸ members right
-          have coreX : x ∈ protectedAlignedPathVertices rows L i.fst (marked i.fst) :=
-            mem_filter.mpr ⟨List.mem_toFinset.mpr (members left),x,markX,rfl⟩
-          have coreY : y ∈ protectedAlignedPathVertices rows L i.fst (marked i.fst) :=
-            mem_filter.mpr ⟨List.mem_toFinset.mpr inRowY,y,markY,rfl⟩
-          exact together same left right ⟨members left, inRowY,
-            by simp [label, protectedAlignedPathLabel, coreX, coreY]⟩)
-  obtain ⟨aligned, steps, apart, intact, cohabit⟩ := profile width
-  exact ⟨sizes, pieces, pieceSimple, aligned, fun {i x y} => @steps i x y, fun {i j x} => @apart i j x,
-    fun {i j} => @intact i j, fun {i j x y} => @cohabit i j x y, width, mass, degrees, remainder⟩
+  obtain ⟨sizes,pieces,valid,aligned,members,steps,apart,intact,together,width,mass,degrees,remainder⟩ :=
+    split_of_local_opposite_partners_with_labels rows simple free unique positive (protectedAlignedPathLabel rows L marked)
+      (fun i => protectedAlignedPathLabel_fiber_le rows marked i positive (fits i))
+      (fun {_ _ _} => protectedAlignedPathLabel_eq_of_chunk)
+      (fun {_ _ _} _ _ short => by simp [protectedAlignedPathLabel, short])
+  refine ⟨sizes,pieces,valid,aligned,fun {i x y} => @steps i x y,fun {i j x} => @apart i j x,
+    fun {i j} => @intact i j,?_,width,mass,degrees,remainder⟩
+  intro i j x y same left right markX markY
+  have inRowX : x ∈ rows i.fst := members left
+  have inRowY : y ∈ rows i.fst := same.symm ▸ members right
+  have coreX : x ∈ protectedAlignedPathVertices rows L i.fst (marked i.fst) :=
+    mem_filter.mpr ⟨List.mem_toFinset.mpr inRowX,x,markX,rfl⟩
+  have coreY : y ∈ protectedAlignedPathVertices rows L i.fst (marked i.fst) :=
+    mem_filter.mpr ⟨List.mem_toFinset.mpr inRowY,y,markY,rfl⟩
+  exact together same left right (by simp [protectedAlignedPathLabel, coreX, coreY])
 
 /-- Partner-unique opposite comparisons can be aligned without cutting
 a row that already fits the width. The split preserves each original
@@ -471,5 +503,73 @@ theorem split_of_local_opposite_partners_keeping_short_rows_intact {n p L : ℕ}
     split_of_local_opposite_partners_with_protected_vertices rows simple free unique positive (fun _ => ∅) fits
   exact ⟨sizes,pieces,proper,aligned,fun {i x y} => @steps i x y,fun {i j x} => @apart i j x,
     fun {i j} => @intact i j,width,mass,degrees,remainder⟩
+
+private def alignedPathLinkedPair {n p L : ℕ} (rows : Fin p → List (Fin n))
+    (links : Fin p → Fin n → Fin n → Prop) (i : Fin p) (x y : Fin n) : Prop :=
+  x ∈ rows i ∧ y ∈ rows i ∧
+    ((rows i).length ≤ L ∨ oppositeChunkKey rows L i x = oppositeChunkKey rows L i y ∨ links i x y)
+
+/-- The row component generated by requested pairs and whole aligned chunks.
+Every nonempty row that fits the width has one occupied component. -/
+noncomputable def linkedAlignedPathVertices {n p : ℕ} (rows : Fin p → List (Fin n)) (L : ℕ)
+    (links : Fin p → Fin n → Fin n → Prop) (i : Fin p) (x : Fin n) : Finset (Fin n) := by
+  classical
+  exact (rows i).toFinset.filter fun y => Relation.EqvGen (alignedPathLinkedPair (L := L) rows links i) x y
+
+private theorem linkedAlignedPathVertices_eq {n p L : ℕ} {rows : Fin p → List (Fin n)}
+    {links : Fin p → Fin n → Fin n → Prop} {i : Fin p} {x y : Fin n}
+    (step : alignedPathLinkedPair (L := L) rows links i x y) :
+    linkedAlignedPathVertices rows L links i x = linkedAlignedPathVertices rows L links i y := by
+  have connected := Relation.EqvGen.rel _ _ step
+  ext z
+  simp only [linkedAlignedPathVertices, mem_filter]
+  exact and_congr_right fun _ => ⟨fun h => Relation.EqvGen.trans y x z (Relation.EqvGen.symm x y connected) h,
+    fun h => Relation.EqvGen.trans x y z connected h⟩
+
+/-- Pack the linked components when each fits the width. Independent
+components can use different pieces within the same row. -/
+theorem split_of_local_opposite_partners_with_linked_vertices {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 2) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L) (links : Fin p → Fin n → Fin n → Prop)
+    (fits : ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L links i x).card ≤ L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧
+      AlignedOppositePieces rows pieces (fun i => i.fst) ∧
+      (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+      (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+      (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+      (∀ ⦃i j x y⦄, i.fst = j.fst → x ∈ pieces i → y ∈ pieces j → links i.fst x y → i = j) ∧
+      (∀ i, (pieces i).length ≤ L) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p := by
+  classical
+  let label := linkedAlignedPathVertices rows L links
+  have cap (i : Fin p) (a : Finset (Fin n)) :
+      ((rows i).toFinset.filter fun x => label i x = a).card ≤ L := by
+    by_cases representative : ∃ x ∈ rows i, label i x = a
+    · obtain ⟨x,on,same⟩ := representative
+      refine (card_le_card (t := label i x) ?_).trans (fits i x on)
+      intro y included
+      obtain ⟨present,eq⟩ := mem_filter.mp included
+      have reflexive : y ∈ label i y := mem_filter.mpr ⟨present,Relation.EqvGen.refl _⟩
+      exact (eq.trans same.symm) ▸ reflexive
+    · have empty : (rows i).toFinset.filter (fun x => label i x = a) = ∅ := by
+        apply eq_empty_iff_forall_notMem.mpr
+        intro x on
+        obtain ⟨present,eq⟩ := mem_filter.mp on
+        exact representative ⟨x,List.mem_toFinset.mp present,eq⟩
+      simp [empty]
+  obtain ⟨sizes,pieces,valid,aligned,members,steps,apart,intact,together,width,mass,degrees,remainder⟩ :=
+    split_of_local_opposite_partners_with_labels rows simple free unique positive label cap
+      (fun {_ _ _} x y chunk => linkedAlignedPathVertices_eq ⟨x,y,Or.inr (Or.inl chunk)⟩)
+      (fun {_ _ _} x y short => linkedAlignedPathVertices_eq ⟨x,y,Or.inl short⟩)
+  refine ⟨sizes,pieces,valid,aligned,fun {i x y} => @steps i x y,fun {i j x} => @apart i j x,
+    fun {i j} => @intact i j,?_,width,mass,degrees,remainder⟩
+  intro i j x y same left right link
+  exact together same left right
+    (linkedAlignedPathVertices_eq ⟨members left,same.symm ▸ members right,Or.inr (Or.inr link)⟩)
 
 end OnlineReachabilityPreservers

@@ -188,4 +188,76 @@ theorem exists_halfSix_packing_with_terminal_cover_of_short_three_bridge_rows {n
   exact ⟨sizes, pieces, valid, width, fun {i x y} => @steps i x y,
     fun {i j x} => @apart i j x, mass, degrees, remainder, repair⟩
 
+/-- The corner pair that needs protection on one supporting row of
+an original full three-bridge. -/
+def ThreeBridgeCornerPairOn {n p : ℕ} (rows : Fin p → List (Fin n))
+    (i : Fin p) (x y : Fin n) : Prop :=
+  ∃ b : Bridge (Before rows) 1,
+    (i = b.river ∧ x = b.vertex 0 ∧ y = b.vertex 2) ∨
+    (i = b.arc 0 ∧ x = b.vertex 0 ∧ y = b.vertex 1) ∨
+    (i = b.arc 1 ∧ b.arc 1 < b.arc 0 ∧ x = b.vertex 1 ∧ y = b.vertex 2)
+
+/-- The required corner pairs only need to fit within their respective
+components together with the whole aligned opposite chunks. -/
+theorem exists_halfSix_packing_with_terminal_cover_of_small_corner_components {n p L : ℕ}
+    (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (positive : 0 < L)
+    (fits : ∀ i x, x ∈ rows i →
+      (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L) :
+    ∃ (sizes : Fin p → ℕ) (pieces : (Σₗ i : Fin p, Fin (sizes i)) → List (Fin n)),
+      (∀ i, (pieces i).Nodup) ∧ (∀ i, (pieces i).length ≤ L) ∧
+      (∀ ⦃i x y⦄, Before pieces i x y → Before rows i.fst x y) ∧
+      (∀ ⦃i j x⦄, i ≠ j → i.fst = j.fst → x ∈ pieces i → x ∈ pieces j → False) ∧
+      (∀ ⦃i j⦄, i.fst = j.fst → (rows i.fst).length ≤ L → pieces i ≠ [] → pieces j ≠ [] → i = j) ∧
+      (∑ i, (pieces i).length) = ∑ i, (rows i).length ∧
+      (∀ v, (occurrences (fun i => (pieces i).toFinset) v).card =
+        (occurrences (fun i => (rows i).toFinset) v).card) ∧
+      ({i ∈ univ | (pieces i).length ≤ L / 2} : Finset (Σₗ i : Fin p, Fin (sizes i))).card ≤ p ∧
+      ∀ (deleted : Finset ((Σₗ i : Fin p, Fin (sizes i)) × Fin n)),
+        (∀ j c t, EarlierNestedReturnTerminalPair rows pieces (fun i => i.fst) j c t →
+          (j,t) ∈ deleted ∨ (c,t) ∈ deleted) →
+        let kept := erasePieceIncidences pieces deleted
+        HalfBridgeFree (Before kept) 6 ∧
+          (∑ i, (kept i).length) + (pieceIncidences pieces univ ∩ deleted).card =
+            ∑ i, (rows i).length := by
+  obtain ⟨sizes, pieces, proper, aligned, steps, apart, intact, cohabit, width, mass, degrees, remainder⟩ :=
+    split_of_local_opposite_partners_with_linked_vertices rows simple
+      (fun _ size => half (size.trans (by decide))) unique positive (ThreeBridgeCornerPairOn rows) fits
+  let J := Σₗ i : Fin p, Fin (sizes i)
+  have mono : Monotone (fun i : J => i.fst) := by
+    intro i j h
+    rcases Sigma.Lex.le_def.mp h with hlt | ⟨eq, _⟩
+    · exact hlt.le
+    · exact eq.le
+  have together {i j q : J} {x y : Fin n} (same : i.fst = j.fst) (_other : i.fst ≠ q.fst)
+      (forward : Before rows i.fst x y) (backward : Before pieces q y x)
+      (left : x ∈ pieces i) (right : y ∈ pieces j) : i = j := by
+    obtain ⟨k, kp, first, last⟩ := (aligned forward (steps backward)).mpr
+      ⟨q,rfl,backward.2.1,backward.1⟩
+    have ik : i = k := by
+      by_contra different
+      exact apart different kp.symm left first
+    have kj : k = j := by
+      by_contra different
+      exact apart different (kp.trans same) last right
+    exact ik.trans kj
+  have keepThree (b : Bridge (Before rows) 1) {i j : J} (same : i.fst = j.fst)
+      (involved : (i.fst = b.river ∧ b.vertex 0 ∈ pieces i ∧ b.vertex 2 ∈ pieces j) ∨
+        (i.fst = b.arc 0 ∧ b.vertex 0 ∈ pieces i ∧ b.vertex 1 ∈ pieces j) ∨
+        (i.fst = b.arc 1 ∧ b.arc 1 < b.arc 0 ∧ b.vertex 1 ∈ pieces i ∧ b.vertex 2 ∈ pieces j)) :
+      i = j := by
+    rcases involved with ⟨river,x,y⟩ | ⟨first,x,y⟩ | ⟨last,early,x,y⟩
+    · exact cohabit same x y ⟨b,Or.inl ⟨river,rfl,rfl⟩⟩
+    · exact cohabit same x y ⟨b,Or.inr (Or.inl ⟨first,rfl,rfl⟩)⟩
+    · exact cohabit same x y ⟨b,Or.inr (Or.inr ⟨last,early,rfl,rfl⟩)⟩
+  refine ⟨sizes, pieces, proper, width, fun {i x y} => @steps i x y,
+    fun {i j x} => @apart i j x, fun {i j} => @intact i j,
+    mass, degrees, remainder, ?_⟩
+  intro deleted cover
+  obtain ⟨free, tally⟩ := halfSix_erase_nested_terminal_cover_of_cohabiting_three_bridge_corners (fun i : J => i.fst)
+    mono proper (fun {i x y} => @steps i x y) (fun {i j x} => @apart i j x)
+    (fun {_ _ _ _ _} => together) half (fun b {_ _} => keepThree b) deleted cover
+  exact ⟨free,tally.trans mass⟩
+
 end OnlineReachabilityPreservers

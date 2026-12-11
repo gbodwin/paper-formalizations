@@ -501,6 +501,32 @@ theorem regularization_list_output_average_half_six_of_quarter_rows_and_terminal
     rows simple half unique hp few dense degree degreeBudget marked fits protects original covers
     (card.symm ▸ returnBudget)
 
+/-- Fit the paired corner components and use the per-terminal
+cover allowance to retain at least M/64. -/
+theorem regularization_list_output_average_half_six_of_quarter_rows_and_linked_corner_components
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hp : 0 < p) (few : 4*r ≤ p) (dense : p ≤ ∑ i, (rows i).length)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (fits : let L := 3*(∑ j, (rows j).length)/p
+      ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (returnBudget : let overlong := fun i => 3*(∑ j, (rows j).length)/p < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 64*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  have widthPos : 0 < 3*(∑ i, (rows i).length)/p :=
+    (Nat.le_div_iff_mul_le hp).2 (by omega)
+  obtain ⟨original, card, covers⟩ := exists_original_interior_cover_of_terminal_minima rows
+    (fun i => 3*(∑ j, (rows j).length)/p < (rows i).length)
+  exact regularization_list_output_average_half_six_of_quarter_rows_and_packing_cover
+    rows hp few dense degree degreeBudget
+    (exists_halfSix_packing_with_terminal_cover_of_small_corner_components rows simple half unique widthPos fits)
+    original covers (card.symm ▸ returnBudget)
+
 /-- The half-six packing and original return charge only require
 the marked three-bridge corners and their whole aligned chunks to fit.
 The witness keeps both budgets and at least `M/64` with output averages. -/
@@ -701,6 +727,31 @@ theorem regularization_literal_output_average_half_six_of_quarter_rows_and_termi
   exact regularization_literal_output_average_half_six_of_quarter_rows_and_original_interior_cover
     rows simple half unique hn hp few vertexMass dense pCap degree degreeBudget marked fits protects original covers
     (card.symm ▸ returnBudget)
+
+/-- The component criterion also gives the distinct nonempty witness. -/
+theorem regularization_literal_output_average_half_six_of_quarter_rows_and_linked_corner_components
+    {n p r D : ℕ} (rows : Fin r → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
+    (half : HalfBridgeFree (Before rows) 6) (unique : UniqueOppositePartnersAtVertices rows)
+    (hn : 0 < n) (hp : 0 < p) (few : 4*r ≤ p)
+    (vertexMass : n ≤ ∑ i, (rows i).length) (dense : p ≤ ∑ i, (rows i).length) (pCap : p ≤ n^2)
+    (degree : ∀ v, (occurrences (fun i => (rows i).toFinset) v).card ≤ D)
+    (degreeBudget : 8*(D*n) ≤ 9*(∑ i, (rows i).length))
+    (fits : let L := 3*(∑ j, (rows j).length)/p
+      ∀ i x, x ∈ rows i → (linkedAlignedPathVertices rows L (ThreeBridgeCornerPairOn rows) i x).card ≤ L)
+    (returnBudget : let overlong := fun i => 3*(∑ j, (rows j).length)/p < (rows i).length
+      64*(∑ t, min (originalInteriorClosingRowsAt rows overlong t).card
+        (originalInteriorFinalRowsAt rows overlong t).card) ≤ ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      Function.Injective clean ∧ (∀ i, clean i ≠ [] ∧ (clean i).Nodup) ∧
+      HalfBridgeFree (Before clean) 6 ∧
+      M ≤ 1152*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
+  obtain ⟨v,vf,q,qf,clean,distinct,present,legal,free,retained,within,caps⟩ :=
+    regularization_list_output_average_distinct_of_indexed_budget (half := true) (k := 6)
+      (retention := 64) (by decide) hn hp vertexMass dense pCap
+      (regularization_list_output_average_half_six_of_quarter_rows_and_linked_corner_components
+        rows simple half unique hp few dense degree degreeBudget fits returnBudget)
+  exact ⟨v,vf,q,qf,clean,distinct,fun i => ⟨present i,legal i⟩,free,retained,within,caps⟩
 
 /-- The same original-return criterion gives a distinct nonempty
 output when the ambient budgets admit distinct endpoint pairs. -/
