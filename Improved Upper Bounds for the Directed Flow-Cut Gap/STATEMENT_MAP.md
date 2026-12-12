@@ -2429,3 +2429,9 @@ capped shares covers the budget excess and the possible expensive-edge loss.
 applies the test to the graph remaining after paid heavy arcs and
 original-demand path restriction. Both the tuned horizon and the factor
 use the original total.
+
+
+[Threshold path quota example](verification/CAPPED_WEIGHT_PATH_EXAMPLE_20261212.md)
+realizes the capped condition and failure of the older sufficient
+quota test at the original unit budget, with a nonempty original demand
+path and all arcs retained.
