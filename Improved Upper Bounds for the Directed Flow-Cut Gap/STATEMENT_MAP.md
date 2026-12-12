@@ -2209,3 +2209,9 @@ an accepted certificate for every rational instance. The refutation depth
 is bounded by the actual arc count, with potentially exponentially many
 nodes. Efficient general witness construction and complete bit time remain
 open.
+
+[Executable lower-factor witness generation](verification/FACTOR_REFUTATION_GENERATOR_20261212.md)
+builds a checked original-demand branching proof from a violating rational
+price vector. The complete entry uses the existing exhaustive price solver
+and returns no refutation exactly when the factor is valid. Its worst-case
+computation and proof size remain potentially exponential.
