@@ -2523,3 +2523,8 @@ path with the optimized guard, and proves acceptance of the clipped guard.
 [Cached positive-support flags](verification/CACHED_POSITIVE_SUPPORT_20261212.md)
 uses one raw numerator scan per stored arc cost and proves equality
 to the existing positive-support search.
+
+
+[Charged positive-support search](verification/ADDRESSED_POSITIVE_SUPPORT_20261212.md)
+proves Boolean agreement and a component instruction budget for
+supplied original and reweighted corridor weights.
