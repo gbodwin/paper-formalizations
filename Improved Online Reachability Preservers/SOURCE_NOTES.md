@@ -4,6 +4,19 @@ These notes concern [arXiv:2410.20471v1](https://arxiv.org/pdf/2410.20471v1).
 The SODA abstract agrees on the displayed rates. The full proceedings text was
 unavailable for comparison.
 
+## What the cleaning proofs establish
+
+The printed splitting argument in Lemma 23 can introduce a half bridge even on a maximizing family. A different proof gives the cutoff-four result used in Appendix A. The general cyclic questions below do not enter the acyclic path-system proofs of the main preserver bounds.
+
+| Benchmark and averages | Verified scope for simple paths within both budgets |
+| --- | --- |
+| Full input, output averages | [Every fixed cutoff](OnlineReachabilityPreservers/CascadeFull.lean#L20) for positive input mass. The retained fraction depends only on the cutoff. The [distinct nonempty version](OnlineReachabilityPreservers/CascadeFull.lean#L83) uses a feasible exact maximum at positive budgets and cutoff at least two. |
+| Half input, output averages | Constant retention through cutoff five at positive indexed maxima. The general case from six on remains open. |
+| Starting averages | For positive budgets n and p and input mass M ≥ max(n,p), general bounds through half cutoff five and full cutoff seven. Beyond those cutoffs there are sufficient conditions, including a [density test for half bridges](OnlineReachabilityPreservers/InteriorHalf.lean#L11). |
+| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. The unrestricted comparison between them remains open. |
+
+The starting averages divide the input mass by the original vertex and path counts. The output averages use the resulting family’s mass and counts. The cutoff-sixteen example rules out a particular pair of midpoint cuts. It leaves the existence theorem intact.
+
 ## Theorem 9's demand parameters
 
 The printed proof passes projected demands to the DAG algorithm and uses
@@ -11468,8 +11481,8 @@ and at most p rows, with all four factor-four bounds at M/n and M/p.
 Distinct nonempty rows can remain distinct and nonempty. The extremal
 versions take M to be the corresponding **full** maximum, with
 feasibility for the distinct version. The half maximum printed in
-Lemma 39 is a separate comparison. That comparison, half cleaning
-from six on and full cleaning from eight on remain open in general.
+Lemma 39 is a separate comparison. That comparison remains open in general. At the starting averages, the
+open cyclic cases begin at half cutoff six and full cutoff eight.
 
 **Two forced sides.** An open directed triangle uses P from y to x,
 Q from x to z and T from z to y, with three distinct rows and each
@@ -12205,7 +12218,7 @@ Take simple indexed rows of total mass M ≥ max(n,p) for positive budgets. Supp
     B = 2A(2A)³ (1 + ⌊n³p³/M⁵⌋)
     F = 256A (1 + ⌊log₂(2BA)⌋).
 
-There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven through fifteen have unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff sixteen. The original-average question and Lemma 39's comparison to the half maximum are separate.
+There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. The [fixed-cutoff theorem](OnlineReachabilityPreservers/CascadeFull.lean#L20) now gives constant retention at the output averages for every fixed full cutoff without a density condition. The original-average question and Lemma 39's comparison to the half maximum are separate.
 
 **Reversing one comparison.** Remove opposite intersections so two different rows meet at most once. Use the earlier reserved-return construction with radius h. It retains at least M/(8h) including the initial pruning. Suppose x → y on row i has a return from y to x of at most h steps on distinct other surviving rows. The reserved route from y lands no later than x on i and uses only inactive rows. It can continue on i to x or any later position u. If y → v is on another surviving row b, no route from u to v on at most three distinct surviving rows avoiding i,b can exist. Concatenation would give a competitor with at most h+4 steps avoiding b. Erasing repeated vertices would violate full exclusion through h+5. Call a comparison with this prohibition locked. Moving x inward preserves the prohibition.
 
