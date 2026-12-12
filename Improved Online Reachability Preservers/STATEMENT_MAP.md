@@ -15111,3 +15111,40 @@ Put D = ⌊M/(20n)⌋ and L = ⌊M/(20p)⌋. A terminal with returning span at l
 · [`purge`](OnlineReachabilityPreservers/BeaconPurge.lean#L31)
 · [`regularization_list_frozen_half_cubic`](OnlineReachabilityPreservers/BeaconFrozen.lean#L11)
 · [`regularization_list_frozen_half_cubic_distinct`](OnlineReachabilityPreservers/BeaconFrozen.lean#L28)
+
+### Lemma 23 at half cutoff h+4 after vertex repair
+
+For simple indexed paths of mass M on n vertices and p paths with n,p positive and h ≥ 2, assume M ≥ 100n(h+1), M ≥ 100ph and M⁴ ≥ 800(4h)⁴ 200³ n³p². Split vertices by occurrence rank at width ⌊4M/n⌋. If these copies exclude half bridges through h+4, the original budgets and factor-four caps can be met with mass between M/12 and M. If deleting up to a tenth of the incidences suffices for this exclusion, M/64 suffices instead. The indexed outputs are simple and obey the same exclusion. For distinct nonempty input paths also satisfying the original exclusion the outputs can be made distinct and nonempty. At n=p the density threshold grows as n^(5/4) for fixed h. The extra repair hypothesis remains open in general. This does not settle unrestricted Lemma 23.
+
+**Why only short returns across cuts matter.** Allow separated pieces with holes, ordered monotonically by parent. Measure earlier and later by position on the common parent. Forbid returns in the parent family from a later piece to an earlier one along at most h distinct other parents. A short route on distinct pieces compresses to distinct parents. When prepending a repeated parent, the portion before its next appearance avoids it and so cannot go backward between the two pieces. Replace both steps and that portion by one comparison. Keep witnesses for both endpoints separately. If the parent of two external pieces occurs in the compressed route, apply the same argument on both sides of its occurrence.
+
+In a forbidden half bridge, adjacent arcs and the river at either end have different parents by disjointness. The first and last arcs cannot share a parent by the two-path exclusion and the river comparison. A repeated river parent on an interior arc would force a backward return on the prefix or suffix. The one extra arc that could make the return too long would already give a parallel comparison with the adjacent end arc. Between repeated arc parents there are now at most h intervening arcs. Shortening forward repetitions leaves a forbidden bridge on the parents.
+
+**Budget.** Delete long-return terminal incidences and trim the first ⌊M/(100p)⌋ positions of every path block after the first. For a short return crossing a boundary, the trim removes its starting vertex, the later endpoint on the parent. With at most 2n vertices the combined path loss is at most 8% of M. Even after vertex repair at least 82% remains. Each expanded budget is at most 39/31 times its original value. Trimming back to the original budgets and enforcing lower caps gives the stated M/64 bound.
+
+**Lemma 39 at full cutoff h+5.** With the same numerical hypotheses and full exclusion through h+5 on the simple input, the vertex copies preserve full exclusion unconditionally. Apply the path repair using half exclusion through h+4 and keep the certificate excluding backward returns of length at most h on distinct other parents. The full projection test at cutoff h+5 needs exactly this radius. Thus at least M/12 survives within both original budgets and all four original caps, also for distinct nonempty paths. This is a bound relative to the full input mass M. It does not compare that mass to the half extremum printed in Lemma 39.
+
+[`On`](OnlineReachabilityPreservers/SpliceTrace.lean#L11)
+· [`Trace`](OnlineReachabilityPreservers/SpliceTrace.lean#L14)
+· [`Trace.route`](OnlineReachabilityPreservers/SpliceTrace.lean#L20)
+· [`Trace.more`](OnlineReachabilityPreservers/SpliceTrace.lean#L25)
+· [`Trace.cut`](OnlineReachabilityPreservers/SpliceTrace.lean#L34)
+· [`Safe`](OnlineReachabilityPreservers/SpliceShort.lean#L10)
+· [`Safe.forward`](OnlineReachabilityPreservers/SpliceShort.lean#L15)
+· [`compress`](OnlineReachabilityPreservers/SpliceShort.lean#L24)
+· [`blocked`](OnlineReachabilityPreservers/SpliceInterval.lean#L11)
+· [`interval`](OnlineReachabilityPreservers/SpliceInterval.lean#L30)
+· [`project`](OnlineReachabilityPreservers/SpliceProject.lean#L10)
+· [`charge`](OnlineReachabilityPreservers/SpliceScale.lean#L8)
+· [`Safe.full`](OnlineReachabilityPreservers/SpliceFull.lean#L10)
+· [`split`](OnlineReachabilityPreservers/SpliceSplit.lean#L14)
+· [`repair`](OnlineReachabilityPreservers/SpliceRepair.lean#L16)
+· [`room`](OnlineReachabilityPreservers/SpliceBudget.lean#L12)
+· [`budget`](OnlineReachabilityPreservers/SpliceBudget.lean#L20)
+· [`regularization_list_frozen_half_fourth_power`](OnlineReachabilityPreservers/SpliceFrozen.lean#L16)
+· [`regularization_list_frozen_half_fourth_power_distinct`](OnlineReachabilityPreservers/SpliceFrozen.lean#L47)
+· [`Repairable`](OnlineReachabilityPreservers/SpliceCopies.lean#L12)
+· [`regularization_list_frozen_half_fourth_power_after_repair`](OnlineReachabilityPreservers/SpliceCopies.lean#L18)
+· [`regularization_list_frozen_half_fourth_power_after_repair_distinct`](OnlineReachabilityPreservers/SpliceCopies.lean#L52)
+· [`regularization_list_frozen_full_fourth_power`](OnlineReachabilityPreservers/SpliceFullFrozen.lean#L14)
+· [`regularization_list_frozen_full_fourth_power_distinct`](OnlineReachabilityPreservers/SpliceFullFrozen.lean#L54)
