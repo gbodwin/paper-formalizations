@@ -2558,3 +2558,8 @@ reachability and threshold demand tables.
 [Charged quadratic corridor preparation](verification/ADDRESSED_QUADRATIC_CORRIDOR_20261212.md)
 derives both masks from stored distance columns and verifies the combined
 corridor preparation and optimized support-search charge.
+
+
+[Charged optimized graph guard](verification/ADDRESSED_QUADRATIC_GRAPH_SEARCH_20261212.md)
+derives the exact original total from graph fields, discharges the scalar
+conditions and verifies the recorded cost of the full Boolean guard.
