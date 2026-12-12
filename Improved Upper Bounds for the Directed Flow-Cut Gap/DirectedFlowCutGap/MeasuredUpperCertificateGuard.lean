@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.PhysicalCertificateMaskReads
 import DirectedFlowCutGap.MachineRowMajorMaskRead
 import DirectedFlowCutGap.StoredCorridorCutMask
 import DirectedFlowCutGap.BinaryCertificateGuard
@@ -226,21 +227,25 @@ private theorem packedCut_eq {n : Nat} (A : Adjacency n) (D : List (Edge n)) (ad
     packedCut A D addressed mask = withFee (cutCheck A D (toCut mask)) (toAdj addressed mask).2 := by
   simp [packedCut,withFee,cutCheck,toAdj_value]
 
-private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
-    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
-  let entries := List.ofFn fun i =>
-    let selected := read addressed (masks i) e
-    (if selected.1 then mass i else BinaryRational.zero, selected.2)
+private def computeMargin {n : Nat} (w : Weights n) (factor : Nat) (e : Edge n)
+    (entries : List (Fraction × Nat)) : Bool × Nat :=
   let total := BinaryFractionalRows.sum (entries.map Prod.fst)
   let cap := BinaryRational.mul ⟨factor.bits,[true],by decide⟩ w[e.1.val][e.2.val]
   let cmp := BinaryRational.le total.1 cap.1
   (cmp.1,total.2+cap.2+cmp.2+8+(entries.map Prod.snd).sum)
 
+private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
+    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
+  let entries := List.ofFn fun i =>
+    let selected := read addressed (masks i) e
+    (if selected.1 then mass i else BinaryRational.zero, selected.2)
+  computeMargin w factor e entries
+
 private theorem packedMargin_eq {n s : Nat} (w : Weights n) (factor : Nat)
     (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) :
     packedMargin w factor addressed masks mass e =
       withFee (marginal w factor (fun i => toCut (masks i)) mass e) (readFee addressed e*s) := by
-  simp only [packedMargin,withFee,List.map_ofFn,Function.comp_def]
+  simp only [packedMargin,computeMargin,withFee,List.map_ofFn,Function.comp_def]
   have same : (List.ofFn fun i => if (read addressed (masks i) e).1 then mass i else BinaryRational.zero) =
       (List.ofFn fun i => if e ∈ toCut (masks i) then mass i else BinaryRational.zero) := by
     congr 1
@@ -371,5 +376,149 @@ theorem checkAddressed_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (fa
       (check A w factor (fun i => toCut (masks i)) mass).2 + extra false masks + addressedMaskBudget n s
     rw [Nat.add_assoc]
     exact Nat.add_le_add_left bound _
+
+
+open PhysicalCertificateMaskReads (CachedMask prepareSupports readSupport reshapeSupport lookupBudget)
+
+private def physicalCut {n s : Nat} (A : Adjacency n) (D : List (Edge n))
+    (ready : Vector CachedMask s) (i : Fin s) : Bool × Nat :=
+  let packed := reshapeSupport (n := n) ready i
+  let edges := incidence A packed.1
+  let closure := packedChecks A D packed.1
+  (edges.1 && closure.1,edges.2+closure.2+4+packed.2)
+
+private theorem physicalCut_refines {n s : Nat} (A : Adjacency n) (D : List (Edge n))
+    (masks : Fin s → Mask n) (i : Fin s) (source : BinaryArithmetic.Bits) :
+    (physicalCut A D (prepareSupports masks source).1 i).1 =
+      (cutCheck A D (toCut (masks i))).1 ∧
+    (physicalCut A D (prepareSupports masks source).1 i).2 ≤
+      (cutCheck A D (toCut (masks i))).2+MeasuredDirectDemandMask.tableBudget n (lookupBudget n 1+4) := by
+  obtain ⟨view,paid⟩ := PhysicalCertificateMaskReads.reshapeSupport_spec masks source i
+  unfold physicalCut cutCheck
+  dsimp only
+  rw [view]
+  exact ⟨rfl,Nat.add_le_add_left paid _⟩
+
+
+private def physicalMargin {n s : Nat} (w : Weights n) (factor : Nat)
+    (ready : Vector CachedMask s) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
+  let entries := List.ofFn fun i =>
+    let selected := readSupport ready i e
+    (if selected.1 then mass i else BinaryRational.zero,selected.2)
+  computeMargin w factor e entries
+
+set_option maxHeartbeats 800000 in
+private theorem physicalMargin_refines {n s : Nat} (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) (source : BinaryArithmetic.Bits) :
+    (physicalMargin w factor (prepareSupports masks source).1 mass e).1 =
+      (marginal w factor (fun i => toCut (masks i)) mass e).1 ∧
+    (physicalMargin w factor (prepareSupports masks source).1 mass e).2 ≤
+      (marginal w factor (fun i => toCut (masks i)) mass e).2+s*(lookupBudget n 1+4) := by
+  let read := fun i : Fin s => readSupport (prepareSupports masks source).1 i e
+  let result := physicalMargin w factor (prepareSupports masks source).1 mass e
+  let previous := marginal w factor (fun i => toCut (masks i)) mass e
+  let fees := List.ofFn fun i => (read i).2
+  have sameFn : (fun i : Fin s => if (read i).1 then mass i else BinaryRational.zero) =
+      (fun i : Fin s => if e ∈ toCut (masks i) then mass i else BinaryRational.zero) := by
+    funext i
+    have flag : (read i).1 = (StoredCorridorCutMask.read (masks i) e).1 :=
+      (PhysicalCertificateMaskReads.readSupport_spec masks source i e).1
+    exact if_congr ((Iff.of_eq (congrArg (fun b : Bool => b = true) flag)).trans
+      (StoredCorridorCutMask.mem_toCut (masks i) e).symm) rfl rfl
+  have same := congrArg (List.ofFn (n := s)) sameFn
+  have paidEach : ∀ fee ∈ fees, fee ≤ lookupBudget n 1+4 := by
+    intro fee member
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp member
+    exact (PhysicalCertificateMaskReads.readSupport_spec masks source i e).2
+  have paid := List.sum_le_length_nsmul fees _ paidEach
+  simp only [fees,List.length_ofFn,nsmul_eq_mul] at paid
+  have equal : result = withFee previous fees.sum := by
+    simp only [result,physicalMargin,computeMargin,List.map_ofFn,Function.comp_def]
+    rw [show (List.ofFn fun i => if (readSupport (prepareSupports masks source).1 i e).1
+      then mass i else BinaryRational.zero) = _ from same]
+    rfl
+  change result.1 = previous.1 ∧ result.2 ≤ previous.2 + _
+  rw [equal]
+  exact ⟨rfl,Nat.add_le_add_left paid _⟩
+
+
+private theorem scan_refines {α : Type*} (indices : List α) (new old : α → Bool × Nat) (cap : Nat)
+    (each : ∀ i, (new i).1 = (old i).1 ∧ (new i).2 ≤ (old i).2+cap) :
+    (indices.map new).all Prod.fst = (indices.map old).all Prod.fst ∧
+      ((indices.map new).map Prod.snd).sum ≤ ((indices.map old).map Prod.snd).sum+indices.length*cap := by
+  induction indices with
+  | nil => simp
+  | cons i rest ih =>
+    have first := each i
+    constructor
+    · simp only [List.map_cons,List.all_cons,first.1,ih.1]
+    · simp only [List.map_cons,List.sum_cons,List.length_cons,Nat.add_mul,Nat.one_mul]
+      have bound := first.2
+      have later := ih.2
+      omega
+
+/-- Install the entire upper support once and use physical reads for incidence and marginal checks. -/
+def checkPhysical {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits) : Bool × Nat :=
+  let ready := prepareSupports masks source
+  let table := prepareRows A w
+  let pairs := demandsPrepared table.1
+  let checked := (List.finRange s).map (physicalCut A pairs.1 ready.1)
+  let init := normalize mass
+  let paid := (RetainedTapeInput.allPairs n).map (physicalMargin w factor ready.1 mass)
+  (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
+    ready.2+table.2+pairs.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+
+def physicalUpperBudget (n s : Nat) : Nat :=
+  PhysicalCertificateMaskReads.supportPrepareBudget n s +
+    s*MeasuredDirectDemandMask.tableBudget n (lookupBudget n 1+4)+n*n*(s*(lookupBudget n 1+4))
+
+set_option maxHeartbeats 800000 in
+theorem checkPhysical_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits) :
+    (checkPhysical A w factor masks mass source).1 = (check A w factor (fun i => toCut (masks i)) mass).1 ∧
+    (checkPhysical A w factor masks mass source).2 ≤
+      (check A w factor (fun i => toCut (masks i)) mass).2+physicalUpperBudget n s := by
+  let ready := prepareSupports masks source
+  let D := (demandsPrepared (prepareRows A w).1).1
+  let xs := RetainedTapeInput.allPairs n
+  let cut : Fin s → Bool × Nat := fun i => cutCheck A D (toCut (masks i))
+  let oldMargin : Edge n → Bool × Nat := marginal w factor (fun i => toCut (masks i)) mass
+  have cuts := scan_refines (List.finRange s) (physicalCut A D ready.1) cut
+    (MeasuredDirectDemandMask.tableBudget n (lookupBudget n 1+4))
+    (fun i => physicalCut_refines A D masks i source)
+  have margins := scan_refines xs (physicalMargin w factor ready.1 mass) oldMargin
+    (s*(lookupBudget n 1+4)) (fun e => physicalMargin_refines w factor masks mass e source)
+  have setup := PhysicalCertificateMaskReads.prepareSupports_paid masks source
+  have pairs : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
+  unfold checkPhysical check arithmetic physicalUpperBudget
+  dsimp only
+  simp only [List.ofFn_eq_map]
+  change (decide (s ≤ n*n+1) && ((List.finRange s).map (physicalCut A D ready.1)).all Prod.fst &&
+      ((normalize mass).1 && (xs.map (physicalMargin w factor ready.1 mass)).all Prod.fst)) =
+    (decide (s ≤ n*n+1) && ((List.finRange s).map cut).all Prod.fst &&
+      ((normalize mass).1 && (xs.map oldMargin).all Prod.fst)) ∧ _
+  constructor
+  · rw [cuts.1,margins.1]
+  · have a := cuts.2
+    have b := margins.2
+    rw [List.length_finRange] at a
+    rw [pairs] at b
+    dsimp only [ready,D,cut,oldMargin,xs] at a b ⊢
+    omega
+
+
+theorem checkPhysical_packed {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits) :
+    (checkPhysical A w factor masks mass source).1 = (checkPacked A w factor masks mass).1 ∧
+    (checkPhysical A w factor masks mass source).2 ≤
+      (checkPacked A w factor masks mass).2+physicalUpperBudget n s := by
+  obtain ⟨same,paid⟩ := checkPhysical_refines A w factor masks mass source
+  have baseLe : (check A w factor (fun i => toCut (masks i)) mass).2 ≤
+      (checkPacked A w factor masks mass).2 := by
+    rw [checkPacked,checkPackedUsing_eq]
+    exact Nat.le_add_right _ _
+  exact ⟨same.trans (checkPacked_value A w factor masks mass).symm,
+    paid.trans (Nat.add_le_add_right baseLe _)⟩
 
 end DirectedFlowCutGap.MeasuredUpperCertificateGuard

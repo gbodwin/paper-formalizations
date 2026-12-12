@@ -2364,3 +2364,8 @@ proves equality to the prepared reference path.
 [Recorded certificate cache installation](verification/METERED_CERTIFICATE_CACHE_20261212.md)
 charges one cache build by the reference append costs. The cached state
 and subsequent addressed reads agree with the earlier cache route.
+
+[Physical upper checks on the literal certificate](verification/PHYSICAL_UPPER_CERTIFICATE_WIRE_20261212.md)
+install each supplied upper mask once, read the flags from the addressed
+heap and use them in the ordinary upper checks. The complete wire has
+the same decision and unread suffix and retains a polynomial modeled bound.

@@ -338,4 +338,94 @@ theorem lookupMeteredCache_spec {n : Nat} (mask : Mask n) (source : Bits) (edges
         some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),source,fee) := by
   simpa only [lookupCached,prepareMeteredCache_value] using lookupCached_spec mask source edges
 
+
+/-- Prepare all support masks once and retain their addressed lookup caches. -/
+def prepareSupports {n s : Nat} (masks : Fin s → Mask n) (source : Bits) : Vector CachedMask s × Nat :=
+  tabulate fun i =>
+    let ready := prepareMeteredCache (masks i) source
+    (ready,ready.operations)
+
+def supportPrepareBudget (n s : Nat) : Nat :=
+  s*(prepareBudget n+cacheCost (AddressedVectorSetup.heapBudget (n*n) (n*n+1) 1)+4)+arrayBound s
+
+theorem prepareSupports_paid {n s : Nat} (masks : Fin s → Mask n) (source : Bits) :
+    (prepareSupports masks source).2 ≤ supportPrepareBudget n s :=
+  tabulate_bound _ _ (fun i => prepareMeteredCache_paid (masks i) source)
+
+def readSupport {n s : Nat} (prepared : Vector CachedMask s) (i : Fin s) (e : Edge n) : Bool × Nat :=
+  match lookupCached prepared[i.val] [e] with
+  | some ([[flag]],_,fee) => (flag,fee+4)
+  | _ => (false,4)
+
+theorem readSupport_spec {n s : Nat} (masks : Fin s → Mask n) (source : Bits)
+    (i : Fin s) (e : Edge n) :
+    (readSupport (prepareSupports masks source).1 i e).1 =
+      (StoredCorridorCutMask.read (masks i) e).1 ∧
+    (readSupport (prepareSupports masks source).1 i e).2 ≤ lookupBudget n 1+4 := by
+  have prepared : (prepareSupports masks source).1[i.val] = prepareMeteredCache (masks i) source := by
+    unfold prepareSupports
+    rw [tabulate_get _ i]
+  obtain ⟨fee,paid,answer⟩ := lookupMeteredCache_spec (masks i) source [e]
+  unfold readSupport
+  rw [prepared,answer]
+  change (StoredCorridorCutMask.read (masks i) e).1 = (StoredCorridorCutMask.read (masks i) e).1 ∧
+    fee+4 ≤ lookupBudget n 1+4
+  exact ⟨rfl,Nat.add_le_add_right paid 4⟩
+
+
+/-- Form the incidence views using the flags actually read from the prepared heap. -/
+def reshapeSupport {n s : Nat} (prepared : Vector CachedMask s) (i : Fin s) :
+    BinaryFractionalWalkOracle.Adjacency n × Nat :=
+  MeasuredDirectDemandMask.table (fun u v => readSupport prepared i (u,v))
+
+theorem reshapeSupport_spec {n s : Nat} (masks : Fin s → Mask n) (source : Bits) (i : Fin s) :
+    (reshapeSupport (n := n) (prepareSupports masks source).1 i).1 =
+      DirectDemandWire.mask (StoredCorridorCutMask.toCut (masks i)) ∧
+    (reshapeSupport (n := n) (prepareSupports masks source).1 i).2 ≤
+      MeasuredDirectDemandMask.tableBudget n (lookupBudget n 1+4) := by
+  constructor
+  · apply Vector.ext
+    intro u hu
+    apply Vector.ext
+    intro v hv
+    let e : Edge n := (⟨u,hu⟩,⟨v,hv⟩)
+    have observed := MeasuredDirectDemandMask.table_cell
+      (fun a b => readSupport (prepareSupports masks source).1 i (a,b)) e.1 e.2
+    change (reshapeSupport (n := n) (prepareSupports masks source).1 i).1[u][v] = _
+    rw [show (reshapeSupport (n := n) (prepareSupports masks source).1 i).1[u][v] =
+      (readSupport (prepareSupports masks source).1 i e).1 from observed]
+    rw [(readSupport_spec masks source i e).1]
+    simp [DirectDemandWire.mask,StoredCorridorCutMask.mem_toCut,e]
+  · exact MeasuredDirectDemandMask.table_paid _ (fun u v => (readSupport_spec masks source i (u,v)).2)
+
+
+def upperSupportCost {R : Type*} [Semiring R] (n s : R) : R :=
+  let slots := n*n
+  let width := slots+1
+  let heap := AddressedVectorSetup.heapBudget slots width 1
+  let oneRead := (1*(rowAddress n+3)+2)+1*(AddressedVectorRead.budget heap width+8)+8+4
+  let prep := (slots*10+(slots^2+15*slots+2)+AddressedVectorSetup.packBudget slots width 1+4) +
+    cacheCost heap+4
+  (s*prep+(s^2+15*s+2))+ s*MeasuredDirectDemandMask.tableBudget n oneRead+slots*(s*oneRead)
+
+theorem upperSupportCost_eq (n s : Nat) :
+    upperSupportCost n s = supportPrepareBudget n s +
+      s*MeasuredDirectDemandMask.tableBudget n (lookupBudget n 1+4)+n*n*(s*(lookupBudget n 1+4)) := rfl
+
+theorem upperSupportCost_eval (n s : Polynomial Nat) (span : Nat) :
+    (upperSupportCost n s).eval span = upperSupportCost (n.eval span) (s.eval span) := by
+  simp [upperSupportCost,rowAddress,trimming,AddressedVectorSetup.heapBudget,AddressedVectorSetup.packBudget,
+    AddressedVectorRead.keyBudget,AddressedVectorRead.budget_eval,cacheCost,
+    MachineNaturalProduct.budget_eval,MachineNaturalSum.budget_eval,AddressedWordOutput.budget_eval,
+    MeasuredDirectDemandMask.tableBudget,BinaryArrayBatch.childCeiling]
+
+theorem upperSupportCost_mono {n s cap : Nat} (dims : n ≤ cap) (supports : s ≤ cap) :
+    upperSupportCost n s ≤ upperSupportCost cap cap := by
+  unfold upperSupportCost rowAddress trimming MachineNaturalProduct.budget MachineNaturalProduct.fuel
+    MachineNaturalSum.budget MachineNaturalSum.fuel AddressedWordOutput.budget
+    AddressedVectorSetup.packBudget AddressedVectorSetup.heapBudget AddressedVectorRead.budget
+    AddressedVectorRead.keyBudget cacheCost MeasuredDirectDemandMask.tableBudget BinaryArrayBatch.childCeiling
+  dsimp only
+  gcongr
+
 end DirectedFlowCutGap.PhysicalCertificateMaskReads
