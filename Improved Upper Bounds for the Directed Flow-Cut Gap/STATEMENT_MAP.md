@@ -2418,3 +2418,8 @@ while preserving the addressed closure and the literal verifier outcome.
 [Direct predecessor closure](verification/DIRECT_PREDECESSOR_CLOSURE_20261212.md)
 feeds the original and current allowed addressed flags directly to reached
 impossibility leaves, with the same literal verdict and recorded-work bound.
+
+
+[Capped weight condition](verification/CAPPED_WEIGHT_THINNING_20261212.md)
+gives the original-budget tuned edge family when the weighted sum of
+capped shares covers the budget excess and the possible expensive-edge loss.

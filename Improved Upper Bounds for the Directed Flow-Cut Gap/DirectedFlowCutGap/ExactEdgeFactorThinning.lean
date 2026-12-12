@@ -29,14 +29,15 @@ private theorem cut_lift_after_thinning {n : ℕ} (G : Digraph (Fin n)) (w : Fin
     obtain ⟨e,onPath,selected⟩ := cut s t farResidual (path.liftEdgeAvoiding removed avoids)
     exact ⟨e,onPath,Finset.mem_union_left _ selected⟩
 
-theorem graph_rounding_of_core_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
-    (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
+/-- An affordable deletion oracle restores the original weight budget in
+each price query. The residual uses the original universal factor. -/
+theorem graph_rounding_of_affordable_thinning {n : Nat} (hn : 0 < n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate : ℝ} (positive : 0 < rate)
     (active : Finset (Fin n × Fin n)) (actual : active ⊆ graphEdges G)
-    (count : (active.card : ℝ) ≤ cardCap)
-    (size : 2 ≤ rate*∑ e ∈ active, (w e : ℝ))
-    (quota : ((totalEdgeWeight G w : ℝ)-(W : ℝ))*
-      (4*cardCap+2*rate*(∑ e ∈ active, (w e : ℝ))) ≤ rate*(∑ e ∈ active, (w e : ℝ))^2) :
-    HasEdgeRoundingFactor G w ((efg n W : ℝ)+2*rate) := by
+    (affordable : W < totalEdgeWeight G w → ∀ c : Fin n × Fin n → ℝ≥0,
+      ∃ removed ⊆ active, ((totalEdgeWeight G w : ℝ) - (W : ℝ)) ≤ ∑ e ∈ removed, (w e : ℝ) ∧
+        ∑ e ∈ removed, (c e : ℝ) ≤ 2 * rate * ∑ e ∈ active, (c e : ℝ) * (w e : ℝ)) :
+    HasEdgeRoundingFactor G w ((efg n W : ℝ) + 2 * rate) := by
   classical
   by_cases small : totalEdgeWeight G w ≤ W
   · refine ⟨by positivity,fun c => ?_⟩
@@ -45,11 +46,7 @@ theorem graph_rounding_of_core_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin
     have objective : 0 ≤ (weightedEdgeCost G c w : ℝ) := by positivity
     exact mul_le_mul_of_nonneg_right (by linarith) objective
   refine ⟨by positivity,fun c => ?_⟩
-  have quotaPos : 0 < (totalEdgeWeight G w : ℝ)-(W : ℝ) :=
-    sub_pos.mpr (by exact_mod_cast lt_of_not_ge small)
-  obtain ⟨removed,removedInActive,removedMass,fee⟩ := AffordableQuotaThinning.exists_deletion active
-    (fun e => (w e : ℝ)) (fun e => (c e : ℝ)) positive quotaPos (fun _ _ => by positivity)
-    (fun _ _ => by positivity) size count quota
+  obtain ⟨removed,removedInActive,removedMass,fee⟩ := affordable (lt_of_not_ge small) c
   have removedSubset : removed ⊆ graphEdges G := removedInActive.trans actual
   have priceBound : (∑ e ∈ active, (c e : ℝ)*(w e : ℝ)) ≤ (weightedEdgeCost G c w : ℝ) := by
     unfold weightedEdgeCost
@@ -84,6 +81,22 @@ theorem graph_rounding_of_core_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin
     exact fee.trans (mul_le_mul_of_nonneg_left priceBound (by positivity))
   rw [sumCost,NNReal.coe_add,NNReal.coe_sum]
   linarith
+
+theorem graph_rounding_of_core_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
+    (active : Finset (Fin n × Fin n)) (actual : active ⊆ graphEdges G)
+    (count : (active.card : ℝ) ≤ cardCap)
+    (size : 2 ≤ rate*∑ e ∈ active, (w e : ℝ))
+    (quota : ((totalEdgeWeight G w : ℝ)-(W : ℝ))*
+      (4*cardCap+2*rate*(∑ e ∈ active, (w e : ℝ))) ≤ rate*(∑ e ∈ active, (w e : ℝ))^2) :
+    HasEdgeRoundingFactor G w ((efg n W : ℝ)+2*rate) := by
+  apply graph_rounding_of_affordable_thinning hn G w W positive active actual
+  intro large c
+  have quotaPos : 0 < (totalEdgeWeight G w : ℝ)-(W : ℝ) :=
+    sub_pos.mpr (by exact_mod_cast large)
+  exact AffordableQuotaThinning.exists_deletion active
+    (fun e => (w e : ℝ)) (fun e => (c e : ℝ)) positive quotaPos (fun _ _ => by positivity)
+    (fun _ _ => by positivity) size count quota
 
 theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
