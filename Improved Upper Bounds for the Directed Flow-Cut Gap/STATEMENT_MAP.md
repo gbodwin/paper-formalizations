@@ -2340,3 +2340,10 @@ modeled fees together with the earlier framing and checking fees.
 uses machine-computed row-major addresses to read stored upper masks.
 Lean proves the same decision and suffix with a polynomial for the
 combined recorded costs, including the new address arithmetic.
+
+[Concentrated-weight uniform families](verification/CONCENTRATED_WEIGHT_CORE_20261212.md)
+use a core of actual arcs carrying at least three quarters of the
+original budget. At the original factor and marginal allowance 72,
+the tuned horizon is controlled by the size of that core. A core of
+size at most the squared factor times budget gives multiplier at
+most seven.

@@ -29,14 +29,13 @@ private theorem cut_lift_after_thinning {n : ℕ} (G : Digraph (Fin n)) (w : Fin
     obtain ⟨e,onPath,selected⟩ := cut s t farResidual (path.liftEdgeAvoiding removed avoids)
     exact ⟨e,onPath,Finset.mem_union_left _ selected⟩
 
-theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
+theorem graph_rounding_of_core_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
     (active : Finset (Fin n × Fin n)) (actual : active ⊆ graphEdges G)
-    (zeroOutside : ∀ e ∈ graphEdges G, e ∉ active → w e = 0)
     (count : (active.card : ℝ) ≤ cardCap)
-    (size : 2 ≤ rate*(totalEdgeWeight G w : ℝ))
+    (size : 2 ≤ rate*∑ e ∈ active, (w e : ℝ))
     (quota : ((totalEdgeWeight G w : ℝ)-(W : ℝ))*
-      (4*cardCap+2*rate*(totalEdgeWeight G w : ℝ)) ≤ rate*(totalEdgeWeight G w : ℝ)^2) :
+      (4*cardCap+2*rate*(∑ e ∈ active, (w e : ℝ))) ≤ rate*(∑ e ∈ active, (w e : ℝ))^2) :
     HasEdgeRoundingFactor G w ((efg n W : ℝ)+2*rate) := by
   classical
   by_cases small : totalEdgeWeight G w ≤ W
@@ -48,23 +47,14 @@ theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n
   refine ⟨by positivity,fun c => ?_⟩
   have quotaPos : 0 < (totalEdgeWeight G w : ℝ)-(W : ℝ) :=
     sub_pos.mpr (by exact_mod_cast lt_of_not_ge small)
-  have massSame : (∑ e ∈ active, (w e : ℝ)) = ∑ e ∈ graphEdges G, (w e : ℝ) := by
-    exact Finset.sum_subset actual (fun e present outside => by simp only [zeroOutside e present outside,NNReal.coe_zero])
-  have priceSame : (∑ e ∈ active, (c e : ℝ)*(w e : ℝ)) = ∑ e ∈ graphEdges G, (c e : ℝ)*(w e : ℝ) := by
-    exact Finset.sum_subset actual (fun e present outside => by simp only [zeroOutside e present outside,NNReal.coe_zero,mul_zero])
-  have sizeSum : 2 ≤ rate*(∑ e ∈ active, (w e : ℝ)) := by
-    simpa only [massSame,totalEdgeWeight,NNReal.coe_sum] using size
-  have quotaSum : ((∑ e ∈ active, (w e : ℝ))-(W : ℝ))*
-      (4*cardCap+2*rate*(∑ e ∈ active, (w e : ℝ))) ≤ rate*(∑ e ∈ active, (w e : ℝ))^2 := by
-    simpa only [massSame,totalEdgeWeight,NNReal.coe_sum] using quota
-  have quotaPosSum : 0 < (∑ e ∈ active, (w e : ℝ))-(W : ℝ) := by
-    simpa only [massSame,totalEdgeWeight,NNReal.coe_sum] using quotaPos
   obtain ⟨removed,removedInActive,removedMass,fee⟩ := AffordableQuotaThinning.exists_deletion active
-    (fun e => (w e : ℝ)) (fun e => (c e : ℝ)) positive quotaPosSum (fun _ _ => by positivity)
-    (fun _ _ => by positivity) sizeSum count quotaSum
+    (fun e => (w e : ℝ)) (fun e => (c e : ℝ)) positive quotaPos (fun _ _ => by positivity)
+    (fun _ _ => by positivity) size count quota
   have removedSubset : removed ⊆ graphEdges G := removedInActive.trans actual
-  rw [massSame] at removedMass
-  rw [priceSame] at fee
+  have priceBound : (∑ e ∈ active, (c e : ℝ)*(w e : ℝ)) ≤ (weightedEdgeCost G c w : ℝ) := by
+    unfold weightedEdgeCost
+    push_cast
+    exact Finset.sum_le_sum_of_subset_of_nonneg actual (fun _ _ _ => by positivity)
   let H := edgeDeletedGraph G removed
   have arcs : graphEdges H = graphEdges G \ removed := residual_arc_set G removed
   have budget : totalEdgeWeight H w ≤ W := by
@@ -76,6 +66,7 @@ theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n
     simp only [totalEdgeWeight,NNReal.coe_add,NNReal.coe_sum] at splitReal
     apply NNReal.coe_le_coe.mp
     simp only [totalEdgeWeight,NNReal.coe_sum]
+    simp only [totalEdgeWeight,NNReal.coe_sum] at removedMass
     linarith [removedMass]
   obtain ⟨Y,actual,valid,price⟩ := (efg_round_atMost hn H w budget).round c
   have yOutside : Y ⊆ graphEdges G \ removed := by simpa only [arcs] using actual
@@ -90,9 +81,25 @@ theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n
     exact Finset.sum_le_sum_of_subset Finset.sdiff_subset
   have pay := mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr objective) (Nat.cast_nonneg (efg n W))
   have feeReal : (∑ e ∈ removed, (c e : ℝ)) ≤ 2*rate*(weightedEdgeCost G c w : ℝ) := by
-    simpa only [weightedEdgeCost,NNReal.coe_sum,NNReal.coe_mul] using fee
+    exact fee.trans (mul_le_mul_of_nonneg_left priceBound (by positivity))
   rw [sumCost,NNReal.coe_add,NNReal.coe_sum]
   linarith
+
+theorem graph_rounding_of_thinning_on {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
+    (active : Finset (Fin n × Fin n)) (actual : active ⊆ graphEdges G)
+    (zeroOutside : ∀ e ∈ graphEdges G, e ∉ active → w e = 0)
+    (count : (active.card : ℝ) ≤ cardCap)
+    (size : 2 ≤ rate*(totalEdgeWeight G w : ℝ))
+    (quota : ((totalEdgeWeight G w : ℝ)-(W : ℝ))*
+      (4*cardCap+2*rate*(totalEdgeWeight G w : ℝ)) ≤ rate*(totalEdgeWeight G w : ℝ)^2) :
+    HasEdgeRoundingFactor G w ((efg n W : ℝ)+2*rate) := by
+  have massSame : (∑ e ∈ active, (w e : ℝ)) = (totalEdgeWeight G w : ℝ) := by
+    unfold totalEdgeWeight
+    push_cast
+    exact Finset.sum_subset actual (fun e present outside => by simp [zeroOutside e present outside])
+  exact graph_rounding_of_core_thinning hn G w W positive active actual count
+    (massSame.symm ▸ size) (by rwa [massSame])
 
 theorem graph_rounding_of_thinning {n : ℕ} (hn : 0 < n) (G : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (W : ℝ≥0) {rate cardCap : ℝ} (positive : 0 < rate)
