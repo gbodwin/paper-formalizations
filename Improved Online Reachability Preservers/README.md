@@ -17326,7 +17326,7 @@ For every w > 64 a regular full-free family of length w and degree w²
 with p = wn passes the new test and fails the earlier one.
 The unrestricted cleaning and half-to-full comparison remain open.
 
-[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
 · [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
 · [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)

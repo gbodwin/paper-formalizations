@@ -10342,7 +10342,7 @@ threshold imply both budget inequalities. The strict examples
 distinguish two sufficient numerical tests only.
 The unrestricted cleaning and half-to-full comparison remain open.
 
-[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
 · [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
 · [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)

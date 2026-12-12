@@ -13070,7 +13070,7 @@ let Q = ((w−1)a+1)ʰ ((w−1)⌊ha²/4⌋+1). The independent test
 d ≤ (a+1)ʰ, wQ ≤ n and dQ ≤ p suffices.
 The unrestricted cleaning and half-to-full comparison remain open.
 
-[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
 · [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
 · [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
