@@ -503,3 +503,35 @@ the same polynomial and includes every bit of every allocated word.
 Job.wordView specifies how to read the bits in place as little-endian
 words. The sum in Job.wordValue describes the value already stored
 in a word, and is not a separately charged conversion program.
+
+## Theorem 13 with explicit lightness and storage bounds
+
+Start at `Raw.Binary.theorem13_runtime` in CorrectedTheorem13Runtime.
+This is the rational simple-graph specialization for f ≥ 2. For each
+algorithm the same successful output and the same attained comparator
+satisfy **both** bounds. Write L for λ(n,(1+ε)2k) and
+U for 9 + (2048/ε) n^(1/k). The caps are
+
+* Algorithm 2 uses min(2 + 256 f L, 2 + 256 f U).
+* Algorithm 3 uses min(2 + 256 L/η, 2 + 256 U/η).
+
+The proof uses the existing NativeWeighted.CorrectedIntro.extremal_envelope
+through rational_envelope. It specializes end_to_end_bits with the same
+uniform work polynomial and unconditional failure probability. There is
+no new union bound and no second execution. For fixed ε, η and n ≥ 1,
+the explicit terms have the numerical growth claimed in Theorem 13.
+For n = 0 the displayed formulas are retained without absorbing constants.
+
+The Storage conjunct in CorrectedJobStorage bounds the actual input
+encoding, the comparison with q+2 even when saturation skips all forests,
+the controller and distance addresses, and the length of a tape word.
+It bounds distance candidates and every partial minimum for every sampled
+graph. In the active branch it also bounds the packing arena and registers,
+the seed arena, and the signed solver width. PurchaseRegisters applies to
+every candidate and purchase round at every budget up to the top of the
+binary search. It includes query agreement, work, and InRegisters for
+every rescaling step, including the terminal matrix. The invariant
+records normalization and position operands. StrictLP.Meter.scratch
+bounds partial dot products and update arithmetic separately.
+These are capacities for the declared RAM model. They do not assert
+a formal translation of the program into native machine instructions.

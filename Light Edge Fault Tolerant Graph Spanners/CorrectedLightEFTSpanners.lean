@@ -115,3 +115,6 @@ import LightEFTSpanners.CorrectedSmallSeed
 import LightEFTSpanners.CorrectedSeedExecutionBounds
 import LightEFTSpanners.CorrectedIndependentBits
 import LightEFTSpanners.CorrectedBitSourceRuntime
+import LightEFTSpanners.CorrectedRegisterTrace
+import LightEFTSpanners.CorrectedJobStorage
+import LightEFTSpanners.CorrectedTheorem13Runtime

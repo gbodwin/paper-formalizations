@@ -1,4 +1,4 @@
-import LightEFTSpanners.CorrectedBitSourceRuntime
+import LightEFTSpanners.CorrectedTheorem13Runtime
 
 open LightEFTSpanners Raw Binary
 
@@ -48,5 +48,15 @@ def wordBits : Fair.Bits 3 := fun i => if i = 1 then 0 else 1
 #guard !(validate (tiny ++ tiny))
 #guard (safeJob (producers 3) (tiny++tiny) 4 2 1 1 0 (1/3) 0).isNone
 
+def largeF : ℕ := 2^512+1
+#guard extra (1/3) 2 == 0
+#guard extra (3/4) 2 == 1
+#guard extra (1/3) largeF == largeF/3
+#guard (Binary.algorithmTwo thinSeven largeF 1 1 (1/3)).w == 0
+#guard (Binary.algorithmThree thinSeven 2 1 1 (1/3) (2^512)).w == 0
+#guard onZeros (Binary.algorithmTwo thinSeven largeF 1 1 (1/3)) == some [83]
+#guard onZeros (Binary.algorithmThree thinSeven 2 1 1 (1/3) (2^512)) == some [83]
+
 #print axioms LightEFTSpanners.Raw.Binary.end_to_end
 #print axioms LightEFTSpanners.Raw.Binary.end_to_end_bits
+#print axioms LightEFTSpanners.Raw.Binary.theorem13_runtime
