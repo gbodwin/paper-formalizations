@@ -16028,3 +16028,50 @@ For B counted terminals this gives B D L D ≤ (h+1)np. The density test implies
 · [`purge`](OnlineReachabilityPreservers/CrownPurge.lean#L30)
 · [`regularization_list_frozen_half_quartic_linear`](OnlineReachabilityPreservers/CrownHalf.lean#L11)
 · [`regularization_list_frozen_half_quartic_linear_distinct`](OnlineReachabilityPreservers/CrownHalf.lean#L28)
+
+### The interior of a return suffices in the half-bridge count
+
+**Lemma 23, sufficient conditions.** Let h ≥ 2, with n,p positive. Take p simple indexed paths on n vertices, of mass M ≥ p, excluding half bridges through h+4. Assume
+
+    M ≥ 11n(h+6),    M⁴ ≥ 160000(h−1)n³p².
+
+One can keep half exclusion through h+4 within both budgets and retain mass between M/294 and M. All degrees are in [M/(4n),4M/n] and all lengths in [M/(4p),4M/p]. For distinct nonempty inputs the output can be distinct and nonempty, and M ≥ p is automatic. This removes the previous M ≥ 30ph condition. At cutoff six the degree threshold falls from 90 to 88 and the fourth-power coefficient falls from 19440000 to 160000. These sufficient conditions leave unrestricted cyclic inputs open.
+
+**Where the savings come from.** Use the low-mass construction if M ≤ 8p. Otherwise put D = ⌊M/(20n)⌋ and L = ⌊M/(8p)⌋. Clip each column to retain incidences (j,z) with at least D+2 clear predecessors in the original lists. As before, count terminals (i,y) of a comparison x → y on the latest row of a short cycle. Choose a return from y to x on at most h distinct earlier rows. Ignore the last L positions on each clipped row and the last D+h+1 rows with a long suffix at each vertex.
+
+Among the remaining continuations from y, exclude at most one later row for each row of the return and one for i. Test **all** successors on the original lists. Each of the D selected rows j has L available landings z in its clipped suffix. No row of the return contains z, so the entire pool at z is available before excluding i and the at most one predecessor containing y. This leaves D clear predecessors c. We no longer need h extra positions in a suffix or h extra predecessors at z.
+
+**Why only interior labels count.** Compare records (i,j,x,y,z) and (a,b,x,w,v) at the same key (x,c). Equal second rows determine the middle by the earlier return argument, hence the first row by parallel exclusion and the landing by clearance on c. Otherwise order z before v on c, breaking a tie by j before b. Against the comparison w → v on b, follow the return w to x, then i to y, j to z and, for unequal landings, c to v. Every arrival at v is on a row earlier than b, even if repeated vertices are erased.
+
+If the return begins with i, then w precedes x on i by parallel exclusion against a, so start directly with w → y on i. If it begins with j, then w precedes y on j. Equality gives parallel comparisons, and y before w would give a forbidden bridge against a since j is earlier than a. Start directly with w → z on j. At the other end, j cannot be last since x is absent from j. A final step on i merges with x → y on i. Thus either i or j must occur strictly inside the return. The opposite orientation is impossible if i ≤ a since all rows on the first return precede i.
+
+Choose the record with largest first row at each key. First labels are unique by the same obstruction, second labels are unique as above, and a first label cannot be a second label. Each of the at most h−2 interior labels pays for one other record. This leaves at most h−1 records per key, hence at most one at cutoff six.
+
+**Mass.** For B counted terminals, B D L D ≤ (h−1)np. Since D ≥ 4 we have M ≤ 25nD, and M ≤ 16pL. The fourth-power test implies 16B ≤ M. Total loss is at most 3nD + pL + n(h+6) + B, bounded by (3/20 + 1/8 + 1/11 + 1/16)M ≤ 3M/7. The surviving sublists have no comparison cycle on at most h+1 distinct paths, so the existing splitting and trimming argument applies.
+
+[`trans`](OnlineReachabilityPreservers/InteriorRoute.lean#L11)
+· [`guard`](OnlineReachabilityPreservers/InteriorRoute.lean#L14)
+· [`last_off`](OnlineReachabilityPreservers/InteriorRoute.lean#L21)
+· [`join`](OnlineReachabilityPreservers/InteriorRoute.lean#L34)
+· [`end_cases`](OnlineReachabilityPreservers/InteriorRoute.lean#L56)
+· [`Entry`](OnlineReachabilityPreservers/InteriorEntry.lean#L11)
+· [`Entry.third`](OnlineReachabilityPreservers/InteriorEntry.lean#L26)
+· [`Entry.off`](OnlineReachabilityPreservers/InteriorEntry.lean#L30)
+· [`Entry.out`](OnlineReachabilityPreservers/InteriorEntry.lean#L33)
+· [`Entry.cross`](OnlineReachabilityPreservers/InteriorEntry.lean#L40)
+· [`Entry.begin_first`](OnlineReachabilityPreservers/InteriorEntry.lean#L44)
+· [`Entry.begin_second`](OnlineReachabilityPreservers/InteriorEntry.lean#L53)
+· [`Entry.obstruction`](OnlineReachabilityPreservers/InteriorBridge.lean#L48)
+· [`inner`](OnlineReachabilityPreservers/InteriorKeys.lean#L12)
+· [`bound`](OnlineReachabilityPreservers/InteriorKeys.lean#L14)
+· [`Entry.below`](OnlineReachabilityPreservers/InteriorKeys.lean#L19)
+· [`Entry.same_second`](OnlineReachabilityPreservers/InteriorKeys.lean#L22)
+· [`Entry.hit`](OnlineReachabilityPreservers/InteriorKeys.lean#L39)
+· [`far`](OnlineReachabilityPreservers/InteriorTerminals.lean#L14)
+· [`loss`](OnlineReachabilityPreservers/InteriorTerminals.lean#L20)
+· [`choices`](OnlineReachabilityPreservers/InteriorChoices.lean#L13)
+· [`count_half`](OnlineReachabilityPreservers/InteriorCount.lean#L11)
+· [`quartic`](OnlineReachabilityPreservers/InteriorPurge.lean#L11)
+· [`purge`](OnlineReachabilityPreservers/InteriorPurge.lean#L38)
+· [`regularization_list_frozen_half_interior`](OnlineReachabilityPreservers/InteriorHalf.lean#L11)
+· [`regularization_list_frozen_half_interior_distinct`](OnlineReachabilityPreservers/InteriorHalf.lean#L33)
