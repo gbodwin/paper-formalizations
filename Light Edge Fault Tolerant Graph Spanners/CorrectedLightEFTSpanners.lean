@@ -74,3 +74,4 @@ import LightEFTSpanners.CorrectedRawAlgorithms
 import LightEFTSpanners.CorrectedDistanceWidths
 import LightEFTSpanners.CorrectedBinaryVote
 import LightEFTSpanners.CorrectedBinaryController
+import LightEFTSpanners.CorrectedBinaryGuarantee
