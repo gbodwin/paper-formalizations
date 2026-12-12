@@ -2548,3 +2548,8 @@ proves the same guarded decision without constructing the scaled fractions.
 [Charged light graph](verification/ADDRESSED_QUADRATIC_LIGHT_GRAPH_20261212.md)
 verifies the paid-arc threshold and modeled preparation charge
 for the quadratic corridor.
+
+
+[Charged Boolean corridor products](verification/ADDRESSED_DEMAND_CORRIDOR_PRODUCT_20261212.md)
+prove equality and the modeled charge of the corridor from supplied
+reachability and threshold demand tables.
