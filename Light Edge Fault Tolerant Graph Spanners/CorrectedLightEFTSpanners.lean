@@ -86,3 +86,8 @@ import LightEFTSpanners.CorrectedPackingDescent
 import LightEFTSpanners.CorrectedPackingProducer
 import LightEFTSpanners.CorrectedPackingFront
 import LightEFTSpanners.CorrectedBudgetSeed
+import LightEFTSpanners.CorrectedPerceptron
+import LightEFTSpanners.CorrectedNormalizedRows
+import LightEFTSpanners.CorrectedRankOneChange
+import LightEFTSpanners.CorrectedRescalingLoop
+import LightEFTSpanners.CorrectedDeterminantLimit

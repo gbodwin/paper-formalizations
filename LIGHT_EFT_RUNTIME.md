@@ -362,3 +362,21 @@ iterations is the bit length of twice the total W, bounded by
 `ceiling_digits`. There are at most m² decision calls per trial.
 This route makes no exact minimization calls. The gap decision solver
 and complete accounting of this seed still require implementation.
+
+### Strict linear feasibility
+
+The integer matrix solver in StrictLP.loop takes finite row and
+column lists for caching and an iteration limit. It reconstructs the
+perceptron from a trail, uses exact positive integer row multipliers,
+rounds a frequent violation to a grid with denominator 8d², and
+changes the rows using integer operations. StrictLP.loop_sound
+gives a rational strict witness for any positive answer.
+StrictLP.loop_complete gives a positive answer in limit d L steps
+when there is a point and each of its d positive unit shifts strictly
+feasible with squared norm at most 2^L. This is a promise guarantee.
+There is no guarantee of a negative answer for a feasible system
+outside this promise. Witnesses, shifts, rational change-of-basis
+matrices and determinants are proof objects and are never inputs.
+See CorrectedPerceptron, CorrectedNormalizedRows, CorrectedRankOneChange,
+CorrectedRescalingLoop and CorrectedDeterminantLimit. Still required
+are the graph reduction, slack repair, and binary cost analysis.
