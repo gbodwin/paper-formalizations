@@ -17693,3 +17693,37 @@ The printed constant-factor bound in Lemma 39 remains open.
 · [`full_three_controls_half_three`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L131)
 · [`literal_half_three_maximum_two_budget`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L194)
 · [`literal_half_maximum_uniform_comparison`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L259)
+
+### Original averages at dense maxima for every cutoff from three on
+
+Fix half or full exclusion and k ≥ 3. Given integers r ≥ 64 and w ≥ 129
+with w² ≥ 2⁹⁰r¹¹, some exact budgets n,p ≤ w⁶ have a maximum H ≥ rw⁶.
+Both original averages are at least r. A maximizing indexed family is
+itself distinct and nonempty. A distinct family within the two budgets
+retains between H/8 and H incidences with every degree between H/(4n)
+and 4H/n and every length between H/(4p) and 4H/p.
+
+Among pairs with M > 8(n+p), maximize M¹⁰/(np)³, where M is the
+indexed maximum at that pair. The all-size construction at scale w
+supplies at least w⁷/8 incidences. Comparing scores and using
+H³ ≤ 1024(np)² gives w⁶⁸ ≤ 2⁹⁰H¹¹. In particular H ≥ 32(n+p).
+
+For a set of a rows out of N = p, or a vertices out of N = n,
+write T for its incidence count. If 4T > H the restriction still
+beats the linear threshold. Its score gives T¹⁰N³ ≤ H¹⁰a³.
+Weighted arithmetic and geometric means give 30TN ≤ 7HN + 117Ha.
+Apply this to the fibers above the integer cap ⌊4H/N⌋, which is
+at least 3.9H/N. The excess costs at most H/4 on each side, including
+the case 4T ≤ H. Removing any one short row would improve the score,
+so every row has length at least two. Cutoff two then gives distinctness.
+The half-mass clipping theorem finishes the proof.
+
+This selects the budgets. It does not prove the result at prescribed
+budgets. In full mode H denotes the full maximum, leaving the half
+benchmark of the printed Lemma 39 open.
+
+[`DenseScoreRecord`](OnlineReachabilityPreservers/DenseScore.lean#L12)
+· [`dense_score_stripes`](OnlineReachabilityPreservers/DenseScore.lean#L82)
+· [`dense_score_clipping`](OnlineReachabilityPreservers/DenseScore.lean#L100)
+· [`dense_score_frozen`](OnlineReachabilityPreservers/DenseScore.lean#L165)
+· [`large_dense_score_frozen`](OnlineReachabilityPreservers/DenseScoreExamples.lean#L89)
