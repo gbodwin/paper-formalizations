@@ -41,7 +41,7 @@ theorem lifted_box_choose_alphabet {w d h : ℕ} (wide : 2 ≤ w)
       ring
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left small _)
 
-private theorem dimension_room {n p M w d h q u v : ℕ}
+theorem lifted_box_dimension_room {n p M w d h q u v : ℕ}
     (hn : 0 < n) (hp : 0 < p) (pos : 0 < h)
     (width : (8*p)*w ≤ 3*M) (degree : (8*n)*d ≤ 3*M)
     (size : q^h ≤ h^h*w^u*d^v)
@@ -98,10 +98,29 @@ theorem exists_frozen_full_all_of_lifted_box_power {n p M h : ℕ}
   obtain ⟨a,enough,limit⟩ := lifted_box_choose_alphabet
     (frozenLowerWidth_bounds hp denseP).1 (frozenLowerWidth_bounds hn denseV).1 pos
   apply exists_frozen_full_all_of_lifted_box_room hn hp denseV denseP enough
-  apply dimension_room hn hp pos (cap denseP) (cap denseV) limit
+  apply lifted_box_dimension_room hn hp pos (cap denseP) (cap denseV) limit
   rw [show h*(h+1)+(h+2)+h=(h+1)*(h+2) by ring,
     show h+2+h=2*h+2 by omega,show h*(h+1)+h=h*(h+2) by ring]
   exact density
+
+/-- Common size calculation for both orientations of the three-digit example. -/
+theorem lifted_box_third_dimension_size (w : ℕ) (pos : 0 < w) :
+    w^6 ≤ (w^2-1+1)^3 ∧ liftedBoxModulus w 3 (w^2-1) ≤ w^14 := by
+  have sq : 0 < w^2 := by positivity
+  let a := w^2-1
+  have ha : a+1 = w^2 := Nat.sub_add_cancel sq
+  have fits : w^6 ≤ (a+1)^3 := by rw [ha]; exact le_of_eq (by ring)
+  have radix {x y : ℕ} (le : x ≤ y) (py : 0 < y) : (w-1)*x+1 ≤ w*y := by
+    have eq := Nat.sub_add_cancel pos
+    calc
+      _ ≤ (w-1)*y+y := Nat.add_le_add (Nat.mul_le_mul_left _ le) py
+      _ = _ := by rw [← Nat.succ_mul,Nat.succ_eq_add_one,eq]
+  have size : liftedBoxModulus w 3 a ≤ w^14 := by
+    have bound : a^2 ≤ w^4 := (Nat.pow_le_pow_left (by omega : a ≤ w^2) 2).trans_eq (by ring)
+    have top : 3*a^2/4 ≤ w^4 := by omega
+    exact (Nat.mul_le_mul (Nat.pow_le_pow_left (radix (by omega : a ≤ w^2) sq) 3)
+      (radix top (by positivity))).trans_eq (by ring)
+  exact ⟨fits,size⟩
 
 /-- At n=w^15 and p=w^20 the third dimension supplies an actual
 regular system of mass w^21. This passes the h=3 test and exceeds
@@ -118,20 +137,7 @@ theorem lifted_box_third_dimension_examples (w : ℕ) (large : 512 < w) :
       M^20 = n^8*p^15 := by
   intro n p
   have pos : 0 < w := by omega
-  have sq : 0 < w^2 := by positivity
-  let a := w^2-1
-  have ha : a+1 = w^2 := Nat.sub_add_cancel sq
-  have fits : w^6 ≤ (a+1)^3 := by rw [ha]; exact le_of_eq (by ring)
-  have radix {x y : ℕ} (le : x ≤ y) (py : 0 < y) : (w-1)*x+1 ≤ w*y := by
-    have eq := Nat.sub_add_cancel pos
-    calc
-      _ ≤ (w-1)*y+y := Nat.add_le_add (Nat.mul_le_mul_left _ le) py
-      _ = _ := by rw [← Nat.succ_mul,Nat.succ_eq_add_one,eq]
-  have size : liftedBoxModulus w 3 a ≤ w^14 := by
-    have bound : a^2 ≤ w^4 := (Nat.pow_le_pow_left (by omega : a ≤ w^2) 2).trans_eq (by ring)
-    have top : 3*a^2/4 ≤ w^4 := by omega
-    exact (Nat.mul_le_mul (Nat.pow_le_pow_left (radix (by omega : a ≤ w^2) sq) 3)
-      (radix top (by positivity))).trans_eq (by ring)
+  obtain ⟨fits,size⟩ := lifted_box_third_dimension_size w pos
   have family := lifted_box_rows_at_modulus (w := w) (by omega) fits size
   rw [show w^6*w^14 = p by unfold p; ring,show w*w^14 = n by unfold n; ring] at family
   obtain ⟨rows,inj,valid,ok,mass,deg,_⟩ := family
@@ -146,7 +152,7 @@ theorem lifted_box_third_dimension_examples (w : ℕ) (large : 512 < w) :
   · unfold n p
     ring
 
-private theorem dimension_factor (h : ℕ) :
+theorem lifted_box_dimension_factor (h : ℕ) :
     h^h*3^((h+1)*(h+2))*2^((h+1)*(h+2)) ≤ 8^((h+1)*(h+2)) := by
   have small (k : ℕ) : k*3^(k+1) ≤ 4^(k+1) := by
     induction k with
@@ -184,7 +190,7 @@ theorem exists_frozen_full_all_of_lifted_power_range {n p M : ℕ}
   rw [mul_pow,← mul_assoc]
   refine (Nat.mul_le_mul_left _ cap).trans ?_
   rw [← mul_assoc,← mul_assoc]
-  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (dimension_factor h))
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (lifted_box_dimension_factor h))
 
 /-- At every cutoff from two on, the power condition gives
 a literal all-cutoff witness even below the dense range. -/

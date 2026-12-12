@@ -10344,13 +10344,13 @@ The unrestricted cleaning and half-to-full comparison remain open.
 
 [Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
-· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L131)
-· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L143)
-· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L175)
-· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L251)
-· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L278)
-· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L294)
-· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L315)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L139)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L151)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L183)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L259)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L286)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L302)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L323)
 
 ### Original-average witnesses in every digit dimension
 
@@ -10364,15 +10364,15 @@ a factor two works in every dimension. The explicit h=3 family
 uses a larger permissible modulus w¹⁴ to attain exact counts.
 The proof leaves open whether all half maxima admit such a witness.
 
-[Larger modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L90)
+[Larger modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L126)
 · [Alphabet](OnlineReachabilityPreservers/LiftedBoxPower.lean#L12)
 · [Power bound](OnlineReachabilityPreservers/LiftedBoxPower.lean#L84)
-· [Third dimension](OnlineReachabilityPreservers/LiftedBoxPower.lean#L109)
-· [Range](OnlineReachabilityPreservers/LiftedBoxPower.lean#L172)
-· [Uniform factor](OnlineReachabilityPreservers/LiftedBoxPower.lean#L175)
-· [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L191)
-· [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L207)
-· [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L227)
+· [Third dimension](OnlineReachabilityPreservers/LiftedBoxPower.lean#L128)
+· [Range](OnlineReachabilityPreservers/LiftedBoxPower.lean#L178)
+· [Uniform factor](OnlineReachabilityPreservers/LiftedBoxPower.lean#L181)
+· [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L197)
+· [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L213)
+· [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L233)
 
 ### Half cutoff six on whole intervals of path budgets
 
@@ -12953,3 +12953,32 @@ Otherwise the construction at reference mass 512M on b vertices and a paths give
 · [`powers`](OnlineReachabilityPreservers/WeaveIndex.lean#L11)
 · [`indexed`](OnlineReachabilityPreservers/WeaveIndex.lean#L38)
 · [`literal_half_three_maximum_four_bounds`](OnlineReachabilityPreservers/WeaveLiteral.lean#L23)
+
+### Lemma 39 at cutoff three with the budgets exchanged
+
+Let M be the mass of distinct nonempty simple half-three-free paths on n vertices with p paths, where n,p are positive and M ≥ n. One can also take the attained half-three maximum at any feasible positive exact budgets. The following additional sufficient condition gives a distinct nonempty simple full-three-free family within both budgets, of mass between M/8 and M, with all four bounds measured at the **starting averages** M/n and M/p.
+
+    M^((h+1)(h+2)) ≤ 2^((h+1)(h+2)) p^(2h+2) n^(h(h+2))  for some integer h ≥ 1.
+
+The low-mass, symmetric and forward lifted-box tests remain available. The new test exchanges the roles of n and p. This argument gives full exclusion through three. The forward construction still gives all cutoffs.
+
+**Why the exchange preserves the mass.** Before ordering any paths, consider the lines z = c + x sᵢ modulo q with x in the w layers. Two distinct points on one line differ in layer. If two lines contain the same pair, their integer slope products with the layer gap agree, since both are below q. This determines the slope and intercept. If three lines intersect at three different points, order the points by layer. For successive gaps u and v the three slopes satisfy u sᵢ + v sⱼ = (u+v) sᵣ over the integers. The same size bound prevents wraparound. Bounded mean separation forces the first and third lines to coincide. Both forbidden incidence patterns are symmetric under exchanging points with lines, so listing the lines at each point gives full exclusion through three in any order.
+
+With d slopes, the transposed family has wq paths of length d on dq vertices, each of degree w. In the dense case choose w = ⌈M/(4n)⌉ and d = ⌈M/(4p)⌉. The reversed power test gives room for the block and disjoint copies give the stated retention. The exchange itself deletes no incidences.
+
+**Strict extension of these tests.** For each integer w > 512 there are full-three-free inputs on n = w²⁰ vertices with p = w¹⁵ paths and M = w²¹. The reverse test holds at h = 3. These inputs miss the low-mass and symmetric tests and every forward power test. For the latter, the exponent gap is 6h² − 7h + 2, at least (h+1)(h+2)/6, while w > 2⁶. These examples need not be extremal. It remains open here whether every half-three maximum admits the requested constant-factor full-three witness.
+
+[`lifted_box_slope_data`](OnlineReachabilityPreservers/LiftedBoxRows.lean#L90)
+· [`lifted_box_dimension_room`](OnlineReachabilityPreservers/LiftedBoxPower.lean#L44)
+· [`lifted_box_third_dimension_size`](OnlineReachabilityPreservers/LiftedBoxPower.lean#L107)
+· [`lifted_box_dimension_factor`](OnlineReachabilityPreservers/LiftedBoxPower.lean#L155)
+· [`hit`](OnlineReachabilityPreservers/DualBoxIncidence.lean#L14)
+· [`unique`](OnlineReachabilityPreservers/DualBoxIncidence.lean#L37)
+· [`no_triangle`](OnlineReachabilityPreservers/DualBoxIncidence.lean#L52)
+· [`rows`](OnlineReachabilityPreservers/DualBoxIncidence.lean#L103)
+· [`frozen`](OnlineReachabilityPreservers/DualBoxFrozen.lean#L14)
+· [`reverse_power`](OnlineReachabilityPreservers/DualBoxFrozen.lean#L47)
+· [`Range`](OnlineReachabilityPreservers/DualBoxLiteral.lean#L12)
+· [`literal`](OnlineReachabilityPreservers/DualBoxLiteral.lean#L15)
+· [`extremal`](OnlineReachabilityPreservers/DualBoxLiteral.lean#L40)
+· [`examples`](OnlineReachabilityPreservers/DualBoxExamples.lean#L35)

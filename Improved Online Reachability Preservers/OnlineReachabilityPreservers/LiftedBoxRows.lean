@@ -86,15 +86,12 @@ The parameter a is the largest allowed digit, inclusive. -/
 def liftedBoxModulus (w h a : ℕ) :=
   ((w-1)*a+1)^h * ((w-1)*(h*a^2/4)+1)
 
-/-- Any larger modulus also prevents carries and wraparound. -/
-theorem lifted_box_rows_at_modulus {w d h a q : ℕ}
+/-- Slopes and their common bound before the choice of incidence orientation. -/
+theorem lifted_box_slope_data {w d h a q : ℕ}
     (long : 2 ≤ w) (enough : d ≤ (a+1)^h)
     (roomQ : liftedBoxModulus w h a ≤ q) :
-    ∃ rows : Fin (d*q) → List (Fin (w*q)), Function.Injective rows ∧
-      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = w) ∧
-      (∀ k, IsEmpty (Bridge (Before rows) k)) ∧
-      (∑ i, (rows i).length) = w*(d*q) ∧
-      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = d) ∧ listOutputAverageCaps rows := by
+    ∃ (slope : Fin d → ℕ) (bound : ℕ), Function.Injective slope ∧
+      (∀ i, slope i ≤ bound) ∧ (w-1)*bound < q ∧ BoundedMeanSeparatingSlopes (w-1) slope := by
   classical
   let X := Fin h → Fin (a+1)
   have room : d ≤ Fintype.card X := by simpa [X,Fintype.card_fun] using enough
@@ -122,9 +119,20 @@ theorem lifted_box_rows_at_modulus {w d h a q : ℕ}
     change _ < b^h * ((w-1)*(h*a^2/4)+1)
     rw [mul_add, mul_left_comm (w-1) (b^h),mul_add (b^h),mul_one,add_comm]
     exact Nat.add_lt_add_left low _
-  exact bounded_mean_slope_rows_all_free _ long slope separate
-    (fun i => Nat.add_le_add (Behrend.map_monotone b (fit i))
-      (Nat.mul_le_mul_left _ (height_bound (fit i)))) (limit.trans_le roomQ) (lift_separates point inj fit)
+  exact ⟨slope,_,separate,fun i => Nat.add_le_add (Behrend.map_monotone b (fit i))
+    (Nat.mul_le_mul_left _ (height_bound (fit i))),limit.trans_le roomQ,lift_separates point inj fit⟩
+
+/-- Any larger modulus also prevents carries and wraparound. -/
+theorem lifted_box_rows_at_modulus {w d h a q : ℕ}
+    (long : 2 ≤ w) (enough : d ≤ (a+1)^h)
+    (roomQ : liftedBoxModulus w h a ≤ q) :
+    ∃ rows : Fin (d*q) → List (Fin (w*q)), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = w) ∧
+      (∀ k, IsEmpty (Bridge (Before rows) k)) ∧
+      (∑ i, (rows i).length) = w*(d*q) ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = d) ∧ listOutputAverageCaps rows := by
+  obtain ⟨s,_,inj,fit,room,sep⟩ := lifted_box_slope_data long enough roomQ
+  exact bounded_mean_slope_rows_all_free _ long s inj fit room sep
 
 /-- Every point of the box is available as a distinct slope.
 The last coordinate determines the second moment of the other digits. -/
