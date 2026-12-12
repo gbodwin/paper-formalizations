@@ -8,7 +8,7 @@ open BinaryArithmetic (Bits)
 open RationalEdgeDecomposition (originalTotal)
 open Polynomial
 
-private def tableEnvelope {R : Type*} [Semiring R] (n width : R) : R :=
+def tableEnvelope {R : Type*} [Semiring R] (n width : R) : R :=
   let cells := n*n
   let layout := cells*(1040*(2*width+1)^2+48*(width+1)^2+12+4*BinaryVectorAccess.budget width+8)+4*n*n+4
   let graph := layout + AddressedVectorSetup.packBudget cells (cells+1) 1 +
@@ -22,15 +22,15 @@ private def tableEnvelope {R : Type*} [Semiring R] (n width : R) : R :=
   let column := passes+n*((n+1)*(2048*(n*(width+2)+2)^2+12)+1)+n+1
   graph+n*(column+reads)+n+1
 
-private theorem table_exact (n width : ℕ) : StoredDistanceTable.tableBudget n width = tableEnvelope n width := rfl
+theorem table_exact (n width : ℕ) : StoredDistanceTable.tableBudget n width = tableEnvelope n width := rfl
 
-private theorem table_eval (n w : Polynomial ℕ) (length : ℕ) :
+theorem table_eval (n w : Polynomial ℕ) (length : ℕ) :
     (tableEnvelope n w).eval length = tableEnvelope (n.eval length) (w.eval length) := by
   simp only [tableEnvelope, AddressedVectorRead.budget_eval, AddressedVectorSetup.packBudget,
     AddressedVectorRead.keyBudget, AddressedVectorSetup.heapBudget, BinaryVectorAccess.budget,
     Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_ofNat, Polynomial.eval_one]
 
-private theorem table_mono {n m width larger : ℕ} (dimension : n ≤ m) (fields : width ≤ larger) :
+theorem table_mono {n m width larger : ℕ} (dimension : n ≤ m) (fields : width ≤ larger) :
     StoredDistanceTable.tableBudget n width ≤ StoredDistanceTable.tableBudget m larger := by
   have prep := PhysicalAllowanceFields.prepareBudget_mono dimension fields
   have reads := StoredDistanceTable.columnReadBudget_mono dimension fields

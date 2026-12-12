@@ -2583,3 +2583,8 @@ The full charged guard is exercised by the 41-arc unit-budget fixture.
 preserves the complete optional decision on every source frame. The
 recorded guard budget uses separate addressed rows to compute Boolean
 light-graph closure.
+
+
+[Source-length polynomial for the recorded literal guard](verification/ADDRESSED_QUADRATIC_GUARD_SOURCE_POLYNOMIAL_20261212.md)
+bounds the reached model fees on every input by a fixed polynomial
+in the combined graph-frame, factor and multiplier lengths.
