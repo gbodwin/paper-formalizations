@@ -2528,3 +2528,8 @@ to the existing positive-support search.
 [Charged positive-support search](verification/ADDRESSED_POSITIVE_SUPPORT_20261212.md)
 proves Boolean agreement and a component instruction budget for
 supplied original and reweighted corridor weights.
+
+
+[Charged optimized support span](verification/ADDRESSED_OPTIMAL_SPAN_20261212.md)
+verifies the binary evaluation, output width and scalar charge of
+the optimized path allowance from the supplied total and factor.
