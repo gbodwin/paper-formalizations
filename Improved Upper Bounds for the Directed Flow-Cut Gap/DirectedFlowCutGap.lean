@@ -320,6 +320,7 @@ import DirectedFlowCutGap.BinaryBorrowProgram
 import DirectedFlowCutGap.BinaryBoundedSampler
 import DirectedFlowCutGap.BinaryBudgetExpression
 import DirectedFlowCutGap.BinaryCachedHeapBuild
+import DirectedFlowCutGap.BinaryCertificateGuard
 import DirectedFlowCutGap.BinaryComparisonProgram
 import DirectedFlowCutGap.BinaryCompleteCacheExecution
 import DirectedFlowCutGap.BinaryCorridorMarginalCheck

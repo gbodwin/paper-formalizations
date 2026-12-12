@@ -41,18 +41,56 @@ private def data {n : ℕ} (cert : Certificate n) : List (Finset (Edge n) × Cod
 def tapeBudget {n : ℕ} (cert : Certificate n) (fuel : Bits) : ℕ :=
   FairBitWords.width (value (BinaryWeightedMasses.encode (store (data cert))).denominator) * value fuel
 
+private theorem store_label_width {C : Type} (table : List (C × Code)) (entry : Bits × Fraction)
+    (member : entry ∈ store table) : entry.1.length ≤ table.length.size := by
+  obtain ⟨⟨item,i⟩,listed,rfl⟩ := List.mem_map.mp member
+  obtain ⟨j,within,got⟩ := List.mem_iff_getElem.mp listed
+  have index : j = i := by
+    have fields := congrArg Prod.snd ((List.getElem_zipIdx within).symm.trans got)
+    simpa only [Nat.zero_add] using fields
+  have bound : j < table.length := by simpa only [List.length_zipIdx] using within
+  change i.bits.length ≤ table.length.size
+  rw [← index,Nat.size_eq_bits_len]
+  exact Nat.size_le_size (Nat.le_of_lt bound)
+
+private theorem fraction_width {C : Type} (table : List (C × Code)) (B : ℕ)
+    (widths : ∀ entry ∈ table, entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B)
+    (entry : Bits × Fraction) (member : entry ∈ store table) :
+    entry.2.num.length ≤ B ∧ entry.2.den.length ≤ B := by
+  obtain ⟨⟨item,i⟩,listed,rfl⟩ := List.mem_map.mp member
+  have count : item ∈ table := by
+    rw [← List.zipIdx_map_fst 0 table]
+    exact List.mem_map.mpr ⟨(item,i),listed,rfl⟩
+  exact widths item count
+
+/-- This projects only the recorded tape and binary arithmetic work on the stored ticket table. -/
+def recordedTicketWork {n : ℕ} (cert : Certificate n) (fuel tape : Bits) : ℕ :=
+  (MeasuredWeightedTicketDraw.draw (store (data cert)) fuel tape).steps
+
+theorem recordedTicketWork_bound {n : ℕ} (cert : Certificate n) (fuel tape : Bits) (B : ℕ)
+    (widths : ∀ entry ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass,
+      entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B) :
+    let H := cert.upper.size*B+1
+    recordedTicketWork cert fuel tape ≤
+      (cert.upper.size+1)^2*(512*(H+1)^2+16) +
+        BinaryRejectionAttempt.tapeBudget (value fuel) H fuel.length +
+          cert.upper.size*(160*(H+1)+4*cert.upper.size.size+16)+9 := by
+  let table := data cert
+  have sized : table.length = cert.upper.size := by simp [table,data,RationalUpperFactorDraw.data]
+  have stored : (store table).length = cert.upper.size := by simp [store,sized]
+  have labels (entry : Bits × Fraction) (member : entry ∈ store table) :
+      entry.1.length ≤ cert.upper.size.size := by
+    simpa only [sized] using store_label_width table entry member
+  have cost := MeasuredWeightedTicketDraw.draw_paid_by_trials
+    (store table) fuel tape B cert.upper.size.size (fraction_width table B widths) labels
+  simpa only [recordedTicketWork,stored] using cost
+
 theorem tapeBudget_le {n : ℕ} (cert : Certificate n) (fuel : Bits) (B : ℕ)
     (widths : ∀ entry ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass,
       entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B) :
     tapeBudget cert fuel ≤ (cert.upper.size*B+1)*value fuel := by
   let masses := store (data cert)
-  have storedWidth (entry : Bits × Fraction) (member : entry ∈ masses) :
-      entry.2.num.length ≤ B ∧ entry.2.den.length ≤ B := by
-    obtain ⟨⟨item,i⟩,listed,rfl⟩ := List.mem_map.mp member
-    have count : item ∈ data cert := by
-      rw [← List.zipIdx_map_fst 0 (data cert)]
-      exact List.mem_map.mpr ⟨(item,i),listed,rfl⟩
-    exact widths item count
+  have storedWidth := fraction_width (data cert) B widths
   have width := (BinaryWeightedMasses.encode_width masses B storedWidth).1
   have sized : masses.length = cert.upper.size := by simp [masses,store,data,RationalUpperFactorDraw.data]
   have fit : FairBitWords.width (value (BinaryWeightedMasses.encode masses).denominator) ≤ cert.upper.size*B+1 := by

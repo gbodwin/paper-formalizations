@@ -2240,3 +2240,9 @@ show that the original-input exact sampler returns a valid cut with
 probability at least one minus two to the negative trial count on the
 sufficient uniform tape. The bit bound is in terms of the number of actual
 arcs, the stored certificate mass widths and the trial count.
+
+[Recorded binary certificate and ticket work](verification/BINARY_CERTIFICATE_GUARD_20261212.md)
+gives an equivalent scalar checker for stored masses with an explicit
+arithmetic budget. The original-demand checks and host structures have
+separate costs. The ticket proof bounds recorded packing, rejection and
+selection using certificate support and stored bit widths.
