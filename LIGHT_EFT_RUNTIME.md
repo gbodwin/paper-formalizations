@@ -158,3 +158,41 @@ explicit bound `Binary.controllerBound`. The input bit width b bounds
 numerators, denominators, IDs, k and ε. Generating the frames and
 preparing the random-access tables still need to be charged, along with
 the global addresses, before this becomes a whole-run runtime result.
+
+## Combined theorem and open premise
+
+All names in this section are under `LightEFTSpanners.Raw.Binary`.
+In CorrectedPolynomialComposition the statement `conditional_polynomial`
+gives a single natural-coefficient polynomial for both algorithms. The
+single argument is n + m + inputBits + s + 1. Here s is numeric and the
+input width is the maximum of the binary lengths of f, k, ε, η, edge
+IDs and rational weights. Endpoints are Fin n. `precision_fits` proves
+the machine sizing from the raw data. `counters`, `tape_capacity` and
+`address_bound` bound counters, rejection thresholds and addresses in
+the allocated arena. `uniform_overhead` proves a polynomial for the
+post-producer charge, with the cost model of the binary vote above.
+The charges include reserved slots for validation, list operations,
+mask and table creation, direct tape decoding and output. See
+CorrectedMemoryBudget and CorrectedStoredRun for the precise formulas.
+These are algorithmic charges, not an extraction or compiler timing proof.
+
+`Verified` contains a work limit on **every** source value as well as
+the joint failure event and random bits. `Job.output_iff` identifies the
+event with the actual option result. `safeJob_spec` covers validation.
+The saturated branch executes without calling either producer. On the
+remaining branch, `prepareTape_spec` builds the visit records from the
+forests and reads the independent binary word source directly. `execute_spec`
+identifies the resulting report on every tape. `job_verified` joins
+this to the probability theorem and adds the two producer charges.
+
+The premise `PolynomialFront` requires correct results, output size and
+a uniform polynomial bound on quoted producer charges. Its use as a
+machine bound requires a separate implementation and accounting proof.
+In particular taking any algorithm and attaching an arbitrary zero
+charge would not prove runtime verification. This obligation is OPEN.
+
+`reference_two` and `reference_three` apply without a supplied producer.
+Their cost is mixed. `enumeration_eq` proves the count of allocated
+search slots, 2^m(1+2^n) + 2^(m(q+1)) outside saturation. It omits the
+internal work of each predicate. `overhead` is the binary cost of the
+other stages. No polynomial runtime follows for this front.
