@@ -10344,10 +10344,32 @@ The unrestricted cleaning and half-to-full comparison remain open.
 
 [Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
-· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
-· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
-· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
-· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
-· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
-· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
-· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L131)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L143)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L175)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L251)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L278)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L294)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L315)
+
+### Original-average witnesses in every digit dimension
+
+The lifted block realizes the powers
+\(n^{2/(h+2)}p^{h/(h+1)}\) directly at the starting averages.
+For rounded widths w,d ≥ 2 the least alphabet gives a modulus Q
+with Qʰ ≤ hʰ w^(h(h+1)) d^(h+2). Use 8pw, 8nd ≤ 3M and raise
+the two budget tests to power h. For e = (h+1)(h+2) this needs
+hʰ(3M)^e ≤ 8^e n^(2h+2) p^(h(h+2)). Since h·3^(h+1) ≤ 4^(h+1),
+a factor two works in every dimension. The explicit h=3 family
+uses a larger permissible modulus w¹⁴ to attain exact counts.
+The proof leaves open whether all half maxima admit such a witness.
+
+[Larger modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L90)
+· [Alphabet](OnlineReachabilityPreservers/LiftedBoxPower.lean#L12)
+· [Power bound](OnlineReachabilityPreservers/LiftedBoxPower.lean#L84)
+· [Third dimension](OnlineReachabilityPreservers/LiftedBoxPower.lean#L109)
+· [Range](OnlineReachabilityPreservers/LiftedBoxPower.lean#L172)
+· [Uniform factor](OnlineReachabilityPreservers/LiftedBoxPower.lean#L175)
+· [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L191)
+· [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L207)
+· [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L227)

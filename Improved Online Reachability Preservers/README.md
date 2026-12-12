@@ -17328,10 +17328,38 @@ The unrestricted cleaning and half-to-full comparison remain open.
 
 [Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
-· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
-· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
-· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
-· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
-· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
-· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
-· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L131)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L143)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L175)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L251)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L278)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L294)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L315)
+
+### Original-average witnesses in every digit dimension
+
+For any positive integer h the power test
+\(M \le 2n^{2/(h+2)}p^{h/(h+1)}\)
+suffices for the four original caps and retention of at least M/8.
+The factor two is uniform in h. The rows exclude full bridges of
+every size. For the dense construction take M ≥ 8 max(n,p).
+The low-mass result handles the remaining half-free inputs of mass
+at least both budgets at cutoffs from two on.
+
+Take the least digit bound a with d ≤ (a+1)ʰ. Then aʰ < d for d ≥ 2.
+Raising the modulus estimate to the h-th power avoids rounding the
+degree up to a perfect power. Dimension three adds a genuine new
+range. For every integer w > 512 there are regular full-free rows with
+n = w¹⁵, p = w²⁰, length w, degree w⁶ and M = w²¹. They satisfy
+M²⁰ = n⁸p¹⁵ and fail the earlier symmetric test.
+The proof leaves open whether all half maxima admit such a witness.
+
+[Larger modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L90)
+· [Alphabet](OnlineReachabilityPreservers/LiftedBoxPower.lean#L12)
+· [Power bound](OnlineReachabilityPreservers/LiftedBoxPower.lean#L84)
+· [Third dimension](OnlineReachabilityPreservers/LiftedBoxPower.lean#L109)
+· [Range](OnlineReachabilityPreservers/LiftedBoxPower.lean#L172)
+· [Uniform factor](OnlineReachabilityPreservers/LiftedBoxPower.lean#L175)
+· [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L191)
+· [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L207)
+· [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L227)

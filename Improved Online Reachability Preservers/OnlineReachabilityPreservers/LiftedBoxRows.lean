@@ -86,11 +86,10 @@ The parameter a is the largest allowed digit, inclusive. -/
 def liftedBoxModulus (w h a : ℕ) :=
   ((w-1)*a+1)^h * ((w-1)*(h*a^2/4)+1)
 
-/-- Every point of the box is available as a distinct slope.
-The last coordinate determines the second moment of the other digits. -/
-theorem lifted_box_rows_all_free {w d h a : ℕ}
-    (long : 2 ≤ w) (enough : d ≤ (a+1)^h) :
-    let q := liftedBoxModulus w h a
+/-- Any larger modulus also prevents carries and wraparound. -/
+theorem lifted_box_rows_at_modulus {w d h a q : ℕ}
+    (long : 2 ≤ w) (enough : d ≤ (a+1)^h)
+    (roomQ : liftedBoxModulus w h a ≤ q) :
     ∃ rows : Fin (d*q) → List (Fin (w*q)), Function.Injective rows ∧
       (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = w) ∧
       (∀ k, IsEmpty (Bridge (Before rows) k)) ∧
@@ -125,7 +124,19 @@ theorem lifted_box_rows_all_free {w d h a : ℕ}
     exact Nat.add_lt_add_left low _
   exact bounded_mean_slope_rows_all_free _ long slope separate
     (fun i => Nat.add_le_add (Behrend.map_monotone b (fit i))
-      (Nat.mul_le_mul_left _ (height_bound (fit i)))) limit (lift_separates point inj fit)
+      (Nat.mul_le_mul_left _ (height_bound (fit i)))) (limit.trans_le roomQ) (lift_separates point inj fit)
+
+/-- Every point of the box is available as a distinct slope.
+The last coordinate determines the second moment of the other digits. -/
+theorem lifted_box_rows_all_free {w d h a : ℕ}
+    (long : 2 ≤ w) (enough : d ≤ (a+1)^h) :
+    let q := liftedBoxModulus w h a
+    ∃ rows : Fin (d*q) → List (Fin (w*q)), Function.Injective rows ∧
+      (∀ i, rows i ≠ [] ∧ (rows i).Nodup ∧ (rows i).length = w) ∧
+      (∀ k, IsEmpty (Bridge (Before rows) k)) ∧
+      (∑ i, (rows i).length) = w*(d*q) ∧
+      (∀ v, (occurrences (fun i => (rows i).toFinset) v).card = d) ∧ listOutputAverageCaps rows := by
+  exact lifted_box_rows_at_modulus long enough le_rfl
 
 /-- Disjoint copies of the block meet the four original thresholds
 and keep at least one eighth of the reference mass. -/

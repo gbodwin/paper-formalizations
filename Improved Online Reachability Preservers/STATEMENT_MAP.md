@@ -13072,10 +13072,36 @@ The unrestricted cleaning and half-to-full comparison remain open.
 
 [Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L26)
 · [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
-· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
-· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
-· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
-· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
-· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
-· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
-· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L131)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L143)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L175)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L251)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L278)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L294)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L315)
+
+### Original-average witnesses in every digit dimension
+
+Let k ≥ 2 and let n,p be positive feasible budgets. At an exact
+distinct nonempty half maximum M, any one of the following suffices.
+
+- M ≤ 8 max(n,p).
+- M⁶ ≤ 512(np)³ max(n,p).
+- For some positive integer h, \(M \le 2n^{2/(h+2)}p^{h/(h+1)}\).
+
+The resulting full witness excludes all bridge sizes, fits both
+budgets, meets all four caps at M/n and M/p, has distinct nonempty
+simple rows and retains between M/8 and M incidences. The power test
+also applies to nonmaximal simple half input of mass at least both
+budgets in the indexed and literal conventions.
+The proof leaves open whether all half maxima admit such a witness.
+
+[Larger modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L90)
+· [Alphabet](OnlineReachabilityPreservers/LiftedBoxPower.lean#L12)
+· [Power bound](OnlineReachabilityPreservers/LiftedBoxPower.lean#L84)
+· [Third dimension](OnlineReachabilityPreservers/LiftedBoxPower.lean#L109)
+· [Range](OnlineReachabilityPreservers/LiftedBoxPower.lean#L172)
+· [Uniform factor](OnlineReachabilityPreservers/LiftedBoxPower.lean#L175)
+· [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L191)
+· [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L207)
+· [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L227)
