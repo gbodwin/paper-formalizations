@@ -2265,3 +2265,8 @@ computation and the unrestricted dense uniform horizon remain open.
 restricts the positive-constraint search to minimal eligible original-demand
 cuts. It preserves the earlier horizon and marginal upper bounds and
 specializes to the universal factor at the original total weight.
+
+[Uniform search by constraining counts](verification/COUNTED_CONSTRAINING_UNIFORM_20261212.md)
+merges histories with the same counts on constraining arcs. At a supplied
+valid factor it verifies the same uniform horizon, original demands and
+marginal upper bounds, with a bound on candidate extensions.
