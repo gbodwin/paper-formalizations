@@ -11861,3 +11861,26 @@ This comparison does not imply constant retention for arbitrary rate ratios, cap
 · [`Bound.clean`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L15)
 · [`Bound.indexed`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L53)
 · [`Bound.literal`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L67)
+
+### Testing the original averages at just two smaller budgets
+
+Start with simple indexed rows satisfying the chosen half or full exclusion through cutoff k. Let H(n,p) be the maximum mass of simple indexed rows at the same cutoff and in the same mode as the input. For positive n,p and input mass M ≥ max(n,p), it suffices that
+
+    H(n,⌈p/16⌉) ≤ M/4     and     H(⌈n/16⌉,p) ≤ M/4.
+
+Then there are simple rows within both budgets with mass between M/8 and M satisfying all four caps relative to **M/n and M/p**. For full exclusion, if M ≥ 64p, just H(n,⌈p/16⌉) ≤ 7M/15 suffices for mass at least M/104. Both statements allow distinct nonempty input and output for k ≥ 2. The comparisons always use indexed maxima, with empty rows allowed. Padding reduces each comparison to one exact size.
+
+For one coordinate let D be its integer upper cap, q the smaller budget and B the comparison bound. Write h for the number of overfull labels and T for their total weight. If h ≤ q then T ≤ B. Otherwise the heaviest q capture at least qT/h, so qT ≤ hB. When (M−B)B ≤ DqM this implies (M−B)T ≤ DhM and hence T−Dh ≤ B. The two losses can differ if their sum is at most M/2. For full exclusion the one-test conclusion uses the length-only cleaning theorem.
+
+These are sufficient tests for the original averages in the direction of Lemmas 23 and 39. They do not establish the comparisons for arbitrary budgets or transfer a half maximum to full exclusion. A failed test by itself gives no counterexample.
+
+[`stripe_budget_excess`](OnlineReachabilityPreservers/StripeBudget.lean#L14)
+· [`StripeBudget`](OnlineReachabilityPreservers/StripeBudget.lean#L66)
+· [`stripe_length_bound`](OnlineReachabilityPreservers/StripeBudget.lean#L70)
+· [`stripe_degree_bound`](OnlineReachabilityPreservers/StripeBudget.lean#L85)
+· [`stripe_frozen_of_tests`](OnlineReachabilityPreservers/StripeBudget.lean#L125)
+· [`stripe_frozen_sixteenth`](OnlineReachabilityPreservers/StripeBudget.lean#L151)
+· [`stripe_frozen_full`](OnlineReachabilityPreservers/StripeBudget.lean#L165)
+· [`stripe_budget_iff`](OnlineReachabilityPreservers/StripeLiteral.lean#L12)
+· [`stripe_frozen_sixteenth_literal`](OnlineReachabilityPreservers/StripeLiteral.lean#L22)
+· [`stripe_frozen_full_literal`](OnlineReachabilityPreservers/StripeLiteral.lean#L39)
