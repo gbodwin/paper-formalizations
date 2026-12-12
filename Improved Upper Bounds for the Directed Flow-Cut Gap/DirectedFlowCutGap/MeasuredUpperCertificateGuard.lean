@@ -464,14 +464,19 @@ private theorem scan_refines {α : Type*} (indices : List α) (new old : α → 
       have later := ih.2
       omega
 
-private def checkPhysicalUsingDemands {n s : Nat} (A : Adjacency n) (demands : List (Edge n))
+private def checkPhysicalWithCut {n s : Nat}
     (masks : Fin s → Mask n) (init : Bool × Nat) (source : BinaryArithmetic.Bits)
-    (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
+    (cut : Vector CachedMask s → Fin s → Bool × Nat) (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
   let ready := prepareSupports masks source
-  let checked := (List.finRange s).map (physicalCut A demands ready.1)
+  let checked := (List.finRange s).map (cut ready.1)
   let paid := (RetainedTapeInput.allPairs n).map (margin ready.1)
   (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
     ready.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+
+private def checkPhysicalUsingDemands {n s : Nat} (A : Adjacency n) (demands : List (Edge n))
+    (masks : Fin s → Mask n) (init : Bool × Nat) (source : BinaryArithmetic.Bits)
+    (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
+  checkPhysicalWithCut masks init source (physicalCut A demands) margin
 
 private def checkPhysicalUsingMargin {n s : Nat} (A : Adjacency n) (w : Weights n)
     (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
@@ -529,7 +534,7 @@ theorem checkPhysicalWeights_refines {n s cap : Nat}
       exact ⟨True.intro, Nat.add_le_add_left (paid e) _⟩)
   have length : indices.length = n*n := by simp [indices,RetainedTapeInput.allPairs]
   rw [length] at scans
-  unfold checkPhysicalWeights checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands withFee
+  unfold checkPhysicalWeights checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands checkPhysicalWithCut withFee
   dsimp only
   constructor
   · rw [scans.1]
@@ -559,7 +564,7 @@ theorem checkPhysical_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (fac
     (s*(lookupBudget n 1+4)) (fun e => physicalMargin_refines w factor masks mass e source)
   have setup := PhysicalCertificateMaskReads.prepareSupports_paid masks source
   have pairs : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
-  unfold checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands withFee check arithmetic physicalUpperBudget
+  unfold checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands checkPhysicalWithCut withFee check arithmetic physicalUpperBudget
   dsimp only
   simp only [List.ofFn_eq_map]
   change (decide (s ≤ n*n+1) && ((List.finRange s).map (physicalCut A D ready.1)).all Prod.fst &&
@@ -705,13 +710,115 @@ theorem checkPhysicalWeightsAndMassesOn_refines {n s cap : Nat}
   have length : indices.length = n*n := by simp [indices,RetainedTapeInput.allPairs]
   rw [length] at scans
   have normalized := normalizeWithMasses_refines readMass mass same paid
-  unfold checkPhysicalWeightsAndMassesOn checkPhysicalWeightsOn checkPhysicalUsingDemands
+  unfold checkPhysicalWeightsAndMassesOn checkPhysicalWeightsOn checkPhysicalUsingDemands checkPhysicalWithCut
   dsimp only
   constructor
   · rw [normalized.1,scans.1]
   · have measured := scans.2
     have check := normalized.2
     dsimp only [ready,indices] at measured
+    omega
+
+private def incidenceFromFlags {n : Nat} (graphRead cutRead : Edge n → Bool × Nat) : Bool × Nat :=
+  let scanned := (RetainedTapeInput.allPairs n).map fun e =>
+    let present := graphRead e
+    let removed := cutRead e
+    (!removed.1 || present.1,present.2+removed.2+4)
+  (scanned.all Prod.fst,(scanned.map Prod.snd).sum)
+
+private theorem incidenceFromFlags_refines {n graphCap cutCap : Nat}
+    (A removed : Adjacency n) (graphRead cutRead : Edge n → Bool × Nat)
+    (graphValue : ∀ e, (graphRead e).1 = A[e.1.val][e.2.val])
+    (cutValue : ∀ e, (cutRead e).1 = removed[e.1.val][e.2.val])
+    (graphPaid : ∀ e, (graphRead e).2 ≤ graphCap) (cutPaid : ∀ e, (cutRead e).2 ≤ cutCap) :
+    (incidenceFromFlags graphRead cutRead).1 = (incidence A removed).1 ∧
+    (incidenceFromFlags graphRead cutRead).2 ≤ (incidence A removed).2+n*n*(graphCap+cutCap+4) := by
+  let indices := RetainedTapeInput.allPairs n
+  let cell := fun e : Edge n =>
+    (!(cutRead e).1 || (graphRead e).1,(graphRead e).2+(cutRead e).2+4)
+  have each (e : Edge n) :
+      (cell e).1 = (incidenceCell A removed e).1 ∧
+        (cell e).2 ≤ (incidenceCell A removed e).2+(graphCap+cutCap+4) := by
+    have sameGraph : (graphRead e).1 = (adjacent A e.1 e.2).1 := graphValue e
+    have sameCut : (cutRead e).1 = (adjacent removed e.1 e.2).1 := cutValue e
+    have spent := Nat.add_le_add_right (Nat.add_le_add (graphPaid e) (cutPaid e)) 4
+    constructor
+    · simp only [cell,incidenceCell,sameGraph,sameCut]
+    · exact spent.trans (Nat.le_add_left _ _)
+  have both := scan_refines indices cell (incidenceCell A removed) _ each
+  have count : indices.length = n*n := by simp [indices,RetainedTapeInput.allPairs]
+  rw [count] at both
+  exact both
+
+private def physicalCutFromFlags {n s : Nat} (D : List (Edge n)) (graphRead : Edge n → Bool × Nat)
+    (ready : Vector CachedMask s) (i : Fin s) : Bool × Nat :=
+  let cutRead := readSupport (n := n) ready i
+  let edges := incidenceFromFlags graphRead cutRead
+  let closed := MeasuredDirectDemandClosure.packedChecksFromFlags D graphRead cutRead
+  (edges.1 && closed.1,edges.2+closed.2+4)
+
+def cachedCutBudget {R : Type*} [Semiring R] (n graphCap cutCap : R) : R :=
+  n*n*(graphCap+cutCap+4)+MeasuredDirectDemandClosure.residualReadBudget n graphCap cutCap
+
+private theorem physicalCutFromFlags_refines {n s graphCap : Nat}
+    (A : Adjacency n) (D : List (Edge n)) (graphRead : Edge n → Bool × Nat)
+    (masks : Fin s → Mask n) (source : BinaryArithmetic.Bits) (i : Fin s)
+    (graphValue : ∀ e, (graphRead e).1 = A[e.1.val][e.2.val])
+    (graphPaid : ∀ e, (graphRead e).2 ≤ graphCap) :
+    (physicalCutFromFlags D graphRead (prepareSupports masks source).1 i).1 =
+      (physicalCut A D (prepareSupports masks source).1 i).1 ∧
+    (physicalCutFromFlags D graphRead (prepareSupports masks source).1 i).2 ≤
+      (physicalCut A D (prepareSupports masks source).1 i).2+cachedCutBudget n graphCap (lookupBudget n 1+4) := by
+  let ready := (prepareSupports masks source).1
+  let cutRead := readSupport (n := n) ready i
+  let old := (reshapeSupport (n := n) ready i).1
+  have cutValue (e : Edge n) : (cutRead e).1 = old[e.1.val][e.2.val] :=
+    (MeasuredDirectDemandMask.table_cell (fun u v => cutRead (u,v)) e.1 e.2).symm
+  have cutPaid (e : Edge n) : (cutRead e).2 ≤ lookupBudget n 1+4 :=
+    (PhysicalCertificateMaskReads.readSupport_spec masks source i e).2
+  have incidence := incidenceFromFlags_refines A old graphRead cutRead graphValue cutValue graphPaid cutPaid
+  have closed := MeasuredDirectDemandClosure.packedChecksFromFlags_refines A old D graphRead cutRead
+    graphValue cutValue graphPaid cutPaid
+  unfold physicalCutFromFlags physicalCut cachedCutBudget
+  dsimp only
+  constructor
+  · rw [incidence.1,closed.1]
+  · have a := incidence.2
+    have b := closed.2
+    dsimp only [ready,cutRead,old] at a b
+    omega
+
+/-- Check upper incidence and closure directly from the existing graph and
+support caches, along with the same addressed marginal calculations. -/
+def checkPhysicalFromFlagsOn {n s : Nat} (D : List (Edge n)) (factor : Nat)
+    (masks : Fin s → Mask n) (source : BinaryArithmetic.Bits)
+    (graphRead : Edge n → Bool × Nat) (weight : Edge n → Fraction × Nat)
+    (mass : Fin s → Fraction × Nat) : Bool × Nat :=
+  checkPhysicalWithCut masks (normalizeWithMasses mass) source (physicalCutFromFlags D graphRead)
+    (fun ready => physicalMarginWithMasses factor ready mass weight)
+
+theorem checkPhysicalFromFlagsOn_refines {n s graphCap : Nat}
+    (A : Adjacency n) (D : List (Edge n)) (factor : Nat)
+    (masks : Fin s → Mask n) (source : BinaryArithmetic.Bits)
+    (graphRead : Edge n → Bool × Nat) (weight : Edge n → Fraction × Nat) (mass : Fin s → Fraction × Nat)
+    (graphValue : ∀ e, (graphRead e).1 = A[e.1.val][e.2.val])
+    (graphPaid : ∀ e, (graphRead e).2 ≤ graphCap) :
+    (checkPhysicalFromFlagsOn D factor masks source graphRead weight mass).1 =
+      (checkPhysicalWeightsAndMassesOn A D factor masks source weight mass).1 ∧
+    (checkPhysicalFromFlagsOn D factor masks source graphRead weight mass).2 ≤
+      (checkPhysicalWeightsAndMassesOn A D factor masks source weight mass).2+
+        s*cachedCutBudget n graphCap (lookupBudget n 1+4) := by
+  let ready := (prepareSupports masks source).1
+  have compared := scan_refines (List.finRange s) (physicalCutFromFlags D graphRead ready)
+    (physicalCut A D ready) (cachedCutBudget n graphCap (lookupBudget n 1+4))
+    (fun i => physicalCutFromFlags_refines A D graphRead masks source i graphValue graphPaid)
+  unfold checkPhysicalFromFlagsOn checkPhysicalWeightsAndMassesOn checkPhysicalUsingDemands checkPhysicalWithCut
+  dsimp only
+  constructor
+  · rw [compared.1]
+  · have paid := compared.2
+    simp only [List.length_finRange] at paid
+    dsimp only [ready] at paid
     omega
 
 end DirectedFlowCutGap.MeasuredUpperCertificateGuard

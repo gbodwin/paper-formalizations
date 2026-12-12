@@ -123,6 +123,50 @@ def packedChecks {n : Nat} (A : Adjacency n) (D : List (Edge n)) (removed : Pair
   checksFrom (PackedResidualMask.run A removed) D AddressedShortcutMatrix.runWithAddressedFlags
     (fun matrix => AddressedClosedBooleanMatrix.pack matrix []) AddressedClosedBooleanMatrix.read
 
+private def residualFromFlags {n : Nat} (graphRead cutRead : Edge n → Bool × Nat) : Adjacency n × Nat :=
+  table fun s t =>
+    let before := graphRead (s,t)
+    let excluded := cutRead (s,t)
+    (before.1 && !excluded.1,before.2+excluded.2+4)
+
+/-- Form the residual from the existing graph and cut stores. The usual
+addressed closure and ordered demand tests consume the resulting flags. -/
+def packedChecksFromFlags {n : Nat} (D : List (Edge n)) (graphRead cutRead : Edge n → Bool × Nat) : Bool × Nat :=
+  checksFrom (residualFromFlags graphRead cutRead) D AddressedShortcutMatrix.runWithAddressedFlags
+    (fun matrix => AddressedClosedBooleanMatrix.pack matrix []) AddressedClosedBooleanMatrix.read
+
+def residualReadBudget {R : Type*} [Semiring R] (n graphCap cutCap : R) : R :=
+  tableBudget n (graphCap+cutCap+4)
+
+theorem packedChecksFromFlags_refines {n graphCap cutCap : Nat}
+    (A removed : Adjacency n) (D : List (Edge n)) (graphRead cutRead : Edge n → Bool × Nat)
+    (graphValue : ∀ e, (graphRead e).1 = A[e.1.val][e.2.val])
+    (cutValue : ∀ e, (cutRead e).1 = removed[e.1.val][e.2.val])
+    (graphPaid : ∀ e, (graphRead e).2 ≤ graphCap) (cutPaid : ∀ e, (cutRead e).2 ≤ cutCap) :
+    (packedChecksFromFlags D graphRead cutRead).1 = (packedChecks A D removed).1 ∧
+    (packedChecksFromFlags D graphRead cutRead).2 ≤
+      (packedChecks A D removed).2+residualReadBudget n graphCap cutCap := by
+  let cell := fun (s t : Fin n) =>
+    ((graphRead (s,t)).1 && !(cutRead (s,t)).1,(graphRead (s,t)).2+(cutRead (s,t)).2+4)
+  have rows : (residualFromFlags graphRead cutRead).1 = (PackedResidualMask.run A removed).1 := by
+    apply Vector.ext
+    intro s hs
+    apply Vector.ext
+    intro t ht
+    let u : Fin n := ⟨s,hs⟩
+    let v : Fin n := ⟨t,ht⟩
+    change (table cell).1[u.val][v.val] = (PackedResidualMask.run A removed).1[u.val][v.val]
+    rw [table_cell,PackedResidualMask.run_cell]
+    simp only [cell,graphValue (u,v),cutValue (u,v)]
+  have one (s t : Fin n) : (cell s t).2 ≤ graphCap+cutCap+4 := by
+    exact Nat.add_le_add_right (Nat.add_le_add (graphPaid (s,t)) (cutPaid (s,t))) 4
+  have paid : (residualFromFlags graphRead cutRead).2 ≤ residualReadBudget n graphCap cutCap :=
+    table_paid cell one
+  unfold packedChecksFromFlags packedChecks checksFrom
+  dsimp only
+  rw [rows]
+  exact ⟨rfl,by omega⟩
+
 theorem packedChecks_value {n : Nat} (A : Adjacency n) (D : List (Edge n)) (removed : PairFlags n) :
     (packedChecks A D removed).1 = (checks A D removed).1 := by
   simp only [packedChecks,checks,checksFrom,packed_residual_value,AddressedShortcutMatrix.runWithAddressedFlags_matches]

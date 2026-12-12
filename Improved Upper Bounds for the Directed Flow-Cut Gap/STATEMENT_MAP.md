@@ -2408,3 +2408,8 @@ binary distance rows and literal certificate outcomes.
 [Shared original graph mask](verification/SHARED_ADJACENCY_CERTIFICATE_20261212.md)
 reuses one addressed graph mask between distance relaxation and the
 reached predecessor price selection and initial allowed state.
+
+
+[Direct upper graph and support flags](verification/CACHED_UPPER_CLOSURE_20261212.md)
+uses the existing addressed stores for incidence and residual construction
+while preserving the addressed closure and the literal verifier outcome.
