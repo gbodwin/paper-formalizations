@@ -1157,10 +1157,10 @@ theorem verifySharedGraphUsing_refines {n : Nat} (A : Adjacency n) (ready : Addr
     rw [PhysicalRefutationMasks.prepCost_nat,PhysicalRefutationMasks.readCost_nat]
     omega
 
-/-- Direct upper incidence and residual closure use the same graph mask as
-distance relaxation and predecessor checking. -/
-def verifyCachedUpperUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
-    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+private def verifyCachedUpperWith {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits)
+    (checkBelow : List (RationalExactEdgeOracle.Edge n) → BinaryFractionalWalkOracle.Cost n →
+      Vector PhysicalCertificateMaskReads.CachedMask 1 → Bool × Nat) : Bool × Nat :=
   let cache := PhysicalRefutationMasks.prepare A suffix
   let read := AddressedRefutationPrices.observe (n := n) ready
   let graphRead := PhysicalRefutationMasks.read (n := n) cache.1
@@ -1168,8 +1168,14 @@ def verifyCachedUpperUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutat
   let result := verifyPhysicalMassesWithTableAndChecks ready table p suffix
     (fun D weight mass => MeasuredUpperCertificateGuard.checkPhysicalFromFlagsOn D p.factor
       (fun i => (p.upper.get i).1) suffix graphRead weight mass)
-    (fun D => finishOnGraphCache A D p suffix read cache.1)
+    (fun D upper => finish upper p.factor fun _ => checkBelow D read cache.1)
   (result.1,result.2+cache.2+4)
+
+/-- Direct upper incidence and residual closure use the same graph mask as
+distance relaxation and predecessor checking. -/
+def verifyCachedUpperUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  verifyCachedUpperWith A ready p suffix (fun D read cache => predecessorOnGraphCache A D p suffix read cache)
 
 private def oneSupportFlagBudget {R : Type*} [Semiring R] (n : R) : R :=
   let slots := n*n
@@ -1243,7 +1249,7 @@ theorem verifyCachedUpperUsing_refines {n : Nat} (A : Adjacency n) (ready : Addr
     (fun i => (p.upper.get i).1) suffix graphRead read (AddressedFractionFieldCache.observe fields) flag paid
   have agreed := finish_refines (k := p.factor) (fun _ => predecessorOnGraphCache A D p suffix read cache)
     upper.1 upper.2
-  unfold verifyCachedUpperUsing verifySharedGraphUsing verifyPhysicalMassesWithTableAndFinish
+  unfold verifyCachedUpperUsing verifyCachedUpperWith verifySharedGraphUsing verifyPhysicalMassesWithTableAndFinish
     verifyPhysicalMassesWithTableAndChecks finishOnGraphCache
   dsimp only
   constructor
@@ -1252,6 +1258,77 @@ theorem verifyCachedUpperUsing_refines {n : Nat} (A : Adjacency n) (ready : Addr
     dsimp only [read,graphRead,cache,table,fields,D] at spent
     unfold cachedUpperCost
     rw [PhysicalRefutationMasks.readCost_nat,oneSupportFlagBudget_nat]
+    omega
+
+private def predecessorWithCacheClosure {n : Nat} (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n)
+    (cache : Vector PhysicalCertificateMaskReads.CachedMask 1) : Bool × Nat :=
+  let prices := AddressedRefutationPrices.prepare p.prices suffix
+  let lower := MeasuredFactorRefutation.checkPhysicalWeightsWithCachedClosureFrom D (p.factor-1)
+    (AddressedRefutationPrices.observe prices) read p.tree suffix cache
+  (lower.1,prices.operations+lower.2+4)
+
+private theorem predecessorWithCacheClosure_refines {n : Nat} (A : Adjacency n)
+    (D : List (RationalExactEdgeOracle.Edge n)) (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) :
+    let cache := (PhysicalRefutationMasks.prepare A suffix).1
+    (predecessorWithCacheClosure D p suffix read cache).1 = (predecessorOnGraphCache A D p suffix read cache).1 ∧
+    (predecessorWithCacheClosure D p suffix read cache).2 ≤ (predecessorOnGraphCache A D p suffix read cache).2+
+      nodeCount p.tree*MeasuredFactorRefutation.predecessorClosureCost n := by
+  let prices := AddressedRefutationPrices.prepare p.prices suffix
+  let price := AddressedRefutationPrices.observe (n := n) prices
+  obtain ⟨same,fee⟩ := MeasuredFactorRefutation.checkPhysicalWeightsWithCachedClosureFrom_refines
+    A D (p.factor-1) price read p.tree suffix
+  constructor
+  · exact same
+  · unfold predecessorWithCacheClosure predecessorOnGraphCache
+    dsimp only
+    dsimp only [prices,price] at fee
+    omega
+
+def verifyCachedBothUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  verifyCachedUpperWith A ready p suffix (fun D read cache => predecessorWithCacheClosure D p suffix read cache)
+
+def cachedPredecessorBudget {R : Type*} [Semiring R] (n nodes : R) : R :=
+  nodes*MeasuredFactorRefutation.predecessorClosureCost n
+
+theorem cachedPredecessorBudget_eval (n nodes : Polynomial Nat) (span : Nat) :
+    (cachedPredecessorBudget n nodes).eval span = cachedPredecessorBudget (n.eval span) (nodes.eval span) := by
+  simp [cachedPredecessorBudget,MeasuredFactorRefutation.predecessorClosureCost,
+    MeasuredDirectDemandClosure.residualReadBudget,MeasuredDirectDemandMask.tableBudget,
+    BinaryArrayBatch.childCeiling,PhysicalRefutationMasks.readCost_eval]
+
+theorem cachedPredecessorBudget_mono {n dim nodes limit : Nat} (dims : n ≤ dim) (count : nodes ≤ limit) :
+    cachedPredecessorBudget n nodes ≤ cachedPredecessorBudget dim limit := by
+  have reads := PhysicalRefutationMasks.readCost_mono dims
+  unfold cachedPredecessorBudget MeasuredFactorRefutation.predecessorClosureCost
+    MeasuredDirectDemandClosure.residualReadBudget MeasuredDirectDemandMask.tableBudget BinaryArrayBatch.childCeiling
+  gcongr
+
+theorem verifyCachedBothUsing_refines {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) :
+    (verifyCachedBothUsing A ready p suffix).1 = (verifyCachedUpperUsing A ready p suffix).1 ∧
+    (verifyCachedBothUsing A ready p suffix).2 ≤
+      (verifyCachedUpperUsing A ready p suffix).2+cachedPredecessorBudget n (nodeCount p.tree) := by
+  let cache := (PhysicalRefutationMasks.prepare A suffix).1
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let graphRead := PhysicalRefutationMasks.read (n := n) cache
+  let table := AddressedGraphRelaxation.table cache read
+  let fields := AddressedFractionFieldCache.prepare (massFields p) suffix
+  let D := (demandsPrepared table.1).1
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalFromFlagsOn D p.factor (fun i => (p.upper.get i).1)
+    suffix graphRead read (AddressedFractionFieldCache.observe fields)
+  obtain ⟨value,fee⟩ := predecessorWithCacheClosure_refines A D p suffix read
+  have finished := finish_lower (upper := upper) (k := p.factor)
+    (new := fun _ => predecessorWithCacheClosure D p suffix read cache)
+    (old := fun _ => predecessorOnGraphCache A D p suffix read cache) value fee
+  unfold verifyCachedBothUsing verifyCachedUpperUsing verifyCachedUpperWith verifyPhysicalMassesWithTableAndChecks
+  dsimp only
+  constructor
+  · exact finished.1
+  · have paid := finished.2
+    dsimp only [D,upper,graphRead,table,fields,cache,read] at paid
+    unfold cachedPredecessorBudget
     omega
 
 end DirectedFlowCutGap.PackedUpperCertificateWire

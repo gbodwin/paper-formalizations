@@ -2413,3 +2413,8 @@ reached predecessor price selection and initial allowed state.
 [Direct upper graph and support flags](verification/CACHED_UPPER_CLOSURE_20261212.md)
 uses the existing addressed stores for incidence and residual construction
 while preserving the addressed closure and the literal verifier outcome.
+
+
+[Direct predecessor closure](verification/DIRECT_PREDECESSOR_CLOSURE_20261212.md)
+feeds the original and current allowed addressed flags directly to reached
+impossibility leaves, with the same literal verdict and recorded-work bound.

@@ -794,8 +794,8 @@ private theorem editPhysical_value {n : Nat} (matrix : Adjacency n) (source : Bi
   exact (PhysicalRefutationMasks.edit_at matrix source e bit ⟨u,hu⟩ ⟨v,hv⟩).trans
     (edit_cell matrix e bit ⟨u,hu⟩ ⟨v,hv⟩).symm
 
-private def branchPhysicalMasks {n : Nat} (A : Adjacency n) (D : List (Edge n)) (read : Edge n → Fraction × Nat)
-    (limit : Fraction) (source : BinaryArithmetic.Bits) :
+private def branchPhysicalMasksWithClosure {n : Nat} (read : Edge n → Fraction × Nat)
+    (limit : Fraction) (source : BinaryArithmetic.Bits) (checkClosed : Vector CachedMask 1 → Bool × Nat) :
     Vector CachedMask 1 → Vector CachedMask 1 → Proof n → Bool × Nat
   | required, _, .expensive =>
     let chosen := selectPhysical (n := n) required
@@ -804,9 +804,8 @@ private def branchPhysicalMasks {n : Nat} (A : Adjacency n) (D : List (Edge n)) 
     let compare := BinaryRational.le total.1 limit
     (!compare.1,total.2+compare.2+4+chosen.2+prices.2)
   | _, allowed, .impossible =>
-    let matrix := PhysicalRefutationMasks.reshape allowed
-    let cut := packedChecks A D matrix.1
-    (!cut.1,matrix.2+cut.2+4)
+    let cut := checkClosed allowed
+    (!cut.1,cut.2+4)
   | required, allowed, .split arc included excluded =>
     let active := PhysicalRefutationMasks.read allowed arc
     let already := PhysicalRefutationMasks.read required arc
@@ -814,14 +813,25 @@ private def branchPhysicalMasks {n : Nat} (A : Adjacency n) (D : List (Edge n)) 
     if active.1 && !already.1 then
       let insertWork := PhysicalRefutationMasks.edit required arc true
       let inserted := PhysicalRefutationMasks.prepare insertWork.1 source
-      let yes := branchPhysicalMasks A D read limit source inserted.1 allowed included
+      let yes := branchPhysicalMasksWithClosure read limit source checkClosed inserted.1 allowed included
       if yes.1 then
         let eraseWork := PhysicalRefutationMasks.edit allowed arc false
         let removed := PhysicalRefutationMasks.prepare eraseWork.1 source
-        let no := branchPhysicalMasks A D read limit source required removed.1 excluded
+        let no := branchPhysicalMasksWithClosure read limit source checkClosed required removed.1 excluded
         (no.1,yes.2+no.2+guard+insertWork.2+eraseWork.2+inserted.2+removed.2)
       else (false,yes.2+guard+insertWork.2+inserted.2)
     else (false,guard)
+
+private def checkedPhysicalClosure {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (allowed : Vector CachedMask 1) : Bool × Nat :=
+  let matrix := PhysicalRefutationMasks.reshape allowed
+  let cut := packedChecks A D matrix.1
+  (cut.1,matrix.2+cut.2)
+
+private def branchPhysicalMasks {n : Nat} (A : Adjacency n) (D : List (Edge n)) (read : Edge n → Fraction × Nat)
+    (limit : Fraction) (source : BinaryArithmetic.Bits)
+    (required allowed : Vector CachedMask 1) (tree : Proof n) : Bool × Nat :=
+  branchPhysicalMasksWithClosure read limit source (checkedPhysicalClosure A D) required allowed tree
 
 def physicalNodeBudget (n : Nat) : Nat :=
   selectPhysicalBudget n + tableBudget n (PhysicalRefutationMasks.readBudget n) +
@@ -840,14 +850,14 @@ private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : Lis
   induction tree generalizing required allowed with
   | expensive =>
     obtain ⟨same,paid⟩ := selectPhysical_refines required source
-    simp only [branchPhysicalMasks,branchPrices,same,nodeCount,Nat.one_mul]
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,branchPrices,same,nodeCount,Nat.one_mul]
     constructor
     · exact True.intro
     · unfold physicalNodeBudget
       omega
   | impossible =>
     obtain ⟨same,paid⟩ := PhysicalRefutationMasks.reshape_spec allowed source
-    simp only [branchPhysicalMasks,branchPrices,same,nodeCount,Nat.one_mul]
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,checkedPhysicalClosure,branchPrices,same,nodeCount,Nat.one_mul]
     constructor
     · exact True.intro
     · unfold physicalNodeBudget
@@ -855,6 +865,7 @@ private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : Lis
   | split e included excluded ihYes ihNo =>
     have yes := ihYes (edit required e true).1 allowed
     have no := ihNo required (edit allowed e false).1
+    simp only [branchPhysicalMasks] at yes no
     have a := PhysicalRefutationMasks.read_spec allowed source e
     have r := PhysicalRefutationMasks.read_spec required source e
     have active : (PhysicalRefutationMasks.read (PhysicalRefutationMasks.prepare allowed source).1 e).1 =
@@ -871,7 +882,7 @@ private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : Lis
     have addAllow := no.2
     have aFee := a.2
     have rFee := r.2
-    simp only [branchPhysicalMasks,branchPrices,active,already,setReq,setAllow,yes.1,nodeCount,
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,branchPrices,active,already,setReq,setAllow,yes.1,nodeCount,
       Nat.add_mul,Nat.one_mul]
     have feeFloor : 2*PhysicalRefutationMasks.readBudget n+
         2*(PhysicalRefutationMasks.editBudget n+PhysicalRefutationMasks.prepBudget n) ≤
@@ -882,13 +893,91 @@ private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : Lis
       · exact ⟨rfl,by omega⟩
     · exact ⟨rfl,by omega⟩
 
+private def checkedClosureFromCaches {n : Nat} (D : List (Edge n))
+    (original allowed : Vector CachedMask 1) : Bool × Nat :=
+  MeasuredDirectDemandClosure.packedChecksFromFlags D
+    (PhysicalRefutationMasks.read original) (PhysicalRefutationMasks.read allowed)
+
+def predecessorClosureCost {R : Type*} [Semiring R] (n : R) : R :=
+  MeasuredDirectDemandClosure.residualReadBudget n
+    (PhysicalRefutationMasks.readCost n) (PhysicalRefutationMasks.readCost n)
+
+private theorem checkedClosureFromCaches_refines {n : Nat} (A allowed : Adjacency n)
+    (D : List (Edge n)) (source : BinaryArithmetic.Bits) :
+    let original := (PhysicalRefutationMasks.prepare A source).1
+    let permit := (PhysicalRefutationMasks.prepare allowed source).1
+    (checkedClosureFromCaches D original permit).1 = (checkedPhysicalClosure A D permit).1 ∧
+    (checkedClosureFromCaches D original permit).2 ≤
+      (checkedPhysicalClosure A D permit).2+predecessorClosureCost n := by
+  let original := (PhysicalRefutationMasks.prepare A source).1
+  let permit := (PhysicalRefutationMasks.prepare allowed source).1
+  let before := PhysicalRefutationMasks.read (n := n) original
+  let excluded := PhysicalRefutationMasks.read (n := n) permit
+  let matrix := PhysicalRefutationMasks.reshape (n := n) permit
+  have graphValue (e : Edge n) : (before e).1 = A[e.1.val][e.2.val] :=
+    (PhysicalRefutationMasks.read_spec A source e).1
+  have cutValue (e : Edge n) : (excluded e).1 = matrix.1[e.1.val][e.2.val] :=
+    (MeasuredDirectDemandMask.table_cell (fun s t => excluded (s,t)) e.1 e.2).symm
+  have graphPaid (e : Edge n) : (before e).2 ≤ PhysicalRefutationMasks.readBudget n :=
+    (PhysicalRefutationMasks.read_spec A source e).2
+  have cutPaid (e : Edge n) : (excluded e).2 ≤ PhysicalRefutationMasks.readBudget n :=
+    (PhysicalRefutationMasks.read_spec allowed source e).2
+  obtain ⟨same,paid⟩ := MeasuredDirectDemandClosure.packedChecksFromFlags_refines
+    A matrix.1 D before excluded graphValue cutValue graphPaid cutPaid
+  constructor
+  · exact same
+  · unfold predecessorClosureCost
+    rw [PhysicalRefutationMasks.readCost_nat]
+    exact paid.trans (Nat.add_le_add_right (Nat.le_add_left _ _) _)
+
+set_option maxHeartbeats 800000 in
+private theorem branchPhysicalClosure_refines {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (read : Edge n → Fraction × Nat) (limit : Fraction) (source : BinaryArithmetic.Bits)
+    (tree : Proof n) (required allowed : Adjacency n) :
+    let requiredCache := (PhysicalRefutationMasks.prepare required source).1
+    let allowedCache := (PhysicalRefutationMasks.prepare allowed source).1
+    let direct := branchPhysicalMasksWithClosure read limit source
+      (checkedClosureFromCaches D (PhysicalRefutationMasks.prepare A source).1)
+      requiredCache allowedCache tree
+    let previous := branchPhysicalMasks A D read limit source requiredCache allowedCache tree
+    direct.1 = previous.1 ∧ direct.2 ≤ previous.2+nodeCount tree*predecessorClosureCost n := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,nodeCount,Nat.one_mul]
+    exact ⟨True.intro,Nat.le_add_right _ _⟩
+  | impossible =>
+    obtain ⟨same,fee⟩ := checkedClosureFromCaches_refines A allowed D source
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,nodeCount,Nat.one_mul,same]
+    exact ⟨True.intro,by omega⟩
+  | split e included excluded ihYes ihNo =>
+    have yes := ihYes (edit required e true).1 allowed
+    have no := ihNo required (edit allowed e false).1
+    simp only [branchPhysicalMasks] at yes no
+    have setReq := editPhysical_value required source e true
+    have setAllow := editPhysical_value allowed source e false
+    have addReq := yes.2
+    have addAllow := no.2
+    simp only [branchPhysicalMasks,branchPhysicalMasksWithClosure,setReq,setAllow,yes.1,nodeCount,
+      Nat.add_mul,Nat.one_mul]
+    split
+    · split
+      · exact ⟨no.1,by omega⟩
+      · exact ⟨rfl,by omega⟩
+    · exact ⟨rfl,by omega⟩
+
+private def checkPhysicalMasksFromAllowedAndClosure {n : Nat}
+    (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
+    (limit : Fraction × Nat) (allowed : Vector CachedMask 1)
+    (checkClosed : Vector CachedMask 1 → Bool × Nat) : Bool × Nat :=
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let required := PhysicalRefutationMasks.prepare blank.1 source
+  let reached := branchPhysicalMasksWithClosure read limit.1 source checkClosed required.1 allowed tree
+  (reached.1,limit.2+reached.2+4+blank.2+required.2)
+
 private def checkPhysicalMasksFromAllowed {n : Nat} (A : Adjacency n) (demands : List (Edge n))
     (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
     (limit : Fraction × Nat) (allowed : Vector CachedMask 1) : Bool × Nat :=
-  let blank := table (n := n) (fun _ _ => (false,0))
-  let required := PhysicalRefutationMasks.prepare blank.1 source
-  let reached := branchPhysicalMasks A demands read limit.1 source required.1 allowed tree
-  (reached.1,limit.2+reached.2+4+blank.2+required.2)
+  checkPhysicalMasksFromAllowedAndClosure read tree source limit allowed (checkedPhysicalClosure A demands)
 
 private def checkPhysicalMasksUsingDemands {n : Nat} (A : Adjacency n) (demands : List (Edge n))
     (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
@@ -967,6 +1056,35 @@ def checkPhysicalWeightsFrom {n : Nat} (A : Adjacency n) (demands : List (Edge n
   let limit := priceFlagsForSelection (selectPhysical (n := n) cached) k price weight
   checkPhysicalMasksFromAllowed A demands price tree source limit cached
 
+/-- The original and allowed masks supply read callbacks to reached
+impossibility leaves. No intermediate allowed-mask reshape is needed. -/
+def checkPhysicalWeightsWithCachedClosureFrom {n : Nat} (demands : List (Edge n)) (k : Nat)
+    (price weight : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
+    (cached : Vector CachedMask 1) : Bool × Nat :=
+  let limit := priceFlagsForSelection (selectPhysical (n := n) cached) k price weight
+  checkPhysicalMasksFromAllowedAndClosure price tree source limit cached (checkedClosureFromCaches demands cached)
+
+theorem checkPhysicalWeightsWithCachedClosureFrom_refines {n : Nat} (A : Adjacency n) (demands : List (Edge n)) (k : Nat)
+    (price weight : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits) :
+    let cached := (PhysicalRefutationMasks.prepare A source).1
+    (checkPhysicalWeightsWithCachedClosureFrom demands k price weight tree source cached).1 =
+      (checkPhysicalWeightsFrom A demands k price weight tree source cached).1 ∧
+    (checkPhysicalWeightsWithCachedClosureFrom demands k price weight tree source cached).2 ≤
+      (checkPhysicalWeightsFrom A demands k price weight tree source cached).2 +
+        nodeCount tree*predecessorClosureCost n := by
+  let cached := (PhysicalRefutationMasks.prepare A source).1
+  let limit := priceFlagsForSelection (selectPhysical (n := n) cached) k price weight
+  let blank := table (n := n) (fun _ _ => (false,0))
+  have branch := branchPhysicalClosure_refines A demands price limit.1 source tree blank.1 A
+  constructor
+  · exact branch.1
+  · unfold checkPhysicalWeightsWithCachedClosureFrom checkPhysicalWeightsFrom
+      checkPhysicalMasksFromAllowed checkPhysicalMasksFromAllowedAndClosure
+    dsimp only
+    have fee := branch.2
+    dsimp only [blank,limit,cached,branchPhysicalMasks] at fee
+    omega
+
 def sharedAllowedCost {R : Type*} [Semiring R] (n : R) : R :=
   let cap := PhysicalRefutationMasks.readCost n
   n*n*(cap+3)+1
@@ -995,7 +1113,7 @@ theorem checkPhysicalWeightsFrom_refines {n : Nat} (A : Adjacency n) (demands : 
   have limit := priceFlagsForSelection_refines (selectPhysical (n := n) cached) (select A) k price weight
     selected.1 cap
   unfold checkPhysicalWeightsFrom checkPhysicalWeightsOn checkPhysicalMasksUsingDemands
-    checkPhysicalMasksFromAllowed priceFlagsUsingWeight
+    checkPhysicalMasksFromAllowed checkPhysicalMasksFromAllowedAndClosure priceFlagsUsingWeight
   dsimp only
   have same := limit.1
   have paid := limit.2
@@ -1019,7 +1137,7 @@ theorem checkPhysicalWeights_refines {n cap : Nat} (A : Adjacency n) (w : Weight
     (checkPhysicalWeights A w k price weight tree source).2 ≤
       (checkPhysicalMasks A w k price tree source).2 + n*n*cap := by
   obtain ⟨value, bound⟩ := priceFlagsUsingWeight_refines A w k price weight same paid
-  unfold checkPhysicalWeights checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands checkPhysicalMasksFromAllowed
+  unfold checkPhysicalWeights checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands checkPhysicalMasksFromAllowed checkPhysicalMasksFromAllowedAndClosure
   dsimp only
   rw [value]
   exact ⟨rfl,by omega⟩
@@ -1040,8 +1158,9 @@ theorem checkPhysicalMasks_refines {n : Nat} (A : Adjacency n) (w : Weights n) (
   have initAllow := PhysicalRefutationMasks.prepare_paid A source
   constructor
   · exact same
-  · unfold checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands checkPhysicalMasksFromAllowed checkPrices physicalMaskBudget
+  · unfold checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands checkPhysicalMasksFromAllowed checkPhysicalMasksFromAllowedAndClosure checkPrices physicalMaskBudget
     dsimp only [D,limit,blank] at branchPaid initReq ⊢
+    dsimp only [branchPhysicalMasks] at branchPaid
     omega
 
 

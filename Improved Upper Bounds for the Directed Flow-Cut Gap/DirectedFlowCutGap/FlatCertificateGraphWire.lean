@@ -380,4 +380,70 @@ theorem runCachedUpper_polynomial (graph certificate : Bits) :
         omega
   exact added.trans (Nat.add_le_add_right baseline _)
 
+private def verifyCachedBoth {n : Nat} (D : EncodedEdgeInput.Input n) (p : Packet n) (graph suffix : Bits) : Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare (n := n) D.costs graph
+  verifyCachedBothUsing D.adjacency ready p suffix
+
+private theorem verifyCachedBoth_refines {n : Nat} (D : EncodedEdgeInput.Input n) (p : Packet n) (graph suffix : Bits) :
+    (verifyCachedBoth D p graph suffix).1 = (verifyCachedUpper D p graph suffix).1 ∧
+    (verifyCachedBoth D p graph suffix).2 ≤
+      (verifyCachedUpper D p graph suffix).2+cachedPredecessorBudget n (MeasuredFactorRefutation.nodeCount p.tree) :=
+  verifyCachedBothUsing_refines D.adjacency (AddressedRefutationPrices.prepare D.costs graph) p suffix
+
+def runCachedBoth (graph certificate : Bits) : Option Outcome × Nat :=
+  runWith (fun _ => verifyCachedBoth) graph certificate
+
+theorem runCachedBoth_refines (graph certificate : Bits) :
+    observed (runCachedBoth graph certificate) = observed (runCachedUpper graph certificate) := by
+  cases decoded : (parseGraph graph).1 with
+  | none => simp only [runCachedBoth,runCachedUpper,runWith,decoded,observed,Option.map_none]
+  | some frame =>
+    obtain ⟨n,D⟩ := frame
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp only [runCachedBoth,runCachedUpper,runWith,decoded,parsed,observed,Option.map_none]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp only [runCachedBoth,runCachedUpper,runWith,decoded,parsed,observed,Option.map_some,
+        (verifyCachedBoth_refines D p graph suffix).1]
+
+noncomputable def cachedBothPolynomial : Polynomial Nat := cachedPredecessorBudget Polynomial.X Polynomial.X
+
+theorem runCachedBoth_polynomial (graph certificate : Bits) :
+    recordedFee (runCachedBoth graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial + physicalMaskPolynomial + physicalWeightPolynomial + physicalDistancePolynomial +
+        massPolynomial + sharedGraphPolynomial + cachedUpperPolynomial + cachedBothPolynomial).eval (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [cachedBothPolynomial,cachedPredecessorBudget_eval,Polynomial.eval_X]
+  have baseline := runCachedUpper_polynomial graph certificate
+  have added : recordedFee (runCachedBoth graph certificate) ≤
+      recordedFee (runCachedUpper graph certificate) +
+        cachedPredecessorBudget (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (parseGraph graph).1 with
+    | none => simp only [runCachedBoth,runCachedUpper,runWith,decoded,recordedFee,Option.map_none,Option.getD_none]
+              exact Nat.le_add_right _ _
+    | some frame =>
+      obtain ⟨n,D⟩ := frame
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp only [runCachedBoth,runCachedUpper,runWith,decoded,parsed,recordedFee,Option.map_none,Option.getD_none]
+                exact Nat.le_add_right _ _
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have graphOld : MeasuredRescaleWire.unpack graph =
+            some ⟨n,D.adjacency,PhysicalWeakCutWire.weights D⟩ := by
+          rw [← MeasuredRescaleWire.unpackPaid_value, ← (parseGraph_refines graph).1, decoded]
+          rfl
+        have certOld : LeastFactorCertificateWire.parse certificate = some (p,suffix) :=
+          (LeastFactorCertificateWire.parseTreeRecorded_value certificate).symm.trans
+            ((LeastFactorCertificateWire.parseAssemblyRecorded_value certificate).symm.trans parsed)
+        have vertices := (MeasuredRescaleWire.unpack_fields graphOld).1
+        have nodes := LeastFactorCertificateWire.parse_tree_nodes certOld
+        have paid := (verifyCachedBoth_refines D p graph suffix).2
+        have budget := cachedPredecessorBudget_mono (n := n) (nodes := MeasuredFactorRefutation.nodeCount p.tree)
+          (dim := graph.length+certificate.length+1) (limit := graph.length+certificate.length+1)
+          (by omega) (by omega)
+        simp only [runCachedBoth,runCachedUpper,runWith,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact added.trans (Nat.add_le_add_right baseline _)
+
 end DirectedFlowCutGap.FlatCertificateGraphWire
