@@ -2320,3 +2320,8 @@ of a well-framed supplied certificate.
 pays the declared factor decode, cut-mask and rational-field reads, and
 packet assembly. It composes these fees with the previous framing and
 checker bounds, and preserves the current outcome and unread suffix.
+
+[Certificate fee polynomial](verification/CERTIFICATE_RECORDED_POLYNOMIAL_20261212.md)
+bounds the recorded costs for arbitrary graph and certificate bit lists
+with one polynomial in their total input size. This includes the fees
+reached before syntax rejection as well as complete verification.
