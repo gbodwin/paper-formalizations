@@ -72,3 +72,4 @@ import LightEFTSpanners.CorrectedHostRun
 import LightEFTSpanners.CorrectedExactPacking
 import LightEFTSpanners.CorrectedRawAlgorithms
 import LightEFTSpanners.CorrectedDistanceWidths
+import LightEFTSpanners.CorrectedBinaryVote

@@ -31,7 +31,7 @@ rational ε > 0, and (in Algorithm 3) rational η > 0, set
   In regime 3 the second summand is at most 256 extremalLightness(n,t+1)/η.
   Keep Lean's zero-denominator convention. Handle n ≤ 1 deterministically.
 
-The intended executable consumes only validated graph records, scalar
+The reference executable consumes only validated graph records, scalar
 parameters and a random source. No sorted list, preserver, packing, hosts,
 optimum, accuracy hypothesis or sample assignment may be final inputs.
 The optimum is for comparison in the proof. Saturation q ≥ n−2 permits
@@ -39,11 +39,53 @@ returning G, avoiding enumeration proportional to a large binary q.
 For sampling use the proved polynomial schedule N = 128(s+5)n+1.
 For a finite fair-bit implementation the target is N at confidence s+1
 and a separate rejection-failure budget ≤ n^−(s+1) when n ≥ 2.
-A block for one Bernoulli trial uses independent binary words of width
-ceil(log₂ f), rejecting words ≥ f and testing zero on acceptance. Allocate
-disjoint blocks by candidate, host, repetition and original edge. Prove
-the resulting law agrees with the state-clipped independent law on success
-and bound the unconditional failure event. No modulo shortcut.
+Write D for the number of slots. Use one independent uniform binary
+word per slot of width b = 1 + log₂(D f n^(s+1)) rounded down, with log₂(0)
+taken as zero. Put K = floor(2^b/f). Accept words below fK and select exactly
+those below K. The decoder charges the entire rectangle including unused
+slots for all candidate positions, component labels, repetitions and
+unordered pairs (including diagonals). On rejection it returns none.
+The exact successful mass identity and the unconditional failure estimate
+are proved in CorrectedFairTape and CorrectedFairBudget.
+
+## Continuation checkpoint
+
+At `b7caba3d` there are two routes through the same measured controller.
+
+* `Raw.algorithmTwo_guarantee` and `Raw.algorithmThree_guarantee` in
+  CorrectedRawAlgorithms use only valid raw rows and scalar parameters.
+  The large-budget branch returns the same list. Otherwise
+  `Reference.exact_minimum` checks all cuts of all sublists and
+  `Reference.pack_spec` searches a list of length 2^(m(q+1)). This is
+  an executable exponential reference implementation. It proves joint
+  output correctness and the bit budget for the independent source.
+  It cannot prove the polynomial runtime part of Theorem 13.
+* `Raw.producers_two` and `Raw.producers_three` abstract the two
+  routines as `Producers.Correct` on unsaturated inputs. Use
+  `Raw.lp_seedOK` to discharge the seed side from `SeedRounding.SolverSpec`.
+  The optimal residual LP with half-support progress and an efficient
+  constructive packing remain open. No cost field is hidden in Correct.
+* `Raw.checked_spec` proves invalid records are rejected. For valid rows
+  a Plan supplies its exact word dimensions and its executable decoder.
+  `Plan.execute_iff` connects its Option result and the failure event.
+  `Hosts.controller_spec` computes labels, incidence and eligibility.
+  The source uses a finite product of independent uniform binary words.
+* `Raw.Guarantee` includes the stated stretch inequality, polynomial
+  random-input bit bound, and one joint failure probability against an
+  attained minimum. `Raw.Success` includes the original-edge sublist,
+  EFT and lightness inequalities, LP calls, list preparation and controller
+  loop metrics. Exhaustive reference optimization makes zero LP calls.
+  This count excludes the search operations. The success event also
+  counts any rejected tape as failure, independent of its decoded result.
+* `Raw.test_widths` bounds numerator magnitude and denominator of every
+  distance entry, candidate and intermediate minimum at round i ≤ n by
+  fewer than 2^(1+n(b+1)), where b bounds input magnitudes, denominators
+  and k. The test threshold has both magnitudes below 2^(3b+6).
+  This proof works directly on reduced rationals with cross products.
+  The sign and option tag need additional bits.
+
+The following inventory records the original interfaces. See the status
+above for the implementations that now discharge them.
 
 ## Proof interfaces and gap inventory
 
@@ -65,8 +107,8 @@ in deterministic preprocessing. To establish bit complexity, refine each
 charge using bounded binary IDs, endpoints, numerators and positive
 denominators, with address lengths derived from storage. Charge copying by
 bits moved, addition and comparison by operand widths, and multiplication
-and division by schoolbook quadratic bounds. Prove distance widths, e.g.
-by scaling by a common product of denominators and bounding walk lengths.
+and division by schoolbook quadratic bounds. Use the proved distance widths
+for every intermediate operation.
 Charge random bits and every counter update. The target is polynomial in
 n, m, numeric confidence s and the binary lengths of input numbers.
 A polynomial in numeric s is not a polynomial in log s. The controller's
@@ -81,3 +123,27 @@ Do not reuse receipts across changes to their inputs. Historical checkpoints
 are excluded by the documented sparse checkout. Progress weights are
 10/10/20/20/15/15/10 for contract, records, seed, packing, randomness,
 composition and final review. They measure this continuation only.
+
+## Binary distance and vote model
+
+The binary RAM stores a rational as a signed numerator and a positive
+denominator, plus a tag for missing values. The basic price functions are
+in CorrectedBinaryArithmetic. On a scratch magnitude of u bits, move charges
+16(u+2) bit units for operand access, writes and control. Multiplication
+and division with remainder also pay (u+2)². These are prices defining
+the model, with no timing claim about compiled Lean or its allocator.
+`Binary.euclid_bound` proves the explicit reducer needs at most 2u
+divisions and keeps the arguments within u bits. `plus_spec` and
+`times_spec` use the rational normal form and include two exact divisions.
+The arithmetic slot pads cheaper tests, copies and branches to this rate.
+
+`Binary.query_spec` proves exactness and cost for two distance rows on
+an addressable matrix. `Binary.check_spec` includes materializing that
+matrix from stored masks for Q, E, T and S, together with a weight table.
+`Binary.vote_spec` implements one whole vote on a list of such masks.
+It returns exactly the one-eighth test, paying
+(1 + m(checkSlots(n)+2) + 4) arithmetic slots for m sample masks. Each
+slot pays for scratch precision 2W+1, where W = Binary.width n b.
+The verified local address bound covers the distance workspace. Input
+and output record production, global address and counter bounds and
+the link to a single charged run remain separate proof obligations.
