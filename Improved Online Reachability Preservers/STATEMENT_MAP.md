@@ -4957,8 +4957,9 @@ convention. For distinct nonempty input, cutoff at least two,
 positive budgets and \(M\ge n\), the distinct witness keeps at
 least \(M/[9216(1+\lfloor\log_2 M\rfloor)^2]\). A short surviving
 row bounds the total mass in terms of the path budget and permits
-a uniform full-free replacement. The general constant-retention
-factor-four conclusion stays open in the remaining cases.
+a uniform full-free replacement. At the output averages, the later fixed-cutoff theorem gives a constant
+fraction with factor four for full exclusion. The general half case
+from cutoff six remains open.
 [Projection refinement](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L164)
 · [Indexed witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L260)
 · [Distinct nonempty witness](OnlineReachabilityPreservers/UniformSubfamilyCleaning.lean#L420).
@@ -5003,8 +5004,9 @@ For all positive input masses the indexed theorem retains at least
 assumes positive budgets, distinct nonempty input and cutoff at least
 two. It pays a further factor of 18 and retains all mass when \(M<n\).
 The witness meets all four bounds at its own averages, including
-when the input maximizes mass for its own exclusion mode. The general
-constant-retention and half-to-full benchmark claims remain open.
+when the input maximizes mass for its own exclusion mode. For fixed cutoffs the full case at output averages now admits a constant
+fraction. The half case from cutoff six and the printed half-to-full
+comparison remain open in general.
 [Exact occupied supports](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L13)
 · [Copies from one weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
 · [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L239)
@@ -5112,7 +5114,9 @@ reach the respective starting averages gives a uniform replacement on
 no more vertices or paths. It has mass exactly \(M\), distinct nonempty
 simple paths, and excludes full bridges of every size. All four
 factor-four bounds hold at both the starting and replacement averages.
-The general constant-retention existence claims remain open.
+For full exclusion the general question at the starting averages remains
+open from cutoff eight. At the output averages the later fixed-cutoff
+theorem gives a constant fraction.
 [Geometric profile bound](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L74)
 · [Full-free lower instance](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L680)
 · [Equal-mass replacement](OnlineReachabilityPreservers/FullBridgeSublistObstruction.lean#L421).
@@ -13321,8 +13325,10 @@ that at j − 1. Thus the twelfth power at j = m is at most
 2^(13m + 11g + 253), using the area bound below scale 24.
 At j = 6t for t ≥ 3 the lifted construction gives mass at least
 2^(7t − 3). Comparing powers and rounding down to a
-multiple of six gives the claim. Arbitrary prescribed budgets remain
-open, as does the half-to-full comparison printed in Lemma 39.
+multiple of six gives the claim. For a single prescribed pair of budgets the fixed-cutoff result now gives
+constant retention at the output averages under full exclusion. The factor may
+depend on the cutoff. The general half case from six on and the comparison
+printed in Lemma 39 remain open.
 
 [`scaled_rectangle_mass_bound`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L20)
 · [`simultaneous_growth_extraction`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L139)
@@ -16339,3 +16345,37 @@ For 0 < p ≤ n², Theorem 43 on arbitrary simple ordered lists gives B ≤ K R(
 · [`online_price_or_barrier`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L14)
 · [`online_dichotomy`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L27)
 · [`printed_four_implies_online_offline_rate`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L83)
+
+### Two tests for the original averages in Lemma 23
+
+Let p simple indexed paths on n vertices have total length M and exclude half bridges through k. Assume n,p are positive and M ≥ max(n,p). Keep ordered sublists of mass at least 4M/7. In each column, group the remaining occurrences in arrival order into consecutive blocks of width ⌊4M/n⌋. Give each such block a separate copy of the vertex. Require that any two copied paths meet in at most one copy. Test the copied paths before dividing them into pieces.
+
+* **Arrivals.** Look for a chain of at most k−3 comparisons from one copy of a vertex to a different copy of that same vertex. Its path labels must be distinct and its visited copies must be distinct. The starting copy must admit an incoming comparison on a path i and the final copy an incoming comparison on a path R, both outside the chain. Forbid this pattern only when the final path of the chain precedes R and R precedes i.
+* **Returns.** Divide the positions of each copied path P into consecutive blocks of width ⌊4M/p⌋. Forbid a route from a position on P to a strictly earlier block on P using at most k−4 distinct other paths, each used once. A route can repeat vertices. A short cycle that stays in one block of each participating path does not by itself fail this test.
+
+When both tests pass, there is a simple half-k-bridge-free system within both budgets of mass between M/294 and M. Degrees lie between M/(4n) and 4M/n and path lengths between M/(4p) and 4M/p. For distinct nonempty input and k ≥ 2 the output can remain distinct and nonempty. This is a sufficient condition for arbitrary k. It leaves unrestricted cleaning from half cutoff six open.
+
+**Why the two tests work.** After projecting a bridge on the degree copies, an arrival at its terminal can be lost when a closed section is erased. Every visit to the projected terminal must already arrive before the river. Otherwise the suffix from a late arrival to the actual end gives the forbidden pattern. The late incoming arc cannot be first, since it would project to a comparison parallel to the river. The suffix starts after this arrival, leaving at most k−3 steps. Erasing closed sections therefore preserves an early arrival.
+
+Next project a bridge among path pieces to the copied paths. Its first and last arcs cannot have the same parent if there is more than one arc. Such a parent would share both river endpoints with the river parent. Thus each gap between visits to the same path contains at most k−4 steps. Reduce a segment by taking its first path up to its last occurrence and then reducing the suffix. Between consecutive visits to that path the shorter gap already has a reduction on distinct other paths. The return test forces strictly increasing block numbers, so one comparison replaces the whole repeated section. This comparison ends at the original last occurrence's destination and keeps its arrival label. A visit to the river parent would have at least two steps on either side by unique intersection. Reducing the first and last gaps forces that visit into the river block, a contradiction. The reduced competitor therefore violates the original half exclusion on the copies. The existing four-sevenths packing bound finishes the proof.
+
+[`block`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L11)
+· [`Cross`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L14)
+· [`Chain`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L19)
+· [`Reduced`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L38)
+· [`ordered`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L42)
+· [`rise`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L56)
+· [`reduce`](OnlineReachabilityPreservers/HalfCrossingRoute.lean#L77)
+· [`Unique`](OnlineReachabilityPreservers/HalfCrossingQuiet.lean#L12)
+· [`margin`](OnlineReachabilityPreservers/HalfCrossingQuiet.lean#L18)
+· [`outside`](OnlineReachabilityPreservers/HalfCrossingQuiet.lean#L45)
+· [`marked`](OnlineReachabilityPreservers/HalfCrossingSplit.lean#L11)
+· [`mem_marked`](OnlineReachabilityPreservers/HalfCrossingSplit.lean#L14)
+· [`split`](OnlineReachabilityPreservers/HalfCrossingSplit.lean#L33)
+· [`guarded_steps`](OnlineReachabilityPreservers/HalfCrossingArrival.lean#L11)
+· [`ArrivalTest`](OnlineReachabilityPreservers/HalfCrossingArrival.lean#L26)
+· [`copies_free`](OnlineReachabilityPreservers/HalfCrossingArrival.lean#L35)
+· [`Tests`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L15)
+· [`Tests.legal`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L21)
+· [`half_frozen`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L37)
+· [`half_frozen_literal`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L57)
