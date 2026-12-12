@@ -2435,3 +2435,8 @@ use the original total.
 realizes the capped condition and failure of the older sufficient
 quota test at the original unit budget, with a nonempty original demand
 path and all arcs retained.
+
+
+[Retained final closure reads](verification/RETAINED_FINAL_CERTIFICATE_CLOSURE_20261212.md)
+reuse the prepared closure matrix in the ordered certificate demand
+checks while preserving the Boolean decision and recorded fee exactly.

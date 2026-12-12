@@ -135,6 +135,41 @@ def packedChecksFromFlags {n : Nat} (D : List (Edge n)) (graphRead cutRead : Edg
   checksFrom (residualFromFlags graphRead cutRead) D AddressedShortcutMatrix.runWithAddressedFlags
     (fun matrix => AddressedClosedBooleanMatrix.pack matrix []) AddressedClosedBooleanMatrix.read
 
+private def packedChecksRetained {n : Nat} (A : Adjacency n)
+    (D : List (Edge n)) (removed : PairFlags n) : Bool × Nat :=
+  checksFrom (PackedResidualMask.run A removed) D AddressedShortcutMatrix.runWithAddressedFlags
+    (fun matrix => AddressedClosedBooleanMatrix.packRetained matrix []) AddressedClosedBooleanMatrix.readRetained
+
+private def packedChecksFromFlagsRetained {n : Nat} (D : List (Edge n))
+    (graphRead cutRead : Edge n → Bool × Nat) : Bool × Nat :=
+  checksFrom (residualFromFlags graphRead cutRead) D AddressedShortcutMatrix.runWithAddressedFlags
+    (fun matrix => AddressedClosedBooleanMatrix.packRetained matrix []) AddressedClosedBooleanMatrix.readRetained
+
+private theorem checksFrom_retained {n : Nat} (intact : Adjacency n × Nat) (D : List (Edge n))
+    (close : Input n → PairFlags n × Nat) :
+    checksFrom intact D close (fun matrix => AddressedClosedBooleanMatrix.packRetained matrix [])
+      AddressedClosedBooleanMatrix.readRetained =
+    checksFrom intact D close (fun matrix => AddressedClosedBooleanMatrix.pack matrix [])
+      AddressedClosedBooleanMatrix.read := by
+  have readSame (matrix : PairFlags n) :
+      AddressedClosedBooleanMatrix.readRetained (m := n) (AddressedClosedBooleanMatrix.packRetained matrix []).1 =
+        AddressedClosedBooleanMatrix.read (m := n) (AddressedClosedBooleanMatrix.pack matrix []).1 := by
+    funext s t
+    exact AddressedClosedBooleanMatrix.readRetained_pack matrix [] s t
+  simp only [checksFrom, AddressedClosedBooleanMatrix.packRetained_fee, readSame]
+
+/-- Reuse the prepared heap when reading the final closure, with the same
+Boolean result and recorded fee. -/
+@[csimp] theorem packedChecks_compiler_eq : @packedChecks = @packedChecksRetained := by
+  funext n A D removed
+  exact (checksFrom_retained _ _ _).symm
+
+/-- The addressed graph-and-cut path also retains the final closure heap. -/
+@[csimp] theorem packedChecksFromFlags_compiler_eq :
+    @packedChecksFromFlags = @packedChecksFromFlagsRetained := by
+  funext n D graphRead cutRead
+  exact (checksFrom_retained _ _ _).symm
+
 def residualReadBudget {R : Type*} [Semiring R] (n graphCap cutCap : R) : R :=
   tableBudget n (graphCap+cutCap+4)
 
