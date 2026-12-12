@@ -17274,3 +17274,31 @@ all parameters remains open.
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L198)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L213)
 · [Fixed cubic ratio](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L238)
+
+### Using the Theorem 38 rate at half cutoff six
+
+Write R(n,p) for the four-term expression in Theorem 38 with its
+vanishing exponent slack. The new loss grows at most logarithmically
+in the ratio R(n,p)/M when this ratio exceeds one. In particular,
+a family within a fixed factor of that upper estimate has constant
+retention at output averages.
+
+To see why, take a uniform integer coefficient K for Theorem 38
+and let C be the ceiling of R(n,p)/M, raised to one if needed.
+Each exponent of p outside the vertex term is at least one half.
+For x = 4KC, fewer than p/x² rows contribute at most Kn + KR(n,p)/x.
+When M > 4Kn this is at most M/2. Thus discarding rows longer than
+⌊x²M/p⌋ leaves at least half the mass. The surviving mean supports
+a choice from at most 1 + ⌊log₂(4x²)⌋ scales. Small mass is handled
+by the linear construction.
+The four caps use output averages. A uniform constant loss
+independent of the ratio remains open.
+
+[Concentration criterion](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L14)
+· [Rate](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L84)
+· [Scaling](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L102)
+· [Fixed ratio](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L120)
+· [Loss](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L176)
+· [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)

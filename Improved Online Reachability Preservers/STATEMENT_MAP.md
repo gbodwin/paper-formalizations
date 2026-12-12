@@ -13030,3 +13030,26 @@ all parameters remains open.
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L198)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L213)
 · [Fixed cubic ratio](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L238)
+
+### Using the Theorem 38 rate at half cutoff six
+
+For the root α of onlineCubic in (7/10,701/1000), there are a single
+nonnegative slack ε(n) tending to zero and a positive integer K for all
+budgets. Put A = (2+α)/(3+α) and
+R = n + n^(A+ε(n)) p^(2/(3+α)) + n^(2−2α+ε(n)) p^α + p.
+For positive mass M set C = max(1,⌈R/M⌉). The loss for indexed input is
+the smaller of halfSixScaleLoss and
+max(4K,3072000(1+⌊log₂(4(4KC)²)⌋)). The exact indexed maximum has the
+same guarantee, and at the exact feasible nonempty distinct maximum
+the loss is multiplied by 18.
+The four caps use output averages. A uniform constant loss
+independent of the ratio remains open.
+
+[Concentration criterion](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L14)
+· [Rate](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L84)
+· [Scaling](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L102)
+· [Fixed ratio](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L120)
+· [Loss](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L176)
+· [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)

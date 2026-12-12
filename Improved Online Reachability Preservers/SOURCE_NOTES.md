@@ -10285,7 +10285,7 @@ The unrestricted half-six problem remains open.
 
 ### A cubic tail bound for half-six cleaning
 
-The cubic alternative of Lemma 27 applies to every ordered subset
+The three alternatives of Lemma 27 apply to every ordered subset
 of the input rows by mapping bridges along the increasing enumeration.
 For a subset of q rows with lengths at least d > 16 and mass W > 32n,
 we have W³ ≤ 32768(nq)² and qd ≤ W, hence Wd² ≤ 32768n².
@@ -10304,3 +10304,24 @@ all parameters remains open.
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L198)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L213)
 · [Fixed cubic ratio](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L238)
+
+### Using the Theorem 38 rate at half cutoff six
+
+This deduction uses the already proved Theorem 38 on increasing
+subsequences of the original half-six-free system, which still exclude
+half-bridges through four. The vertex budget is held fixed so the same
+exponent slack applies on every subset. For qx² ≤ p and x ≥ 1,
+x(R(n,q) − n) ≤ R(n,p) since both nonlinear row exponents exceed 1/2.
+The upper estimate is used only to control concentration. This argument
+does not assert that the estimate is attained at half cutoff six.
+The four caps use output averages. A uniform constant loss
+independent of the ratio remains open.
+
+[Concentration criterion](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L14)
+· [Rate](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L84)
+· [Scaling](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L102)
+· [Fixed ratio](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L120)
+· [Loss](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L176)
+· [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)
