@@ -2310,3 +2310,8 @@ still uses exhaustive search.
 bounds reached syntax reads and binary label comparisons, including on
 malformed inputs. The measured certificate entry combines graph and table
 framing with those parser charges and preserves the existing result.
+
+[Certificate source-bit bounds](verification/CERTIFICATE_SOURCE_BOUNDS_20261212.md)
+derive scalar widths and record and node counts from actual wire lengths.
+They bound the sum of recorded framing and checker fees for either outcome
+of a well-framed supplied certificate.

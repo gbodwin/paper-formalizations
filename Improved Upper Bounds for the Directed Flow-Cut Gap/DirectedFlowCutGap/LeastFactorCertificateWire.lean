@@ -176,9 +176,12 @@ private theorem assemble_tree {n factor : Nat} {masks masses prices : Table}
   · exact congrArg Packet.tree (Option.some.inj found).symm
   · contradiction
 
-theorem parse_tree_nodes {n : Nat} {source suffix : Bits} {p : Packet n}
+private theorem parse_parts {n : Nat} {source suffix : Bits} {p : Packet n}
     (parsed : parse source = some (p,suffix)) :
-    MeasuredFactorRefutation.nodeCount p.tree + suffix.length ≤ source.length := by
+    ∃ (level : Bits) (masks masses prices : Table) (afterPrices : Bits) (tree : Proof n),
+      (ChargedSourceTables.tables source).1 = some ((level,[])::masks,masses,prices,afterPrices) ∧
+      RefutationTreeWire.parse afterPrices = some (tree,suffix) ∧
+      assemble (value level) masks masses prices tree = some p := by
   unfold parse parseRecorded at parsed
   obtain ⟨⟨headerAndMasks,masses,prices,afterPrices⟩,tables,rest⟩ := Option.bind_eq_some_iff.mp parsed
   cases headerAndMasks with
@@ -193,10 +196,14 @@ theorem parse_tree_nodes {n : Nat} {source suffix : Bits} {p : Packet n}
       obtain ⟨packet,stored,output⟩ := Option.bind_eq_some_iff.mp assembling
       change some (packet,unread) = some (p,suffix) at output
       obtain ⟨rfl,rfl⟩ := Prod.mk.inj (Option.some.inj output)
-      have shape := ChargedSourceTables.tables_wire tables
-      have original := assemble_tree stored
-      rw [original,shape,List.length_append]
-      exact (RefutationTreeWire.parse_nodes code).trans (Nat.le_add_left _ _)
+      exact ⟨level,masks,masses,prices,afterPrices,tree,tables,code,stored⟩
+
+theorem parse_tree_nodes {n : Nat} {source suffix : Bits} {p : Packet n}
+    (parsed : parse source = some (p,suffix)) :
+    MeasuredFactorRefutation.nodeCount p.tree + suffix.length ≤ source.length := by
+  obtain ⟨_,_,_,_,_,_,tables,code,stored⟩ := parse_parts parsed
+  rw [assemble_tree stored,ChargedSourceTables.tables_wire tables,List.length_append]
+  exact (RefutationTreeWire.parse_nodes code).trans (Nat.le_add_left _ _)
 
 theorem verify_paid {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (B : Nat)
     (positive : 1 ≤ B) (factorFits : p.factor.bits.length ≤ B)
@@ -422,5 +429,196 @@ theorem runTreeRecorded_paid {graphSource certificateSource : Bits} {n : Nat}
   have found := (MeasuredRescaleWire.unpackPaid_value graphSource).trans decoded
   simp only [runTreeRecorded,found]
   exact Nat.add_le_add_left (parseTreeRecorded_paid (n := n) certificateSource) _
+
+private theorem mapM_fields {C R : Type} (decode : C → Option R) {xs : List C} {ys : List R}
+    (parsed : xs.mapM decode = some ys) :
+    ys.length = xs.length ∧ ∀ r ∈ ys, ∃ x ∈ xs, decode x = some r := by
+  induction xs generalizing ys with
+  | nil =>
+    have none : ([] : List R) = ys := Option.some.inj parsed
+    subst ys
+    simp
+  | cons x xs ih =>
+    cases head : decode x with
+    | none => simp [head] at parsed
+    | some y =>
+      cases tail : xs.mapM decode with
+      | none => simp [head,tail] at parsed
+      | some rest =>
+        have eq : y::rest = ys := by simpa [List.mapM_cons,head,tail] using parsed
+        obtain ⟨length,present⟩ := ih tail
+        subst ys
+        refine ⟨by simp [length],?_⟩
+        intro r member
+        rcases List.mem_cons.mp member with rfl | later
+        · exact ⟨x,List.mem_cons_self,head⟩
+        · obtain ⟨other,inTail,produced⟩ := present r later
+          exact ⟨other,List.mem_cons_of_mem _ inTail,produced⟩
+
+private theorem table_fields (rows : Table) :
+    rows.length ≤ (SourceRowTableProgram.encode rows).length ∧
+      ∀ row ∈ rows, row.1.length ≤ (SourceRowTableProgram.encode rows).length ∧
+        row.2.length ≤ (SourceRowTableProgram.encode rows).length := by
+  induction rows with
+  | nil => simp [SourceRowTableProgram.encode]
+  | cons row rows ih =>
+    obtain ⟨a,b⟩ := row
+    simp only [List.length_cons,SourceRowTableProgram.encode,List.length_append,SelfDelimitedWordProgram.encode_length]
+    refine ⟨by omega,?_⟩
+    intro row member
+    rcases List.mem_cons.mp member with rfl | next
+    · dsimp only
+      omega
+    · obtain ⟨left,right⟩ := ih.2 row next
+      exact ⟨by omega,by omega⟩
+
+private theorem fraction_fits {row : Bits × Bits} {q : Fraction} (parsed : readFraction row = some q)
+    {cap : Nat} (numerator : row.1.length ≤ cap) (denominator : row.2.length ≤ cap) :
+    BinaryRational.StoredBounded q cap := by
+  obtain ⟨a,b⟩ := row
+  by_cases zero : (BinaryArithmetic.isZero b).1 = true
+  · simp [readFraction,BinaryRational.fromBits,zero] at parsed
+  · unfold readFraction BinaryRational.fromBits at parsed
+    dsimp only at parsed
+    rw [dite_eq_right zero] at parsed
+    have same := Option.some.inj parsed
+    subst q
+    exact ⟨numerator,denominator⟩
+
+private structure TableFits (rows : Table) (cap : Nat) : Prop where
+  count : rows.length ≤ cap
+  field : ∀ row ∈ rows, row.1.length ≤ cap ∧ row.2.length ≤ cap
+
+private theorem table_fits (rows : Table) {cap : Nat} (bound : (SourceRowTableProgram.encode rows).length ≤ cap) :
+    TableFits rows cap :=
+  ⟨(table_fields rows).1.trans bound,fun row present =>
+    ⟨((table_fields rows).2 row present).1.trans bound,
+      ((table_fields rows).2 row present).2.trans bound⟩⟩
+
+private theorem tables_fits {source afterPrices : Bits} {headerAndMasks masses prices : Table}
+    (found : (ChargedSourceTables.tables source).1 = some (headerAndMasks,masses,prices,afterPrices)) :
+    TableFits headerAndMasks source.length ∧ TableFits masses source.length ∧ TableFits prices source.length := by
+  have shape := congrArg List.length (ChargedSourceTables.tables_wire found)
+  simp only [PackingSourceInput.encode,List.length_append] at shape
+  exact ⟨table_fits _ (by omega),table_fits _ (by omega),table_fits _ (by omega)⟩
+
+private theorem assemble_bounds {n factor cap : Nat} {masks masses prices : Table}
+    {tree : Proof n} {p : Packet n} (read : assemble factor masks masses prices tree = some p)
+    (massFits : TableFits masses cap) (priceFits : TableFits prices cap) :
+    p.factor = factor ∧ p.upper.length ≤ cap ∧
+      (∀ i : Fin p.upper.length, BinaryRational.StoredBounded (p.upper.get i).2 cap) ∧
+      ∀ e : Edge n, BinaryRational.StoredBounded p.prices[(finProdFinEquiv e).val] cap := by
+  unfold assemble at read
+  obtain ⟨cuts,_,readMass⟩ := Option.bind_eq_some_iff.mp read
+  obtain ⟨weights,massesParsed,readPrice⟩ := Option.bind_eq_some_iff.mp readMass
+  obtain ⟨stored,pricesParsed,matchResult⟩ := Option.bind_eq_some_iff.mp readPrice
+  split at matchResult
+  · rename_i sizes
+    have same := Option.some.inj matchResult
+    subst p
+    obtain ⟨len,members⟩ := mapM_fields readFraction massesParsed
+    have massesFit (q : Fraction) (member : q ∈ weights) : BinaryRational.StoredBounded q cap := by
+      obtain ⟨raw,present,decoded⟩ := members q member
+      obtain ⟨num,den⟩ := massFits.field raw present
+      exact fraction_fits decoded num den
+    have pricesFit (q : Fraction) (member : q ∈ stored) : BinaryRational.StoredBounded q cap := by
+      obtain ⟨raw,present,decoded⟩ := (mapM_fields readFraction pricesParsed).2 q member
+      obtain ⟨num,den⟩ := priceFits.field raw present
+      exact fraction_fits decoded num den
+    refine ⟨rfl,?_,?_,?_⟩
+    · simp only [List.length_zip,len]
+      exact (min_le_right _ _).trans massFits.count
+    · intro i
+      exact massesFit _ (List.of_mem_zip (List.get_mem _ _)).2
+    · intro e
+      apply pricesFit
+      have index : (finProdFinEquiv e).val < stored.length :=
+        sizes.1.symm ▸ (finProdFinEquiv e).isLt
+      simpa only [Vector.getElem_mk,List.getElem_toArray] using
+        List.getElem_mem (l := stored) index
+  · contradiction
+
+theorem parsed_fields {n : Nat} {source suffix : Bits} {p : Packet n}
+    (parsed : parse source = some (p,suffix)) :
+    p.factor.bits.length ≤ source.length ∧ p.upper.length ≤ source.length ∧
+      (∀ i : Fin p.upper.length, BinaryRational.StoredBounded (p.upper.get i).2 source.length) ∧
+      ∀ e : Edge n, BinaryRational.StoredBounded p.prices[(finProdFinEquiv e).val] source.length := by
+  obtain ⟨level,_,_,_,_,_,tables,_,stored⟩ := parse_parts parsed
+  obtain ⟨headerFits,massFits,priceFits⟩ := tables_fits tables
+  obtain ⟨factor,count,masses,prices⟩ := assemble_bounds stored massFits priceFits
+  have rawWidth := (headerFits.field _ List.mem_cons_self).1
+  have canonicalWidth : (value level).bits.length ≤ level.length :=
+    ((Nat.size_eq_bits_len (value level)).trans (BinaryArithmetic.trim_length level).symm).le.trans
+      (BinaryArithmetic.trim_spec level).2.2.1
+  exact ⟨factor.symm ▸ canonicalWidth.trans rawWidth,count,masses,prices⟩
+
+def checkSourceBudget (n rows width certificateLength : Nat) : Nat :=
+  BinaryCertificateGuard.scalarBudget n rows width +
+    MeasuredUpperCertificateGuard.structuralBudget n rows width +
+    MeasuredFactorRefutation.budget n width certificateLength + 4
+
+private theorem fits_mono {r : Fraction} {small large : Nat}
+    (fit : BinaryRational.StoredBounded r small) (le : small ≤ large) :
+    BinaryRational.StoredBounded r large := ⟨fit.1.trans le,fit.2.trans le⟩
+
+theorem verify_source_paid {n : Nat} {A : Adjacency n} {w : Weights n}
+    {graphSource certificateSource suffix : Bits} {p : Packet n}
+    (decoded : MeasuredRescaleWire.unpack graphSource = some ⟨n,A,w⟩)
+    (parsed : parse certificateSource = some (p,suffix)) :
+    (verify A w p).2 ≤ checkSourceBudget n p.upper.length
+      (graphSource.length+certificateSource.length+1) certificateSource.length := by
+  let width := graphSource.length+certificateSource.length+1
+  have graphFits := (MeasuredRescaleWire.unpack_fields decoded).2
+  obtain ⟨factor,_,masses,prices⟩ := parsed_fields parsed
+  have pred : (p.factor-1).bits.length ≤ p.factor.bits.length := by
+    simpa only [Nat.size_eq_bits_len] using Nat.size_le_size (Nat.sub_le p.factor 1)
+  have nodes := (Nat.le_add_right (MeasuredFactorRefutation.nodeCount p.tree) suffix.length).trans
+    (parse_tree_nodes parsed)
+  have checked := verify_paid A w p width (by dsimp [width]; omega)
+    (factor.trans (by dsimp [width]; omega)) (pred.trans (factor.trans (by dsimp [width]; omega)))
+    (fun e => fits_mono (graphFits e.1 e.2) (by dsimp [width]; omega))
+    (fun i => fits_mono (masses i) (by dsimp [width]; omega))
+    (fun e => fits_mono (prices e) (by dsimp [width]; omega))
+  have lowerMonotone :
+      MeasuredFactorRefutation.budget n width (MeasuredFactorRefutation.nodeCount p.tree) ≤
+        MeasuredFactorRefutation.budget n width certificateSource.length := by
+    unfold MeasuredFactorRefutation.budget
+    exact Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_right _ nodes) _) _
+  unfold checkSourceBudget
+  exact checked.trans (Nat.add_le_add_right (Nat.add_le_add_left lowerMonotone _) _)
+
+def framingSourceBudget (n graphLength certificateLength : Nat) : Nat :=
+  MeasuredRescaleWire.unpackBudget n graphLength +
+    (35*certificateLength+34 + (RefutationTreeWire.parserRate n*certificateLength+2))
+
+/-- Bound the two recorded fees using decoded dimension and actual input lengths,
+even if the well-framed supplied certificate fails verification. -/
+theorem runTreeRecorded_source_paid {n : Nat} {A : Adjacency n} {w : Weights n}
+    {graphSource certificateSource suffix : Bits} {level fee frameFee : Nat} {accepted : Bool}
+    (decoded : MeasuredRescaleWire.unpack graphSource = some ⟨n,A,w⟩)
+    (outcome : runTreeRecorded graphSource certificateSource = (some (level,(accepted,fee),suffix),frameFee)) :
+    ∃ p : Packet n, parse certificateSource = some (p,suffix) ∧ p.factor = level ∧
+      n ≤ graphSource.length ∧ p.upper.length ≤ certificateSource.length ∧
+      frameFee + fee ≤ framingSourceBudget n graphSource.length certificateSource.length +
+        checkSourceBudget n p.upper.length (graphSource.length+certificateSource.length+1) certificateSource.length := by
+  have recorded := runTreeRecorded_paid (certificateSource := certificateSource) decoded
+  rw [outcome] at recorded
+  have graphFee := MeasuredRescaleWire.unpackPaid_paid graphSource
+  rw [MeasuredRescaleWire.unpackPaid_value,decoded] at graphFee
+  have frameBound : frameFee ≤ framingSourceBudget n graphSource.length certificateSource.length :=
+    recorded.trans (Nat.add_le_add_right graphFee _)
+  have result : run graphSource certificateSource = some (level,(accepted,fee),suffix) :=
+    (runTreeRecorded_value _ _).symm.trans (congrArg Prod.fst outcome)
+  rw [run_value,decoded] at result
+  change (parse (n := n) certificateSource).bind _ = _ at result
+  obtain ⟨⟨p,rest⟩,parsed,body⟩ := Option.bind_eq_some_iff.mp result
+  change some (p.factor,verify A w p,rest) = some (level,(accepted,fee),suffix) at body
+  obtain ⟨sameLevel,tail⟩ := Prod.mk.inj (Option.some.inj body)
+  obtain ⟨equal,rfl⟩ := Prod.mk.inj tail
+  refine ⟨p,parsed,sameLevel,(MeasuredRescaleWire.unpack_fields decoded).1,(parsed_fields parsed).2.1,?_⟩
+  have feeEq : (verify A w p).2 = fee := congrArg Prod.snd equal
+  have checkBound := verify_source_paid decoded parsed
+  rw [feeEq] at checkBound
+  exact Nat.add_le_add frameBound checkBound
 
 end DirectedFlowCutGap.LeastFactorCertificateWire
