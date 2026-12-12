@@ -12037,3 +12037,54 @@ This example concerns a sufficient test on the input. It leaves open applying th
 · [`sixCost`](OnlineReachabilityPreservers/FanSix.lean#L10)
 · [`six_indexed`](OnlineReachabilityPreservers/FanSix.lean#L12)
 · [`six_literal`](OnlineReachabilityPreservers/FanSix.lean#L38)
+
+### Extending the three triangle comparisons at both ends
+
+Fix a nonnegative integer t. On simple indexed rows of positive mass M with half exclusion through six, consider a directed triangle on three distinct rows. For each comparison x → y on row P, perform both tests below. Each must work for **every** choice of at most t forbidden rows and at most t forbidden vertices.
+
+* Find w strictly before x on P and a return y → u → w.
+* Find w strictly after y on P and a return w → u → x.
+
+In each test the two return rows must be distinct, different from P and outside the forbidden rows. Both u and w must avoid the forbidden vertices. The forbidden sets and the witnesses may vary between tests. Mark the triangle if all six tests pass. Only the six original incidences count when packing marked triangles disjointly.
+
+If at most ⌊M/12⌋ marked triangles can be packed, one can stay within both budgets, preserve half exclusion through six and satisfy the four factor-four caps at the **output averages** with output mass H satisfying
+
+    H ≤ M ≤ 100352 (t+1)^2 H.
+
+For distinct nonempty input paths with M ≥ n and positive budgets, distinct nonempty output costs a further factor of 18.
+
+**One extreme suffices.** Erase the six incidences of each triangle in a maximal packing, losing at most half the mass. Remove opposite intersections at cost two. For fixed (P,y), take the latest failing start x for the first test. Its forbidden sets block every strictly earlier failing start, since any surviving return to such a start would extend x → y. Exclude x itself to cover ties. Repeat in reverse order for the other test. For both directions together there are at most 2(t+1) rows and as many vertices to avoid per incidence. After two sampling cuts at cost 8(t+1) each, every surviving triangle passes all six tests in the family just before the cuts. These witnesses lift through opposite removal to the family after erasure, contradicting the choice of the packing. The remaining width and trimming argument costs 392.
+
+**Comparison with the preceding test.** Take t = 4r+5. With x → y the latest triangle row and z the third vertex, join two three-step detours from x to z and z to y. These use the first test on z → x and y → z. Their two original rows are arcs three and six in one-based order. Choose r+1 such bridges avoiding all previously used auxiliary rows and vertices. Each bridge adds four of each, and five additional exclusions suffice for the triangle and the first half of the current detour. Thus every newly marked triangle is marked in the preceding test on exactly the same six incidences. The loss for that hypothesis now grows quadratically in r. The preceding parallel-chain example passes the new test even for t = 0, since each triangle has a two-vertex row and every participating row must have length at least 2t+4.
+
+This is a sufficient test. Unrestricted constant retention and the original averages in Lemma 23, and the comparison of maxima in Lemma 39, remain open here.
+
+[`Side`](OnlineReachabilityPreservers/TurnExtreme.lean#L12)
+· [`Side.to_line`](OnlineReachabilityPreservers/TurnExtreme.lean#L15)
+· [`ExtendTurn`](OnlineReachabilityPreservers/TurnExtreme.lean#L24)
+· [`one_side`](OnlineReachabilityPreservers/TurnExtreme.lean#L43)
+· [`BothTurns`](OnlineReachabilityPreservers/TurnCut.lean#L10)
+· [`Side.lift`](OnlineReachabilityPreservers/TurnCut.lean#L13)
+· [`turn_cut`](OnlineReachabilityPreservers/TurnCut.lean#L18)
+· [`ExtendTurn.lift`](OnlineReachabilityPreservers/TurnPacking.lean#L10)
+· [`BothTurns.lift`](OnlineReachabilityPreservers/TurnPacking.lean#L17)
+· [`SixTurns`](OnlineReachabilityPreservers/TurnPacking.lean#L23)
+· [`FewTurns`](OnlineReachabilityPreservers/TurnPacking.lean#L29)
+· [`FewTurns.cover`](OnlineReachabilityPreservers/TurnPacking.lean#L35)
+· [`FewTurns.erase`](OnlineReachabilityPreservers/TurnPacking.lean#L49)
+· [`turn_core`](OnlineReachabilityPreservers/TurnCore.lean#L10)
+· [`output_of_core`](OnlineReachabilityPreservers/TurnSix.lean#L10)
+· [`turnCost`](OnlineReachabilityPreservers/TurnSix.lean#L46)
+· [`turn_indexed`](OnlineReachabilityPreservers/TurnSix.lean#L48)
+· [`turn_literal`](OnlineReachabilityPreservers/TurnSix.lean#L76)
+· [`outerRows`](OnlineReachabilityPreservers/TurnBridge.lean#L11)
+· [`outerVertices`](OnlineReachabilityPreservers/TurnBridge.lean#L14)
+· [`Through`](OnlineReachabilityPreservers/TurnBridge.lean#L17)
+· [`through_avoiding`](OnlineReachabilityPreservers/TurnBridge.lean#L31)
+· [`through_family`](OnlineReachabilityPreservers/TurnFamily.lean#L22)
+· [`Through.row`](OnlineReachabilityPreservers/TurnFamily.lean#L58)
+· [`SixTurns.loaded`](OnlineReachabilityPreservers/TurnCompare.lean#L27)
+· [`FewLoaded.fewTurns`](OnlineReachabilityPreservers/TurnCompare.lean#L37)
+· [`BothTurns.room`](OnlineReachabilityPreservers/TurnRoom.lean#L10)
+· [`BothTurns.length`](OnlineReachabilityPreservers/TurnRoom.lean#L37)
+· [`fewTurns_of_short_row`](OnlineReachabilityPreservers/TurnRoom.lean#L43)
