@@ -12205,7 +12205,7 @@ Take simple indexed rows of total mass M ≥ max(n,p) for positive budgets. Supp
     B = 2A(2A)³ (1 + ⌊n³p³/M⁵⌋)
     F = 256A (1 + ⌊log₂(2BA)⌋).
 
-There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven and eight have separate unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff nine. The original-average question and Lemma 39's comparison to the half maximum are separate.
+There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven through ten have unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff eleven. The original-average question and Lemma 39's comparison to the half maximum are separate.
 
 **Reversing one comparison.** Remove opposite intersections so two different rows meet at most once. Use the earlier reserved-return construction with radius h. It retains at least M/(8h) including the initial pruning. Suppose x → y on row i has a return from y to x of at most h steps on distinct other surviving rows. The reserved route from y lands no later than x on i and uses only inactive rows. It can continue on i to x or any later position u. If y → v is on another surviving row b, no route from u to v on at most three distinct surviving rows avoiding i,b can exist. Concatenation would give a competitor with at most h+4 steps avoiding b. Erasing repeated vertices would violate full exclusion through h+5. Call a comparison with this prohibition locked. Moving x inward preserves the prohibition.
 
@@ -12601,3 +12601,46 @@ The block slots have total capacity at most 2K, hence at most 26 times the selec
 · [`regularization_list_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L11)
 · [`localOrderExtremal_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L60)
 · [`localOrderDistinctExtremal_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L75)
+
+### Constant retention through full cutoff ten
+
+Fix 7 ≤ k ≤ 10. For every family of simple indexed paths of positive mass M excluding full bridges through k, Lean gives a family within both budgets with the same exclusion and mass H satisfying
+
+    H ≤ M ≤ 406425600 H.
+
+All four factor-four bounds use the **output averages**. This adds cutoffs nine and ten. The separate results at seven and eight give better constants. At a feasible maximum of distinct nonempty simple paths with positive budgets one may require distinct nonempty output paths at an extra factor of 18. This is a full-to-full result. It leaves the starting-average question from full cutoff eight and the half benchmark in Lemma 39 unresolved.
+
+For M ≤ 50 max(n,p) use the linear construction. Otherwise remove opposite intersections and directed comparison triangles, keeping K ≥ M/50 positions. Split each path into consecutive blocks of width ⌊K/p⌋. For each position choose a shortest return to an earlier block on its path, using at most seven steps on distinct other paths. Assign class eight if none exists. Color paths to retain at least K/28 positions with all chosen return paths inactive. Keep the largest of the nine classes numbered zero through eight. This retains at least K/252 positions.
+
+Suppose the selected blocks create a bridge. Follow the competing steps in order, recording their original paths. Between consecutive appearances of a path, a gap of at most six intervening steps must run backwards on that path by the walk exclusion through seven. Such a gap needs at least three steps by unique intersections and triangle exclusion. A longer gap would put that path at both ends of the chain, sharing the two river vertices. The river parent itself cannot appear. The initial and final gaps around such appearances would each need at least two steps, so each has length at most six and must descend. Descent throughout contradicts the two river endpoints being in the same block.
+
+Some original path must repeat, since otherwise the original family already has a forbidden bridge. Take a closest repeated pair. The intervening steps use distinct paths and reach an earlier block, so the selected class supplies a return from the river terminal at most that long. Now take a widest pair on a path P. At most four steps lie outside this pair, so neither outside part can repeat a path. A repetition across the two parts would be wider still. These parts therefore use distinct paths, all different from P and the river parent.
+
+Follow the suffix, the reserved river return, one river step to the river start, and the prefix. This competes with a forward comparison on P from the end of its second step to the start of its first. The reserved paths are inactive, so all paths on this route are distinct. Its length is at most the original chain length minus one. Erasing repeated vertices gives a forbidden original bridge. The upper cutoff ten is used both in bounding the gaps by six steps and in limiting the exterior to four steps.
+
+The block slots have capacity at most 2K in total. The capacity trim thus uses factors 252 and 504, giving 50 · 16 · 252 · 4 · 504 = 406425600.
+
+[`block`](OnlineReachabilityPreservers/SpanTrace.lean#L11)
+· [`Trace`](OnlineReachabilityPreservers/SpanTrace.lean#L14)
+· [`Clean`](OnlineReachabilityPreservers/SpanTrace.lean#L30)
+· [`segment`](OnlineReachabilityPreservers/SpanTrace.lean#L40)
+· [`down`](OnlineReachabilityPreservers/SpanTrace.lean#L46)
+· [`descending`](OnlineReachabilityPreservers/SpanOrder.lean#L11)
+· [`off`](OnlineReachabilityPreservers/SpanOrder.lean#L42)
+· [`Cross`](OnlineReachabilityPreservers/SpanInside.lean#L9)
+· [`Supply`](OnlineReachabilityPreservers/SpanInside.lean#L13)
+· [`Pair`](OnlineReachabilityPreservers/SpanInside.lean#L21)
+· [`exists_pair`](OnlineReachabilityPreservers/SpanInside.lean#L24)
+· [`inside`](OnlineReachabilityPreservers/SpanInside.lean#L40)
+· [`labels`](OnlineReachabilityPreservers/SpanOutside.lean#L10)
+· [`mem_labels`](OnlineReachabilityPreservers/SpanOutside.lean#L12)
+· [`short_labels`](OnlineReachabilityPreservers/SpanOutside.lean#L18)
+· [`widest`](OnlineReachabilityPreservers/SpanOutside.lean#L30)
+· [`impossible`](OnlineReachabilityPreservers/SpanBypass.lean#L23)
+· [`shortest`](OnlineReachabilityPreservers/SpanChoice.lean#L9)
+· [`select`](OnlineReachabilityPreservers/SpanChoice.lean#L21)
+· [`split`](OnlineReachabilityPreservers/SpanSplit.lean#L23)
+· [`trim`](OnlineReachabilityPreservers/SpanTrim.lean#L11)
+· [`regularization_list_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L12)
+· [`localOrderExtremal_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L61)
+· [`localOrderDistinctExtremal_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L76)
