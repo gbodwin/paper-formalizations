@@ -380,3 +380,29 @@ matrices and determinants are proof objects and are never inputs.
 See CorrectedPerceptron, CorrectedNormalizedRows, CorrectedRankOneChange,
 CorrectedRescalingLoop and CorrectedDeterminantLimit. Still required
 are the graph reduction, slack repair, and binary cost analysis.
+
+### Constructive seed
+
+SeedMatrix.compute xs q is now unconditional. The theorem compute_spec
+assumes just Raw.Valid xs. For threshold T, the explicit integer matrix
+uses one homogeneous coordinate, all n(n+1)/2 unordered keys (including
+diagonal), and all n⁴ ordered shipment cells. Every adjacent pair with
+connectivity at least q+1 has its own shipment constraints, with upper
+capacities, upper bound one, one-sided skew and lower balance. The other
+adjacent pairs have forced fraction one. The graph test uses integral
+augmenting paths. No list of cuts is constructed.
+
+CorrectedAffineTest lifts exact bounded points to StrictLP.Simplex by
+integer scaling and gives additive error 1/D in each inequality on
+acceptance. CorrectedMatrixMagnitude and CorrectedMatrixWitness supply
+coefficient bounds and exact bounded witnesses from Flow.Compact.
+CorrectedSeedMatrix and CorrectedSeedTranslation specify executable
+integer constraints and prove their interpretation. The possible loss on
+each cut is at most C/D, where C = 1+n+2n². CorrectedApproximateShipment
+and CorrectedCutRepair prove that increasing each residual fraction by
+C/D, capped at one, repairs every cut and every half-edge constraint.
+CorrectedPriceRepair sets D = 1+2HWC, with W the sum of cleared prices,
+so this change and the budget-row error together cost at most one
+scaled unit. CorrectedConstructiveSeed composes these facts with the
+budgeted rounding proof. Binary charging and integration with the full
+runtime remain open at this checkpoint.
