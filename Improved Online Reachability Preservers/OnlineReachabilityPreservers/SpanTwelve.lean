@@ -64,8 +64,9 @@ theorem regularization_list_output_average_full_seven_to_twelve_constant {n p k 
     ((Nat.mul_le_mul_left 2 mass).trans_eq (by rw [← mul_assoc]; rfl))
   have upper : K ≤ M := sum_le_sum fun i _ => ((inside i).trans (sub i)).length_le
   obtain ⟨v,hv,q,hq,out,nd',ok',low,cap,caps⟩ :=
-    Span.trim (g := 0) kept simple ⟨@uniq,cycle,legal,lo,hi⟩ hn hp
+    Span.trim (g := 0) kept simple ⟨@uniq,cycle,legal,lo,by omega⟩ hn hp
       (show n ≤ K by omega) (show p ≤ K by omega)
+  rw [Span.selectionCost,ite_eq_left (by omega)] at low
   change K ≤ 8128512 * _ at low
   exact ⟨v,hv,q,hq,out,nd',ok',by omega,cap.trans upper,caps⟩
 

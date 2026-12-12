@@ -4,6 +4,7 @@ import OnlineReachabilityPreservers.SpanDescent
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 open Finset
+local notation "Before" => SourceAudit.BeforeIn
 variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
 variable (w : Trace rows W k g T) (h : Clean rows k g)
 include h
@@ -50,37 +51,13 @@ theorem descending {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) 
 termination_by b-a
 decreasing_by all_goals omega
 
-theorem off (i : ℕ) (hi : i < w.l) : w.r i ≠ w.R := by
-  intro hit
-  let S := (range w.l).filter fun j => w.r j = w.R
-  have nonempty : S.Nonempty := ⟨i,mem_filter.mpr ⟨mem_range.mpr hi,hit⟩⟩
-  let a := S.min' nonempty
-  let b := S.max' nonempty
-  have ma : a ∈ S := S.min'_mem _
-  have mb : b ∈ S := S.max'_mem _
-  have ab : a ≤ b := S.le_max' _ ma
-  obtain ⟨la,ea⟩ := mem_filter.mp ma
-  obtain ⟨lb,eb⟩ := mem_filter.mp mb
-  replace la := mem_range.mp la
-  replace lb := mem_range.mp lb
-  have x := (w.step a la).1
-  have y := (w.step b lb).2.1
-  have same := w.same b lb
-  rw [ea] at x
-  rw [eb] at y same
-  have near := w.down_seven h (Nat.zero_le a) la.le w.river.1 x (w.diff a la ea).symm
-    (fun j _ ja e => ja.not_ge (S.min'_le _ (mem_filter.mpr ⟨mem_range.mpr (ja.trans la),e⟩)))
-  have far := w.down_seven h lb le_rfl y w.river.2.1 (by rw [← same,← w.ends]; exact w.diff b lb eb)
-    (fun j bj jl e => (show b < j from bj).not_ge (S.le_max' _ (mem_filter.mpr ⟨mem_range.mpr jl,e⟩)))
-  have l := w.small.trans h.high
-  have left := (near.2 (by omega)).2
-  have right := (far.2 (by omega)).2
-  rw [← same,← w.ends] at right
-  rcases ab.eq_or_lt with sameAB|lt
-  · rw [sameAB] at left
-    exact left.not_ge right.le
-  have d := (w.descending h lt lb (ea.trans eb.symm)).2
-  rw [ea] at d
-  exact (d.trans left).not_ge right.le
+theorem reverse_step {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) :
+    Before rows (w.r a) (w.v (b+1)) (w.v a) := by
+  have d := (w.descending h ab bl eq).2
+  have e := w.same b bl
+  have endB := (w.step b bl).2.1
+  rw [← eq] at e endB
+  rw [e] at d
+  exact ⟨endB,(w.step a (by omega)).1,lt_of_not_ge fun le => d.not_ge (Nat.div_le_div_right le)⟩
 
 end OnlineReachabilityPreservers.Span.Trace

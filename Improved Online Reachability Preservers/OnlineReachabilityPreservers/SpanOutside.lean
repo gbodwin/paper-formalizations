@@ -48,17 +48,21 @@ theorem widest :
     intro i j e
     apply Fin.ext
     rcases lt_trichotomy i.val j.val with lt|same|lt
-    · exact (w.overlap h ab (by omega) (by omega) (by omega) eq e).elim
+    · exact (w.overlap h ab (by omega) (by omega) (by omega) eq e
+        (fun _ _ lt jl e => (max lt jl e).trans (le_max_left ..))).elim
     · exact same
-    exact (w.overlap h ab (by omega) (by omega) (by omega) eq e.symm).elim
+    exact (w.overlap h ab (by omega) (by omega) (by omega) eq e.symm
+        (fun _ _ lt jl e => (max lt jl e).trans (le_max_left ..))).elim
   have left : (w.labels 0 a).Nodup := by
     apply List.nodup_ofFn.mpr
     intro i j e
     apply Fin.ext
     rcases lt_trichotomy i.val j.val with lt|same|lt
-    · exact (w.overlap h (by omega) (by omega) ab bl e eq).elim
+    · exact (w.overlap h (by omega) (by omega) ab bl e eq
+        (fun _ _ lt jl e => (max lt jl e).trans (le_max_right ..))).elim
     · exact same
-    exact (w.overlap h (by omega) (by omega) ab bl e.symm eq).elim
+    exact (w.overlap h (by omega) (by omega) ab bl e.symm eq
+        (fun _ _ lt jl e => (max lt jl e).trans (le_max_right ..))).elim
   refine ⟨a,b,ab,bl,eq,List.nodup_append.mpr
     ⟨right,left,?_⟩,?_⟩
   · intro x hx y hy same

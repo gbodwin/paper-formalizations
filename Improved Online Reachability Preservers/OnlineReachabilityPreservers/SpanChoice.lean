@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.SpanInside
+import OnlineReachabilityPreservers.SpanTrace
 
 /-! Reserve a shortest return up to 2g+7 steps and select a common length class. -/
 set_option autoImplicit false

@@ -21,16 +21,33 @@ def Supply (rows : Fin p → List (Fin n)) (W g : ℕ) (T : Fin p → Finset (Fi
     ∃ y a, Route rows t y a ∧ a.Nodup ∧ R ∉ a ∧ a.length ≤ d ∧
       y ∈ rows R ∧ block rows W R y < block rows W R t ∧ ∀ j ∈ a, T j = ∅
 
+/-- A return using only paths that are still active. -/
+def ActiveCross (rows : Fin p → List (Fin n)) (W : ℕ) (T : Fin p → Finset (Fin n))
+    (i : Fin p) (x : Fin n) (d : ℕ) : Prop :=
+  ∃ y a, Route rows x y a ∧ a.Nodup ∧ i ∉ a ∧ a.length ≤ d ∧
+    y ∈ rows i ∧ block rows W i y < block rows W i x ∧ ∀ j ∈ a, (T j).Nonempty
+
+/-- The first reserve avoids all live paths. The second uses only
+live paths which were subsequently removed. -/
+def Double (rows : Fin p → List (Fin n)) (W g : ℕ) (T : Fin p → Finset (Fin n)) : Prop :=
+  ∃ U : Fin p → Finset (Fin n), (∀ i, T i ⊆ U i) ∧ Supply rows W (g+1) U ∧
+    ∀ i x, x ∈ T i → ActiveCross rows W T i x (g+3) → ∀ R t, t ∈ T R →
+      ∃ y a, Route rows t y a ∧ a.Nodup ∧ R ∉ a ∧ a.length ≤ g+3 ∧
+        y ∈ rows R ∧ block rows W R y < block rows W R t ∧
+        ∀ j ∈ a, (U j).Nonempty ∧ T j = ∅
+
 structure Trace (rows : Fin p → List (Fin n)) (W k g : ℕ) (T : Fin p → Finset (Fin n)) where
   l : ℕ
   v : ℕ → Fin n
   r : ℕ → Fin p
   R : Fin p
   supply : Supply rows W g T
+  extra : 2*g+12 < k → Double rows W g T
   small : l+1 ≤ k
   river : Before rows R (v 0) (v l)
   ends : block rows W R (v 0) = block rows W R (v l)
   endT : v l ∈ T R
+  startT : v 0 ∈ T R
   step : ∀ j < l, Before rows (r j) (v j) (v (j+1))
   hit : ∀ j < l, v (j+1) ∈ T (r j)
   same : ∀ j < l, block rows W (r j) (v j) = block rows W (r j) (v (j+1))
@@ -43,7 +60,7 @@ structure Clean (rows : Fin p → List (Fin n)) (k g : ℕ) : Prop where
   cycle : NoCycle rows (g+2)
   free : BridgeFree (Before rows) k
   low : g+7 ≤ k
-  high : k ≤ 2*g+12
+  high : k ≤ 2*g+13
 
 theorem Clean.walk_free (h : Clean rows k g) : NoShortOtherRowWalk rows (g+7) :=
   h.cycle.noWalk (by omega) (fun _ le => h.free (le.trans h.low))

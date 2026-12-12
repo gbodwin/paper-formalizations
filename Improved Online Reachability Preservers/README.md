@@ -19196,7 +19196,7 @@ Take simple indexed rows of total mass M ≥ max(n,p) for positive budgets. Supp
     B = 2A(2A)³ (1 + ⌊n³p³/M⁵⌋)
     F = 256A (1 + ⌊log₂(2BA)⌋).
 
-There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven through fourteen have unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff fifteen. The original-average question and Lemma 39's comparison to the half maximum are separate.
+There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven through fifteen have unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff sixteen. The original-average question and Lemma 39's comparison to the half maximum are separate.
 
 **Reversing one comparison.** Remove opposite intersections so two different rows meet at most once. Use the earlier reserved-return construction with radius h. It retains at least M/(8h) including the initial pruning. Suppose x → y on row i has a return from y to x of at most h steps on distinct other surviving rows. The reserved route from y lands no later than x on i and uses only inactive rows. It can continue on i to x or any later position u. If y → v is on another surviving row b, no route from u to v on at most three distinct surviving rows avoiding i,b can exist. Concatenation would give a competitor with at most h+4 steps avoiding b. Erasing repeated vertices would violate full exclusion through h+5. Call a comparison with this prohibition locked. Moving x inward preserves the prohibition.
 
@@ -19612,12 +19612,12 @@ Follow the suffix, the reserved river return, one river step to the river start,
 The block slots have capacity at most 2K in total. The capacity trim thus uses factors 252 and 504, giving 50 · 16 · 252 · 4 · 504 = 406425600.
 
 [`block`](OnlineReachabilityPreservers/SpanTrace.lean#L12)
-· [`Trace`](OnlineReachabilityPreservers/SpanTrace.lean#L24)
-· [`Clean`](OnlineReachabilityPreservers/SpanTrace.lean#L41)
-· [`segment`](OnlineReachabilityPreservers/SpanTrace.lean#L54)
-· [`down`](OnlineReachabilityPreservers/SpanTrace.lean#L60)
-· [`descending`](OnlineReachabilityPreservers/SpanOrder.lean#L11)
-· [`off`](OnlineReachabilityPreservers/SpanOrder.lean#L53)
+· [`Trace`](OnlineReachabilityPreservers/SpanTrace.lean#L39)
+· [`Clean`](OnlineReachabilityPreservers/SpanTrace.lean#L58)
+· [`segment`](OnlineReachabilityPreservers/SpanTrace.lean#L71)
+· [`down`](OnlineReachabilityPreservers/SpanTrace.lean#L77)
+· [`descending`](OnlineReachabilityPreservers/SpanOrder.lean#L12)
+· [`off`](OnlineReachabilityPreservers/SpanOff.lean#L35)
 · [`Cross`](OnlineReachabilityPreservers/SpanTrace.lean#L15)
 · [`Supply`](OnlineReachabilityPreservers/SpanTrace.lean#L19)
 · [`Pair`](OnlineReachabilityPreservers/SpanInside.lean#L12)
@@ -19631,7 +19631,7 @@ The block slots have capacity at most 2K in total. The capacity trim thus uses f
 · [`shortest`](OnlineReachabilityPreservers/SpanChoice.lean#L9)
 · [`select`](OnlineReachabilityPreservers/SpanChoice.lean#L21)
 · [`split`](OnlineReachabilityPreservers/SpanSplit.lean#L23)
-· [`trim`](OnlineReachabilityPreservers/SpanTrim.lean#L11)
+· [`trim`](OnlineReachabilityPreservers/SpanTrim.lean#L32)
 · [`regularization_list_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L11)
 · [`localOrderExtremal_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L22)
 · [`localOrderDistinctExtremal_output_average_full_seven_to_ten_constant`](OnlineReachabilityPreservers/SpanConstant.lean#L35)
@@ -19647,8 +19647,8 @@ Two repeated pairs with disjoint spans would now have to occupy steps 0–4 and 
 [`endpoint`](OnlineReachabilityPreservers/SpanCorner.lean#L11)
 · [`neighbors`](OnlineReachabilityPreservers/SpanCorner.lean#L20)
 · [`narrow`](OnlineReachabilityPreservers/SpanCorner.lean#L25)
-· [`reverse_step`](OnlineReachabilityPreservers/SpanTwins.lean#L11)
-· [`overlap`](OnlineReachabilityPreservers/SpanTwins.lean#L20)
+· [`reverse_step`](OnlineReachabilityPreservers/SpanOrder.lean#L54)
+· [`overlap`](OnlineReachabilityPreservers/SpanTwins.lean#L11)
 · [`regularization_list_output_average_full_seven_to_eleven_constant`](OnlineReachabilityPreservers/SpanEleven.lean#L11)
 · [`localOrderExtremal_output_average_full_seven_to_eleven_constant`](OnlineReachabilityPreservers/SpanEleven.lean#L22)
 · [`localOrderDistinctExtremal_output_average_full_seven_to_eleven_constant`](OnlineReachabilityPreservers/SpanEleven.lean#L35)
@@ -19680,8 +19680,8 @@ Each ⇝ uses at most four steps. The resulting walk avoids the path of the comp
 · [`no_seven`](OnlineReachabilityPreservers/SpanRectangle.lean#L48)
 · [`down_seven`](OnlineReachabilityPreservers/SpanDescent.lean#L10)
 · [`regularization_list_output_average_full_seven_to_twelve_constant`](OnlineReachabilityPreservers/SpanTwelve.lean#L12)
-· [`localOrderExtremal_output_average_full_seven_to_twelve_constant`](OnlineReachabilityPreservers/SpanTwelve.lean#L73)
-· [`localOrderDistinctExtremal_output_average_full_seven_to_twelve_constant`](OnlineReachabilityPreservers/SpanTwelve.lean#L88)
+· [`localOrderExtremal_output_average_full_seven_to_twelve_constant`](OnlineReachabilityPreservers/SpanTwelve.lean#L74)
+· [`localOrderDistinctExtremal_output_average_full_seven_to_twelve_constant`](OnlineReachabilityPreservers/SpanTwelve.lean#L89)
 
 ### Constant retention through full cutoff fourteen
 
@@ -19699,10 +19699,10 @@ All four factor-four bounds use the **output averages**. For a feasible exact ma
 
 Two disjoint repeated spans occupy at least 2(g+5) steps, leaving at most one exterior step. The previous triangle or three-step contradiction still applies. A widest pair thus has distinct exterior paths. It has at least two exterior steps by the endpoint argument, so its gap is at most 2g+7. As before, the closest pair supplies the return class, and reversing the river gives a forbidden bridge against the widest pair.
 
-[`Clean.walk_free`](OnlineReachabilityPreservers/SpanTrace.lean#L48)
+[`Clean.walk_free`](OnlineReachabilityPreservers/SpanTrace.lean#L65)
 · [`edge`](OnlineReachabilityPreservers/SpanDescent.lean#L47)
 · [`spanRadiusLoss`](OnlineReachabilityPreservers/SpanRadius.lean#L10)
-· [`regularization_list_output_average_full_radius`](OnlineReachabilityPreservers/SpanRadius.lean#L16)
+· [`regularization_list_output_average_full_radius`](OnlineReachabilityPreservers/SpanRadius.lean#L77)
 · [`regularization_list_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L12)
 · [`localOrderExtremal_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L28)
 · [`localOrderDistinctExtremal_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L43)
@@ -19759,3 +19759,47 @@ Sum these counts over occurrences. If the sum is at most D M, the output stays w
 · [`Ravel.loss`](OnlineReachabilityPreservers/RavelInput.lean#L10)
 · [`regularization_list_output_average_half_six_of_relay_budget`](OnlineReachabilityPreservers/RavelInput.lean#L12)
 · [`regularization_literal_output_average_half_six_of_relay_budget`](OnlineReachabilityPreservers/RavelInput.lean#L29)
+
+### Full cutoff fifteen at output averages
+
+**Result.** Take a positive-mass family of simple indexed paths excluding full bridges through k, for 7 ≤ k ≤ 15. There is a simple indexed family within both original budgets excluding full bridges through the same k. Its mass H satisfies
+
+    H ≤ M ≤ 74104694636544 H.
+
+All four caps use the **output averages**. The same conclusion at a feasible exact maximum of distinct nonempty paths with positive budgets costs a further factor of 18 to keep the paths distinct and nonempty. The improved constants for smaller cutoffs are preserved. The argument does not compare the two maxima in Lemma 39 or prove its starting-average caps.
+
+**Two reserves.** For g ≥ 0 the interval in the earlier argument now extends through k = 2g+13. The input cutoff is still max(k,(g+2)(g+3)+1). After eliminating cycles on at most g+3 distinct paths, work with blocks of width the floor of the current mean length at budget p. A crossing returns from a position to an earlier block of its path along distinct other paths. First choose a common shortest crossing class through 2g+9, with a separate class for no such crossing, reserving paths outside the active family U. This costs a factor 4(2g+9)(2g+11).
+
+Consider the positions of U that admit a crossing of length at most g+3 using only active paths. If at most half qualify, take T to be the complement. Otherwise choose such a route for each qualifying position. A second cut keeps a set T whose chosen routes use only paths active in U and inactive in T. Either way the additional cost is at most 8(g+3). If a crossing of length at most g+3 survives using only paths active in the final selection T, **any two** selected steps on different paths can now be reversed at cost at most g+4 steps each, with disjoint auxiliary path sets. Each reverse ends with a comparison on its own original path. A list of path and reserve identifiers checks disjointness when concatenating the routes.
+
+**When the river parent recurs.** Look before its first occurrence and after its last. Each outer segment has at least g+3 steps. Up to g+7 steps the old descent argument applies. A longer segment has exactly g+8 steps and the opposite segment has exactly g+3. The short segment supplies the active crossing on the river parent. If the long segment ran forward on that parent, it would have a repeated path, since distinct paths would already contradict full exclusion. Choose a widest repetition in the segment. It encloses at least g+3 steps and runs backward, leaving at most three exterior steps. The exterior paths are distinct from one another, the repeated path and the river parent. With zero exterior steps two paths would share two vertices. Otherwise target one exterior step, reverse the other exterior steps and use the direct comparisons on the repeated path and the river parent. The competing route has at most 2(g+4)+2 steps and avoids the target path. This rules out the forward case. Descent at both ends is incompatible with descent between repeated occurrences of the river parent.
+
+**Two disjoint repetitions.** A repetition outside a widest pair leaves at most two steps exterior to the two spans together. With zero or one the earlier cycle or three-step argument applies. With two, both gaps have exactly g+3 steps, giving an active crossing. Maximality of the wider span and the minimum gap imply that the two exterior paths and the two repeated paths are all distinct. Reverse one exterior step and use both repeated paths and the river to compete with the other exterior step. Thus the exterior of a widest pair has distinct labels. The earlier final argument reversing the river now applies, since the gap is at most k−5.
+
+**Cost.** For the new endpoint the selection factor C is 4(2g+9)(2g+11) · 8(g+3). The total loss is (4(g+2))^(g+2) · 128 C². At g = 1, C = 18304 and the original cutoff fifteen suffices.
+
+[`ActiveCross`](OnlineReachabilityPreservers/SpanTrace.lean#L25)
+· [`Double`](OnlineReachabilityPreservers/SpanTrace.lean#L32)
+· [`ActiveCross.mono`](OnlineReachabilityPreservers/SpanReserve.lean#L9)
+· [`Double.supply`](OnlineReachabilityPreservers/SpanReserve.lean#L14)
+· [`Double.basic`](OnlineReachabilityPreservers/SpanReserve.lean#L21)
+· [`reserve`](OnlineReachabilityPreservers/SpanReserve.lean#L24)
+· [`ticket`](OnlineReachabilityPreservers/SpanTicket.lean#L12)
+· [`Trip`](OnlineReachabilityPreservers/SpanTicket.lean#L15)
+· [`Trip.single`](OnlineReachabilityPreservers/SpanTicket.lean#L19)
+· [`Trip.join`](OnlineReachabilityPreservers/SpanTicket.lean#L24)
+· [`Trip.clash`](OnlineReachabilityPreservers/SpanTicket.lean#L36)
+· [`Double.trips`](OnlineReachabilityPreservers/SpanTicket.lean#L44)
+· [`live`](OnlineReachabilityPreservers/SpanWindow.lean#L13)
+· [`window`](OnlineReachabilityPreservers/SpanWindow.lean#L16)
+· [`eight`](OnlineReachabilityPreservers/SpanEight.lean#L14)
+· [`active`](OnlineReachabilityPreservers/SpanOff.lean#L11)
+· [`twin_two`](OnlineReachabilityPreservers/SpanTwinTwo.lean#L12)
+· [`selectionCost`](OnlineReachabilityPreservers/SpanTrim.lean#L11)
+· [`selectionCost_pos`](OnlineReachabilityPreservers/SpanTrim.lean#L14)
+· [`select_for_cutoff`](OnlineReachabilityPreservers/SpanTrim.lean#L18)
+· [`spanReserveLoss`](OnlineReachabilityPreservers/SpanRadius.lean#L14)
+· [`regularization_list_output_average_full_reserve`](OnlineReachabilityPreservers/SpanRadius.lean#L20)
+· [`regularization_list_output_average_full_seven_to_fifteen_constant`](OnlineReachabilityPreservers/SpanFifteen.lean#L11)
+· [`localOrderExtremal_output_average_full_seven_to_fifteen_constant`](OnlineReachabilityPreservers/SpanFifteen.lean#L29)
+· [`localOrderDistinctExtremal_output_average_full_seven_to_fifteen_constant`](OnlineReachabilityPreservers/SpanFifteen.lean#L44)

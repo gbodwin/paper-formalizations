@@ -23,8 +23,8 @@ theorem neighbors {i : ℕ} (il : i+1 < w.l) : w.r i ≠ w.r (i+1) := by
 
 include h in
 theorem narrow {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) :
-    b-(a+1) ≤ 2*g+7 := by
-  have l := w.small.trans h.high
+    b-(a+1)+5 ≤ k := by
+  have l := w.small
   by_contra! wide
   have x := (w.step a (by omega)).1
   have y := (w.step b bl).2.1

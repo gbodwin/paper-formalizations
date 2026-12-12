@@ -24,7 +24,13 @@ theorem impossible (h : Clean rows k g) (supply : Supply rows W g T) : False := 
   obtain ⟨a,b,ab,bl,eq,out,skip⟩ := w.widest h
   have l := w.narrow h ab bl eq
   obtain ⟨i,x,hit,cross⟩ := w.inside h (show w.Pair (b-(a+1)) from ⟨a,b,ab,bl,eq,rfl⟩)
-  obtain ⟨y,u,path,nd,off,len,on,lt,inactive⟩ := supply i x hit _ (by omega) cross _ _ w.endT
+  have take : ∃ y u, Route rows (w.v w.l) y u ∧ u.Nodup ∧ w.R ∉ u ∧ u.length ≤ b-(a+1) ∧
+      y ∈ rows w.R ∧ block rows W w.R y < block rows W w.R (w.v w.l) ∧ ∀ j ∈ u, T j = ∅ := by
+    by_cases small : k ≤ 2*g+12
+    · exact supply i x hit _ (by omega) cross _ _ w.endT
+    have := h.high
+    exact (w.extra (by omega)).supply i x hit _ (by omega) cross _ _ w.endT
+  obtain ⟨y,u,path,nd,off,len,on,lt,inactive⟩ := take
   rw [← w.ends] at lt
   have step : Before rows w.R y (w.v 0) :=
     ⟨on,w.river.1,lt_of_not_ge fun le => lt.not_ge (Nat.div_le_div_right le)⟩

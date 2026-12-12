@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.SpanOrder
+import OnlineReachabilityPreservers.SpanOff
 
 /-! A shortest repeated pair supplies a crossing on distinct intermediate rows. -/
 set_option autoImplicit false
