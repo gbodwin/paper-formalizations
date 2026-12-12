@@ -7,7 +7,7 @@ open Finset
 local notation "Before" => SourceAudit.BeforeIn
 variable {n p t M : ℕ}
 
-private theorem charged_choice (u : Fin p → Fin t ⊕ Fin t) (C D : Fin p → ℕ)
+theorem charged_choice (u : Fin p → Fin t ⊕ Fin t) (C D : Fin p → ℕ)
     (ht : 0 < t) (positive : 0 < M) (cover : M ≤ 40*∑ i, C i)
     (room : (∑ i, D i) ≤ 8*M) :
     ∃ j, M ≤ 320*t*(∑ i, if u i = j then C i else 0) ∧

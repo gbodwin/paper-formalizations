@@ -9,7 +9,7 @@ open Finset
 open scoped Sigma.Lex
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem index_filter_eq_interval_of_mono {V : Type*} [DecidableEq V]
+theorem index_filter_eq_interval_of_mono {V : Type*} [DecidableEq V]
     (row : List V) (tag : V → ℕ) (level : ℕ)
     (mono : ∀ ⦃x y⦄, x ∈ row → y ∈ row → row.idxOf x ≤ row.idxOf y → tag x ≤ tag y) :
     ∃ lo hi, (row.filter fun x => decide (tag x = level)) = listIndexInterval row lo hi := by

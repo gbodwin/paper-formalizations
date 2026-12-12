@@ -74,7 +74,7 @@ private theorem short_pack (d : ℕ) (eq : (rows i).length = d)
   · intro a b _ _ _ _ ne; exact (ne (Subsingleton.elim a b)).elim
   · intro a b _ _ _ _ ne; exact (ne (Subsingleton.elim a b)).elim
 
-private theorem scale_index {d : ℕ} (ht : 0 < t) (size : d/L < 2^(t*t)) :
+theorem scale_index {d : ℕ} (ht : 0 < t) (size : d/L < 2^(t*t)) :
     ∃ u < t, d/L < 2^(t*u+t) ∧ (u = 0 ∨ L*2^(t*u) ≤ d) := by
   by_cases zero : d/L = 0
   · exact ⟨0,ht,by rw [zero]; positivity,.inl rfl⟩

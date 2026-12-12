@@ -13910,3 +13910,79 @@ factor of 18.
 · [`regularization_list_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L69)
 · [`localOrderExtremal_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L103)
 · [`localOrderDistinctExtremal_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L118)
+
+### Square-root logarithmic loss at full cutoff eight
+
+Let M be the positive mass of an indexed simple full-eight-free
+family on n vertices and p rows. Put L₀ = ⌊⌊M/31250⌋/p⌋ and
+t = 1 + ⌊√⌊log₂ ⌊n/L₀⌋⌋⌋. In the linear case Lean uses its total
+natural division and logarithm, with division by zero and log₂ 0 both
+returning zero. A full-eight-free family within both budgets satisfies
+the four factor-four bounds at its own averages. Its mass H satisfies
+
+    H ≤ M ≤ 31250 · 16 · 3200t · (4 · 6420) · H.
+
+At a feasible exact maximum of distinct nonempty simple paths the
+output can also be distinct and nonempty at a further cost of 18.
+This improves the order of the previous logarithmic loss as the ratio
+grows. It leaves constant retention, original averages and the
+comparison to the printed half maximum in Lemma 39 open.
+
+For M ≤ 31250 max(n,p) use the linear construction. Otherwise prune
+opposite intersections and remove directed comparison triangles as at
+cutoff seven. The full-eight property passes to sublists. On each row
+P and starting point x, choose the earliest point of P reached by
+three comparisons off P, allowing x itself as an alternative. Apply
+the two-label selection twice to separate surviving rows from all
+three chosen legs. The resulting mass K is at least M/(50 · 625).
+Score x by the greatest surviving position index in its row at or
+before its chosen landing, defaulting to zero.
+
+Enclose pieces of each row in disjoint contiguous intervals. A new
+bridge would give a competing walk of exactly seven steps avoiding
+the river parent. Some parent P repeats, and the only possible gap
+is four. Write u → x and y → v for the two steps on P. The intervening
+three steps force score(x) ≤ index(y). The repeated steps descend in the row,
+so v precedes u and the self choice at u gives the other inequality
+immediately. If a nontrivial landing from u were strictly before v,
+its return followed by a step to v would shorten five steps to at
+most four, still avoiding the river. Thus
+index(v) ≤ score(u). It suffices to prevent these two inequalities
+from holding together across different pieces of P.
+
+Set L = ⌊K/p⌋. Short rows fit whole at one of t dyadic widths. For
+a longer row choose W = L · 2^(tu) with 1 ≤ u < t and length below
+W · 2^t. An index and its score either lie in the same W-block,
+lie in adjacent blocks, or differ by one of t dyadic ranges when
+measured in L-blocks. The first two cases use width W. For a range
+[g,2g), grouping by g consecutive L-blocks gives a shift of one or
+two. Keep the larger class and separate source blocks from target
+blocks by a directed cut. This prevents the forbidden inequalities.
+Split within source blocks at width L, charging rounding only once
+per coarse block. Common width selection and capacity trimming give
+the displayed bound.
+
+
+[`EightReturn`](OnlineReachabilityPreservers/FullEightLanding.lean#L12)
+· [`exists_eight_landing`](OnlineReachabilityPreservers/FullEightLanding.lean#L18)
+· [`OtherRowWalk.replace_five`](OnlineReachabilityPreservers/FullEightLanding.lean#L49)
+· [`landingRank`](OnlineReachabilityPreservers/FullEightLanding.lean#L88)
+· [`landingRank_le`](OnlineReachabilityPreservers/FullEightLanding.lean#L91)
+· [`le_landingRank`](OnlineReachabilityPreservers/FullEightLanding.lean#L104)
+· [`triangle_free_repeat_gap`](OnlineReachabilityPreservers/FullEightLandingOrder.lean#L11)
+· [`EightRanked`](OnlineReachabilityPreservers/FullEightLandingOrder.lean#L32)
+· [`exists_eight_ranked`](OnlineReachabilityPreservers/FullEightLandingOrder.lean#L41)
+· [`LandingSeparated`](OnlineReachabilityPreservers/FullEightLandingOrder.lean#L108)
+· [`EightRanked.split`](OnlineReachabilityPreservers/FullEightSplit.lean#L11)
+· [`LandingPack`](OnlineReachabilityPreservers/FullEightLandingPack.lean#L12)
+· [`LandingPack.empty`](OnlineReachabilityPreservers/FullEightLandingPack.lean#L19)
+· [`landing_same_block`](OnlineReachabilityPreservers/FullEightLandingPack.lean#L68)
+· [`landing_gap_block`](OnlineReachabilityPreservers/FullEightLandingPack.lean#L95)
+· [`landing_width_pair`](OnlineReachabilityPreservers/FullEightLandingWidth.lean#L32)
+· [`landing_select`](OnlineReachabilityPreservers/FullEightCapacity.lean#L12)
+· [`fullEight_capacity_trim`](OnlineReachabilityPreservers/FullEightCapacity.lean#L54)
+· [`EightRanked.assemble`](OnlineReachabilityPreservers/FullEightAssemble.lean#L10)
+· [`fullEightSqrtLoss`](OnlineReachabilityPreservers/FullEightSqrt.lean#L11)
+· [`regularization_list_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L17)
+· [`localOrderExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L92)
+· [`localOrderDistinctExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L107)

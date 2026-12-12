@@ -99,7 +99,7 @@ private theorem sparse_offset (simple : (rows i).Nodup) (pos : 0 < L)
     obtain ⟨xt,xj⟩ := mem.mp xy.1
     exact apart (xj.symm.trans ((forced x xt c ct hit).trans cj))
 
-private theorem gap_quotient {a b w : ℕ} (pos : 0 < w) (low : a + w ≤ b)
+theorem gap_quotient {a b w : ℕ} (pos : 0 < w) (low : a + w ≤ b)
     (high : b < a + 2*w) : b/w = a/w + 1 ∨ b/w = a/w + 2 := by
   have l : a/w + 1 ≤ b/w := by
     apply (Nat.le_div_iff_mul_le pos).mpr

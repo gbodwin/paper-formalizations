@@ -7,7 +7,7 @@ open Finset
 local notation "Before" => SourceAudit.BeforeIn
 variable {n p L t : ℕ} {rows : Fin p → List (Fin n)}
 
-private theorem scale_gap {a b j : ℕ} (_pos : 0 < L)
+theorem scale_gap {a b j : ℕ} (_pos : 0 < L)
     (far : a / (L * 2^j) + 2 ≤ b / (L * 2^j)) :
     a/L + 2^j ≤ b/L := by
   rw [← Nat.div_div_eq_div_mul,← Nat.div_div_eq_div_mul] at far

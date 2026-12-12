@@ -6,7 +6,7 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem capacity_sample {J : Type*} [Fintype J] [LinearOrder J] {p W b : ℕ}
+theorem capacity_sample {J : Type*} [Fintype J] [LinearOrder J] {p W b : ℕ}
     (f : J → ℕ) (pw : 0 < W) (pb : 0 < b)
     (room : Fintype.card J * W ≤ b * ∑ j, f j)
     (cap : ∀ j, f j ≤ W) (supply : (∑ j, f j) ≤ 2*(p*W)) :
