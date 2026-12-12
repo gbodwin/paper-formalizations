@@ -2352,3 +2352,7 @@ most seven.
 verify the trie installation and addressed gather for a decoded mask,
 including its literal unread input and a polynomial bound on the
 subroutine's recorded operations.
+
+[Reusable addressed mask storage](verification/PREPARED_CERTIFICATE_MASK_READS_20261212.md)
+separates one mask installation from the addressed reads on the
+prepared heap and pays for each phase.

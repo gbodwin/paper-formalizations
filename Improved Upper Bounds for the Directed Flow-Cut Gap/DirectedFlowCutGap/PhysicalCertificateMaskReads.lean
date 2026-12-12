@@ -125,4 +125,73 @@ theorem gather_polynomial {n : Nat} (mask : Mask n) (edges : List (Edge n)) (sou
   rw [← envelope_eq] at paid
   exact ⟨out,ran,words,tape,paid.trans (envelope_mono (by omega) (by omega))⟩
 
+
+open ImmutableReferenceSimulation (BitState eraseState)
+
+structure Prepared where
+  state : BitState 1
+  operations : Nat
+
+/-- Install the supplied mask once for any collection of read-only requests. -/
+def prepare {n : Nat} (mask : Mask n) (source : Bits) : Prepared :=
+  let payload := words mask
+  let stored := AddressedVectorSetup.pack (0 : Fin 1) [] payload.1 source
+  ⟨stored.1,payload.2+stored.2+4⟩
+
+def prepareBudget (n : Nat) : Nat :=
+  n*n*10+arrayBound (n*n)+AddressedVectorSetup.packBudget (n*n) (n*n+1) 1+4
+
+theorem prepare_paid {n : Nat} (mask : Mask n) (source : Bits) :
+    (prepare mask source).operations ≤ prepareBudget n := by
+  have width : (n*n+1).size ≤ n*n+1 := Nat.size_le.mpr Nat.lt_two_pow_self
+  have cells (i : Fin (n*n)) : ((words mask).1[i.val]).length ≤ 1 := by
+    rw [words_get]
+    rfl
+  obtain ⟨_,_,_,_,_,_,_,_,_,paid⟩ := AddressedVectorSetup.pack_spec
+    (0 : Fin 1) [] (words mask).1 source (B := n*n+1) (by simp) width cells
+  exact Nat.add_le_add_right (Nat.add_le_add (words_paid mask) paid) _
+
+def lookup {n : Nat} (ready : Prepared) (edges : List (Edge n)) : Option (List Bits × Bits × Nat) :=
+  let addresses := positions edges
+  (AddressedVectorRead.readMany ready.state .r1 [] addresses.1).map fun result =>
+    (result.1,ready.state.source,addresses.2+result.2+4)
+
+def lookupBudget (n count : Nat) : Nat :=
+  (count*(MachineRowMajorMaskRead.budget n+3)+2) +
+    count*(AddressedVectorRead.budget (AddressedVectorSetup.heapBudget (n*n) (n*n+1) 1) (n*n+1)+8)+8
+
+theorem lookup_prepared_spec {n : Nat} (mask : Mask n) (source : Bits) (edges : List (Edge n)) :
+    ∃ fee ≤ lookupBudget n edges.length,
+      lookup (prepare mask source) edges =
+        some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),source,fee) := by
+  let payload := (words mask).1
+  let initial := AddressedVectorSetup.pack (0 : Fin 1) [] payload source
+  have width : (n*n+1).size ≤ n*n+1 := Nat.size_le.mpr Nat.lt_two_pow_self
+  have cells (i : Fin (n*n)) : payload[i.val].length ≤ 1 := by
+    change ((words mask).1[i.val]).length ≤ 1
+    rw [words_get]
+    rfl
+  obtain ⟨stored,reference,related,layout,_,fits,trie,tape,space,_⟩ :=
+    AddressedVectorSetup.pack_spec (0 : Fin 1) [] payload source (B := n*n+1) (by simp) width cells
+  have held : PayloadTrieReadProgram.Trie (eraseState initial.1).heap
+      ((eraseState initial.1).registers.get .r1) stored.tree := trie
+  have dim : (n*n).size ≤ n*n+1 := (Nat.size_le_size (Nat.le_succ _)).trans width
+  obtain ⟨reads,readFee,ran⟩ := AddressedVectorRead.readMany_spec initial.1 .r1 [] payload
+    (positions edges).1 stored reference fits held related layout (by simp) dim space
+  have congruent : ((positions edges).1.map fun i => payload[i.val]) =
+      edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]) := by
+    simp only [positions_value,List.map_map,Function.comp_def,payload,words_get,
+      StoredCorridorCutMask.read,EncodedArrayStorage.readCallback]
+  have length : (positions edges).1.length = edges.length := by rw [positions_value,List.length_map]
+  refine ⟨(positions edges).2+reads+4,?_,?_⟩
+  · rw [length] at readFee
+    unfold lookupBudget
+    have paid := Nat.add_le_add (positions_paid edges) readFee
+    exact (Nat.add_le_add_right paid 4).trans_eq (by omega)
+  · change (AddressedVectorRead.readMany initial.1 .r1 [] (positions edges).1).map _ = _
+    rw [ran]
+    simp only [Option.map_some, congruent]
+    exact congrArg (fun tape => some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),tape,
+      (positions edges).2+reads+4)) tape
+
 end DirectedFlowCutGap.PhysicalCertificateMaskReads
