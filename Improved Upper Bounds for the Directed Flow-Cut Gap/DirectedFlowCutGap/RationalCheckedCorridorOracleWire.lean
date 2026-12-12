@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.RationalCheckedCorridorOracle
+import DirectedFlowCutGap.RationalClippedInputWidths
 import DirectedFlowCutGap.AddressedQuadraticGuardWire
 
 /-! Join the literal graph guard to the checked priced-cut constructor.
@@ -8,11 +9,12 @@ namespace DirectedFlowCutGap.RationalCheckedCorridorOracleWire
 open BinaryArithmetic (Bits value)
 open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights)
-open RationalEdgeDecomposition (Good originalTotal)
+open RationalEdgeDecomposition (Good originalTotal originalWeight)
 open RationalExactEdgeOracle (Edge)
 open RationalQuadraticCorridorGuard (corridorAdjacency clippedGuard)
 open RationalTunableEdgeFamily (processed)
 open ExactFlowCutGap (efg)
+open NNRatStoredBounds (Bounded)
 
 abbrev Oracle := ∀ (n : ℕ), Adjacency n → Weights n → ℕ →
   (Edge n → ℚ≥0) → Finset (Edge n) × ℕ
@@ -84,9 +86,11 @@ def recordedBudget (source factor multiplier : Bits) (cap : ℕ) : ℕ :=
     MeasuredRescaleWire.unpackBudget (parsed.map Sigma.fst |>.getD 0) source.length +
     ((parsed.map fun ⟨_,(A,w)⟩ => planned A w (value factor) (value multiplier)).getD 0)*cap+5
 
-theorem run_paid (source factor multiplier : Bits) (oracle : Oracle) {cap : ℕ}
-    (paid : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n) (a : ℕ) (c : Edge n → ℚ≥0),
-      (oracle n A w a c).2 ≤ cap) :
+private theorem run_paid_with (source factor multiplier : Bits) (oracle : Oracle) {cap : ℕ}
+    (family_paid : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
+      (choose oracle A w (value factor) (value multiplier)).2 ≤
+        planned A w (value factor) (value multiplier)*cap) :
     (run source factor multiplier oracle).2 ≤ recordedBudget source factor multiplier cap := by
   have gate := AddressedQuadraticGuardWire.runReflexive_paid source factor multiplier
   have parse := MeasuredRescaleWire.unpackPaid_paid source
@@ -104,10 +108,42 @@ theorem run_paid (source factor multiplier : Bits) (oracle : Oracle) {cap : ℕ}
       simp only [parsed,Option.map_some,Option.getD_some] at parse
       have checked : (choose oracle A w (value factor) (value multiplier)).2 ≤
           planned A w (value factor) (value multiplier)*cap :=
-        RationalCheckedCorridorOracle.cuts_paid A w _ _ _ (paid n _ _ _)
+        family_paid n A w known
       simp only [run,reached,ite_true,parsed,recordedBudget,known,Option.map_some,Option.getD_some]
       omega
   · simp only [run,ite_eq_right reached,recordedBudget]
     omega
+
+theorem run_paid (source factor multiplier : Bits) (oracle : Oracle) {cap : ℕ}
+    (paid : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n) (a : ℕ) (c : Edge n → ℚ≥0),
+      (oracle n A w a c).2 ≤ cap) :
+    (run source factor multiplier oracle).2 ≤ recordedBudget source factor multiplier cap :=
+  run_paid_with source factor multiplier oracle (fun n A w _ =>
+    RationalCheckedCorridorOracle.cuts_paid A w _ _ _ (paid n _ _ _))
+
+def queryAllowance {n : ℕ} (source : Bits) (A : Adjacency n) (w : Weights n) (a m : ℕ) : ℕ :=
+  RationalClippedQueryWidths.queryWidth (n*n) (n*(a*m)) (5*a)
+    (RationalClippedInputWidths.width (a*m) source.length) (planned A w a m)
+
+theorem run_paid_for_width (source factor multiplier : Bits) (oracle : Oracle) {cap : ℕ}
+    (paid : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
+      let a := value factor
+      let m := value multiplier
+      ∀ c, (∀ e, Bounded (c e) (queryAllowance source A w a m)) →
+        (oracle n (corridorAdjacency A w a) (processed (a*m) w) (5*a) c).2 ≤ cap) :
+    (run source factor multiplier oracle).2 ≤ recordedBudget source factor multiplier cap := by
+  apply run_paid_with
+  intro n A w parsed
+  let a := value factor
+  let m := value multiplier
+  let B := corridorAdjacency A w a
+  let q := processed (a*m) w
+  have fields := (MeasuredRescaleWire.unpack_fields parsed).2
+  have sizes (e : Edge n) :
+      Bounded (originalWeight B q e) (RationalClippedInputWidths.width (a*m) source.length) :=
+    RationalClippedInputWidths.bounded B w (a*m) e (fields e.1 e.2)
+  exact RationalCheckedCorridorOracle.cuts_paid_for_width A w a m (oracle n B q (5*a)) sizes
+    (paid n A w parsed)
 
 end DirectedFlowCutGap.RationalCheckedCorridorOracleWire

@@ -2611,3 +2611,9 @@ supplied upper bound, and the recorded fee includes reached refusals.
 bounds the rational oracle input fields before pricing, including
 the penalty on zero-weight coordinates. The recorded fee proof
 uses a cap on those bounded vectors.
+
+
+[Query widths derived from the literal frame](verification/CHECKED_LITERAL_QUERY_WIDTH_20261212.md)
+carry the parsed widths through the reweighting and the checked
+rounds. The reported oracle fee bound only needs the resulting
+range of reached query words.
