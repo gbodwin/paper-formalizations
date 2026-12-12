@@ -2487,3 +2487,8 @@ after sorting, and bounds the counted threshold comparisons.
 [Path mass for clipped thinning](verification/PATH_MASS_CLIPPED_THINNING_20261212.md)
 proves an original-budget family under a scalar budget and factor
 condition without a restriction on the number of arcs.
+
+
+[Positive support on a retained demand path](verification/POSITIVE_PATH_MASS_20261212.md)
+uses the positive reweighted arcs of one surviving path in the scalar
+condition for the original-budget uniform family.
