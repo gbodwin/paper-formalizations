@@ -2660,3 +2660,5 @@ m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.
 The active pruned scan shares one tail-recursive frame-length counter. Its result provides both the stored field bound and the recorded length charge. [Proof and fixture scope](verification/POSITIVE_PRICE_PRUNING_20261212.md).
 
 [Preparing the pruned search graph](verification/ROW_PREPARED_SEARCH_20261212.md) measures the original threshold flags, light graph, reflexive closure and Boolean products once per reached trial. The new draw keeps the exact optional result and adds a source-polynomial preparation fee. Its general search allowance remains exponential.
+
+[Binary trial controls and horizon](verification/MEASURED_FACTOR_ROUNDS_20261212.md) compute the precision, normalized clipped weight table, residual mass and exact round count in each reached trial. Their recorded charges have a source-polynomial bound. Full physical time and an efficient unrestricted search remain open.
