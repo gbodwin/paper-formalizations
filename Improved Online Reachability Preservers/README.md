@@ -19334,3 +19334,39 @@ For the cubic test use N = n, D = ⌊M/(20n)⌋, L = ⌊M/(20p)⌋ and S = 1. Er
 · [`regularization_list_frozen_half_six_cubic`](OnlineReachabilityPreservers/ArcFrozen.lean#L12)
 · [`regularization_list_frozen_half_six_cubic_distinct`](OnlineReachabilityPreservers/ArcFrozen.lean#L26)
 · [`regularization_list_frozen_half_six_dense_distinct`](OnlineReachabilityPreservers/ArcFrozen.lean#L42)
+
+### Half exclusion through any cutoff at least six at the original averages
+
+Here is a sufficient density condition for the cleaning in Lemma 23. Let k = h+4 with h ≥ 2. For positive n,p start with p simple indexed paths on n vertices with half exclusion through k and total mass M. Assume
+
+    M ≥ 20n(h+1),   M ≥ 20ph,   M³ ≥ 40³ (4h)⁴ n³p.
+
+There is a simple output within both budgets with **the same half cutoff**, mass M/294 ≤ H ≤ M and all four factor-four caps relative to M/n and M/p. Distinct nonempty inputs allow distinct nonempty outputs with the same guarantee. No vertex-split or intersection condition is required. At h = 2 the separate half-six cubic test has smaller constants. This proof does not show that extremizers satisfy these hypotheses. The unrestricted form and the comparison to full exclusion remain open here.
+
+**Preserving the order of the final arrival.** A terminal incidence (i,y) has a returning step if some t → y on i admits a return from y to t on at most h distinct other paths. Fix one such return. Reserve the paths of the entire chosen return. Keep only the suffix after its last visit to y and reserve all vertices reached on that suffix. The reserved vertices exclude y. Pick a start x from t up to but excluding y on path i. Continue from y along a later path j to z. Avoid reserved paths and endpoints z in the reserved set. As in the half-six argument, exclude the one possible later path going from y to any point of i.
+
+Make i,j,y,z active and keep all reserved labels inactive. If two visible routes from x to z have four different paths, reverse the first step of the route with the later second path. The reverse uses at most h auxiliary steps, then possibly one step on i. Append the other two steps. Every arrival at z on this walk is earlier than j, since auxiliary steps land at inactive vertices, i precedes j and the other second path precedes j. Erasing repeated vertices preserves this fact. The resulting half bridge has size at most h+4. Shared first or second paths reduce to the reversible triangle argument. In the shared-second case the direct comparison used as a river ends at the other route's middle vertex, which is also active. Thus the two endpoints recover the record.
+
+**Counting over colorings.** Use 4h colors with just one active color, independently on the disjoint union of paths and vertices. A record prescribes at most four active labels and at most 2h inactive labels. The inactive requirements cost at most a factor of two by the elementary bound bʳ ≤ 2(b−1)ʳ for 2r ≤ b and b positive. This gives a polynomial dependence on the cutoff.
+
+Put D = ⌊M/(20n)⌋ and L = ⌊M/(20p)⌋. A terminal with returning span at least S and at least D+h+1 later paths offering L+h further positions supplies S D L records. Consequently the number B of such terminals satisfies B S D L ≤ 2(4h)⁴ n². Set S = 1. The cubic hypothesis gives B ≤ M/20. Also discard the last L+h positions per path and the last D+h+1 eligible paths at each vertex. These three charges together cost at most M/4. The Lean proof uses the weaker retained share 7/10. No surviving comparison has a return on at most h distinct other paths, so the existing cycle-free cleaning theorem gives the stated caps and budgets.
+
+[`Return`](OnlineReachabilityPreservers/BeaconBack.lean#L12)
+· [`Return.inward`](OnlineReachabilityPreservers/BeaconBack.lean#L17)
+· [`back`](OnlineReachabilityPreservers/BeaconBack.lean#L25)
+· [`reject`](OnlineReachabilityPreservers/BeaconContest.lean#L10)
+· [`triangle`](OnlineReachabilityPreservers/BeaconContest.lean#L31)
+· [`Seen`](OnlineReachabilityPreservers/BeaconRecover.lean#L11)
+· [`recover`](OnlineReachabilityPreservers/BeaconRecover.lean#L44)
+· [`choose`](OnlineReachabilityPreservers/BeaconChoice.lean#L29)
+· [`odds`](OnlineReachabilityPreservers/BeaconOdds.lean#L8)
+· [`active`](OnlineReachabilityPreservers/BeaconMask.lean#L10)
+· [`pay`](OnlineReachabilityPreservers/BeaconMask.lean#L13)
+· [`mask_count`](OnlineReachabilityPreservers/BeaconAverage.lean#L9)
+· [`far`](OnlineReachabilityPreservers/BeaconCount.lean#L14)
+· [`count`](OnlineReachabilityPreservers/BeaconCount.lean#L20)
+· [`loss`](OnlineReachabilityPreservers/BeaconLoss.lean#L11)
+· [`cubic`](OnlineReachabilityPreservers/BeaconPurge.lean#L12)
+· [`purge`](OnlineReachabilityPreservers/BeaconPurge.lean#L31)
+· [`regularization_list_frozen_half_cubic`](OnlineReachabilityPreservers/BeaconFrozen.lean#L11)
+· [`regularization_list_frozen_half_cubic_distinct`](OnlineReachabilityPreservers/BeaconFrozen.lean#L28)
