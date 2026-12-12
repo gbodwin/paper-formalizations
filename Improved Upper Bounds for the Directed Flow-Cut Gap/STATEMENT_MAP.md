@@ -2684,3 +2684,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [The reported search level and forbidden mass](verification/PRICE_OBSTRUCTION_20261212.md) give a lower bound on the original factor and an explicit multiplier for a vertex-near-linear uniform family. The multiplier can grow on unrestricted dense inputs.
 
 [Reachability reduction](verification/FORBIDDEN_REACH_20261212.md) certifies the original 8 f edge bound for the joint short list on positive-dimensional rational inputs when every forbidden arc has a return walk through forbidden arcs. This includes arbitrary density with equal-weight reverse arcs. The finite fair-tape bound is 16 f. One-way crossings can still prevent the certificate.
+
+[Real weights and local width](verification/REAL_PRICE_FAMILY_20261212.md) give an original-budget uniform family of ceil(d n log(d n³)) + 1 cuts with loss 8 efg(n,W) for n > 0 and d ≥ 2, if strict successors under arcs with 2 efg(n,W) w(e) < 1/(d n) have width at most d at each source. Equal-weight bidirected graphs satisfy this with d = 2. Rational search needs no factor input.
