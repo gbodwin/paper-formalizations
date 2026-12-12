@@ -2292,3 +2292,8 @@ outcome and exact unread tape on the original-input entry.
 joins the stored upper certificate to a charged checker for its supplied
 predecessor tree. Lean verifies the exact instance factor on acceptance and
 bounds recorded work in the size of the explicit certificate.
+
+[Literal predecessor trees](verification/REFUTATION_TREE_WIRE_20261212.md)
+provide a canonical prefix parser for the checked lower proof. The
+combined verifier retains the exact suffix and bounds its recorded
+certificate fee by the supplied dimensions, widths, and tree input size.
