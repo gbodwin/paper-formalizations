@@ -2656,3 +2656,5 @@ m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.
 [Pruning the adaptive search](verification/POSITIVE_PRICE_PRUNING_20261212.md) removes zero-weight residual arcs before branching. Validation and all accepted cuts agree with full search even when refused suggestions differ. The charged sampler keeps the exact optional output and fair-tape marginal. Its tree allowance is still exponential in the remaining candidate count.
 
 [An input bound for the pruned draw](verification/POSITIVE_SEARCH_BOUND_20261212.md) gives P(L) + 2^(S+1) Q(L) where S counts actual arcs with original weight strictly between 0 and 1/40. Logarithmic S suffices for a polynomial recorded bound even on dense graphs. General bit time remains open.
+
+The active pruned scan shares one tail-recursive frame-length counter. Its result provides both the stored field bound and the recorded length charge. [Proof and fixture scope](verification/POSITIVE_PRICE_PRUNING_20261212.md).

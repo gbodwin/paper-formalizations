@@ -34,13 +34,13 @@ private def checkPair (b : ℕ) (p q : ℚ≥0) (want : Option (Edge 4)) : Bool 
     (want.isSome || (prior.1.1 == {(1,2)} && fresh.1.1 != prior.1.1))
 
 def main : IO Unit := do
-  unless checkPair 1 1 3 (some (0,1)) && checkPair 1 3 1 (some (2,3)) &&
+  unless checkPair 5 1 3 (some (0,1)) && checkPair 1 1 3 (some (0,1)) && checkPair 1 3 1 (some (2,3)) &&
       checkPair 1 1 1 (some (0,1)) do
     throw (IO.userError "a zero arc changed an accepted minimum or its tie order")
   IO.println "PASS a padded zero drops the search from three candidates to two and preserves both minima and the first tie"
   unless checkPair 0 3 3 none do
     throw (IO.userError "a changed suggestion failed to preserve refusal")
-  IO.println "PASS different proposals agree on rejection when the zero arc has the cheapest price above budget"
+  IO.println "PASS the generic checker at budget factor zero rejects two different suggestions"
   let A := path 2
   let w := unit 2
   let source := encode A w
@@ -48,8 +48,9 @@ def main : IO Unit := do
   let out := draw source tape
   let prior := MeasuredAutomaticDraw.draw source tape
   let low := MeasuredPrunedTrial.searched A w 1 2 source.length
-  unless out.1.isSome && out.1 == prior.1 && out.2 == prior.2 + source.length &&
+  unless MeasuredPrunedScan.measure source == (source.length,source.length) &&
+      MeasuredPrunedScan.measure [] == (0,0) && out.1.isSome && out.1 == prior.1 && out.2 == prior.2 + source.length &&
       (low.1.map List.length == some 11) && low.2 > 0 &&
       (draw source []).1.isNone && (draw [] tape).1.isNone && MeasuredPrunedScan.trialBudget [] == 0 do
     throw (IO.userError "unexpected searched family, threshold fee, or malformed dispatch")
-  IO.println "PASS direct search gives eleven slots and the shortcut keeps the output with one extra frame scan"
+  IO.println "PASS direct empty-residual search gives eleven slots and the literal shortcut adds one recorded length charge"

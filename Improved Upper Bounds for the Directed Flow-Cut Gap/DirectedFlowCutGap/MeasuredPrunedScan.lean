@@ -1,8 +1,8 @@
 import DirectedFlowCutGap.MeasuredPrunedTrial
 import DirectedFlowCutGap.MeasuredSearchScan
 
-/-! One zero-excluding plan per reached search trial. The added linear
-charge covers taking the input length once at the start of an active scan. -/
+/-! One zero-excluding plan per reached search trial. A single recorded traversal
+provides the length and the charge at the start of an active scan. -/
 namespace DirectedFlowCutGap.MeasuredPrunedScan
 
 open scoped BigOperators
@@ -25,6 +25,24 @@ theorem scan_value {n input : ℕ} (A : Adjacency n) (w : Weights n) (m t : ℕ)
     simp only [scan,ih]
     cases (scan (AutomaticBinaryScan.trial A w m) t).1 <;> simp only [trial_value A w m _ fit,MeasuredAutomaticSearchTrial.trial_value,ih]
 
+/-- One counted step per bit. The empty list contributes no step. -/
+def measureFrom : Bits → ℕ → ℕ × ℕ
+  | [], k => (k,k)
+  | _ :: xs, k => measureFrom xs (k+1)
+
+def measure (source : Bits) : ℕ × ℕ := measureFrom source 0
+
+theorem measureFrom_eq (source : Bits) (k : ℕ) :
+    measureFrom source k = (k+source.length,k+source.length) := by
+  induction source generalizing k with
+  | nil => rfl
+  | cons _ _ ih =>
+    rw [measureFrom,ih,List.length_cons]
+    congr 1 <;> omega
+
+theorem measure_eq (source : Bits) : measure source = (source.length,source.length) := by
+  simp only [measure,measureFrom_eq,Nat.zero_add]
+
 def solve (source : Bits) : Option Output × ℕ :=
   let input := unpackPaid source
   match input.1 with
@@ -32,8 +50,9 @@ def solve (source : Bits) : Option Output × ℕ :=
   | some ⟨n,(A,w)⟩ =>
     let params := run A w
     if 2 ≤ n ∧ params.1.1 = true then
-      let found := scan (trial A w params.1.2 source.length) n
-      (found.1.map (fun pair => ⟨n,pair⟩),input.2+found.2+9+params.2+source.length)
+      let span := measure source
+      let found := scan (trial A w params.1.2 span.1) n
+      (found.1.map (fun pair => ⟨n,pair⟩),input.2+found.2+9+params.2+span.2)
     else (some ⟨n,(0,[∅])⟩,input.2+3+params.2)
 
 theorem solve_value (source : Bits) :
@@ -42,7 +61,7 @@ theorem solve_value (source : Bits) :
   | none => simp only [solve,MeasuredAutomaticScan.solve,parsed]
   | some frame =>
     obtain ⟨n,A,w⟩ := frame
-    simp only [solve,MeasuredAutomaticScan.solve,parsed]
+    simp only [solve,measure_eq,MeasuredAutomaticScan.solve,parsed]
     have fit := (unpack_fields ((unpackPaid_value source).symm.trans parsed)).2
     split <;> simp only [scan_value A w _ _ fit]
 
@@ -62,7 +81,7 @@ theorem solve_paid (source : Bits) :
   | none => simp only [solve,MeasuredAutomaticScan.solve,parsed,trialBudget]; omega
   | some frame =>
     obtain ⟨n,A,w⟩ := frame
-    simp only [solve,MeasuredAutomaticScan.solve,trialBudget,parsed]
+    simp only [solve,measure_eq,MeasuredAutomaticScan.solve,trialBudget,parsed]
     split
     · have fit := (unpack_fields ((unpackPaid_value source).symm.trans parsed)).2
       have counted := scan_paid (trial A w (run A w).1.2 source.length)

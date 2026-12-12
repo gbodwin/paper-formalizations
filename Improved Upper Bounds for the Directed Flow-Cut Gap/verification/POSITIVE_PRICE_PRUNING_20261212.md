@@ -18,12 +18,19 @@ frame and tape. Every sufficiently long tape on a parsed input returns
 an actual integral cut for the original threshold demands with the
 unused suffix intact. On fair bits the marginal at e stays at most
 80 · efg(n,W) · w(e), including the default outcome. The active scan
-adds a frame-length charge and the measured cost of preparing the
-zero mask. For r remaining candidate arcs, the tree visits fewer than
+binds one call to the tail-recursive `MeasuredPrunedScan.measure`.
+It supplies both the field bound and a charge of one counted step per
+input bit. It also pays for preparing the zero mask. This accounting
+does not bound physical counter increments or total machine time. For r remaining candidate arcs, the tree visits fewer than
 2^(r+1) nodes. The bound can still be exponential. It accounts for
 the recorded operations and leaves full machine bit time open.
 
 `PrunedSearchSmoke.lean` checks two ordered minima and a tie on a path
-with weights 1/2, 0, 1/2, then makes the unfiltered proposal choose
-the zero arc while both validators reject. The small direct search,
-shortcut, short tape and malformed input are separate tests.
+with weights 1/2, 0, 1/2, including a successful test at factor five.
+The generic checker at factor zero rejects two different suggestions.
+Factor zero is a test of the general decision lemma outside the active
+scan, whose price factors are positive multiples of five. On a two-node
+path a direct call to the search branch returns eleven slots for an
+empty residual graph. The literal draw on that graph takes the threshold
+shortcut. The fixture also tests the measured length, a short tape and
+malformed input. No physical speedup follows from fewer candidates.
