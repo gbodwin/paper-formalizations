@@ -58,35 +58,27 @@ theorem tunedDemandMultiplier_eq_one_of_paid_cut {n : ℕ} (G : Digraph (Fin n))
   change thinningCountMultiplier n (totalEdgeWeight G w) (positiveArcs H w).card = 1
   simp [empty,thinningCountMultiplier]
 
-theorem edge_uniform_tuned_retained_demands {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
-    (w : Edge n → ℝ≥0) :
-    let W := totalEdgeWeight G w
-    let T := factorScaledEdgeHorizon n (tunedDemandMultiplier G w) W
+theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
+    (w : Edge n → ℝ≥0) (horizon : 0 < T)
+    (Y : Fin T → Finset (Edge n))
+    (valid : ∀ i, Y i ⊆ graphEdges (tunedDemandResidual G w) ∧
+      IsIntegralEdgeCut (tunedDemandResidual G w) (Y i)
+        (edgeThresholdDemands (tunedDemandResidual G w) w))
+    (marginal : ∀ e, ((Finset.univ.filter fun i => e ∈ Y i).card : ℝ) / (T : ℝ) ≤
+      40 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ)) :
     ∃ X : Fin T → Finset (Edge n),
       (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
       ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
-        40*(efg n W : ℝ)*(w e : ℝ) := by
+        40 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ) := by
   classical
   let W := totalEdgeWeight G w
   let a : ℝ := efg n W
-  let m := tunedDemandMultiplier G w
-  let T := factorScaledEdgeHorizon n m W
-  by_cases small : W < 1
-  · refine ⟨fun _ => ∅,fun _ => ⟨Finset.empty_subset _,TinyEdgePreprocessing.empty_cut_of_total_lt_one G w small⟩,?_⟩
-    intro e
-    simp
-    positivity
   let paid := heavyEdges G w (40*a)
   let R := edgeDeletedGraph G paid
   let D := edgeThresholdDemands G w
   let H := tunedDemandResidual G w
   let kept := demandPathEdges R D
   have subset : graphEdges H ⊆ graphEdges G := tunedDemandResidual_subset G w
-  have weightBound : totalEdgeWeight H w ≤ W := Finset.sum_le_sum_of_subset subset
-  have positive : 0 < m := thinningCountMultiplier_pos n W (positiveArcs H w).card
-  have covers := thinningCountMultiplier_covers vertices W (le_of_not_gt small) (positiveArcs H w).card
-  obtain ⟨Y,valid,marginal⟩ := edge_uniform_of_positive_thinning_budget_atMost vertices positive H w
-    (le_of_not_gt small) weightBound covers
   refine ⟨fun i => Y i ∪ paid, ?_, ?_⟩
   · intro i
     refine ⟨Finset.union_subset ((valid i).1.trans subset)
@@ -110,8 +102,35 @@ theorem edge_uniform_tuned_retained_demands {n : ℕ} (vertices : 2 ≤ n) (G : 
     · have count : (Finset.univ.filter fun i : Fin T => e ∈ Y i ∪ paid).card ≤ T :=
         (Finset.card_filter_le _ _).trans_eq (by simp)
       have unit : ((Finset.univ.filter fun i : Fin T => e ∈ Y i ∪ paid).card : ℝ)/(T : ℝ) ≤ 1 :=
-        (div_le_one (Nat.cast_pos.mpr (factorScaledEdgeHorizon_pos n m W))).mpr (by exact_mod_cast count)
+        (div_le_one (Nat.cast_pos.mpr horizon)).mpr (by exact_mod_cast count)
       exact unit.trans ((mem_heavyEdges G w (40*a) e).mp chosen).2
     · simpa only [Finset.mem_union,chosen,or_false] using marginal e
+
+theorem edge_uniform_tuned_retained_demands {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
+    (w : Edge n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n (tunedDemandMultiplier G w) W
+    ∃ X : Fin T → Finset (Edge n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40*(efg n W : ℝ)*(w e : ℝ) := by
+  classical
+  let W := totalEdgeWeight G w
+  let a : ℝ := efg n W
+  let m := tunedDemandMultiplier G w
+  let T := factorScaledEdgeHorizon n m W
+  by_cases small : W < 1
+  · refine ⟨fun _ => ∅,fun _ => ⟨Finset.empty_subset _,TinyEdgePreprocessing.empty_cut_of_total_lt_one G w small⟩,?_⟩
+    intro e
+    simp
+    positivity
+  let H := tunedDemandResidual G w
+  have subset := tunedDemandResidual_subset G w
+  have weightBound : totalEdgeWeight H w ≤ W := Finset.sum_le_sum_of_subset subset
+  have positive : 0 < m := thinningCountMultiplier_pos n W (positiveArcs H w).card
+  have covers := thinningCountMultiplier_covers vertices W (le_of_not_gt small) (positiveArcs H w).card
+  obtain ⟨Y,valid,marginal⟩ := edge_uniform_of_positive_thinning_budget_atMost vertices positive H w
+    (le_of_not_gt small) weightBound covers
+  exact lift_tuned_demand_family G w (factorScaledEdgeHorizon_pos n m W) Y valid marginal
 
 end DirectedFlowCutGap.ExactFlowCutGap

@@ -2423,3 +2423,9 @@ impossibility leaves, with the same literal verdict and recorded-work bound.
 [Capped weight condition](verification/CAPPED_WEIGHT_THINNING_20261212.md)
 gives the original-budget tuned edge family when the weighted sum of
 capped shares covers the budget excess and the possible expensive-edge loss.
+
+
+[Capped weight test on retained paths](verification/CAPPED_RESIDUAL_THINNING_20261212.md)
+applies the test to the graph remaining after paid heavy arcs and
+original-demand path restriction. Both the tuned horizon and the factor
+use the original total.
