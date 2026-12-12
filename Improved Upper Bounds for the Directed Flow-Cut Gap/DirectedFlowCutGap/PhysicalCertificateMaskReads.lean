@@ -194,4 +194,55 @@ theorem lookup_prepared_spec {n : Nat} (mask : Mask n) (source : Bits) (edges : 
     exact congrArg (fun tape => some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),tape,
       (positions edges).2+reads+4)) tape
 
+
+open CachedReferenceExecution (FastState)
+
+private def readManyFromCache {C n : Nat} (prior : FastState C)
+    (root : ImmutableReferenceSimulation.Reg) (base : Bits) : List (Fin n) → Option (List Bits × Nat)
+  | [] => some ([],4)
+  | i::rest => do
+    let item ← AddressedVectorRead.readObservationRetained prior root base i
+    let word ← item.1
+    let tail ← readManyFromCache prior root base rest
+    return (word::tail.1,item.2+tail.2+8)
+
+private theorem readManyFromCache_eq {C n : Nat} (prior : FastState C)
+    (root : ImmutableReferenceSimulation.Reg) (base : Bits) (indices : List (Fin n)) :
+    readManyFromCache prior root base indices = AddressedVectorRead.readMany prior.freeze root base indices := by
+  induction indices with
+  | nil => rfl
+  | cons i rest ih =>
+    rw [readManyFromCache,AddressedVectorRead.readMany,AddressedVectorRead.readObservationRetained_eq,ih]
+    cases AddressedVectorRead.read prior.freeze root base i <;> rfl
+
+structure CachedMask where
+  cache : FastState 1
+  operations : Nat
+
+/-- Build one native lookup cache from the prepared addressed state. -/
+def prepareCached {n : Nat} (mask : Mask n) (source : Bits) : CachedMask :=
+  let ready := prepare mask source
+  ⟨FastState.ofReference ready.state,ready.operations⟩
+
+def lookupCached {n : Nat} (ready : CachedMask) (edges : List (Edge n)) : Option (List Bits × Bits × Nat) :=
+  let addresses := positions edges
+  (readManyFromCache ready.cache .r1 [] addresses.1).map fun result =>
+    (result.1,ready.cache.source,addresses.2+result.2+4)
+
+theorem lookupCached_eq {n : Nat} (mask : Mask n) (source : Bits) (edges : List (Edge n)) :
+    lookupCached (prepareCached mask source) edges = lookup (prepare mask source) edges := by
+  simp only [lookupCached,lookup,prepareCached,readManyFromCache_eq,
+    CachedReferenceExecution.freeze_ofReference]
+  rfl
+
+theorem prepareCached_paid {n : Nat} (mask : Mask n) (source : Bits) :
+    (prepareCached mask source).operations ≤ prepareBudget n := prepare_paid mask source
+
+theorem lookupCached_spec {n : Nat} (mask : Mask n) (source : Bits) (edges : List (Edge n)) :
+    ∃ fee ≤ lookupBudget n edges.length,
+      lookupCached (prepareCached mask source) edges =
+        some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),source,fee) := by
+  rw [lookupCached_eq]
+  exact lookup_prepared_spec mask source edges
+
 end DirectedFlowCutGap.PhysicalCertificateMaskReads

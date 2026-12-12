@@ -2356,3 +2356,7 @@ subroutine's recorded operations.
 [Reusable addressed mask storage](verification/PREPARED_CERTIFICATE_MASK_READS_20261212.md)
 separates one mask installation from the addressed reads on the
 prepared heap and pays for each phase.
+
+[Native cache reuse](verification/CACHED_CERTIFICATE_MASK_READS_20261212.md)
+keeps one native cache between addressed reads on a prepared mask and
+proves equality to the prepared reference path.
