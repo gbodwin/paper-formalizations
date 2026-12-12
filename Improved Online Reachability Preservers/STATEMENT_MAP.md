@@ -14984,3 +14984,47 @@ The marked blocks retain at least 2M/A incidences. At most 2p slots are used. Ch
 · [`fullLoss`](OnlineReachabilityPreservers/ForkFull.lean#L13)
 · [`regularization_list_output_average_full_fork`](OnlineReachabilityPreservers/ForkFull.lean#L15)
 · [`regularization_literal_output_average_full_fork`](OnlineReachabilityPreservers/ForkFull.lean#L58)
+
+### Original averages for dense full exclusion
+
+This partial result for the cleaning step in Lemma 39 uses the **input** averages. Write k = h+5 with h ≥ 2. For positive n,p take p simple indexed rows on n vertices, of mass M, with no full bridge through k. Assume
+
+    M ≥ 100nk,   M ≥ 100p,   M⁵ ≥ 100 · 2^(h+3) · 200⁴ · n³p³.
+
+Then within the two budgets we obtain simple full-k-free rows of mass H with M/16 ≤ H ≤ M and all four factor-four caps relative to M/n and M/p. Distinct nonempty inputs allow distinct nonempty outputs at the same loss. This is a sufficient condition. The proof does not establish this density for extremizers, settle the unrestricted higher-cutoff case or compare the full and half maxima.
+
+**Count without discarding a color class.** Put D = ⌊M/(100n)⌋ and L = ⌊M/(100p)⌋. Clip columns of degree at most D+h+5. In the clipped rows consider a terminal incidence (i,y) with a step x → y of span at least L and a return from y to x on at most h distinct rows avoiding i. Require more than D+h+4 rows with L later points after y. Fix one such return per incidence. There are L possible starts from x onward before y, D choices of second row j at y, L later points z on j and D external rows c at z. Avoid the return rows for j and c, and take i,j,c distinct. Require i,j to meet only at y and j,c only at z. At a given point on a row at most two other rows through it meet it again, one per direction by full 2- and 3-bridge exclusion. This pays for the extra exclusions even on nonlinear inputs.
+
+For each coloring keep the records with i,j,c active and the return rows inactive. The return locks the first step in the active view, since it reaches x and can continue to the chosen start or farther on i. The ordered endpoint argument now only needs the two local unique intersections. The start and c recover the record, giving at most np records in each view. At most h+3 prescribed colors give each record a fraction at least 2^(-(h+3)) of all views. Thus the number B of these incidences satisfies B L D L D ≤ 2^(h+3) np. The fifth-power hypothesis gives B ≤ M/100.
+
+**Split only after counting.** Split clipped rows at width ⌊4M/p⌋. Erase the counted terminals, last L positions per row, remaining sparse terminals and first L positions in each block after the first. For a crossed return of length at most h, the later parent endpoint (the start of the return) lies in the terminal mask or the boundary mask. The existing full split criterion applies. Clipping costs at most 2% of M, the four further charges at most 1%, 1%, 2% and 1% respectively. The proof uses the weaker retained fraction 9/10. There are at most 4p/3 block slots, so keeping up to p heaviest rows retains at least 3M/5. The width-capped cleaning theorem finishes.
+
+[`Single`](OnlineReachabilityPreservers/LedgerNeighbors.lean#L11)
+· [`parallel`](OnlineReachabilityPreservers/LedgerNeighbors.lean#L14)
+· [`few`](OnlineReachabilityPreservers/LedgerNeighbors.lean#L19)
+· [`meet_ordered`](OnlineReachabilityPreservers/LedgerMeet.lean#L12)
+· [`meet`](OnlineReachabilityPreservers/LedgerMeet.lean#L40)
+· [`See`](OnlineReachabilityPreservers/LedgerMask.lean#L10)
+· [`mask_count`](OnlineReachabilityPreservers/LedgerMask.lean#L13)
+· [`view`](OnlineReachabilityPreservers/LedgerView.lean#L13)
+· [`part`](OnlineReachabilityPreservers/LedgerView.lean#L16)
+· [`showStep`](OnlineReachabilityPreservers/LedgerView.lean#L19)
+· [`showLock`](OnlineReachabilityPreservers/LedgerView.lean#L22)
+· [`starts`](OnlineReachabilityPreservers/LedgerView.lean#L50)
+· [`choose_rows`](OnlineReachabilityPreservers/LedgerChoice.lean#L11)
+· [`continuations`](OnlineReachabilityPreservers/LedgerChoice.lean#L28)
+· [`external`](OnlineReachabilityPreservers/LedgerChoice.lean#L44)
+· [`single_view`](OnlineReachabilityPreservers/LedgerRecord.lean#L11)
+· [`Visible`](OnlineReachabilityPreservers/LedgerRecord.lean#L14)
+· [`recover`](OnlineReachabilityPreservers/LedgerRecord.lean#L19)
+· [`visible_of_seen`](OnlineReachabilityPreservers/LedgerRecord.lean#L30)
+· [`Long`](OnlineReachabilityPreservers/LedgerCount.lean#L11)
+· [`count`](OnlineReachabilityPreservers/LedgerCount.lean#L15)
+· [`far`](OnlineReachabilityPreservers/LedgerLoss.lean#L13)
+· [`far_count`](OnlineReachabilityPreservers/LedgerLoss.lean#L17)
+· [`loss`](OnlineReachabilityPreservers/LedgerLoss.lean#L24)
+· [`split`](OnlineReachabilityPreservers/LedgerSplit.lean#L13)
+· [`charge`](OnlineReachabilityPreservers/LedgerScale.lean#L7)
+· [`trim`](OnlineReachabilityPreservers/LedgerTrim.lean#L12)
+· [`regularization_list_frozen_full_dense`](OnlineReachabilityPreservers/LedgerFull.lean#L14)
+· [`regularization_list_frozen_full_dense_distinct`](OnlineReachabilityPreservers/LedgerFull.lean#L55)
