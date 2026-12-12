@@ -147,3 +147,14 @@ slot pays for scratch precision 2W+1, where W = Binary.width n b.
 The verified local address bound covers the distance workspace. Input
 and output record production, global address and counter bounds and
 the link to a single charged run remain separate proof obligations.
+
+`Binary.tally_spec` uses uniqueness of component indices to replace set
+insertion by counting. `Binary.loop_spec` proves equality for all tapes and
+every candidate order with the measured edge controller. For either
+algorithm `Binary.compute_spec` preserves both the acceptance decision
+and the original output records on each word tape. It charges the binary
+controller and the final row scan, given stored frames and masks, with an
+explicit bound `Binary.controllerBound`. The input bit width b bounds
+numerators, denominators, IDs, k and ε. Generating the frames and
+preparing the random-access tables still need to be charged, along with
+the global addresses, before this becomes a whole-run runtime result.
