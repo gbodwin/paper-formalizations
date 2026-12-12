@@ -1,0 +1,7 @@
+# Recorded demand and reachability checks for upper certificates
+
+The checker prepares the original rational threshold demands once from the input graph and weights. For each supplied support cut it tests incidence against the original graph and checks all of those demands using the packed residual closure. It then uses binary mass normalization and marginal caps. Lean proves Boolean equivalence with the rational upper-certificate checker and bounds the combined recorded work using the input widths, graph dimension and certificate size.
+
+The closure-recorded draw evaluates the new checker and the existing binary ticket program. The resulting cut agrees pointwise with the original literal draw on every tape. Lean verifies the exact unread suffix and a sum of the structural, scalar and ticket bounds. The original-input entry computes the same least-factor certificate before drawing. Its recorded charge starts at the supplied-certificate check.
+
+The fee covers demand construction, modeled incidence reads, packed residual closure, scalar arithmetic and ticket selection. Certificate synthesis, cut-mask construction from finite sets, membership used for selecting mass summands, rational conversion and sign checks, and host-level operations have separate costs. The native fixture checks a valid two-cut path certificate, an uncut demand, a non-arc, and exact literal tape readback in both acceptance and rejection cases.

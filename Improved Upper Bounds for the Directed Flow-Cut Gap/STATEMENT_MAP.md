@@ -2281,3 +2281,9 @@ original total-weight factor. The encoded explicit-demand list is empty.
 bounds the binary key-count and key-comparison fee at reached horizons.
 The search retains the supplied-factor uniform horizon and original marginal
 upper bounds. The broader machine-runtime obligations remain open.
+
+[Recorded upper-certificate checks](verification/MEASURED_UPPER_CERTIFICATE_GUARD_20261212.md)
+combine original-demand preparation, incidence reads and packed residual
+reachability with scalar caps and the literal sampler. The certificate
+check is equivalent to the rational checker, and Lean proves the same cut
+outcome and exact unread tape on the original-input entry.

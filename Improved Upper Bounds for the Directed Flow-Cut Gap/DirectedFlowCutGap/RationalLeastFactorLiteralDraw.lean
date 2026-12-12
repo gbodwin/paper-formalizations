@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.RationalLeastFactorBuild
 import DirectedFlowCutGap.MeasuredWeightedCertificateCut
 import DirectedFlowCutGap.BinaryCertificateGuard
+import DirectedFlowCutGap.MeasuredUpperCertificateGuard
 
 /-! Draw a cut from the checked certificate produced from an original rational graph. -/
 namespace DirectedFlowCutGap.RationalLeastFactorLiteralDraw
@@ -151,16 +152,19 @@ structure RecordedOutput (n : ℕ) where
   used : ℕ
   steps : ℕ
 
-/-- The charge covers the binary scalar certificate test and stored ticket work. -/
-def drawRecorded {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel tape : Bits) :
+private def drawWithGate {n : ℕ} (gate : Bool × ℕ) (cert : Certificate n) (fuel tape : Bits) :
     RecordedOutput n :=
-  let gate := binaryGate A w cert
   if gate.1 then
     let table := data cert
     let reached := MeasuredWeightedTicketDraw.draw (store table) fuel tape
     ⟨reached.label.map (fun label => get table ∅ (value label)),reached.rest,reached.used,
       gate.2+reached.steps⟩
   else ⟨none,tape,0,gate.2⟩
+
+/-- The charge covers the binary scalar certificate test and stored ticket work. -/
+def drawRecorded {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel tape : Bits) :
+    RecordedOutput n :=
+  drawWithGate (binaryGate A w cert) cert fuel tape
 
 theorem drawRecorded_value {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel tape : Bits) :
     (drawRecorded A w cert fuel tape).cut = draw A w cert fuel tape := by
@@ -177,14 +181,14 @@ theorem drawRecorded_value {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : C
     rw [matching]
     simp [fields,labelCut]
   rw [original]
-  unfold drawRecorded
+  unfold drawRecorded drawWithGate
   dsimp only
   rw [binaryGate_value]
   split <;> simp [MeasuredWeightedTicketDrawLaw.outputValue,Option.map_map,Function.comp_def,fields,labelCut]
 
 theorem drawRecorded_rest {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel tape : Bits) :
     (drawRecorded A w cert fuel tape).rest = tape.drop (drawRecorded A w cert fuel tape).used := by
-  unfold drawRecorded
+  unfold drawRecorded drawWithGate
   dsimp only
   split
   · exact MeasuredWeightedTicketDraw.draw_rest _ _ _
@@ -194,7 +198,7 @@ private theorem drawRecorded_work {n : ℕ} (A : Adjacency n) (w : Weights n)
     (cert : Certificate n) (fuel tape : Bits) :
     (drawRecorded A w cert fuel tape).steps ≤
       (binaryGate A w cert).2 + recordedTicketWork cert fuel tape := by
-  unfold drawRecorded recordedTicketWork
+  unfold drawRecorded drawWithGate recordedTicketWork
   dsimp only
   split
   · exact le_rfl
@@ -240,6 +244,82 @@ theorem executeRecorded_rest {n : ℕ} (A : Adjacency n) (w : Weights n) (fuel t
   split
   · rfl
   · exact drawRecorded_rest A w _ fuel tape
+
+private def closureGate {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) : Bool × ℕ :=
+  let checks := MeasuredUpperCertificateGuard.check A w cert.factor cert.upper.cut
+    (fun i => storedMass (cert.upper.mass i))
+  (decide (∀ i, 0 ≤ cert.upper.mass i) && checks.1,checks.2)
+
+private theorem closureGate_value {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) :
+    (closureGate A w cert).1 = (binaryGate A w cert).1 := by
+  simp only [closureGate,binaryGate,MeasuredUpperCertificateGuard.check_value,
+    BinaryCertificateGuard.check_value]
+
+/-- Also record preparing the original demands, reading cut incidence and checking residual reachability. -/
+def drawClosureRecorded {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n)
+    (fuel tape : Bits) : RecordedOutput n :=
+  drawWithGate (closureGate A w cert) cert fuel tape
+
+theorem drawClosureRecorded_value {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n)
+    (fuel tape : Bits) :
+    (drawClosureRecorded A w cert fuel tape).cut = draw A w cert fuel tape := by
+  rw [← drawRecorded_value]
+  simp only [drawClosureRecorded,drawRecorded,drawWithGate,closureGate_value]
+  split <;> rfl
+
+theorem drawClosureRecorded_rest {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n)
+    (fuel tape : Bits) :
+    (drawClosureRecorded A w cert fuel tape).rest = tape.drop (drawClosureRecorded A w cert fuel tape).used := by
+  unfold drawClosureRecorded drawWithGate
+  split
+  · exact MeasuredWeightedTicketDraw.draw_rest _ _ _
+  · rfl
+
+theorem drawClosureRecorded_paid {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (cert : Certificate n) (fuel tape : Bits) (B : ℕ) (positive : 1 ≤ B)
+    (factorFits : cert.factor.bits.length ≤ B)
+    (edgesFit : ∀ e : Edge n, BinaryRational.StoredBounded w[e.1.val][e.2.val] B)
+    (widths : ∀ entry ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass,
+      entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B) :
+    let H := cert.upper.size*B+1
+    (drawClosureRecorded A w cert fuel tape).steps ≤
+      BinaryCertificateGuard.scalarBudget n cert.upper.size B +
+        MeasuredUpperCertificateGuard.structuralBudget n cert.upper.size B +
+        ((cert.upper.size+1)^2*(512*(H+1)^2+16) +
+          BinaryRejectionAttempt.tapeBudget (value fuel) H fuel.length +
+          cert.upper.size*(160*(H+1)+4*cert.upper.size.size+16)+9) := by
+  have rowsFit (i : Fin cert.upper.size) : BinaryRational.StoredBounded (storedMass (cert.upper.mass i)) B := by
+    let code := Code.ofNNRat ⟨max (cert.upper.mass i) 0,le_max_right _ _⟩
+    have registered : (cert.upper.cut i,code) ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass :=
+      List.mem_ofFn.mpr ⟨i,rfl⟩
+    exact widths _ registered
+  have checked := MeasuredUpperCertificateGuard.check_total_paid A w cert.factor cert.upper.cut
+    (fun i => storedMass (cert.upper.mass i)) B positive factorFits edgesFit rowsFit
+  have ticket := recordedTicketWork_bound cert fuel tape B widths
+  unfold drawClosureRecorded drawWithGate
+  split
+  · exact Nat.add_le_add checked ticket
+  · exact checked.trans (Nat.le_add_right _ _)
+
+def executeClosureRecorded {n : ℕ} (A : Adjacency n) (w : Weights n) (fuel tape : Bits) : RecordedOutput n :=
+  match RationalLeastFactorBuild.build A w with
+  | none => ⟨none,tape,0,0⟩
+  | some cert => drawClosureRecorded A w cert fuel tape
+
+theorem executeClosureRecorded_value {n : ℕ} (A : Adjacency n) (w : Weights n) (fuel tape : Bits) :
+    (executeClosureRecorded A w fuel tape).cut = execute A w fuel tape := by
+  unfold executeClosureRecorded execute
+  cases found : RationalLeastFactorBuild.build A w with
+  | none => rfl
+  | some cert => exact drawClosureRecorded_value A w cert fuel tape
+
+theorem executeClosureRecorded_rest {n : ℕ} (A : Adjacency n) (w : Weights n) (fuel tape : Bits) :
+    (executeClosureRecorded A w fuel tape).rest =
+      tape.drop (executeClosureRecorded A w fuel tape).used := by
+  unfold executeClosureRecorded
+  split
+  · rfl
+  · exact drawClosureRecorded_rest A w _ fuel tape
 
 private theorem checked_upper {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n)
     (checked : cert.check A w = true) :
