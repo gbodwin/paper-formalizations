@@ -59,6 +59,39 @@ private def checkPairs {n : Nat} (read : Fin n → Fin n → Bool × Nat) :
       (checked.1,same.2+connected.2+checked.2+4)
     else (false,same.2+connected.2+4)
 
+private def checkPairsTail {n : Nat} (read : Fin n → Fin n → Bool × Nat) :
+    List (Edge n) → Nat → Bool × Nat
+  | [], spent => (true,spent+1)
+  | (s,t)::rest, spent =>
+    let same := labelEq s t
+    let connected := read s t
+    let paid := spent+same.2+connected.2+4
+    if !same.1 && !connected.1 then checkPairsTail read rest paid
+    else (false,paid)
+
+private theorem checkPairsTail_eq {n : Nat} (read : Fin n → Fin n → Bool × Nat)
+    (D : List (Edge n)) (spent : Nat) :
+    checkPairsTail read D spent = ((checkPairs read D).1,spent+(checkPairs read D).2) := by
+  induction D generalizing spent with
+  | nil => rfl
+  | cons pair rest ih =>
+    obtain ⟨s,t⟩ := pair
+    by_cases accepts : (!(labelEq s t).1 && !(read s t).1) = true
+    · simp only [checkPairsTail,checkPairs,accepts,ite_true,ih]
+      congr 1
+      omega
+    · simp [checkPairsTail,checkPairs,accepts,Nat.add_assoc]
+
+private def checkPairsFast {n : Nat} (read : Fin n → Fin n → Bool × Nat)
+    (D : List (Edge n)) : Bool × Nat :=
+  checkPairsTail read D 0
+
+/-- The compiled loop accumulates the fees of the reached ordered demands
+in tail position and returns at the same first refusal. -/
+@[csimp] theorem checkPairs_compiler_eq : @checkPairs = @checkPairsFast := by
+  funext n read D
+  simpa only [checkPairsFast,Nat.zero_add,Prod.mk.eta] using (checkPairsTail_eq read D 0).symm
+
 private theorem checkPairs_value {n : Nat} (C : PairFlags n)
     (read : Fin n → Fin n → Bool × Nat)
     (readCorrect : ∀ s t, (read s t).1 = C[s.val][t.val]) (D : List (Edge n)) :

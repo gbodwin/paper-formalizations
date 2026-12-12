@@ -2450,3 +2450,8 @@ decision and suffix and the existing recorded-work bound.
 [Streamed upper incidence](verification/STREAMED_UPPER_INCIDENCE_20261212.md)
 accumulates the same row-major incidence decision and recorded fee
 without constructing the intermediate lists of observations.
+
+
+[Tail ordered demand checks](verification/TAIL_ORDERED_CERTIFICATE_DEMANDS_20261212.md)
+accumulate the fees of the reached demands and return at the same
+first failure with the exact same result and charge.
