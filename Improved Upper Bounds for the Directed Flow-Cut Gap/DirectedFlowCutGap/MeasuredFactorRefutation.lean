@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.PhysicalRefutationMasks
 import DirectedFlowCutGap.EdgeFactorRefutation
 import DirectedFlowCutGap.MeasuredUpperCertificateGuard
 
@@ -757,5 +758,186 @@ theorem checkPrices_refines {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat
     have later := reached.2
     dsimp only [D,blank] at later
     omega
+
+
+open PhysicalCertificateMaskReads (CachedMask)
+
+private def selectPhysical {n : Nat} (ready : Vector CachedMask 1) : List (Edge n) × Nat :=
+  prefixScan (PhysicalRefutationMasks.read ready) (RetainedTapeInput.allPairs n)
+
+private def selectPhysicalBudget (n : Nat) : Nat :=
+  n*n*(PhysicalRefutationMasks.readBudget n+3)+1
+
+private theorem selectPhysical_refines {n : Nat} (matrix : Adjacency n) (source : BinaryArithmetic.Bits) :
+    (selectPhysical (n := n) (PhysicalRefutationMasks.prepare matrix source).1).1 = (select matrix).1 ∧
+      (selectPhysical (n := n) (PhysicalRefutationMasks.prepare matrix source).1).2 ≤ selectPhysicalBudget n := by
+  constructor
+  · unfold selectPhysical select
+    rw [prefixScan_value,prefixScan_value]
+    have eq (e : Edge n) :
+        (PhysicalRefutationMasks.read (PhysicalRefutationMasks.prepare matrix source).1 e).1 =
+          (adjacent matrix e.1 e.2).1 := (PhysicalRefutationMasks.read_spec matrix source e).1
+    simp only [eq]
+  · have paid := prefixScan_paid (PhysicalRefutationMasks.read (PhysicalRefutationMasks.prepare matrix source).1)
+      (RetainedTapeInput.allPairs n) (PhysicalRefutationMasks.readBudget n)
+      (fun e => (PhysicalRefutationMasks.read_spec matrix source e).2)
+    simpa [selectPhysical,selectPhysicalBudget,RetainedTapeInput.allPairs] using paid
+
+private theorem editPhysical_value {n : Nat} (matrix : Adjacency n) (source : BinaryArithmetic.Bits)
+    (e : Edge n) (bit : Bool) :
+    (PhysicalRefutationMasks.edit (PhysicalRefutationMasks.prepare matrix source).1 e bit).1 =
+      (edit matrix e bit).1 := by
+  apply Vector.ext
+  intro u hu
+  apply Vector.ext
+  intro v hv
+  exact (PhysicalRefutationMasks.edit_at matrix source e bit ⟨u,hu⟩ ⟨v,hv⟩).trans
+    (edit_cell matrix e bit ⟨u,hu⟩ ⟨v,hv⟩).symm
+
+private def branchPhysicalMasks {n : Nat} (A : Adjacency n) (D : List (Edge n)) (read : Edge n → Fraction × Nat)
+    (limit : Fraction) (source : BinaryArithmetic.Bits) :
+    Vector CachedMask 1 → Vector CachedMask 1 → Proof n → Bool × Nat
+  | required, _, .expensive =>
+    let chosen := selectPhysical (n := n) required
+    let prices := collectPrices read chosen.1
+    let total := sum prices.1
+    let compare := BinaryRational.le total.1 limit
+    (!compare.1,total.2+compare.2+4+chosen.2+prices.2)
+  | _, allowed, .impossible =>
+    let matrix := PhysicalRefutationMasks.reshape allowed
+    let cut := packedChecks A D matrix.1
+    (!cut.1,matrix.2+cut.2+4)
+  | required, allowed, .split arc included excluded =>
+    let active := PhysicalRefutationMasks.read allowed arc
+    let already := PhysicalRefutationMasks.read required arc
+    let guard := active.2+already.2+4
+    if active.1 && !already.1 then
+      let insertWork := PhysicalRefutationMasks.edit required arc true
+      let inserted := PhysicalRefutationMasks.prepare insertWork.1 source
+      let yes := branchPhysicalMasks A D read limit source inserted.1 allowed included
+      if yes.1 then
+        let eraseWork := PhysicalRefutationMasks.edit allowed arc false
+        let removed := PhysicalRefutationMasks.prepare eraseWork.1 source
+        let no := branchPhysicalMasks A D read limit source required removed.1 excluded
+        (no.1,yes.2+no.2+guard+insertWork.2+eraseWork.2+inserted.2+removed.2)
+      else (false,yes.2+guard+insertWork.2+inserted.2)
+    else (false,guard)
+
+def physicalNodeBudget (n : Nat) : Nat :=
+  selectPhysicalBudget n + tableBudget n (PhysicalRefutationMasks.readBudget n) +
+    2*PhysicalRefutationMasks.readBudget n+
+    2*(PhysicalRefutationMasks.editBudget n+PhysicalRefutationMasks.prepBudget n)
+
+private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (read : Edge n → Fraction × Nat) (limit : Fraction) (source : BinaryArithmetic.Bits)
+    (tree : Proof n) (required allowed : Adjacency n) :
+    (branchPhysicalMasks A D read limit source (PhysicalRefutationMasks.prepare required source).1
+      (PhysicalRefutationMasks.prepare allowed source).1 tree).1 =
+      (branchPrices A D read limit required allowed tree).1 ∧
+    (branchPhysicalMasks A D read limit source (PhysicalRefutationMasks.prepare required source).1
+      (PhysicalRefutationMasks.prepare allowed source).1 tree).2 ≤
+      (branchPrices A D read limit required allowed tree).2 + nodeCount tree*physicalNodeBudget n := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    obtain ⟨same,paid⟩ := selectPhysical_refines required source
+    simp only [branchPhysicalMasks,branchPrices,same,nodeCount,Nat.one_mul]
+    constructor
+    · exact True.intro
+    · unfold physicalNodeBudget
+      omega
+  | impossible =>
+    obtain ⟨same,paid⟩ := PhysicalRefutationMasks.reshape_spec allowed source
+    simp only [branchPhysicalMasks,branchPrices,same,nodeCount,Nat.one_mul]
+    constructor
+    · exact True.intro
+    · unfold physicalNodeBudget
+      omega
+  | split e included excluded ihYes ihNo =>
+    have yes := ihYes (edit required e true).1 allowed
+    have no := ihNo required (edit allowed e false).1
+    have a := PhysicalRefutationMasks.read_spec allowed source e
+    have r := PhysicalRefutationMasks.read_spec required source e
+    have active : (PhysicalRefutationMasks.read (PhysicalRefutationMasks.prepare allowed source).1 e).1 =
+        (adjacent allowed e.1 e.2).1 := a.1
+    have already : (PhysicalRefutationMasks.read (PhysicalRefutationMasks.prepare required source).1 e).1 =
+        (adjacent required e.1 e.2).1 := r.1
+    have setReq := editPhysical_value required source e true
+    have setAllow := editPhysical_value allowed source e false
+    have editReq := PhysicalRefutationMasks.edit_paid required source e true
+    have editAllow := PhysicalRefutationMasks.edit_paid allowed source e false
+    have prepReq := PhysicalRefutationMasks.prepare_paid (edit required e true).1 source
+    have prepAllow := PhysicalRefutationMasks.prepare_paid (edit allowed e false).1 source
+    have addReq := yes.2
+    have addAllow := no.2
+    have aFee := a.2
+    have rFee := r.2
+    simp only [branchPhysicalMasks,branchPrices,active,already,setReq,setAllow,yes.1,nodeCount,
+      Nat.add_mul,Nat.one_mul]
+    have feeFloor : 2*PhysicalRefutationMasks.readBudget n+
+        2*(PhysicalRefutationMasks.editBudget n+PhysicalRefutationMasks.prepBudget n) ≤
+        physicalNodeBudget n := by unfold physicalNodeBudget; omega
+    split
+    · split
+      · exact ⟨no.1,by omega⟩
+      · exact ⟨rfl,by omega⟩
+    · exact ⟨rfl,by omega⟩
+
+/-- Run the lower check with address-backed mask reads and updates. -/
+def checkPhysicalMasks {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (read : Edge n → Fraction × Nat)
+    (tree : Proof n) (source : BinaryArithmetic.Bits) : Bool × Nat :=
+  let input := prepareRows A w
+  let demand := demandsPrepared input.1
+  let limit := priceFlagsUsing A w k read
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let required := PhysicalRefutationMasks.prepare blank.1 source
+  let allowed := PhysicalRefutationMasks.prepare A source
+  let reached := branchPhysicalMasks A demand.1 read limit.1 source required.1 allowed.1 tree
+  (reached.1,input.2+demand.2+limit.2+reached.2+4+blank.2+required.2+allowed.2)
+
+def physicalMaskBudget (n count : Nat) : Nat :=
+  2*PhysicalRefutationMasks.prepBudget n+count*physicalNodeBudget n
+
+theorem checkPhysicalMasks_refines {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits) :
+    (checkPhysicalMasks A w k read tree source).1 = (checkPrices A w k read tree).1 ∧
+    (checkPhysicalMasks A w k read tree source).2 ≤
+      (checkPrices A w k read tree).2+physicalMaskBudget n (nodeCount tree) := by
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let D := (demandsPrepared (prepareRows A w).1).1
+  let limit := priceFlagsUsing A w k read
+  obtain ⟨same,branchPaid⟩ := branchPhysicalMasks_refines A D read limit.1 source tree blank.1 A
+  have initReq := PhysicalRefutationMasks.prepare_paid blank.1 source
+  have initAllow := PhysicalRefutationMasks.prepare_paid A source
+  constructor
+  · exact same
+  · unfold checkPhysicalMasks checkPrices physicalMaskBudget
+    dsimp only [D,limit,blank] at branchPaid initReq ⊢
+    omega
+
+
+def physicalMaskCost {R : Type*} [Semiring R] (n count : R) : R :=
+  let read := PhysicalRefutationMasks.readCost n
+  let prep := PhysicalRefutationMasks.prepCost n
+  let scan := n*n*(read+3)+1
+  let edit := tableBudget n (2*comparisonCap n+read+2)
+  let node := scan+tableBudget n read+2*read+2*(edit+prep)
+  2*prep+count*node
+
+theorem physicalMaskCost_nat (n count : Nat) :
+    physicalMaskCost n count = physicalMaskBudget n count := rfl
+
+theorem physicalMaskCost_eval (n nodes : Polynomial Nat) (span : Nat) :
+    (physicalMaskCost n nodes).eval span = physicalMaskCost (n.eval span) (nodes.eval span) := by
+  simp [physicalMaskCost, PhysicalRefutationMasks.prepCost_eval, PhysicalRefutationMasks.readCost_eval,
+    MeasuredDirectDemandMask.tableBudget, MeasuredDirectDemandMask.comparisonCap, BinaryArrayBatch.childCeiling]
+
+theorem physicalMaskCost_mono {n cap nodes limit : Nat} (fits : n ≤ cap) (size : nodes ≤ limit) :
+    physicalMaskCost n nodes ≤ physicalMaskCost cap limit := by
+  have read := PhysicalRefutationMasks.readCost_mono fits
+  have prep := PhysicalRefutationMasks.prepCost_mono fits
+  unfold physicalMaskCost MeasuredDirectDemandMask.tableBudget MeasuredDirectDemandMask.comparisonCap
+    BinaryArrayBatch.childCeiling
+  dsimp only
+  gcongr
 
 end DirectedFlowCutGap.MeasuredFactorRefutation

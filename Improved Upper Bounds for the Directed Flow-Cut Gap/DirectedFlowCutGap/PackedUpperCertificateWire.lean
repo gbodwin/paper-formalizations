@@ -519,4 +519,99 @@ theorem runPhysicalPrices_polynomial (graph certificate : Bits) :
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
+
+open MeasuredFactorRefutation (checkPhysicalMasks physicalMaskCost physicalMaskBudget)
+
+private def physicalPredecessorMasks {n : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let checked := checkPhysicalMasks A w (p.factor-1) (AddressedRefutationPrices.observe ready) p.tree suffix
+  (checked.1,ready.operations+checked.2+4)
+
+private theorem physicalPredecessorMasks_refines {n : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (suffix : Bits) :
+    (physicalPredecessorMasks A w p suffix).1 = (physicalPredecessor A w p suffix).1 ∧
+      (physicalPredecessorMasks A w p suffix).2 ≤
+        (physicalPredecessor A w p suffix).2+physicalMaskBudget n (nodeCount p.tree) := by
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  obtain ⟨same,paid⟩ := MeasuredFactorRefutation.checkPhysicalMasks_refines A w (p.factor-1) read p.tree suffix
+  constructor
+  · exact same
+  · change ready.operations+(checkPhysicalMasks A w (p.factor-1) read p.tree suffix).2+4 ≤
+      ready.operations+(checkPrices A w (p.factor-1) read p.tree).2+4+physicalMaskBudget n (nodeCount p.tree)
+    omega
+
+def verifyPhysicalTree {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  let upper := checkPhysical A w p.factor (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix
+  finish upper p.factor fun _ => physicalPredecessorMasks A w p suffix
+
+theorem verifyPhysicalTree_refines {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (suffix : Bits) :
+    (verifyPhysicalTree A w p suffix).1 = (verifyPhysicalPrices A w p suffix).1 ∧
+    (verifyPhysicalTree A w p suffix).2 ≤
+      (verifyPhysicalPrices A w p suffix).2+physicalMaskBudget n (nodeCount p.tree) := by
+  obtain ⟨same,paid⟩ := physicalPredecessorMasks_refines A w p suffix
+  exact finish_lower same paid
+
+theorem verifyPhysicalTree_sound {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (suffix : Bits)
+    (accepted : (verifyPhysicalTree A w p suffix).1 = true) : RationalInstanceEdgeFactor.least A w = p.factor :=
+  verifyPhysicalPrices_sound A w p suffix ((verifyPhysicalTree_refines A w p suffix).1 ▸ accepted)
+
+def runPhysicalTree (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyPhysicalTree A w p suffix,suffix),decoded.2+parsed.2)
+
+theorem runPhysicalTree_refines (graph certificate : Bits) :
+    observed (runPhysicalTree graph certificate) = observed (runPhysicalPrices graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runPhysicalTree,runPhysicalPrices,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runPhysicalTree,runPhysicalPrices,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp [runPhysicalTree,runPhysicalPrices,observed,decoded,parsed,(verifyPhysicalTree_refines A w p suffix).1]
+
+noncomputable def physicalMaskPolynomial : Polynomial Nat := physicalMaskCost X X
+
+theorem runPhysicalTree_polynomial (graph certificate : Bits) :
+    recordedFee (runPhysicalTree graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial + physicalMaskPolynomial).eval (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [physicalMaskPolynomial,MeasuredFactorRefutation.physicalMaskCost_eval,Polynomial.eval_X]
+  have base := runPhysicalPrices_polynomial graph certificate
+  have comparison : recordedFee (runPhysicalTree graph certificate) ≤
+      recordedFee (runPhysicalPrices graph certificate) +
+        physicalMaskCost (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runPhysicalTree,runPhysicalPrices,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runPhysicalTree,runPhysicalPrices,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have decoded' : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        have parsed' : LeastFactorCertificateWire.parse certificate = some (p,suffix) :=
+          (LeastFactorCertificateWire.parseTreeRecorded_value certificate).symm.trans
+            ((LeastFactorCertificateWire.parseAssemblyRecorded_value certificate).symm.trans parsed)
+        have nFits := (MeasuredRescaleWire.unpack_fields decoded').1
+        have nodesFit := LeastFactorCertificateWire.parse_tree_nodes parsed'
+        have extra := MeasuredFactorRefutation.physicalMaskCost_mono
+          (cap := graph.length+certificate.length+1) (limit := graph.length+certificate.length+1)
+          (n := n) (nodes := nodeCount p.tree) (by omega) (by omega)
+        have paid := (verifyPhysicalTree_refines A w p suffix).2
+        rw [MeasuredFactorRefutation.physicalMaskCost_nat] at extra
+        simp only [runPhysicalTree,runPhysicalPrices,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact comparison.trans (Nat.add_le_add_right base _)
+
 end DirectedFlowCutGap.PackedUpperCertificateWire

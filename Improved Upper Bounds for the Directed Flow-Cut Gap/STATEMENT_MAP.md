@@ -2374,3 +2374,7 @@ the same decision and unread suffix and retains a polynomial modeled bound.
 prepare two retained caches only when the predecessor check runs. The actual
 price limit and reached expense tests read the original binary words, and
 the entire input route retains the decision, suffix and polynomial modeled bound.
+
+[Physical predecessor masks](verification/PHYSICAL_REFUTATION_MASKS_20261212.md)
+reuses addressed stores for the required and allowed masks, charges reached
+edits and preserves the full literal verifier decision and unread suffix.
