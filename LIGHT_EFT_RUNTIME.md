@@ -196,3 +196,22 @@ Their cost is mixed. `enumeration_eq` proves the count of allocated
 search slots, 2^m(1+2^n) + 2^(m(q+1)) outside saturation. It omits the
 internal work of each predicate. `overhead` is the binary cost of the
 other stages. No polynomial runtime follows for this front.
+
+## Cut and LP reductions
+
+`Flow.find_spec` and `no_route` certify the bounded residual search.
+`Flow.reaches_iff` tests integral cut thresholds using k rounds. The
+search is implemented on materialized tables. `Flow.network_cut` counts
+one orientation per unordered crossing and `Flow.subset_equivalence`
+matches the exhaustive cut test on any subset of a valid input.
+
+`Flow.compact_iff` in CorrectedCompactSeed replaces all the residual LP
+cut constraints with a per-edge classification and rational flow equations.
+The classifier is integral, with numeric demand q+1 capped by n in actual
+unsaturated instances. Flow variables are distinct for each endpoint
+pair. There are at most n²+n⁴ variables including capacities. Denominator
+clearing proves the equivalence on rationals only. It is not a polynomial
+implementation of the rational solver. The projected optimum in x must
+be chosen carefully. An arbitrary vertex of an extended formulation is
+not assumed to project to a vertex. Rounding progress and a polynomial
+priced LP implementation remain open.

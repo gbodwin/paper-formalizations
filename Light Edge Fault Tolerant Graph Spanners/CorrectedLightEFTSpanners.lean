@@ -77,3 +77,4 @@ import LightEFTSpanners.CorrectedBinaryController
 import LightEFTSpanners.CorrectedBinaryGuarantee
 import LightEFTSpanners.CorrectedMeasuredAlgorithms
 import LightEFTSpanners.CorrectedPolynomialComposition
+import LightEFTSpanners.CorrectedCompactSeed
