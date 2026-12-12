@@ -18657,3 +18657,41 @@ This is conditional. For example, put d disjoint pairs xᵢ,yᵢ in that order i
 · [`intervalSets_hit`](OnlineReachabilityPreservers/HalfSixIntervalHit.lean#L10)
 · [`regularization_list_output_average_half_six_of_interval_count`](OnlineReachabilityPreservers/HalfSixIntervalSample.lean#L9)
 · [`regularization_literal_output_average_half_six_of_interval_count`](OnlineReachabilityPreservers/HalfSixIntervalSample.lean#L45)
+
+### Sampling split bridges at arbitrary cutoffs
+
+Fix half or full mode, k ≥ 2, positive n,p and simple indexed paths of mass M ≥ max(n,p). Form a finite collection E of **sets of original incidences**. Allow any rowwise sublists, any rectangle of labels and rows, and any two widths for the standard vertex and path splits. For every resulting forbidden bridge of size m ≤ k, record the original path and original vertex at both ends of each comparison. In half mode require the last arc to precede the direct path in the split order. Count equal sets just once, even across different split choices. The collection is defined extensionally and no efficient enumeration is claimed.
+
+Every recorded set has exactly 2m elements. The split comparisons use distinct rows, and their two endpoints differ. The copies on a fixed original path project injectively because it is simple. Different blocks of that path are disjoint. These facts make the projection injective on incidences.
+
+For any integer r ≥ 1 with
+
+    2 ∑_{e ∈ E} r^(2k − |e|) ≤ M r^(2k − 1),
+
+there is an output at its own averages within both budgets with mass between M/(392r) and M. For distinct nonempty input admissible in the given mode, distinct nonempty output retains M/(7056r). The indexed result even permits an input that was initially inadmissible. Sample each cell with probability 1/r. The expected number of surviving sets is at most M/(2r). Deleting one cell per surviving set leaves some choice with mass K ≥ M/(2r). Any later forbidden split bridge would have supplied a recorded set avoiding the deletions. Apply rectangle cleaning with benchmark min(M,2K), or the linear construction when this is at most max(n,p).
+
+With pairwise intersections of size at most one, half-six-free inputs have only twelve-cell sets. Full-eight-free inputs with the same intersection bound and no directed comparison triangle have only sixteen-cell sets. In these cases the tests reduce to 2|E| ≤ M r¹¹ and 2|E| ≤ M r¹⁵ respectively. The half-six collection permits both splits including vertex copies, so the previous interval count for the paths-first argument need not agree with this count.
+
+**Scope check outside Lean.** Both counts can grow at least quadratically in the mass. On one row R put all wⱼ, then consecutive pairs xᵢ,yᵢ, then all uⱼ, with i,j ranging from 1 to d. Use fresh labels throughout except for indicated identifications. For half-six use the preceding transitive and cycle example. For full-eight add [xᵢ,zᵢ], [zᵢ,hᵢ], [yᵢ,hᵢ] and [uⱼ,aⱼ], [aⱼ,bⱼ], [bⱼ,wⱼ]. The latter comprises directed diamonds and directed four-cycles, with no directed triangle. As above, a competitor for any one comparison must stay in its gadget, where no full bridge exists. Keep only wⱼ,xᵢ,yᵢ,uⱼ on R and the auxiliary paths for i,j. Use a vertex width at least p and path width two. The two blocks of R permit yᵢ → uⱼ → aⱼ → bⱼ → wⱼ → xᵢ → zᵢ → hᵢ against [yᵢ,hᵢ]. For half-six the walk is yᵢ → uⱼ → aⱼ → wⱼ → xᵢ → zᵢ against [yᵢ,zᵢ], with [xᵢ,zᵢ] earlier. This gives at least d² sets from mass 16d or 12d. These are limitations of the count test. Uniform retention at half-six and full-eight and the comparison in Lemma 39 remain separate problems.
+
+[`corner`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L13)
+· [`corner_mem`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L19)
+· [`corner_injective`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L24)
+· [`footprint`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L32)
+· [`footprint_card`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L35)
+· [`weighted_average`](OnlineReachabilityPreservers/WeightedCellSample.lean#L9)
+· [`weighted_avoid`](OnlineReachabilityPreservers/WeightedCellSample.lean#L48)
+· [`sourceCell`](OnlineReachabilityPreservers/SplitCellProjection.lean#L11)
+· [`sourceCell_mem`](OnlineReachabilityPreservers/SplitCellProjection.lean#L15)
+· [`sourceCell_one`](OnlineReachabilityPreservers/SplitCellProjection.lean#L27)
+· [`splitSets`](OnlineReachabilityPreservers/SplitBridgeFamily.lean#L12)
+· [`splitSets_size`](OnlineReachabilityPreservers/SplitBridgeFamily.lean#L22)
+· [`splitSets_hit`](OnlineReachabilityPreservers/SplitBridgeFamily.lean#L29)
+· [`splitProfileSmall`](OnlineReachabilityPreservers/SplitBridgeSample.lean#L11)
+· [`splitProfile_core`](OnlineReachabilityPreservers/SplitBridgeSample.lean#L14)
+· [`regularization_list_output_average_of_split_profile`](OnlineReachabilityPreservers/SplitBridgeSample.lean#L32)
+· [`regularization_literal_output_average_of_split_profile`](OnlineReachabilityPreservers/SplitBridgeSample.lean#L62)
+· [`splitSets_exact`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L13)
+· [`splitProfile_iff`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L29)
+· [`splitSets_half_six`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L39)
+· [`splitSets_full_eight`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L56)
