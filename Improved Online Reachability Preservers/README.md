@@ -19973,3 +19973,43 @@ With d slopes, the transposed family has wq paths of length d on dq vertices, ea
 · [`literal`](OnlineReachabilityPreservers/DualBoxLiteral.lean#L15)
 · [`extremal`](OnlineReachabilityPreservers/DualBoxLiteral.lean#L40)
 · [`examples`](OnlineReachabilityPreservers/DualBoxExamples.lean#L35)
+
+### Repeat the half-six matching test on the surviving rows
+
+Start with positive budgets n,p and simple indexed paths with half exclusion through six. Let M be the total length and assume M ≥ max(n,p). Choose an integer D ≥ 0 and a positive integer r. In each round, with current mass K, use width ⌊K/p⌋. Remove all occurrences whose matching number in the current rows is at most D. Keep the p row slots and their arrival order. Recompute all comparisons, matchings, positions and the width after each round. The matching requires distinct first landings and distinct final blocks, with the same early returns and triangle condition as above.
+
+**Retention.** If at most M/2 occurrences remain after r rounds, there is an output of mass H within both budgets with half exclusion through six, all four caps at the output averages, and
+
+    H ≤ M ≤ sharedLoss(2r,D) H
+    sharedLoss(C,D) = C · 10¹³ · 200 · (1 + 2(4C+1)D).
+
+One round discards at least M/(2r) occurrences. Select precisely that batch. The matching calculation on the rows just before this round controls its matching budget even after rescaling to the batch mean. Thus the losses of the individual rounds do not multiply. For distinct nonempty inputs and outputs use the same test and a further factor of 18.
+
+**Arrival and length.** One may instead prune opposite intersections first. This costs a factor of two and yields paths that meet pairwise in at most one vertex. Test whether r rounds remove at least half of that pruned mass. Every surviving occurrence needs at least D+1 distinct terminal vertices and hence D+1 different earlier closing paths active in the preceding round. By induction its zero-based row index is at least r(D+1). The final block of at least one matched pair has index at least D. Its terminal precedes the first landing, the additional early landing, and the surviving occurrence, in that order on the parent row. Each round therefore removes at least the first D⌊K/p⌋+3 positions of each row, or the entire row if shorter.
+
+**An input-length test.** Write W = ⌊M/(4p)⌋. The same factor-two version follows whenever
+
+    4 ∑_{i ≥ r(D+1)} max(0, length(i) − r(DW+3)) ≤ M.
+
+Indeed, if more than half the pruned mass survives, that is more than M/4, so every round has width at least W. The sum bounds the number of survivors, a contradiction. This criterion uses just the original lengths in arrival order. Neither criterion establishes uniform constants r,D for arbitrary inputs. The original averages in Lemma 23 also remain open at cutoff six.
+
+[`total`](OnlineReachabilityPreservers/RavelLayers.lean#L11)
+· [`strip`](OnlineReachabilityPreservers/RavelLayers.lean#L13)
+· [`layer`](OnlineReachabilityPreservers/RavelLayers.lean#L16)
+· [`layer_sub`](OnlineReachabilityPreservers/RavelLayers.lean#L20)
+· [`strip_total`](OnlineReachabilityPreservers/RavelLayers.lean#L26)
+· [`many_light`](OnlineReachabilityPreservers/RavelLayers.lean#L42)
+· [`witnesses`](OnlineReachabilityPreservers/RavelLayerGrowth.lean#L10)
+· [`initial`](OnlineReachabilityPreservers/RavelLayerGrowth.lean#L17)
+· [`earlier`](OnlineReachabilityPreservers/RavelLayerGrowth.lean#L40)
+· [`arrival`](OnlineReachabilityPreservers/RavelLayerGrowth.lean#L66)
+· [`strip_length`](OnlineReachabilityPreservers/RavelLayerCost.lean#L10)
+· [`length`](OnlineReachabilityPreservers/RavelLayerCost.lean#L25)
+· [`capacity`](OnlineReachabilityPreservers/RavelLayerCost.lean#L44)
+· [`capacity_bound`](OnlineReachabilityPreservers/RavelLayerCost.lean#L47)
+· [`regularization_list_output_average_half_six_of_layers`](OnlineReachabilityPreservers/RavelLayerOutput.lean#L11)
+· [`regularization_literal_output_average_half_six_of_layers`](OnlineReachabilityPreservers/RavelLayerOutput.lean#L60)
+· [`lateLoss`](OnlineReachabilityPreservers/RavelLate.lean#L14)
+· [`late_bound`](OnlineReachabilityPreservers/RavelLate.lean#L18)
+· [`regularization_list_output_average_half_six_of_late`](OnlineReachabilityPreservers/RavelLate.lean#L41)
+· [`regularization_literal_output_average_half_six_of_late`](OnlineReachabilityPreservers/RavelLate.lean#L85)
