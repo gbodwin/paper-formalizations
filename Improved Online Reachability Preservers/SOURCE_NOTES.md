@@ -13343,3 +13343,69 @@ Choose the record with largest first row at each key. First labels are unique by
 · [`purge`](OnlineReachabilityPreservers/InteriorPurge.lean#L38)
 · [`regularization_list_frozen_half_interior`](OnlineReachabilityPreservers/InteriorHalf.lean#L11)
 · [`regularization_list_frozen_half_interior_distinct`](OnlineReachabilityPreservers/InteriorHalf.lean#L33)
+
+### Full exclusion at every fixed cutoff, with output averages
+
+**Lemma 39, full benchmark.** For every fixed cutoff k, take any positive-mass family of simple indexed paths of total mass M excluding full bridges through k. Within both budgets there are simple paths with the same exclusion and mass S with
+
+    S ≤ M ≤ fullFixedCutoffLoss(k) S.
+
+The four factor-four bounds use the **output averages**. The result includes the indexed maximum at positive budgets. At any feasible exact maximum of distinct nonempty paths with k ≥ 2 and positive budgets the output can be distinct and nonempty with a further factor of 18. The loss depends only on k. This extends the previous finite range to every fixed full cutoff. It leaves the original averages in general, the half-bridge case from six on and the comparison with the half maximum printed in Lemma 39 open.
+
+Through fourteen use the previous results. For k ≥ 15 put r = ⌊(k−12)/2⌋, so 2r+12 ≤ k ≤ 2r+13. First remove cycles on at most three distinct paths, keeping mass K ≥ M/64. Two paths now meet at most once. If M ≤ 64 max(n,p), use the linear construction instead. Otherwise divide the remaining paths into blocks of width W = ⌊K/p⌋. Apply the shortest return selection through 2r+9 steps and the second reserve selection through r+3 steps. Their combined loss is C = 4(2r+9)(2r+11)·8(r+3). The selected mass A is at least K/C. The final loss relative to M is at most 64·128 C².
+
+**When a short return remains.** Suppose some selected position can reach an earlier block of its path in at most r+3 comparisons on distinct other paths that all still have selected positions. Every selected comparison within a block can then be reversed in at most r+4 steps, using either of two disjoint reserves of inactive paths and one step on its own path. The reverse can end at any later position than the comparison's start as well.
+
+Consider a forward chain x → y → z → t with consecutive steps on different original paths. In the selected blocks the two endpoints determine the entire chain. A common middle path forces both middle vertices to agree, since a triangle on three different paths is impossible. A first path cannot serve as a middle or last path of another chain with the same endpoints, and a last path cannot serve as a middle path. When both middle paths and both last paths differ, reverse the first two comparisons of one chain in reverse order using separate reserves, then follow the other chain. This competes with the first chain's last comparison. For a common first path, end its reverse at the other chain's first intermediate vertex and omit that chain's first step. With a common last path, order the two penultimate vertices on it. Reverse only the first comparison of the chain with later penultimate vertex and compete with its middle step. All the routes use distinct original paths and the largest resulting bridge has size at most 2(r+4)+3+1 ≤ k.
+
+There are at most 3p block slots. Put D = ⌊A/(12n)⌋ and L = ⌊A/(36p)⌋. Each of three rounds discards the last L positions in each remaining block and then vertices with at most D remaining blocks. At most 3(3pL+nD) ≤ A/2 positions are lost. From one surviving vertex, unfold the rounds backwards. At each step there are D different paths avoiding the preceding one and L possible successors per path. Every endpoint is different, so (DL)³ ≤ n. For A ≥ 72 max(n,p) this implies A⁶ ≤ 72⁶n⁴p³. Up to 576 max(n,p) the linear construction suffices. Above it, the all-size lattice construction at mass parameter ⌊A/72⌋ and its output-average cleaning give the claim.
+
+**When no short return remains.** In any hypothetical new bridge, a closest repetition of an original path in the competing chain encloses at least r+4 steps. A shorter gap on distinct other paths would either give a forbidden original bridge or be an active return to an earlier block. Two visits to different blocks always have this minimum spacing. A segment competing with one original comparison and avoiding its path must have at least two steps exterior to any repeated pair, by unique intersection and triangle exclusion.
+
+If the river path recurs, the initial and final gaps are both at least r+4. Thus it recurs only once and each gap has at most r+7 steps. A forward gap would require a repeated pair with at least two exterior steps, hence at least r+8 steps. Both gaps must descend, impossible since the river endpoints share a block. Two disjoint repeated spans would fill the entire chain, giving a triangle of pairwise intersections with the river. The steps exterior to a widest pair therefore have distinct labels. If the pair goes forward, shorten it to a single comparison. Otherwise use the shortest repeated gap to supply a reverse at the river terminal and follow the exterior to compete with the backward pair's direct comparison. Both cases contradict original exclusion. The selected blocks are safe, so capacity trimming finishes the proof.
+
+[`Leg`](OnlineReachabilityPreservers/CascadeLeg.lean#L12)
+· [`Leg.go`](OnlineReachabilityPreservers/CascadeLeg.lean#L18)
+· [`legs`](OnlineReachabilityPreservers/CascadeLeg.lean#L21)
+· [`Base`](OnlineReachabilityPreservers/CascadeLeg.lean#L54)
+· [`miss`](OnlineReachabilityPreservers/CascadeLeg.lean#L64)
+· [`fork`](OnlineReachabilityPreservers/CascadeLeg.lean#L73)
+· [`Chain`](OnlineReachabilityPreservers/CascadeMeet.lean#L12)
+· [`apart`](OnlineReachabilityPreservers/CascadeMeet.lean#L25)
+· [`absent`](OnlineReachabilityPreservers/CascadeMeet.lean#L31)
+· [`outside`](OnlineReachabilityPreservers/CascadeMeet.lean#L36)
+· [`sameLast`](OnlineReachabilityPreservers/CascadeMeet.lean#L50)
+· [`otherLast`](OnlineReachabilityPreservers/CascadeMeet.lean#L71)
+· [`unique`](OnlineReachabilityPreservers/CascadeMeet.lean#L91)
+· [`Fan`](OnlineReachabilityPreservers/CascadeBranch.lean#L12)
+· [`advance`](OnlineReachabilityPreservers/CascadeBranch.lean#L16)
+· [`root`](OnlineReachabilityPreservers/CascadeTree.lean#L13)
+· [`tree`](OnlineReachabilityPreservers/CascadeTree.lean#L33)
+· [`size`](OnlineReachabilityPreservers/CascadeVolume.lean#L12)
+· [`volume`](OnlineReachabilityPreservers/CascadeVolume.lean#L34)
+· [`Output`](OnlineReachabilityPreservers/CascadeLattice.lean#L12)
+· [`Output.lift`](OnlineReachabilityPreservers/CascadeLattice.lean#L19)
+· [`Output.weaken`](OnlineReachabilityPreservers/CascadeLattice.lean#L26)
+· [`linear`](OnlineReachabilityPreservers/CascadeLattice.lean#L30)
+· [`lattice`](OnlineReachabilityPreservers/CascadeLattice.lean#L43)
+· [`Quiet`](OnlineReachabilityPreservers/CascadeGap.lean#L13)
+· [`gap`](OnlineReachabilityPreservers/CascadeGap.lean#L22)
+· [`spacing`](OnlineReachabilityPreservers/CascadeGap.lean#L47)
+· [`short`](OnlineReachabilityPreservers/CascadeGap.lean#L73)
+· [`margin`](OnlineReachabilityPreservers/CascadeEdge.lean#L14)
+· [`distance`](OnlineReachabilityPreservers/CascadeEdge.lean#L53)
+· [`off`](OnlineReachabilityPreservers/CascadeRiver.lean#L14)
+· [`exists_pair`](OnlineReachabilityPreservers/CascadeRiver.lean#L55)
+· [`inside`](OnlineReachabilityPreservers/CascadeRiver.lean#L71)
+· [`overlap`](OnlineReachabilityPreservers/CascadeOutside.lean#L14)
+· [`widest`](OnlineReachabilityPreservers/CascadeOutside.lean#L49)
+· [`impossible`](OnlineReachabilityPreservers/CascadeBypass.lean#L26)
+· [`split`](OnlineReachabilityPreservers/CascadeSplit.lean#L24)
+· [`cost`](OnlineReachabilityPreservers/CascadeTrim.lean#L13)
+· [`loss`](OnlineReachabilityPreservers/CascadeTrim.lean#L15)
+· [`cost_min`](OnlineReachabilityPreservers/CascadeTrim.lean#L17)
+· [`trim`](OnlineReachabilityPreservers/CascadeTrim.lean#L24)
+· [`fullFixedCutoffLoss`](OnlineReachabilityPreservers/CascadeFull.lean#L15)
+· [`regularization_list_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L20)
+· [`localOrderExtremal_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L68)
+· [`localOrderDistinctExtremal_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L83)
