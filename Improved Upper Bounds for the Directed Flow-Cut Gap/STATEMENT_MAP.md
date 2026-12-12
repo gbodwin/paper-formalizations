@@ -2455,3 +2455,8 @@ without constructing the intermediate lists of observations.
 [Tail ordered demand checks](verification/TAIL_ORDERED_CERTIFICATE_DEMANDS_20261212.md)
 accumulate the fees of the reached demands and return at the same
 first failure with the exact same result and charge.
+
+
+[Quadratic retained weight test](verification/QUADRATIC_RESIDUAL_THINNING_20261212.md)
+uses the sum, maximum, and square sum of the reweighted retained arcs
+to certify the original-budget uniform family.
