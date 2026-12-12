@@ -13113,3 +13113,36 @@ Both multipliers are invertible and the squared distance is below q. Thus x = y 
 · [`indexed`](OnlineReachabilityPreservers/PrismIndex.lean#L36)
 · [`literal_half_three_maximum_modular_bounds`](OnlineReachabilityPreservers/PrismLiteral.lean#L22)
 · [`examples`](OnlineReachabilityPreservers/PrismExamples.lean#L43)
+
+### A quarter of the half maximum at the starting averages in Lemma 39
+
+Take cutoff three and integer budgets with
+
+    n ≤ 6p,    p ≤ 24n,    np ≥ 65,536^6.
+
+The exact half maximum H exists on n vertices and p distinct nonempty simple paths. There is a distinct nonempty simple full-three-free family on at most n vertices and at most p paths with mass T satisfying H/4 ≤ T ≤ H. Every degree lies between H/(4n) and 4H/n. Every path length lies between H/(4p) and 4H/p. This proves a constant-factor comparison on this range with no extra hypothesis on H. The product threshold still excludes small cases. A uniform constant for all feasible budgets remains open.
+
+**Field selection.** For m an integer put F(m) = log((30m)! m! / ((15m)! (10m)! (6m)!)). The coefficient of the von Mangoldt weight at d in F(m) is
+
+    k + ⌊k/30⌋ − ⌊k/2⌋ − ⌊k/3⌋ − ⌊k/5⌋,    k = ⌊30m/d⌋.
+
+Its value is zero or one by reduction modulo 30, and is one when 5m < d ≤ 30m. Each step from m ≥ 100 increases F by at least 39 log 2, by bounding the factorial blocks at their endpoints. Thus F(63t) − F(50t) ≥ 507t log 2. Chebyshev’s bound for the sum of prime logarithms up to 250t costs at most 500t log 2. The prime-power errors at 250t and 1890t together cost at most 2140t/1024 for t ≥ 40,000,000, strictly less than the remaining margin. Hence there is a prime in (1500t,1890t]. For np ≥ 60,000,000,000^6, rounding up the lower endpoint gives a prime q with 12np/5 ≤ q⁶ ≤ 39np/4.
+
+**Smaller field sizes.** For the remaining interval take q = r². Lean checks a list of 60 primes from 307 to 270701. Consecutive entries r,s satisfy 48s¹² ≤ 195r¹². Thus their intervals [4r¹²/39, 5r¹²/12] overlap. The first interval starts below 65,536^6, and the last ends above 60,000,000,000^6. This gives the same window for q⁶ with q ≥ 93000. In both regimes we use a finite field of order q.
+
+**Witness and mass.** Use a Wenger family with w = min(q,⌊n/q²⌋−1) layers and total degree d = min(2q,⌊p/q²⌋−1), using reversed rows as needed. Its wq² vertices have degree d and its dq² paths have length w. The spare vertex layer lets us pad to the exact literal budgets to prove T ≤ H. The output itself is the unpadded family.
+
+The two axes cannot saturate together since that would require np ≥ 2q⁶. On each unsaturated axis at least 256/257 of its budget is used. If w = q use 2n² ≤ 19pq³. If d = 2q use p² ≤ 76nq³. In all cases (np)² ≤ 10T³ and 64(64n+p) ≤ T. The shifted half-three cubic bound gives H ≤ 4T. Each axis uses at least half its budget, so the same witness meets all four bounds at H/n and H/p. This supplies a new construction for the stated range. It does not justify the paper’s general cleaning step.
+
+[`logQuotient`](OnlineReachabilityPreservers/WengerPrimeWeights.lean#L47)
+· [`logQuotient_bounds`](OnlineReachabilityPreservers/WengerPrimeWeights.lean#L72)
+· [`logQuotient_step`](OnlineReachabilityPreservers/WengerPrimeIncrement.lean#L46)
+· [`logQuotient_growth`](OnlineReachabilityPreservers/WengerPrimeIncrement.lean#L63)
+· [`prime_in_interval`](OnlineReachabilityPreservers/WengerPrimeInterval.lean#L51)
+· [`prime_in_sixth_window`](OnlineReachabilityPreservers/WengerPrimeInterval.lean#L69)
+· [`field_in_sixth_window`](OnlineReachabilityPreservers/WengerPrimeCover.lean#L45)
+· [`exists_scale`](OnlineReachabilityPreservers/WengerPrimeScale.lean#L11)
+· [`layers`](OnlineReachabilityPreservers/WengerPrimeWidths.lean#L12)
+· [`half_mass`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L12)
+· [`volume`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L63)
+· [`localOrderDistinctExtremal_frozen_full_three_at_prime_power_scale`](OnlineReachabilityPreservers/WengerPrimeFullThree.lean#L17)
