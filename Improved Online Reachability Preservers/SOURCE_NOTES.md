@@ -10159,10 +10159,10 @@ constant retention or all four bounds at the original averages.
 
 [Two load bounds](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L17)
 · [One controlled row family](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L89)
-· [Length selection](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L135)
-· [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L217)
-· [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L250)
-· [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L265)
+· [Length selection](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L214)
+· [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L228)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L261)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L276)
 
 ### Reduction to separate row partitions at half cutoff six
 
@@ -10282,3 +10282,25 @@ The unrestricted half-six problem remains open.
 · [Persistent zero score](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L83)
 · [Output averages](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L113)
 · [Mean bound](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L156)
+
+### A cubic tail bound for half-six cleaning
+
+The cubic alternative of Lemma 27 applies to every ordered subset
+of the input rows by mapping bridges along the increasing enumeration.
+For a subset of q rows with lengths at least d > 16 and mass W > 32n,
+we have W³ ≤ 32768(nq)² and qd ≤ W, hence Wd² ≤ 32768n².
+The scale argument on the remaining rows uses the actual surviving
+mean. Only half cutoff four is needed for the tail bound. The final
+cleaning also uses the terminal split at half cutoff six.
+The four caps use output averages. Uniform constant retention for
+all parameters remains open.
+
+[Restricted Lemma 27](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L13)
+· [Long rows](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L32)
+· [Keep half](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L64)
+· [Capped scales](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L133)
+· [Loss factor](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L145)
+· [Arbitrary input](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L149)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L198)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L213)
+· [Fixed cubic ratio](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L238)

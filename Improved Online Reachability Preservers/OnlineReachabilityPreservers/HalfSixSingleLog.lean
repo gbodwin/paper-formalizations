@@ -129,14 +129,12 @@ theorem regularization_list_output_average_half_six_of_row_mean {n p M c : ℕ}
   rw [← mul_assoc]
   exact Nat.mul_le_mul_right _ (by decide)
 
-/-- Discard rows below half the mean and choose the heaviest dyadic
-class by scaled length. The number of classes depends on the inverse
-density, even if many row indices are empty. -/
-theorem exists_dense_row_scale {n p : ℕ} (rows : Fin p → List (Fin n))
-    (simple : ∀ i, (rows i).Nodup) (positive : 0 < ∑ i, (rows i).length) :
+/-- The scale count only uses an upper bound on the actual row lengths. -/
+theorem exists_capped_row_scale {D n p : ℕ} (rows : Fin p → List (Fin n))
+    (cap : ∀ i, (rows i).length ≤ D) (positive : 0 < ∑ i, (rows i).length) :
     let M := ∑ i, (rows i).length
     ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
-      M ≤ 2 * (Nat.log 2 (2*p*n/M) + 1) * (∑ j, (kept j).length) ∧
+      M ≤ 2 * (Nat.log 2 (2*p*D/M) + 1) * (∑ j, (kept j).length) ∧
       (∀ i, (univ.filter fun j => kept j ≠ []).card * (kept i).length ≤
         2 * ∑ j, (kept j).length) := by
   intro M
@@ -158,13 +156,11 @@ theorem exists_dense_row_scale {n p : ℕ} (rows : Fin p → List (Fin n))
   have total : (∑ i ∈ S, d i) + (∑ i ∈ T, d i) = M :=
     sum_filter_add_sum_filter_not univ (fun i => M ≤ 2*p*d i) d
   let band (i : Fin p) := Nat.log 2 (2*p*d i / M)
-  let N := Nat.log 2 (2*p*n/M)+1
+  let N := Nat.log 2 (2*p*D/M)+1
   let group (j : ℕ) := S.filter fun i => band i = j
   let mass (j : ℕ) := ∑ i ∈ group j, d i
   have index (i) (_ : i ∈ S) : band i ∈ range N := by
-    have bound : d i ≤ n := by
-      simpa only [d,List.toFinset_card_of_nodup (simple i),Fintype.card_fin] using
-        card_le_univ (rows i).toFinset
+    have bound : d i ≤ D := cap i
     exact mem_range.mpr (Nat.lt_succ_of_le
       (Nat.log_mono_right (Nat.div_le_div_right (Nat.mul_le_mul_left (2*p) bound))))
   obtain ⟨j,_,best⟩ := exists_max_image (range N) mass (nonempty_range_iff.mpr (Nat.succ_ne_zero _))
@@ -211,6 +207,21 @@ theorem exists_dense_row_scale {n p : ℕ} (rows : Fin p → List (Fin n))
       rw [mul_left_comm (2*p) 2]
       omega
     · simp [kept,hi]
+
+/-- Discard rows below half the mean and choose the heaviest dyadic
+class by scaled length. The number of classes depends on the inverse
+density, even if many row indices are empty. -/
+theorem exists_dense_row_scale {n p : ℕ} (rows : Fin p → List (Fin n))
+    (simple : ∀ i, (rows i).Nodup) (positive : 0 < ∑ i, (rows i).length) :
+    let M := ∑ i, (rows i).length
+    ∃ kept : Fin p → List (Fin n), (∀ i, (kept i).Sublist (rows i)) ∧
+      M ≤ 2 * (Nat.log 2 (2*p*n/M) + 1) * (∑ j, (kept j).length) ∧
+      (∀ i, (univ.filter fun j => kept j ≠ []).card * (kept i).length ≤
+        2 * ∑ j, (kept j).length) := by
+  apply exists_capped_row_scale rows _ positive
+  intro i
+  simpa only [List.toFinset_card_of_nodup (simple i),Fintype.card_fin] using
+    card_le_univ (rows i).toFinset
 
 /-- One logarithm of inverse density suffices at half cutoff six.
 The four bounds use the averages of the output. -/

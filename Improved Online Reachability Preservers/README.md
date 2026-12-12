@@ -17109,10 +17109,10 @@ constant retention or all four bounds at the original averages.
 
 [Two load bounds](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L17)
 · [One controlled row family](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L89)
-· [Length selection](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L135)
-· [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L217)
-· [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L250)
-· [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L265)
+· [Length selection](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L214)
+· [Single logarithm](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L228)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L261)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L276)
 
 ### Reduction to separate row partitions at half cutoff six
 
@@ -17246,3 +17246,31 @@ The unrestricted half-six problem remains open.
 · [Persistent zero score](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L83)
 · [Output averages](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L113)
 · [Mean bound](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L156)
+
+### A cubic tail bound for half-six cleaning
+
+Very long rows carry little mass. For any subset of q rows of length
+at least d > 16, let W be their total length. Lemma 27 applied in
+the inherited order gives either W ≤ 32n or W³ ≤ 32768(nq)², since
+W ≥ qd. In the cubic case cancelling q² gives Wd² ≤ 32768n².
+Thus above 64n total mass at least half survives the deletion of rows
+longer than max(16, ⌊√(65536n²/M)⌋).
+
+Use the surviving mass to select a length scale. When M > 64 max(n,p)
+and the square-root term dominates, the squared ratio between the
+length cap and half the surviving mean is at most 2²⁰(np)²/M³.
+This gives a second logarithmic bound. For smaller M the linear
+construction suffices. Taking the better bound gives constant retention
+whenever (np)² ≤ C M³ for fixed C, independently of local score patterns.
+The four caps use output averages. Uniform constant retention for
+all parameters remains open.
+
+[Restricted Lemma 27](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L13)
+· [Long rows](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L32)
+· [Keep half](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L64)
+· [Capped scales](OnlineReachabilityPreservers/HalfSixSingleLog.lean#L133)
+· [Loss factor](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L145)
+· [Arbitrary input](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L149)
+· [Indexed maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L198)
+· [Distinct maximum](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L213)
+· [Fixed cubic ratio](OnlineReachabilityPreservers/HalfSixCubicLog.lean#L238)
