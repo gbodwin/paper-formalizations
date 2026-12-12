@@ -1729,6 +1729,7 @@ import DirectedFlowCutGap.PaidVertexSampling
 import DirectedFlowCutGap.PairedCutSearch
 import DirectedFlowCutGap.PathCostMaterialization
 import DirectedFlowCutGap.PathExtraction
+import DirectedFlowCutGap.PathMassClippedThinning
 import DirectedFlowCutGap.PathSystemCharging
 import DirectedFlowCutGap.PathSystemCounting
 import DirectedFlowCutGap.PayloadTrieArrayBatch

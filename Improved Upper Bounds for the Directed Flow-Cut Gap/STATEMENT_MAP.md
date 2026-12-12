@@ -2482,3 +2482,8 @@ and a threshold optimality lemma characterizes an upper-tail crossing.
 [Sorted clipped weight test](verification/SORTED_CLIPPED_QUADRATIC_20261212.md)
 proves the same guard decision with a single exact rational scan
 after sorting, and bounds the counted threshold comparisons.
+
+
+[Path mass for clipped thinning](verification/PATH_MASS_CLIPPED_THINNING_20261212.md)
+proves an original-budget family under a scalar budget and factor
+condition without a restriction on the number of arcs.

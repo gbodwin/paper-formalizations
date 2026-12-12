@@ -1,0 +1,127 @@
+import DirectedFlowCutGap.ClippedQuadraticThinningFamily
+
+/-! A surviving original demand path gives a lower bound on the clipped
+quadratic mass, independently of the number of arcs elsewhere. -/
+namespace DirectedFlowCutGap.ExactFlowCutGap
+
+open scoped BigOperators NNReal
+
+theorem clipped_mass_ge_of_path {ι : Type} {n : ℕ} (positive : 0 < n)
+    (arcs path : Finset ι) (included : path ⊆ arcs) (q : ι → ℝ)
+    (nonnegative : ∀ e ∈ arcs, 0 ≤ q e) (length : path.card ≤ n)
+    (pathMass : 1 ≤ ∑ e ∈ path, q e) :
+    (1 : ℝ) / n ≤ ∑ e ∈ arcs, q e * min (2 / (n : ℝ)) (q e) := by
+  let t : ℝ := 2 / n
+  have nPos : 0 < (n : ℝ) := Nat.cast_pos.mpr positive
+  have tPos : 0 < t := div_pos (by norm_num) nPos
+  have lower : (∑ e ∈ path, (t * q e - t^2 / 4)) ≤
+      ∑ e ∈ path, q e * min t (q e) := by
+    apply Finset.sum_le_sum
+    intro e _
+    rcases le_total t (q e) with above | below
+    · rw [min_eq_left above]
+      nlinarith [sq_nonneg t]
+    · rw [min_eq_right below]
+      nlinarith [sq_nonneg (q e - t/2)]
+  have pathLower : (1 : ℝ) / n ≤ ∑ e ∈ path, (t * q e - t^2 / 4) := by
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+    have adjusted := mul_le_mul_of_nonneg_left pathMass tPos.le
+    have count : (path.card : ℝ) ≤ (n : ℝ) := by exact_mod_cast length
+    have charged := mul_le_mul_of_nonneg_right count (show 0 ≤ t^2/4 by positivity)
+    have identity : t - (n : ℝ) * (t^2/4) = 1/(n : ℝ) := by
+      dsimp only [t]
+      field_simp
+      ring
+    linarith
+  exact (pathLower.trans lower).trans (Finset.sum_le_sum_of_subset_of_nonneg included
+    (fun e present _ => mul_nonneg (nonnegative e present) (le_min tPos.le (nonnegative e present))))
+
+theorem edge_uniform_tuned_retained_of_path_mass {n multiplier : ℕ} (vertices : 2 ≤ n)
+    (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (budget : let W := totalEdgeWeight G w
+      let a : ℝ := efg n W
+      1 ≤ W → (W : ℝ) * (n : ℝ) ≤ 2 * (a - 1) * (a * (multiplier : ℝ))) :
+    let W := totalEdgeWeight G w
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Fin n × Fin n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (efg n W : ℝ) * (w e : ℝ) := by
+  classical
+  let W := totalEdgeWeight G w
+  let a := efg n W
+  let k := a * multiplier
+  let H := tunedDemandResidual G w
+  let q := budgetReweight k w
+  let T := factorScaledEdgeHorizon n multiplier W
+  have nPos : 0 < n := by omega
+  have nReal : (0 : ℝ) < n := Nat.cast_pos.mpr nPos
+  have horizon : 0 < T := factorScaledEdgeHorizon_pos n multiplier W
+  by_cases survives : ∃ s t, (s,t) ∈ edgeThresholdDemands H w ∧ Nonempty (SimplePath H s t)
+  · have hasBudget : 1 ≤ W := by
+      obtain ⟨s,t,demand,⟨p⟩⟩ := survives
+      have pathBound := (coe_le_edgeDistance_iff H w s t 1).mp demand p
+      have subset : p.edges ⊆ graphEdges G := fun e member =>
+        tunedDemandResidual_subset G w ((mem_graphEdges H e).mpr (p.edge_adj member))
+      exact pathBound.trans (Finset.sum_le_sum_of_subset subset)
+    have aPos : 0 < a := efg_pos_of_big_budget vertices hasBudget
+    have kPos : 0 < k := Nat.mul_pos aPos positive
+    have kReal : (0 : ℝ) < k := Nat.cast_pos.mpr kPos
+    have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
+    have light (e : Fin n × Fin n) (present : e ∈ graphEdges H) : 40 * (a : ℝ) * (w e : ℝ) < 1 := by
+      have arc := (mem_graphEdges H e).mp present
+      change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G w (40 * (a : ℝ))) ∧ _ at arc
+      exact lt_of_not_ge fun h => arc.1.2 ((mem_heavyEdges G w _ e).mpr
+        ⟨(mem_graphEdges G e).mpr arc.1.1,h⟩)
+    have weightBound : totalEdgeWeight H w ≤ W :=
+      Finset.sum_le_sum_of_subset (tunedDemandResidual_subset G w)
+    have mass : (1 : ℝ) / n ≤ ∑ e ∈ graphEdges H, (q e : ℝ) * min (2/(n : ℝ)) (q e : ℝ) := by
+      obtain ⟨s,t,demand,⟨p⟩⟩ := survives
+      have pathBound := (coe_le_edgeDistance_iff H q s t 1).mp
+        (budgetReweight_demands nPos kPos H w demand) p
+      apply clipped_mass_ge_of_path nPos (graphEdges H) p.edges
+        (fun e => (mem_graphEdges H e).mpr ∘ p.edge_adj) (fun e => (q e : ℝ))
+        (fun e _ => (q e).coe_nonneg)
+      · rw [p.card_edges]
+        exact Nat.le_of_lt (by simpa using p.edgeLength_lt_card)
+      · unfold SimplePath.edgeWeight at pathBound
+        exact_mod_cast pathBound
+    have excess : (totalEdgeWeight H q : ℝ) - (W : ℝ) ≤ (W : ℝ) / (k : ℝ) := by
+      have scaled := (budgetReweight_total k H w).trans
+        (mul_le_mul_of_nonneg_left weightBound (zero_le : 0 ≤ budgetScale k))
+      have real : (totalEdgeWeight H q : ℝ) ≤ (budgetScale k : ℝ) * (W : ℝ) := by
+        exact_mod_cast scaled
+      have scaleValue : (budgetScale k : ℝ) = 1 + (k : ℝ)⁻¹ := by
+        unfold budgetScale
+        push_cast
+        field_simp
+      rw [scaleValue] at real
+      rw [div_eq_mul_inv]
+      linarith
+    have room : (W : ℝ) / (k : ℝ) ≤ 2 * ((a : ℝ) - 1) / (n : ℝ) := by
+      apply (div_le_div_iff₀ kReal nReal).mpr
+      simpa only [k,Nat.cast_mul,mul_assoc] using budget hasBudget
+    have enough (t : ℝ≥0) (value : (t : ℝ) = (2 : ℝ) / n) :
+        (totalEdgeWeight H q : ℝ) - (W : ℝ) + (t : ℝ) ≤
+          2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (t : ℝ) (q e : ℝ)) := by
+      rw [value]
+      have lower := mul_le_mul_of_nonneg_left mass (show 0 ≤ 2 * (a : ℝ) by positivity)
+      calc
+        _ ≤ 2 * ((a : ℝ) - 1) / (n : ℝ) + 2/(n : ℝ) :=
+          add_le_add_left (excess.trans room) _
+        _ = 2 * (a : ℝ) * (1/(n : ℝ)) := by ring
+        _ ≤ _ := lower
+    have cert := edge_factor_of_light_clipped_quadratic_mass (threshold := (2 : ℝ≥0) / n)
+      vertices positive H w hasBudget light (fun _ => enough _ (by push_cast; rfl))
+    obtain ⟨Y,valid,marginal⟩ := edge_uniform_of_certified_factor_scale_atMost
+      nPos positive aPos aLe (by omega : a ≤ 5 * a) H w weightBound cert
+    refine lift_tuned_demand_family G w horizon Y valid fun e => (marginal e).trans ?_
+    change 8 * ((5*a : ℕ) : ℝ) * (w e : ℝ) ≤ 40 * (a : ℝ) * (w e : ℝ)
+    push_cast
+    ring_nf
+    exact le_rfl
+  · exact lift_tuned_demand_family G w horizon (fun _ => ∅)
+      (fun _ => ⟨Finset.empty_subset _, fun s t demand p => (survives ⟨s,t,demand,⟨p⟩⟩).elim⟩)
+      (fun e => by simp; positivity)
+
+end DirectedFlowCutGap.ExactFlowCutGap
