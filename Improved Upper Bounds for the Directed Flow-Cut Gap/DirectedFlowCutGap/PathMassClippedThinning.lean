@@ -36,6 +36,63 @@ theorem clipped_mass_ge_of_path {ι : Type} {n : ℕ} (positive : 0 < n)
   exact (pathLower.trans lower).trans (Finset.sum_le_sum_of_subset_of_nonneg included
     (fun e present _ => mul_nonneg (nonnegative e present) (le_min tPos.le (nonnegative e present))))
 
+theorem path_mass_affords_clipping {n a multiplier span : ℕ} {W : ℝ≥0}
+    (nPos : 0 < n) (aPos : 0 < a) (positive : 0 < multiplier) (spanPositive : 0 < span)
+    (H : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (weightBound : totalEdgeWeight H w ≤ W)
+    {s t : Fin n} (demand : (s,t) ∈ edgeThresholdDemands H w) (p : SimplePath H s t)
+    (shortEnough : (p.edges.filter fun e => 0 < budgetReweight (a * multiplier) w e).card ≤ span)
+    (budget : (W : ℝ) * (span : ℝ) ≤ 2 * ((a : ℝ) - 1) * ((a : ℝ) * (multiplier : ℝ))) :
+    let q := budgetReweight (a * multiplier) w
+    let t : ℝ := 2 / span
+    (totalEdgeWeight H q : ℝ) - (W : ℝ) + t ≤
+      2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min t (q e : ℝ)) := by
+  let k := a * multiplier
+  let q := budgetReweight k w
+  have spanReal : (0 : ℝ) < span := Nat.cast_pos.mpr spanPositive
+  have kPos : 0 < k := Nat.mul_pos aPos positive
+  have kReal : (0 : ℝ) < k := Nat.cast_pos.mpr kPos
+  have mass : (1 : ℝ) / span ≤ ∑ e ∈ graphEdges H, (q e : ℝ) * min (2/(span : ℝ)) (q e : ℝ) := by
+    have pathBound := (coe_le_edgeDistance_iff H q s t 1).mp
+      (budgetReweight_demands nPos kPos H w demand) p
+    let P := p.edges.filter fun e => 0 < q e
+    have sumPositive : (∑ e ∈ P, q e) = p.edgeWeight q := by
+      rw [SimplePath.edgeWeight]
+      unfold P
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro e _
+      by_cases pos : 0 < q e
+      · rw [ite_eq_left pos]
+      · have zero : q e = 0 := le_antisymm (le_of_not_gt pos) bot_le
+        rw [ite_eq_right pos,zero]
+    apply clipped_mass_ge_of_path spanPositive (graphEdges H) P
+      (fun _ e => (mem_graphEdges H _).mpr (p.edge_adj ((Finset.mem_filter.mp e).1)))
+      (fun e => (q e : ℝ)) (fun e _ => (q e).coe_nonneg) shortEnough
+    rw [← sumPositive] at pathBound
+    exact_mod_cast pathBound
+  have excess : (totalEdgeWeight H q : ℝ) - (W : ℝ) ≤ (W : ℝ) / (k : ℝ) := by
+    have scaled := (budgetReweight_total k H w).trans
+      (mul_le_mul_of_nonneg_left weightBound (zero_le : 0 ≤ budgetScale k))
+    have real : (totalEdgeWeight H q : ℝ) ≤ (budgetScale k : ℝ) * (W : ℝ) := by
+      exact_mod_cast scaled
+    have scaleValue : (budgetScale k : ℝ) = 1 + (k : ℝ)⁻¹ := by
+      unfold budgetScale
+      push_cast
+      field_simp
+    rw [scaleValue] at real
+    rw [div_eq_mul_inv]
+    linarith
+  have room : (W : ℝ) / (k : ℝ) ≤ 2 * ((a : ℝ) - 1) / (span : ℝ) := by
+    apply (div_le_div_iff₀ kReal spanReal).mpr
+    simpa only [k,Nat.cast_mul,mul_assoc] using budget
+  dsimp only
+  have lower := mul_le_mul_of_nonneg_left mass (show 0 ≤ 2 * (a : ℝ) by positivity)
+  calc
+    _ ≤ 2 * ((a : ℝ) - 1) / (span : ℝ) + 2/(span : ℝ) :=
+      add_le_add_left (excess.trans room) _
+    _ = 2 * (a : ℝ) * (1/(span : ℝ)) := by ring
+    _ ≤ _ := lower
+
 theorem edge_uniform_tuned_retained_of_positive_path_mass {n multiplier span : ℕ}
     (vertices : 2 ≤ n) (spanPositive : 0 < span)
     (positive : 0 < multiplier) (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
@@ -57,12 +114,9 @@ theorem edge_uniform_tuned_retained_of_positive_path_mass {n multiplier span : �
   classical
   let W := totalEdgeWeight G w
   let a := efg n W
-  let k := a * multiplier
   let H := tunedDemandResidual G w
-  let q := budgetReweight k w
   let T := factorScaledEdgeHorizon n multiplier W
   have nPos : 0 < n := by omega
-  have spanReal : (0 : ℝ) < span := Nat.cast_pos.mpr spanPositive
   have horizon : 0 < T := factorScaledEdgeHorizon_pos n multiplier W
   by_cases survives : ∃ s t, (s,t) ∈ edgeThresholdDemands H w ∧ Nonempty (SimplePath H s t)
   · have hasBudget : 1 ≤ W := by
@@ -72,8 +126,6 @@ theorem edge_uniform_tuned_retained_of_positive_path_mass {n multiplier span : �
         tunedDemandResidual_subset G w ((mem_graphEdges H e).mpr (p.edge_adj member))
       exact pathBound.trans (Finset.sum_le_sum_of_subset subset)
     have aPos : 0 < a := efg_pos_of_big_budget vertices hasBudget
-    have kPos : 0 < k := Nat.mul_pos aPos positive
-    have kReal : (0 : ℝ) < k := Nat.cast_pos.mpr kPos
     have aLe : a ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
     have light (e : Fin n × Fin n) (present : e ∈ graphEdges H) : 40 * (a : ℝ) * (w e : ℝ) < 1 := by
       have arc := (mem_graphEdges H e).mp present
@@ -82,53 +134,11 @@ theorem edge_uniform_tuned_retained_of_positive_path_mass {n multiplier span : �
         ⟨(mem_graphEdges G e).mpr arc.1.1,h⟩)
     have weightBound : totalEdgeWeight H w ≤ W :=
       Finset.sum_le_sum_of_subset (tunedDemandResidual_subset G w)
-    have mass : (1 : ℝ) / span ≤ ∑ e ∈ graphEdges H, (q e : ℝ) * min (2/(span : ℝ)) (q e : ℝ) := by
-      obtain ⟨s,t,demand,p,shortEnough⟩ := short survives
-      have pathBound := (coe_le_edgeDistance_iff H q s t 1).mp
-        (budgetReweight_demands nPos kPos H w demand) p
-      let P := p.edges.filter fun e => 0 < q e
-      have sumPositive : (∑ e ∈ P, q e) = p.edgeWeight q := by
-        rw [SimplePath.edgeWeight]
-        unfold P
-        rw [Finset.sum_filter]
-        apply Finset.sum_congr rfl
-        intro e _
-        by_cases pos : 0 < q e
-        · rw [ite_eq_left pos]
-        · have zero : q e = 0 := le_antisymm (le_of_not_gt pos) bot_le
-          rw [ite_eq_right pos,zero]
-      apply clipped_mass_ge_of_path spanPositive (graphEdges H) P
-        (fun _ e => (mem_graphEdges H _).mpr (p.edge_adj ((Finset.mem_filter.mp e).1)))
-        (fun e => (q e : ℝ)) (fun e _ => (q e).coe_nonneg) shortEnough
-      rw [← sumPositive] at pathBound
-      exact_mod_cast pathBound
-    have excess : (totalEdgeWeight H q : ℝ) - (W : ℝ) ≤ (W : ℝ) / (k : ℝ) := by
-      have scaled := (budgetReweight_total k H w).trans
-        (mul_le_mul_of_nonneg_left weightBound (zero_le : 0 ≤ budgetScale k))
-      have real : (totalEdgeWeight H q : ℝ) ≤ (budgetScale k : ℝ) * (W : ℝ) := by
-        exact_mod_cast scaled
-      have scaleValue : (budgetScale k : ℝ) = 1 + (k : ℝ)⁻¹ := by
-        unfold budgetScale
-        push_cast
-        field_simp
-      rw [scaleValue] at real
-      rw [div_eq_mul_inv]
-      linarith
-    have room : (W : ℝ) / (k : ℝ) ≤ 2 * ((a : ℝ) - 1) / (span : ℝ) := by
-      apply (div_le_div_iff₀ kReal spanReal).mpr
-      simpa only [k,Nat.cast_mul,mul_assoc] using budget hasBudget
-    have enough (t : ℝ≥0) (value : (t : ℝ) = (2 : ℝ) / span) :
-        (totalEdgeWeight H q : ℝ) - (W : ℝ) + (t : ℝ) ≤
-          2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (t : ℝ) (q e : ℝ)) := by
-      rw [value]
-      have lower := mul_le_mul_of_nonneg_left mass (show 0 ≤ 2 * (a : ℝ) by positivity)
-      calc
-        _ ≤ 2 * ((a : ℝ) - 1) / (span : ℝ) + 2/(span : ℝ) :=
-          add_le_add_left (excess.trans room) _
-        _ = 2 * (a : ℝ) * (1/(span : ℝ)) := by ring
-        _ ≤ _ := lower
+    obtain ⟨s,t,demand,p,shortEnough⟩ := short survives
+    have enough := path_mass_affords_clipping nPos aPos positive spanPositive H w
+      weightBound demand p shortEnough (budget hasBudget)
     have cert := edge_factor_of_light_clipped_quadratic_mass (threshold := (2 : ℝ≥0) / span)
-      vertices positive H w hasBudget light (fun _ => enough _ (by push_cast; rfl))
+      vertices positive H w hasBudget light (fun _ => by push_cast; exact enough)
     obtain ⟨Y,valid,marginal⟩ := edge_uniform_of_certified_factor_scale_atMost
       nPos positive aPos aLe (by omega : a ≤ 5 * a) H w weightBound cert
     refine lift_tuned_demand_family G w horizon Y valid fun e => (marginal e).trans ?_

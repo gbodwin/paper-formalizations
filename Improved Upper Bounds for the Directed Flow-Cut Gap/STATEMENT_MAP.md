@@ -2497,3 +2497,8 @@ condition for the original-budget uniform family.
 [Completeness of retained clipping thresholds](verification/CLIPPED_THRESHOLD_COMPLETENESS_20261212.md)
 shows that any valid rational threshold admits a witness among the
 retained weights under the unit-budget and positive-factor premises.
+
+
+[Positive path support and literal guard acceptance](verification/POSITIVE_PATH_WIRE_ACCEPTANCE_20261212.md)
+connects the scalar path condition to the conservative rational
+corridor and the existing graph-only cut-list wire.
