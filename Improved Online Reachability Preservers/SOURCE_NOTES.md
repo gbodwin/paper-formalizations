@@ -10249,10 +10249,10 @@ A uniform bound on the concentration of mass in these levels remains open.
 
 ### Half-six score intervals at different scales
 
-This is an additional sufficient condition for the half-six cleaning
-step of Lemma 23. The tree uses half-open intervals of block indices
+This is an additional sufficient condition for half-six cleaning
+at output averages. The tree uses half-open intervals of block indices
 from incompatible endpoints on the same repaired row. For one layer
-the maximal disjoint chain ending by t defines monotone coordinates.
+the maximum disjoint chain length up to t defines monotone coordinates.
 Three new chain members across an interval force two disjoint children
 inside it, since only the first can straddle its left boundary.
 Layer selection costs at most H+1 including compatible endpoints.
@@ -10265,3 +10265,20 @@ A uniform lower bound on the counted fraction remains open.
 · [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
 · [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
 · [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)
+
+### Half-six cleaning with few starts on one axis
+
+This sufficient condition for half-six cleaning at output averages
+uses the original input before intersection repair. In each row,
+the chosen forbidden sets point strictly backward. Greedy selection
+therefore needs to remove only the chosen earlier starts. The zero-score
+alternative persists under further restrictions, even on the external
+rows in the witnesses. A bound on the mean of the smaller counts
+places at least half the incidences at or below twice that bound.
+The unrestricted half-six problem remains open.
+
+[Choose the smaller set](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L48)
+· [Count the candidates](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L53)
+· [Persistent zero score](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L83)
+· [Output averages](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L113)
+· [Mean bound](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L156)

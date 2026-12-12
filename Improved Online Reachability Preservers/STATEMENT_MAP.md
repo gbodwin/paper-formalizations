@@ -12993,3 +12993,18 @@ A uniform lower bound on the counted fraction remains open.
 · [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
 · [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
 · [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)
+
+### Half-six cleaning with few starts on one axis
+
+Let simple indexed half-six-free rows have mass M ≥ max(n,p)
+with positive budgets. If at least M/r endpoints have at most D
+distinct starts for one of their two scores, all four output-average
+bounds hold with loss factor 2,488,320,000,000·r(D+1). If the mean
+of the smaller count is at most D, use r = 2 and threshold 2D.
+The unrestricted half-six problem remains open.
+
+[Choose the smaller set](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L48)
+· [Count the candidates](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L53)
+· [Persistent zero score](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L83)
+· [Output averages](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L113)
+· [Mean bound](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L156)

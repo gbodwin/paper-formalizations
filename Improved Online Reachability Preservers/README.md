@@ -17223,3 +17223,26 @@ A uniform lower bound on the counted fraction remains open.
 · [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
 · [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
 · [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)
+
+### Half-six cleaning with few starts on one axis
+
+For each endpoint count the earlier positions witnessing the arc
+score and the earlier positions witnessing the return score. Count
+each position once within each set. Use whichever count is smaller,
+even if the choice changes along the row.
+
+Among endpoints where this count is at most D, take the last remaining
+one and discard the earlier endpoints in its chosen set. Repeat. Each
+selection costs at most D+1 candidates including itself. All subsequent
+sublists still have a zero score at every selected endpoint, because
+a witness in a sublist would already have existed in the input.
+The usual repair can now be applied with every endpoint compatible.
+If the selected mass is too small for the two budgets, the linear
+bound suffices instead.
+The unrestricted half-six problem remains open.
+
+[Choose the smaller set](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L48)
+· [Count the candidates](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L53)
+· [Persistent zero score](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L83)
+· [Output averages](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L113)
+· [Mean bound](OnlineReachabilityPreservers/HalfSixSparseScores.lean#L156)
