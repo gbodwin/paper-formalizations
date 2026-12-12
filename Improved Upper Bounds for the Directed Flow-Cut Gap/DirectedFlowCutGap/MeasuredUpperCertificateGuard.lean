@@ -464,17 +464,22 @@ private theorem scan_refines {α : Type*} (indices : List α) (new old : α → 
       have later := ih.2
       omega
 
-private def checkPhysicalUsingMargin {n s : Nat} (A : Adjacency n) (w : Weights n)
+private def checkPhysicalUsingDemands {n s : Nat} (A : Adjacency n) (demands : List (Edge n))
     (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
     (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
   let ready := prepareSupports masks source
-  let table := prepareRows A w
-  let pairs := demandsPrepared table.1
-  let checked := (List.finRange s).map (physicalCut A pairs.1 ready.1)
+  let checked := (List.finRange s).map (physicalCut A demands ready.1)
   let init := normalize mass
   let paid := (RetainedTapeInput.allPairs n).map (margin ready.1)
   (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
-    ready.2+table.2+pairs.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+    ready.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+
+private def checkPhysicalUsingMargin {n s : Nat} (A : Adjacency n) (w : Weights n)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
+  let table := prepareRows A w
+  let pairs := demandsPrepared table.1
+  withFee (checkPhysicalUsingDemands A pairs.1 masks mass source margin) (table.2+pairs.2)
 
 /-- Install the entire upper support once and use physical reads for incidence and marginal checks. -/
 def checkPhysical {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
@@ -491,6 +496,22 @@ def checkPhysicalWeights {n s : Nat} (A : Adjacency n) (w : Weights n) (factor :
     (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
     (read : Edge n → Fraction × Nat) : Bool × Nat :=
   checkPhysicalUsingMargin A w masks mass source (fun ready => physicalMarginWithWeight factor ready mass read)
+
+/-- Reuse a shared demand computation. Only the upper checks are charged here. -/
+def checkPhysicalWeightsOn {n s : Nat} (A : Adjacency n) (demands : List (Edge n)) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (read : Edge n → Fraction × Nat) : Bool × Nat :=
+  checkPhysicalUsingDemands A demands masks mass source (fun ready => physicalMarginWithWeight factor ready mass read)
+
+theorem checkPhysicalWeights_eq {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (read : Edge n → Fraction × Nat) :
+    let table := prepareRows A w
+    let demands := demandsPrepared table.1
+    let checked := checkPhysicalWeightsOn A demands.1 factor masks mass source read
+    checkPhysicalWeights A w factor masks mass source read =
+      (checked.1,checked.2+table.2+demands.2) := by
+  simp only [checkPhysicalWeights,checkPhysicalUsingMargin,checkPhysicalWeightsOn,withFee,Nat.add_assoc]
 
 theorem checkPhysicalWeights_refines {n s cap : Nat}
     (A : Adjacency n) (w : Weights n) (factor : Nat)
@@ -509,7 +530,7 @@ theorem checkPhysicalWeights_refines {n s cap : Nat}
       exact ⟨True.intro, Nat.add_le_add_left (paid e) _⟩)
   have length : indices.length = n*n := by simp [indices,RetainedTapeInput.allPairs]
   rw [length] at scans
-  unfold checkPhysicalWeights checkPhysical checkPhysicalUsingMargin
+  unfold checkPhysicalWeights checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands withFee
   dsimp only
   constructor
   · rw [scans.1]
@@ -539,7 +560,7 @@ theorem checkPhysical_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (fac
     (s*(lookupBudget n 1+4)) (fun e => physicalMargin_refines w factor masks mass e source)
   have setup := PhysicalCertificateMaskReads.prepareSupports_paid masks source
   have pairs : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
-  unfold checkPhysical checkPhysicalUsingMargin check arithmetic physicalUpperBudget
+  unfold checkPhysical checkPhysicalUsingMargin checkPhysicalUsingDemands withFee check arithmetic physicalUpperBudget
   dsimp only
   simp only [List.ofFn_eq_map]
   change (decide (s ≤ n*n+1) && ((List.finRange s).map (physicalCut A D ready.1)).all Prod.fst &&

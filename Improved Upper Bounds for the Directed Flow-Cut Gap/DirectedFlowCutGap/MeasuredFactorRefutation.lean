@@ -882,16 +882,22 @@ private theorem branchPhysicalMasks_refines {n : Nat} (A : Adjacency n) (D : Lis
       · exact ⟨rfl,by omega⟩
     · exact ⟨rfl,by omega⟩
 
+private def checkPhysicalMasksUsingDemands {n : Nat} (A : Adjacency n) (demands : List (Edge n))
+    (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
+    (limit : Fraction × Nat) : Bool × Nat :=
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let required := PhysicalRefutationMasks.prepare blank.1 source
+  let allowed := PhysicalRefutationMasks.prepare A source
+  let reached := branchPhysicalMasks A demands read limit.1 source required.1 allowed.1 tree
+  (reached.1,limit.2+reached.2+4+blank.2+required.2+allowed.2)
+
 private def checkPhysicalMasksUsingLimit {n : Nat} (A : Adjacency n) (w : Weights n)
     (read : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
     (limit : Fraction × Nat) : Bool × Nat :=
   let input := prepareRows A w
   let demand := demandsPrepared input.1
-  let blank := table (n := n) (fun _ _ => (false,0))
-  let required := PhysicalRefutationMasks.prepare blank.1 source
-  let allowed := PhysicalRefutationMasks.prepare A source
-  let reached := branchPhysicalMasks A demand.1 read limit.1 source required.1 allowed.1 tree
-  (reached.1,input.2+demand.2+limit.2+reached.2+4+blank.2+required.2+allowed.2)
+  let result := checkPhysicalMasksUsingDemands A demand.1 read tree source limit
+  (result.1,result.2+input.2+demand.2)
 
 /-- Run the lower check with address-backed mask reads and updates. -/
 def checkPhysicalMasks {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (read : Edge n → Fraction × Nat)
@@ -938,6 +944,20 @@ def checkPhysicalWeights {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
     Bool × Nat :=
   checkPhysicalMasksUsingLimit A w price tree source (priceFlagsUsingWeight A k price weight)
 
+/-- Reuse a shared demand computation. Only predecessor checking is charged here. -/
+def checkPhysicalWeightsOn {n : Nat} (A : Adjacency n) (demands : List (Edge n)) (k : Nat)
+    (price weight : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits) :
+    Bool × Nat :=
+  checkPhysicalMasksUsingDemands A demands price tree source (priceFlagsUsingWeight A k price weight)
+
+theorem checkPhysicalWeights_eq {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (price weight : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits) :
+    let table := prepareRows A w
+    let demands := demandsPrepared table.1
+    let checked := checkPhysicalWeightsOn A demands.1 k price weight tree source
+    checkPhysicalWeights A w k price weight tree source =
+      (checked.1,checked.2+table.2+demands.2) := rfl
+
 theorem checkPhysicalWeights_refines {n cap : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
     (price weight : Edge n → Fraction × Nat) (tree : Proof n) (source : BinaryArithmetic.Bits)
     (same : ∀ e, (weight e).1 = w[e.1.val][e.2.val]) (paid : ∀ e, (weight e).2 ≤ cap) :
@@ -946,7 +966,7 @@ theorem checkPhysicalWeights_refines {n cap : Nat} (A : Adjacency n) (w : Weight
     (checkPhysicalWeights A w k price weight tree source).2 ≤
       (checkPhysicalMasks A w k price tree source).2 + n*n*cap := by
   obtain ⟨value, bound⟩ := priceFlagsUsingWeight_refines A w k price weight same paid
-  unfold checkPhysicalWeights checkPhysicalMasks checkPhysicalMasksUsingLimit
+  unfold checkPhysicalWeights checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands
   dsimp only
   rw [value]
   exact ⟨rfl,by omega⟩
@@ -967,7 +987,7 @@ theorem checkPhysicalMasks_refines {n : Nat} (A : Adjacency n) (w : Weights n) (
   have initAllow := PhysicalRefutationMasks.prepare_paid A source
   constructor
   · exact same
-  · unfold checkPhysicalMasks checkPhysicalMasksUsingLimit checkPrices physicalMaskBudget
+  · unfold checkPhysicalMasks checkPhysicalMasksUsingLimit checkPhysicalMasksUsingDemands checkPrices physicalMaskBudget
     dsimp only [D,limit,blank] at branchPaid initReq ⊢
     omega
 

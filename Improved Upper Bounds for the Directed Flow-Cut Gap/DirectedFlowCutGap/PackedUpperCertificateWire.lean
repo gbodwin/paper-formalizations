@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedCertificateDistances
 import DirectedFlowCutGap.AddressedCertificateWeights
 import DirectedFlowCutGap.AddressedRefutationPrices
 import DirectedFlowCutGap.LeastCertificatePolynomialBound
@@ -749,6 +750,188 @@ theorem runPhysicalWeights_polynomial (graph certificate : Bits) :
           (width := graph.length) (n := n) (by omega) (by omega)
         have paid := (verifyPhysicalWeights_refines A w p graph suffix bounded).2
         simp only [runPhysicalWeights,runPhysicalTree,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact comparison.trans (Nat.add_le_add_right base _)
+
+open RationalClippedThresholdDistance (prepareRows demandsPrepared)
+
+private def verifyOnDemands {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) : Bool × Nat :=
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsOn A D p.factor
+    (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read
+  finish upper p.factor fun _ =>
+    let ready := AddressedRefutationPrices.prepare p.prices suffix
+    let lower := MeasuredFactorRefutation.checkPhysicalWeightsOn A D (p.factor-1)
+      (AddressedRefutationPrices.observe ready) read p.tree suffix
+    (lower.1,ready.operations+lower.2+4)
+
+private theorem verifyOnDemands_refines {n : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) :
+    let table := prepareRows A w
+    let demands := demandsPrepared table.1
+    let actual := verifyOnDemands A demands.1 p suffix read
+    let upper := MeasuredUpperCertificateGuard.checkPhysicalWeights A w p.factor
+      (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read
+    let old := finish upper p.factor fun _ => physicalWeightedPredecessor A w p suffix read
+    actual.1 = old.1 ∧ actual.2+table.2+demands.2 ≤ old.2 := by
+  let table := prepareRows A w
+  let D := demandsPrepared table.1
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let price := AddressedRefutationPrices.observe (n := n) ready
+  let masks := fun i : Fin p.upper.length => (p.upper.get i).1
+  let mass := fun i : Fin p.upper.length => (p.upper.get i).2
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsOn A D.1 p.factor masks mass suffix read
+  let oldU := MeasuredUpperCertificateGuard.checkPhysicalWeights A w p.factor masks mass suffix read
+  let lower := MeasuredFactorRefutation.checkPhysicalWeightsOn A D.1 (p.factor-1) price read p.tree suffix
+  let oldL := MeasuredFactorRefutation.checkPhysicalWeights A w (p.factor-1) price read p.tree suffix
+  let liftLower := fun r : Bool × Nat => (r.1,ready.operations+r.2+4)
+  change (finish upper p.factor (fun _ => liftLower lower)).1 =
+      (finish oldU p.factor (fun _ => liftLower oldL)).1 ∧
+    (finish upper p.factor (fun _ => liftLower lower)).2+table.2+D.2 ≤
+      (finish oldU p.factor (fun _ => liftLower oldL)).2
+  have replacedU : oldU = (upper.1,upper.2+table.2+D.2) :=
+    MeasuredUpperCertificateGuard.checkPhysicalWeights_eq A w p.factor masks mass suffix read
+  have replacedL : oldL = (lower.1,lower.2+table.2+D.2) :=
+    MeasuredFactorRefutation.checkPhysicalWeights_eq A w (p.factor-1) price read p.tree suffix
+  rw [replacedU,replacedL]
+  simp only [finish,liftLower]
+  split
+  · split
+    · exact ⟨rfl,by omega⟩
+    · exact ⟨rfl,by omega⟩
+  · exact ⟨rfl,by omega⟩
+
+/-- Compute the binary distance table once, using the addressed graph lengths
+at reached relaxations. Both certificate phases share the resulting demands. -/
+def verifyPhysicalDistances {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (graph suffix : Bits) : Bool × Nat :=
+  let ready := AddressedCertificateWeights.prepare w graph
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedCertificateDistances.table A read
+  let demands := demandsPrepared table.1
+  let checked := verifyOnDemands A demands.1 p suffix read
+  (checked.1,ready.operations+table.2+demands.2+checked.2+4)
+
+def physicalDistanceCost {R : Type*} [Semiring R] (n width : R) : R :=
+  AddressedCertificateDistances.readBudget n (AddressedRefutationPrices.lookupBudget n width)
+
+private theorem distance_readCost_eval (n width : Polynomial Nat) (span : Nat) :
+    (AddressedRefutationPrices.lookupBudget n width).eval span =
+      AddressedRefutationPrices.lookupBudget (n.eval span) (width.eval span) := by
+  simp [AddressedRefutationPrices.lookupBudget,PhysicalCertificateMaskReads.wordCacheLookupBudget,
+    PhysicalCertificateMaskReads.checkedEdgeIndexCost_eval,AddressedVectorSetup.heapBudget,
+    AddressedVectorRead.budget_eval]
+
+theorem physicalDistanceCost_eval (n width : Polynomial Nat) (span : Nat) :
+    (physicalDistanceCost n width).eval span = physicalDistanceCost (n.eval span) (width.eval span) := by
+  unfold physicalDistanceCost
+  rw [AddressedCertificateDistances.readBudget_eval, distance_readCost_eval]
+
+private theorem distance_readCost_mono {n cap width limit : Nat}
+    (dims : n ≤ cap) (bits : width ≤ limit) :
+    AddressedRefutationPrices.lookupBudget n width ≤ AddressedRefutationPrices.lookupBudget cap limit := by
+  have index := PhysicalCertificateMaskReads.checkedEdgeIndexCost_mono dims
+  unfold AddressedRefutationPrices.lookupBudget PhysicalCertificateMaskReads.wordCacheLookupBudget
+    AddressedVectorSetup.heapBudget AddressedVectorRead.budget
+  dsimp only [AddressedVectorSetup.heapBudget,AddressedVectorRead.keyBudget]
+  gcongr
+
+theorem physicalDistanceCost_mono {n cap width limit : Nat}
+    (dims : n ≤ cap) (bits : width ≤ limit) : physicalDistanceCost n width ≤ physicalDistanceCost cap limit := by
+  unfold physicalDistanceCost
+  exact AddressedCertificateDistances.readBudget_mono dims (distance_readCost_mono dims bits)
+
+set_option maxHeartbeats 1000000 in
+theorem verifyPhysicalDistances_refines {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (graph suffix : Bits)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (verifyPhysicalDistances A w p graph suffix).1 = (verifyPhysicalWeights A w p graph suffix).1 ∧
+    (verifyPhysicalDistances A w p graph suffix).2 ≤
+      (verifyPhysicalWeights A w p graph suffix).2+physicalDistanceCost n width := by
+  let ready := AddressedCertificateWeights.prepare w graph
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  have same (e : RationalExactEdgeOracle.Edge n) :
+      (read e).1 = (RationalEdgeThresholds.cost w e).1 :=
+    (AddressedCertificateWeights.observe_spec w graph e fits).1
+  have fee (e : RationalExactEdgeOracle.Edge n) :
+      (read e).2 ≤ AddressedRefutationPrices.lookupBudget n width :=
+    (AddressedCertificateWeights.observe_spec w graph e fits).2
+  obtain ⟨rowsSame, rowsPaid⟩ := AddressedCertificateDistances.table_refines A w read same fee
+  have weights := (AddressedCertificateWeights.materialize_spec w graph fits).1
+  have checked := verifyOnDemands_refines A w p suffix read
+  unfold verifyPhysicalDistances verifyPhysicalWeights
+  dsimp only
+  change (AddressedCertificateDistances.table A _).1 = _ at rowsSame
+  dsimp only [read,ready] at rowsSame weights
+  rw [rowsSame,weights]
+  constructor
+  · exact checked.1
+  · have spend := checked.2
+    dsimp only [read,ready] at spend rowsPaid
+    unfold physicalDistanceCost
+    omega
+
+theorem verifyPhysicalDistances_sound {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (graph suffix : Bits)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width)
+    (accepted : (verifyPhysicalDistances A w p graph suffix).1 = true) :
+    RationalInstanceEdgeFactor.least A w = p.factor :=
+  verifyPhysicalWeights_sound A w p graph suffix fits
+    ((verifyPhysicalDistances_refines A w p graph suffix fits).1 ▸ accepted)
+
+def runPhysicalDistances (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyPhysicalDistances A w p graph suffix,suffix),decoded.2+parsed.2)
+
+theorem runPhysicalDistances_refines (graph certificate : Bits) :
+    observed (runPhysicalDistances graph certificate) = observed (runPhysicalWeights graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runPhysicalDistances,runPhysicalWeights,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runPhysicalDistances,runPhysicalWeights,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      have original : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+        (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+      have bounded := (MeasuredRescaleWire.unpack_fields original).2
+      simp [runPhysicalDistances,runPhysicalWeights,observed,decoded,parsed,
+        (verifyPhysicalDistances_refines A w p graph suffix bounded).1]
+
+noncomputable def physicalDistancePolynomial : Polynomial Nat := physicalDistanceCost X X
+
+theorem runPhysicalDistances_polynomial (graph certificate : Bits) :
+    recordedFee (runPhysicalDistances graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial + physicalMaskPolynomial + physicalWeightPolynomial + physicalDistancePolynomial).eval
+          (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [physicalDistancePolynomial,physicalDistanceCost_eval,Polynomial.eval_X]
+  have base := runPhysicalWeights_polynomial graph certificate
+  have comparison : recordedFee (runPhysicalDistances graph certificate) ≤
+      recordedFee (runPhysicalWeights graph certificate) +
+        physicalDistanceCost (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runPhysicalDistances,runPhysicalWeights,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runPhysicalDistances,runPhysicalWeights,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have origin : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        obtain ⟨size,bounded⟩ := MeasuredRescaleWire.unpack_fields origin
+        have extra := physicalDistanceCost_mono
+          (cap := graph.length+certificate.length+1) (limit := graph.length+certificate.length+1)
+          (width := graph.length) (n := n) (by omega) (by omega)
+        have paid := (verifyPhysicalDistances_refines A w p graph suffix bounded).2
+        simp only [runPhysicalDistances,runPhysicalWeights,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
