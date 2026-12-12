@@ -18245,3 +18245,85 @@ the displayed bound.
 · [`regularization_list_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L17)
 · [`localOrderExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L92)
 · [`localOrderDistinctExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L107)
+
+### Full cutoff seven at the original averages with controlled intersections
+
+Suppose the simple indexed input has positive budgets n,p and mass
+M ≥ max(n,p). For full exclusion through seven, if distinct rows
+meet at most once, there is a full-seven-free output of mass in
+[M/14,M] within the budgets. The four factor-four caps use **M/n
+and M/p**, even if the output is smaller. With distinct nonempty
+input the output may also be taken distinct and nonempty.
+
+More generally, if sublists with the intersection property retain
+at least 6M/7, the indexed conclusion holds with M/294. In particular
+the M/294 conclusion holds for indexed or distinct nonempty input
+if some natural number w satisfies n < (w+1)w² and M ≥ 7wn.
+The opposite-link graph has at most wn edges by the depth-three
+bound, so pruning gives the required sublists. None of these
+statements assumes that a maximum necessarily satisfies the
+intersection or density test. The unrestricted original-average
+claim and the comparison to the half maximum remain open.
+
+**Counting triangles.** Fix a row and a vertex on it. Among returns
+using two comparisons off the row, choose the earliest landing on
+the row, also permitting the starting point. Record both row labels.
+Consider a directed triangle y → x on P, x → z on Q, z → y on T.
+The choice from y on T lands at u no later than z by steps on A,B.
+The one from z on Q lands at v no later than x by steps on C,D.
+
+Either (A,B) = (P,Q) or (C,D) = (T,P). Indeed, B and C cannot be P
+by unique intersections. If D = P, its intermediate point b lies
+on P. If b precedes y or follows y, one of the steps z → y and
+z → b competes with a two-step walk, unless C = T. If b = y then
+C = T by unique intersections. If A = P but B differs from Q, the
+first intermediate point a must precede x, since otherwise x → z
+has a competing walk of at most three steps. Now if D differs from
+P, the walk a → u → z → b → v → x, skipping equalities, competes
+with a → x on P in at most five steps. The case where all four
+labels avoid P follows from the earlier two-landing argument.
+
+By rotation at least two of the three terminal incidences identify
+the triangle. Each such incidence determines its three row labels
+and hence all six incidences by unique intersections. With N
+different six-element sets this gives 2N ≤ M. Pair intersecting sets
+until the remaining sets are disjoint. Delete one common incidence
+per pair and one per remaining set. At most M/6 sets remain, so the
+cost is at most (N + M/6)/2 ≤ M/3. The original-average packing
+theorem now applies at two-thirds retention. Starting with a 6/7
+subfamily instead gives 4/7, where the same packing inequality
+holds with factor 294.
+
+**Local version.** It suffices that sublists meeting pairwise at most
+once contain all six incidences of every triangle on three distinct
+rows. There is no size requirement on these sublists. Write K for
+their mass. If 7K ≥ 6M, apply the large-subfamily result. Otherwise
+the erasure inside the sublists costs at most K/3 ≤ 2M/7. Apply this
+same deletion to the original family. Any remaining distinct-row
+triangle would lift to the original input and hence to the sublists,
+contradicting the erasure. Synchronized splitting handles the
+remaining opposite intersections. The M/294 guarantee holds for
+indexed and distinct nonempty input. This test allows arbitrary
+overlap away from the specified triangle incidences.
+
+[`Route`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L12)
+· [`one`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L15)
+· [`pref`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L22)
+· [`finishStep`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L36)
+· [`clash`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L43)
+· [`fullSeven_forced_turn`](OnlineReachabilityPreservers/FullSevenForcedTurns.lean#L51)
+· [`paired_cover`](OnlineReachabilityPreservers/FullSevenForcedCover.lean#L11)
+· [`charged_cover`](OnlineReachabilityPreservers/FullSevenForcedCover.lean#L54)
+· [`corners`](OnlineReachabilityPreservers/FullSevenForcedCharge.lean#L11)
+· [`rotate`](OnlineReachabilityPreservers/FullSevenForcedCharge.lean#L14)
+· [`distinct`](OnlineReachabilityPreservers/FullSevenForcedCharge.lean#L20)
+· [`charge_function`](OnlineReachabilityPreservers/FullSevenForcedCharge.lean#L31)
+· [`fullSeven_third_erasure`](OnlineReachabilityPreservers/FullSevenForcedErasure.lean#L10)
+· [`regularization_list_frozen_full_seven_of_four_sevenths_triangle_free_mass`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L22)
+· [`regularization_list_frozen_full_seven_of_unique_intersections`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L49)
+· [`regularization_literal_frozen_full_seven_of_unique_intersections`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L63)
+· [`regularization_list_frozen_full_seven_of_linear_core`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L81)
+· [`regularization_list_frozen_full_seven_of_opposite_link_density`](OnlineReachabilityPreservers/FullSevenForcedDensity.lean#L11)
+· [`regularization_literal_frozen_full_seven_of_opposite_link_density`](OnlineReachabilityPreservers/FullSevenForcedDensity.lean#L36)
+· [`regularization_list_frozen_full_seven_of_linear_triangle_support`](OnlineReachabilityPreservers/FullSevenForcedSupport.lean#L14)
+· [`regularization_literal_frozen_full_seven_of_linear_triangle_support`](OnlineReachabilityPreservers/FullSevenForcedSupport.lean#L61)
