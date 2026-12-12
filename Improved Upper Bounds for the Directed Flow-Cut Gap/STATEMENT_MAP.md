@@ -2215,3 +2215,9 @@ builds a checked original-demand branching proof from a violating rational
 price vector. The complete entry uses the existing exhaustive price solver
 and returns no refutation exactly when the factor is valid. Its worst-case
 computation and proof size remain potentially exponential.
+
+[Executable rational least-factor certificates](verification/RATIONAL_LEAST_FACTOR_BUILDER_20261212.md)
+start with the original rational graph and weights, compute the least
+integer factor and construct checked upper and lower witnesses. The exact
+upper witness uses at most one plus the actual arc count. The construction
+remains exhaustive in general.

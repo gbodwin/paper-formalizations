@@ -75,14 +75,18 @@ private def capRow {s : ℕ} {E : Type} [DecidableEq E] (cut : Fin s → Finset 
     Row s :=
   ⟨fun i => -(indicator (cut i) e : ℚ),cap e⟩
 
-private noncomputable def rows {s : ℕ} {E : Type} [Fintype E] [DecidableEq E] (cut : Fin s → Finset E) (cap : E → ℚ) :
-    List (Row s) :=
+private def rowsOn {s : ℕ} {E : Type} [DecidableEq E]
+    (keys : List E) (cut : Fin s → Finset E) (cap : E → ℚ) : List (Row s) :=
   (List.finRange s).map nonnegativeRow ++ [normalRow s 1,normalRow s (-1)] ++
-    (Finset.univ.toList.map (capRow cut cap))
+    keys.map (capRow cut cap)
+
+private noncomputable def rows {s : ℕ} {E : Type} [Fintype E] [DecidableEq E]
+    (cut : Fin s → Finset E) (cap : E → ℚ) : List (Row s) :=
+  rowsOn Finset.univ.toList cut cap
 
 section
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {s : ℕ}
-variable {E : Type} [Fintype E] [DecidableEq E]
+variable {E : Type} [DecidableEq E]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
 private theorem nonnegative_value (mass : Fin s → K) (i : Fin s) :
@@ -95,7 +99,7 @@ private theorem normal_value (mass : Fin s → K) (sign : ℚ) :
   simp only [Row.eval,normalRow,Rat.cast_neg,← Finset.mul_sum]
   ring
 
-omit [LinearOrder K] [IsStrictOrderedRing K] [Fintype E] in
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 private theorem cap_value (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) (e : E) :
     (capRow cut cap e).eval mass = (cap e : K) - ∑ i, mass i * indicator (cut i) e := by
   have terms (i : Fin s) : ((-(indicator (cut i) e : ℚ)) : K)*mass i =
@@ -104,28 +108,60 @@ private theorem cap_value (cut : Fin s → Finset E) (cap : E → ℚ) (mass : F
     split <;> simp
   simp only [Row.eval,capRow,Rat.cast_neg,terms,Finset.sum_neg_distrib,sub_eq_add_neg]
 
-private theorem rows_iff (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) :
-    Satisfies (rows cut cap) mass ↔
+private theorem rowsOn_iff (keys : List E) (covers : ∀ e, e ∈ keys)
+    (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) :
+    Satisfies (rowsOn keys cut cap) mass ↔
       (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧ (∀ e, (∑ i, mass i*indicator (cut i) e) ≤ (cap e : K)) := by
   constructor
   · intro feasible
     refine ⟨fun i => ?_,?_,fun e => ?_⟩
-    · have h := feasible (nonnegativeRow i) (by simp [rows])
+    · have h := feasible (nonnegativeRow i) (by simp [rowsOn])
       simpa only [nonnegative_value] using h
-    · have lower := feasible (normalRow s 1) (by simp [rows])
-      have upper := feasible (normalRow s (-1)) (by simp [rows])
+    · have lower := feasible (normalRow s 1) (by simp [rowsOn])
+      have upper := feasible (normalRow s (-1)) (by simp [rowsOn])
       simp [normal_value] at lower upper
       exact le_antisymm (by linarith only [upper]) lower
-    · have h := feasible (capRow cut cap e) (by simp [rows])
+    · have member : capRow cut cap e ∈ rowsOn keys cut cap :=
+        List.mem_append_right _ (List.mem_map.mpr ⟨e,covers e,rfl⟩)
+      have h := feasible (capRow cut cap e) member
       simpa only [cap_value,sub_nonneg] using h
   · rintro ⟨positive,normalized,caps⟩ row inside
-    simp only [rows,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false] at inside
+    simp only [rowsOn,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false] at inside
     rcases inside with (⟨i,_,rfl⟩ | (rfl | rfl)) | ⟨e,_,rfl⟩
     · simpa only [nonnegative_value] using positive i
     · simp [normal_value,normalized]
     · simp [normal_value,normalized]
     · simpa only [cap_value,sub_nonneg] using caps e
+
+private theorem rows_iff [Fintype E] (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) :
+    Satisfies (rows cut cap) mass ↔
+      (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧ (∀ e, (∑ i, mass i*indicator (cut i) e) ≤ (cap e : K)) :=
+  rowsOn_iff _ (by simp) cut cap mass
 end
+
+/-- Solve the same marginal constraints using an explicit executable coordinate list. -/
+def solveMasses {s : ℕ} {E : Type} [DecidableEq E] (keys : List E)
+    (cut : Fin s → Finset E) (cap : E → ℚ) : Option (Fin s → ℚ) :=
+  solve s (rowsOn keys cut cap)
+
+theorem solveMasses_sound {s : ℕ} {E : Type} [DecidableEq E] (keys : List E) (covers : ∀ e, e ∈ keys)
+    (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → ℚ)
+    (found : solveMasses keys cut cap = some mass) :
+    (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧ (∀ e, (∑ i, if e ∈ cut i then mass i else 0) ≤ cap e) := by
+  obtain ⟨positive,normalized,within⟩ := (rowsOn_iff keys covers cut cap mass).mp
+    (RationalFourierMotzkin.solve_sound _ mass found)
+  exact ⟨positive,normalized,fun e => by simpa [indicator,mul_ite] using within e⟩
+
+theorem solveMasses_complete {s : ℕ} {E : Type} [DecidableEq E] (keys : List E) (covers : ∀ e, e ∈ keys)
+    (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → ℚ)
+    (positive : ∀ i, 0 ≤ mass i) (normalized : (∑ i, mass i) = 1)
+    (within : ∀ e, (∑ i, if e ∈ cut i then mass i else 0) ≤ cap e) :
+    (solveMasses keys cut cap).isSome = true := by
+  have rational : Satisfies (rowsOn keys cut cap) mass :=
+    (rowsOn_iff keys covers cut cap mass).mpr
+      ⟨positive,normalized,fun e => by simpa [indicator,mul_ite] using within e⟩
+  exact RationalFourierMotzkin.solve_complete _ (fun i => (mass i : ℝ))
+    (RationalFourierMotzkin.rational_to_real _ mass rational)
 
 theorem rational_compact {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
     (p : PMF A) (outcome : A → Finset E) (good : Finset E → Prop)
