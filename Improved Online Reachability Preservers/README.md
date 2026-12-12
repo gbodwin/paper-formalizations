@@ -11,7 +11,7 @@ The printed splitting argument in Lemma 23 can introduce a half bridge even on a
 | Full input, output averages | [Every fixed cutoff](OnlineReachabilityPreservers/CascadeFull.lean#L20) for positive input mass. The retained fraction depends only on the cutoff. The [distinct nonempty version](OnlineReachabilityPreservers/CascadeFull.lean#L83) uses a feasible exact maximum at positive budgets and cutoff at least two. |
 | Half input, output averages | Constant retention through cutoff five at positive indexed maxima. The general case from six on remains open. |
 | Starting averages | For positive budgets n and p and input mass M ≥ max(n,p), general bounds through half cutoff five and full cutoff seven. Beyond those cutoffs there are sufficient conditions, including a [density test for half bridges](OnlineReachabilityPreservers/InteriorHalf.lean#L11). |
-| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. At the output averages, the [equivalence](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) isolates the comparison with the indexed full maximum. The comparison remains open in general. |
+| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. At the output averages, the [equivalence](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) isolates the comparison with the indexed full maximum. For k ≥ 3 the [short-chain test](OnlineReachabilityPreservers/SeparatorComparison.lean#L38) suffices. The comparison remains open in general. |
 
 The starting averages divide the input mass by the original vertex and path counts. The output averages use the resulting family’s mass and counts. The cutoff-sixteen example rules out a particular pair of midpoint cuts. It leaves the existence theorem intact.
 
@@ -20480,3 +20480,90 @@ Conversely any one such example rules out factor a in the second assertion. Ruli
 · [`Obstruction.excludes`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L45)
 · [`failure_iff_obstructions`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L53)
 · [`printed_of_no_obstruction`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L59)
+
+### Short chains suffice for the comparison in Lemma 39
+
+Fix k ≥ 3 and use the output averages. An incidence is a pair consisting of a path and a vertex on it. A step keeps the same path or the same vertex. Write M for total mass and j for ⌊log₂ M⌋. Call a system short here if any two incidences can be joined within
+
+    4j(j+1)(j+2) steps.
+
+Steps may stay at the same incidence. This is a distance in the incidence system, independent of directed travel along the paths.
+
+**Equivalent test.** It suffices to prove M ≤ C B for short half-free families that are both distinct and nonempty and attain the indexed half maximum. B is the indexed full maximum at the same positive budgets. The constant may depend on k only. There is no regularity hypothesis on the degrees or lengths in this test. A proof of the test gives the printed comparison at the output averages with loss (10(C+3)+1)·18 F(k). The printed comparison implies the test with the same loss as the printed comparison. This equivalence leaves both the comparison itself and the question about starting averages open.
+
+**All cuts at once.** At a proposed scale a put c = a+3. Failure of the indexed ratio at 10c gives a maximizer with all the smaller-budget properties in the preceding section and a further restriction. Divide the vertices and path indices into two nonempty sides in any way. Let s be the smaller number of vertices plus paths on a side, m the smaller internal incidence count, and X the number of incidences crossing the cut. The smaller sides can differ. Define g(0) = 0 and g(t) = t/((1+⌊log₂ t⌋)(2+⌊log₂ t⌋)) for positive t. Then
+
+    2X > g(m) + 2c g(s).
+
+In particular the printed statement fails at every constant if and only if for every a one can find such an obstruction, including the earlier requirements.
+
+**Choosing the maximizer.** Set W(0) = 0. Give incidence i, numbered from one, weight 1 + 1/(1+⌊log₂ i⌋), and let W(t) be the total through t. Set P(t) = 3t − W(t). Both functions increase by between one and two per unit. For u ≤ v, comparing indices i and v+i for i ≤ u gives W(u+v)+g(u) ≤ W(u)+W(v), since v+i ≥ 2i. The corresponding inequality for P has the opposite direction and the same gain.
+
+Choose the least n+p at which W(M) > 2c(B+P(n+p)). A failure at 10c ensures such budgets because B ≥ max(n,p). Maximize the half mass there. For a smaller family the reverse weak inequality holds. Taking t copies multiplies the smaller full mass by t, while W grows at most t-fold and P grows at least t-fold. This gives the same strict loss per unused slot as before. For a cut, restrict the half system to each side, padding to its budgets if needed. The two smaller full competitors fit together by disjoint union. Adding the inequalities gains g(m) from W and 2c g(s) from P. Each crossing incidence can account for at most two units of W, proving the strict bound.
+
+**From cuts to chains.** Around one incidence take all incidences within d steps. Put all their vertices and paths on one side. Its internal incidences and all crossing incidences lie within d+1 steps. If that larger ball has at most half the mass, the other side has at least half the mass internally. The gain g(m) alone then forces growth of at least a 1/(2(j+1)(j+2)) fraction of the smaller ball. Each 2(j+1)(j+2) rounds double the count or pass half the mass. After j such groups of rounds, two balls from any starting incidences must intersect. Joining their chains proves the stated bound.
+
+[`rate`](OnlineReachabilityPreservers/SeparatorWeight.lean#L10)
+· [`weight`](OnlineReachabilityPreservers/SeparatorWeight.lean#L11)
+· [`slots`](OnlineReachabilityPreservers/SeparatorWeight.lean#L12)
+· [`divisor`](OnlineReachabilityPreservers/SeparatorWeight.lean#L13)
+· [`gain`](OnlineReachabilityPreservers/SeparatorWeight.lean#L14)
+· [`rate_range`](OnlineReachabilityPreservers/SeparatorWeight.lean#L16)
+· [`change_bound`](OnlineReachabilityPreservers/SeparatorWeight.lean#L24)
+· [`mono`](OnlineReachabilityPreservers/SeparatorWeight.lean#L32)
+· [`bounds`](OnlineReachabilityPreservers/SeparatorWeight.lean#L37)
+· [`gap`](OnlineReachabilityPreservers/SeparatorWeight.lean#L45)
+· [`deficit`](OnlineReachabilityPreservers/SeparatorWeight.lean#L68)
+· [`subadd`](OnlineReachabilityPreservers/SeparatorWeight.lean#L76)
+· [`times`](OnlineReachabilityPreservers/SeparatorWeight.lean#L81)
+· [`fails`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L12)
+· [`Minimum`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L17)
+· [`first_failure`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L22)
+· [`minimizing`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L38)
+· [`high`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L55)
+· [`smaller_full`](OnlineReachabilityPreservers/SeparatorMinimum.lean#L65)
+· [`slot_increase`](OnlineReachabilityPreservers/SeparatorCopies.lean#L11)
+· [`slot_times`](OnlineReachabilityPreservers/SeparatorCopies.lean#L16)
+· [`Minimum.drop`](OnlineReachabilityPreservers/SeparatorCopies.lean#L21)
+· [`deficit_min`](OnlineReachabilityPreservers/SeparatorCopies.lean#L54)
+· [`slot_gain`](OnlineReachabilityPreservers/SeparatorCopies.lean#L62)
+· [`merge`](OnlineReachabilityPreservers/SeparatorMerge.lean#L12)
+· [`offer`](OnlineReachabilityPreservers/SeparatorMerge.lean#L36)
+· [`gain_nonneg`](OnlineReachabilityPreservers/SeparatorDeficit.lean#L11)
+· [`loss`](OnlineReachabilityPreservers/SeparatorDeficit.lean#L13)
+· [`Minimum.separate`](OnlineReachabilityPreservers/SeparatorDeficit.lean#L27)
+· [`inside`](OnlineReachabilityPreservers/SeparatorCut.lean#L11)
+· [`crossing`](OnlineReachabilityPreservers/SeparatorCut.lean#L14)
+· [`capacity`](OnlineReachabilityPreservers/SeparatorCut.lean#L17)
+· [`count`](OnlineReachabilityPreservers/SeparatorCut.lean#L27)
+· [`ExpansionAt`](OnlineReachabilityPreservers/SeparatorCut.lean#L43)
+· [`Minimum.cut`](OnlineReachabilityPreservers/SeparatorCut.lean#L49)
+· [`ExpandingFailure`](OnlineReachabilityPreservers/SeparatorCriterion.lean#L14)
+· [`expanding_of_failure`](OnlineReachabilityPreservers/SeparatorCriterion.lean#L26)
+· [`ExpandingFailure.obstruction`](OnlineReachabilityPreservers/SeparatorCriterion.lean#L47)
+· [`failure_iff_expanding`](OnlineReachabilityPreservers/SeparatorCriterion.lean#L51)
+· [`printed_of_no_expanding`](OnlineReachabilityPreservers/SeparatorCriterion.lean#L58)
+· [`Touch`](OnlineReachabilityPreservers/SeparatorBall.lean#L10)
+· [`Walk`](OnlineReachabilityPreservers/SeparatorBall.lean#L12)
+· [`Walk.ends`](OnlineReachabilityPreservers/SeparatorBall.lean#L16)
+· [`Walk.append`](OnlineReachabilityPreservers/SeparatorBall.lean#L18)
+· [`Walk.reverse`](OnlineReachabilityPreservers/SeparatorBall.lean#L23)
+· [`Walk.extend`](OnlineReachabilityPreservers/SeparatorBall.lean#L31)
+· [`ball`](OnlineReachabilityPreservers/SeparatorBall.lean#L37)
+· [`mem_ball`](OnlineReachabilityPreservers/SeparatorBall.lean#L40)
+· [`ball_le`](OnlineReachabilityPreservers/SeparatorBall.lean#L43)
+· [`ball_step`](OnlineReachabilityPreservers/SeparatorBall.lean#L48)
+· [`divisor_mono`](OnlineReachabilityPreservers/SeparatorGrowth.lean#L10)
+· [`gain_lt`](OnlineReachabilityPreservers/SeparatorGrowth.lean#L15)
+· [`ExpansionAt.growth`](OnlineReachabilityPreservers/SeparatorGrowth.lean#L24)
+· [`double`](OnlineReachabilityPreservers/SeparatorRadius.lean#L11)
+· [`majority`](OnlineReachabilityPreservers/SeparatorRadius.lean#L32)
+· [`radius`](OnlineReachabilityPreservers/SeparatorRadius.lean#L50)
+· [`ExpansionAt.large`](OnlineReachabilityPreservers/SeparatorRadius.lean#L52)
+· [`Short`](OnlineReachabilityPreservers/SeparatorRadius.lean#L58)
+· [`ExpansionAt.short`](OnlineReachabilityPreservers/SeparatorRadius.lean#L62)
+· [`ShortTest`](OnlineReachabilityPreservers/SeparatorComparison.lean#L14)
+· [`short_of_printed`](OnlineReachabilityPreservers/SeparatorComparison.lean#L21)
+· [`ShortTest.no_expanding`](OnlineReachabilityPreservers/SeparatorComparison.lean#L26)
+· [`ShortTest.printed`](OnlineReachabilityPreservers/SeparatorComparison.lean#L32)
+· [`printed_iff_short`](OnlineReachabilityPreservers/SeparatorComparison.lean#L38)
