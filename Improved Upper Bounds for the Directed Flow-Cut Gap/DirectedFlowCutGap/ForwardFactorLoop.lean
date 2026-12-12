@@ -13,13 +13,14 @@ variable {β : Type}
 
 def loop (trial : ℕ → Option β × ℕ) (left prev : Bits) (paid : ℕ) :
     Option (ℕ × β) × ℕ :=
-  if done : (isZero left).1 then (none,paid+(isZero left).2+1)
+  let test := isZero left
+  if done : test.1 then (none,paid+test.2+1)
   else
     let down := predecessor left
     let up := addCanonical prev [true]
     let index := decode up.1
     let step := trial index.1
-    let next := paid+step.2+((isZero left).2+down.2+up.2+index.2+7)
+    let next := paid+step.2+(test.2+down.2+up.2+index.2+7)
     match step.1 with
     | none => loop trial down.1 up.1 next
     | some x => (some (index.1,x),next+2)
