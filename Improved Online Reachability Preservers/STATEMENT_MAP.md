@@ -15183,3 +15183,39 @@ With at most 2h+7 prescribed bits, the terminal count B satisfies B D² L ≤ 2^
 · [`purge`](OnlineReachabilityPreservers/HarborPurge.lean#L31)
 · [`regularization_list_frozen_half_quartic`](OnlineReachabilityPreservers/HarborFrozen.lean#L11)
 · [`regularization_list_frozen_half_quartic_distinct`](OnlineReachabilityPreservers/HarborFrozen.lean#L28)
+
+### Quadratic dependence on the cutoff in two density tests
+
+Consider p simple indexed paths on n vertices, n,p positive, h ≥ 2 and M total incidences. Both tests preserve the original budgets, the same exclusion and all four factor-four bounds at the original means M/n and M/p. Distinct nonempty inputs allow distinct nonempty outputs.
+
+* For half exclusion through h+4, assume M ≥ 30n(h+1), M ≥ 30ph and M⁴ ≥ 30 · 23h² · 60³ · n³p². One can retain between M/294 and M incidences. This replaces the factor 2^(2h+7) in the earlier fourth-power test.
+* For full exclusion through h+5, assume M ≥ 100n(h+5), M ≥ 100p and M⁵ ≥ 100 · 23h² · 200⁴ · n³p³. One can retain between M/16 and M incidences. The previous factor 2^(h+3) still gives a useful alternative for small h.
+
+These are sufficient conditions for the original-average cleaning in Lemmas 23 and 39. The bounds concern the mass of the supplied system. They do not show that arbitrary maximizers meet these tests or settle the comparison to the half maximum in Lemma 39.
+
+**Why two active paths suffice.** In both counts a key consists of a starting vertex and an external path c. To compare two records with this key, set c active after the key is fixed. It was already disjoint from both reserved returns. Thus each record needs only two randomly active path labels against at most h inactive ones. Count ordered pairs of records with two separate copies of the path labels. The four-label estimate with 4h colors bounds the squared record count by 2(4h)⁴ times the squared key count. Since 512 ≤ 23², the cost per key is at most 23h².
+
+**Eliminating random vertex labels in the half case.** Put D = ⌊M/(30n)⌋ and L = ⌊M/(30p)⌋. Keep the original start x of a reversible comparison x → y. For each of at most h reserved landings v there is at most one candidate second path j with y → v. Discard these candidates from D+h choices. Every successor of y on a remaining j now avoids this record's reserved landings. This is enough even when the two records have a common second path and different middle vertices. For each endpoint z take D+1 eligible external paths through z. Only one can contain y, since it would have to carry z → y. Discard it. Membership in the shared c now distinguishes the endpoint from the middle vertex for both records.
+
+Clipping uses threshold D+h+2 and the terminal count requires D+2h+1 later paths with at least L+h successors. The combined loss is at most n(3D+4h+6)+p(L+h)+M/30 ≤ 11M/30. The remaining 19M/30 suffice for the original-average fitting argument.
+
+[`pairs`](OnlineReachabilityPreservers/TwinMask.lean#L10)
+· [`pin`](OnlineReachabilityPreservers/TwinPin.lean#L9)
+· [`three`](OnlineReachabilityPreservers/TwinPin.lean#L33)
+· [`count_full`](OnlineReachabilityPreservers/TwinFullCount.lean#L12)
+· [`full_far_count`](OnlineReachabilityPreservers/TwinFullCount.lean#L63)
+· [`full_charge`](OnlineReachabilityPreservers/TwinScale.lean#L7)
+· [`regularization_list_frozen_full_dense_quadratic`](OnlineReachabilityPreservers/TwinFull.lean#L16)
+· [`regularization_list_frozen_full_dense_quadratic_distinct`](OnlineReachabilityPreservers/TwinFull.lean#L57)
+· [`equal_end`](OnlineReachabilityPreservers/TwinEqual.lean#L35)
+· [`recover_half`](OnlineReachabilityPreservers/TwinDifferent.lean#L54)
+· [`choices`](OnlineReachabilityPreservers/TwinSelect.lean#L20)
+· [`external`](OnlineReachabilityPreservers/TwinSelect.lean#L41)
+· [`flag`](OnlineReachabilityPreservers/TwinRecord.lean#L13)
+· [`gate`](OnlineReachabilityPreservers/TwinRecord.lean#L14)
+· [`record`](OnlineReachabilityPreservers/TwinRecord.lean#L16)
+· [`count_half`](OnlineReachabilityPreservers/TwinHalfCount.lean#L12)
+· [`quartic`](OnlineReachabilityPreservers/TwinPurge.lean#L11)
+· [`purge`](OnlineReachabilityPreservers/TwinPurge.lean#L31)
+· [`regularization_list_frozen_half_quartic_quadratic`](OnlineReachabilityPreservers/TwinHalf.lean#L11)
+· [`regularization_list_frozen_half_quartic_quadratic_distinct`](OnlineReachabilityPreservers/TwinHalf.lean#L28)
