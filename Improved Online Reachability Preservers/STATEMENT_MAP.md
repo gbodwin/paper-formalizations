@@ -14128,7 +14128,7 @@ comparison to the printed half maximum in Lemma 39 remain open.
 · [`selected_rank_cuts`](OnlineReachabilityPreservers/FullSevenSurvivorCuts.lean#L10)
 · [`survivorPiece`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L11)
 · [`survivorPiece_sum`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L15)
-· [`survivor_packing`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L46)
+· [`survivor_packing`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L99)
 · [`regularization_list_frozen_full_seven_of_common_corner`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L12)
 · [`regularization_literal_frozen_full_seven_of_common_corner`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L34)
 · [`regularization_list_frozen_full_seven_of_original_center_after_erasure`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L51)
@@ -14140,3 +14140,53 @@ comparison to the printed half maximum in Lemma 39 remain open.
 · [`OpenTriangleSupport`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L13)
 · [`regularization_list_frozen_full_seven_of_linear_open_triangle_support`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L21)
 · [`regularization_literal_frozen_full_seven_of_linear_open_triangle_support`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L67)
+
+### Full cutoff seven with a budget for overlapping linear subfamilies
+
+Assume simple paths, full bridge exclusion through seven, positive
+budgets n,p and mass M ≥ max(n,p). If sublists of total length at
+least 3M/5 retain only directed triangles on three distinct rows that
+had a common corner in the original rows, one can keep at least
+**M/48** with the four original-average caps. Total mass stays at
+most M, both budgets hold and full exclusion through seven survives.
+
+In the large-mass case let L = ⌊4M/p⌋. If surviving rows of length
+at least L carry mass H, the number of cuts including mirrors is at
+most 2B for B = ⌊H/L⌋. Keep every piece of these rows, at most 3B
+pieces. The other rows absorb the trimming loss, leaving at least
+27M/50 before splitting vertices. The degree crop and peeling fit
+because 27/50 − (2/31)(27/50)² exceeds 1/2 + 1/48.
+
+In particular, direct deletions hitting all originally open triangles
+can cost up to 2M/5. More generally, use an initial deletion mask of size D and cover
+each surviving originally open triangle by one of finitely many
+families of sublists of the original rows, possibly including deleted
+incidences. In each family two different rows share at most
+one label. All three comparisons of the triangle must occur in the
+same family. Charge total family mass S with multiplicity. The bound
+**15D + 5S ≤ 6M** suffices, since each family costs at most a third
+of its mass to break its triangles. One linear support with no prior
+deletions always fits this budget if it covers every open triangle.
+Both erasure and cover results transfer to distinct nonempty paths.
+This is a sufficient condition. Existence of such covers in general
+and unrestricted Lemma 39 at this cutoff remain unresolved.
+
+
+For example, [4,0,1,2,5], [3,1,0], [2,3] have two open triangles.
+For u = 0 and u = 1 separately take [u,2], [3,u], [2,3].
+These two families count their four shared incidences twice. With
+D = 0, S = 12 and M = 10 the budget holds with equality. A single
+linear family cannot cover both triangles, since its first two rows
+would share both 0 and 1. This illustrates the cover condition only.
+
+[`survivor_packing_long`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L48)
+· [`trim_with_long_rows`](OnlineReachabilityPreservers/FullSevenHeavyTrim.lean#L46)
+· [`packed_parent_count`](OnlineReachabilityPreservers/FullSevenHeavyPieces.lean#L12)
+· [`survivor_parent_mass`](OnlineReachabilityPreservers/FullSevenHeavyPieces.lean#L26)
+· [`regularization_list_frozen_full_seven_of_three_fifths`](OnlineReachabilityPreservers/FullSevenHeavyCleaning.lean#L11)
+· [`regularization_list_frozen_full_seven_of_two_fifths_erasure`](OnlineReachabilityPreservers/FullSevenHeavyCleaning.lean#L81)
+· [`regularization_literal_frozen_full_seven_of_two_fifths_erasure`](OnlineReachabilityPreservers/FullSevenHeavyCleaning.lean#L99)
+· [`OpenTriangleCover`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L13)
+· [`fullSeven_open_cover_erasure`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L23)
+· [`regularization_list_frozen_full_seven_of_open_cover`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L68)
+· [`regularization_literal_frozen_full_seven_of_open_cover`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L90)

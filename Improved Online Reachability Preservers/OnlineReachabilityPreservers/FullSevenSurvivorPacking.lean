@@ -43,11 +43,13 @@ theorem survivorPiece_sum (simple : ∀ i, (kept i).Nodup)
       exact sum_congr rfl fun q _ => (same q).symm
     _ = _ := List.toFinset_card_of_nodup (simple i)
 
-theorem survivor_packing (simple : ∀ i, (paths i).Nodup)
+/-- Short rows cost no initial boundaries. Only the mass on the
+long rows enters the count, including when cuts are mirrored. -/
+theorem survivor_packing_long (simple : ∀ i, (paths i).Nodup)
     (sub : ∀ i, (kept i).Sublist (paths i)) (free : BridgeFree (Before paths) 7)
     (center : OriginalCenter paths kept) (indexes : PackedPathRanks paths)
     {L : ℕ} (pos : 0 < L) :
-    ∃ cuts : Finset (PackedBoundary paths), cuts.card ≤ 2*((∑ i, (kept i).length)/L) ∧
+    ∃ cuts : Finset (PackedBoundary paths), cuts.card ≤ 2*((∑ i ∈ univ.filter (fun i => L ≤ (kept i).length), (kept i).length)/L) ∧
       BridgeFree (Before (survivorPiece kept indexes cuts)) 7 ∧
       ∀ j, (survivorPiece kept indexes cuts j).length ≤ L := by
   classical
@@ -61,14 +63,21 @@ theorem survivor_packing (simple : ∀ i, (paths i).Nodup)
     unfold S
     rw [card_image_of_injective _ (inj i),card_univ,Fintype.card_coe,
       List.toFinset_card_of_nodup ((sub i).nodup (simple i))]
-  obtain ⟨selected,bound,cap⟩ := selected_rank_cuts (fun i => (paths i).length) S pos
+  let active (i : I) := if L ≤ (kept i).length then S i else ∅
+  have eq (i) : (active i).card = if L ≤ (kept i).length then (kept i).length else 0 := by
+    unfold active
+    split <;> simp [size]
+  obtain ⟨selected,bound,cap⟩ := selected_rank_cuts (fun i => (paths i).length) active pos
   let cuts := synchronizedCuts selected (oppositeCutPartner indexes)
-  simp only [size] at bound
+  simp only [eq,← sum_filter] at bound
   refine ⟨cuts,(synchronizedCuts_card ..).trans (Nat.mul_le_mul_left 2 bound),?_,?_⟩
   · exact packedPathPiece_fullFree_seven_of_original_center simple indexes free sub center
       selected (survivorPiece kept indexes cuts) (fun j => (sub j.fst).filter _)
         (fun _ => List.filter_sublist)
   intro j
+  by_cases hj : L ≤ (kept j.fst).length
+  case neg =>
+    exact (List.length_filter_le ..).trans (le_of_not_ge hj)
   let A := (survivorPiece kept indexes cuts j).toFinset
   have info (x : A) : x.val ∈ kept j.fst ∧ packedPathBlock indexes cuts j.fst x.val = j.snd.val := by
     simpa only [survivorPiece,List.mem_filter,decide_eq_true_eq] using List.mem_toFinset.mp x.property
@@ -80,9 +89,22 @@ theorem survivor_packing (simple : ∀ i, (paths i).Nodup)
     obtain ⟨u,_,rfl⟩ := mem_image.mp hx
     exact mem_filter.mpr ⟨mem_image_of_mem _ (mem_univ (embed u)),
       (packedPathBlock_mem indexes cuts ((sub j.fst).subset (info u).1)).symm.trans (info u).2⟩
-  have h := (card_le_card within).trans (cap cuts (fun _ h => mem_union_left _ h) j.fst j.snd.val)
+  have limit := cap cuts (fun _ h => mem_union_left _ h) j.fst j.snd.val
+  rw [show active j.fst = S j.fst from ite_eq_left hj] at limit
+  have h := (card_le_card within).trans limit
   rw [card_image_of_injective _ ((inj j.fst).comp inject),card_univ,Fintype.card_coe] at h
   exact (List.toFinset_card_of_nodup (show (survivorPiece kept indexes cuts j).Nodup from
     List.filter_sublist.nodup ((sub _).nodup (simple _)))).symm.trans_le h
+
+theorem survivor_packing (simple : ∀ i, (paths i).Nodup)
+    (sub : ∀ i, (kept i).Sublist (paths i)) (free : BridgeFree (Before paths) 7)
+    (center : OriginalCenter paths kept) (indexes : PackedPathRanks paths)
+    {L : ℕ} (pos : 0 < L) :
+    ∃ cuts : Finset (PackedBoundary paths), cuts.card ≤ 2*((∑ i, (kept i).length)/L) ∧
+      BridgeFree (Before (survivorPiece kept indexes cuts)) 7 ∧
+      ∀ j, (survivorPiece kept indexes cuts j).length ≤ L := by
+  obtain ⟨cuts,bound,legal,width⟩ := survivor_packing_long simple sub free center indexes pos
+  exact ⟨cuts,bound.trans (Nat.mul_le_mul_left _ (Nat.div_le_div_right
+    (sum_le_sum_of_subset_of_nonneg (filter_subset ..) (fun _ _ _ => Nat.zero_le _)))),legal,width⟩
 
 end OnlineReachabilityPreservers
