@@ -337,3 +337,28 @@ colors is at most n on the branch that performs the preparation.
   It does not describe compiler optimizations, memory management or
   wall-clock time. The identification with the intended machine and
   sufficiency of the declared tariffs require independent semantic review.
+
+## Reduction to decisions with a gap of one unit
+
+`SeedBudget.generate_spec` replaces exact numerical optimization by the
+Boolean contract `Probes` in CorrectedBudgetSeed. For H = m+1 and W the
+weights multiplied by the product of input denominators, the query
+requires a feasible residual vector x with 2 x_e ≥ 1 and
+H W(F) + 2 H ∑_{d outside F} W_d x_d ≤ T. The test must accept every
+such request. Acceptance must imply feasibility with threshold T+1.
+Here F contains the edges already purchased. Each query uses only F,
+the next candidate e, a threshold, the graph and the parameters.
+
+`RationalVertex.vertex` selects a rational vertex of no greater cost
+than any feasible point by maximizing tight original constraints within
+a cost ceiling, without counting that ceiling. This and projected
+progress prove existence of an affordable half edge. In a trial at
+budget b, round r uses T = H b + r. After m rounds the total extra cost
+is at most m < H. Thus any result costs at most b in the unscaled
+integer units W. Every b at least twice a feasible comparator succeeds.
+The final coverage test uses bounded flow. `bisect_spec` requires no
+monotonicity below the comparator's doubled cost. The number of budget
+iterations is the bit length of twice the total W, bounded by
+`ceiling_digits`. There are at most m² decision calls per trial.
+This route makes no exact minimization calls. The gap decision solver
+and complete accounting of this seed still require implementation.
