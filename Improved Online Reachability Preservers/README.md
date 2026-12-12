@@ -20257,3 +20257,33 @@ For B counted incidences we obtain B (L−h) (D−h) L (D−h) ≤ 3np. The hypo
 · [`charge`](OnlineReachabilityPreservers/SummitScale.lean#L29)
 · [`regularization_list_frozen_full_dense_uniform`](OnlineReachabilityPreservers/SummitFull.lean#L16)
 · [`regularization_list_frozen_full_dense_uniform_distinct`](OnlineReachabilityPreservers/SummitFull.lean#L59)
+
+### Counting only cycles that close on their latest path
+
+**Lemma 23 at higher cutoffs.** Take h ≥ 2, n,p positive and simple indexed paths of mass M with half exclusion through h+4. Under
+
+    M ≥ 30n(h+1),    M ≥ 30ph,    M⁴ ≥ 30(h+1) · 60³ n³p²,
+
+there are simple paths within both budgets with the same half exclusion, retaining between M/294 and M. Every degree lies in [M/(4n), 4M/n] and every length in [M/(4p), 4M/p]. Distinct nonempty inputs allow distinct nonempty outputs. The coefficient 23h² in the previous fourth-power test falls to h+1 with the other hypotheses unchanged. For half cutoff six it falls from 92 to 3. The general existence claim outside the proved ranges remains open.
+
+**Which returns to count.** Put D = ⌊M/(30n)⌋ and L = ⌊M/(30p)⌋. Rotate any short directed comparison cycle on distinct paths to its latest path i. The return from y to x against x → y on i then uses only earlier paths. It suffices to erase the terminal incidence (i,y) of each such comparison. Use the previous column clipping, short suffix and low continuation charges. For the remaining counted terminals (i,y), fix one such return of at most h steps and reserve its path labels.
+
+**Records.** From y follow a later row j to z and choose c through z earlier than j, with the earlier-path conditions from the fourth-power test. Keep the key (x,c). Require every successor of y on j to avoid every reserved path, in addition to the earlier tests on reserved arrival vertices. For any reserved row r the exception lemma leaves at most one later j with a successor on r. Indeed two such comparisons to distinct successors compete via r with the one ending later on r. Equal successors violate parallel exclusion. Thus at most h rows are lost. All reserved paths already precede i, so their own labels need no separate deletion from the pool of later paths. We still have D choices of j, L of z and D of c.
+
+**Why at most h+1 per key.** Choose a record with latest first row i. At the same key every different record must have its first or second label on this record’s reserve. Otherwise activate both pairs of labels and the external row, keeping the reserves inactive. The reverse conflict is impossible since the other reserve is earlier than its own first row, and neither reserve contains c. The earlier recovery theorem now identifies the records.
+
+A first label cannot repeat at that key by the same argument for a tied pair. A second label j cannot repeat either. If two middle points y,w on j differ, order them y before w. Follow the reserved return from y to x, then the other first step x → w. Its label is outside the reserve because w is a successor of y on j. All steps are earlier than j and have distinct labels, giving a forbidden half bridge against y → w after shortening. Equal middle points give equal first labels by parallel exclusion. A first label cannot be a second label at this key by the earlier intersection argument. Each of the at most h reserved labels therefore accounts for at most one other record.
+
+For B counted terminals this gives B D L D ≤ (h+1)np. The density test implies 30B ≤ M. The clipped and pruned ordered sublists keep at least 19M/30 and contain no comparison cycle on at most h+1 distinct rows. The earlier cleaning proof applies at the original averages.
+
+[`conflict`](OnlineReachabilityPreservers/CrownKeys.lean#L11)
+· [`keys`](OnlineReachabilityPreservers/CrownKeys.lean#L40)
+· [`ordered`](OnlineReachabilityPreservers/CrownSecond.lean#L12)
+· [`choices`](OnlineReachabilityPreservers/CrownSecond.lean#L33)
+· [`far`](OnlineReachabilityPreservers/CrownTerminals.lean#L14)
+· [`loss`](OnlineReachabilityPreservers/CrownTerminals.lean#L20)
+· [`count_half`](OnlineReachabilityPreservers/CrownCount.lean#L27)
+· [`quartic`](OnlineReachabilityPreservers/CrownPurge.lean#L10)
+· [`purge`](OnlineReachabilityPreservers/CrownPurge.lean#L30)
+· [`regularization_list_frozen_half_quartic_linear`](OnlineReachabilityPreservers/CrownHalf.lean#L11)
+· [`regularization_list_frozen_half_quartic_linear_distinct`](OnlineReachabilityPreservers/CrownHalf.lean#L28)
