@@ -2276,3 +2276,8 @@ decodes the rational graph, computes the least instance factor and samples
 the constraining-count uniform family from literal bits. It verifies the
 exact unread tape, rejection law and doubled marginal caps at the paper's
 original total-weight factor. The encoded explicit-demand list is empty.
+
+[Recorded count-state compression](verification/RECORDED_CONSTRAINING_COUNTS_20261212.md)
+bounds the binary key-count and key-comparison fee at reached horizons.
+The search retains the supplied-factor uniform horizon and original marginal
+upper bounds. The broader machine-runtime obligations remain open.

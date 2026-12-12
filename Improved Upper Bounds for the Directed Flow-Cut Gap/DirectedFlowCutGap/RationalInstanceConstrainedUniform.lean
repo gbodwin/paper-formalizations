@@ -2,6 +2,7 @@ import DirectedFlowCutGap.ShortUniformConstrainedMarginal
 import DirectedFlowCutGap.RationalShortUniformSearch
 import DirectedFlowCutGap.RationalDirectInstanceFactor
 import DirectedFlowCutGap.UniformInventorySignatures
+import DirectedFlowCutGap.MeasuredInventoryStates
 
 /-! Search a short uniform family at twice the exact instance rounding factor. -/
 namespace DirectedFlowCutGap.RationalInstanceConstrainedUniform
@@ -195,15 +196,22 @@ private theorem withinCaps_iff {n : Nat} (A : Adjacency n) (w : Weights n) (fact
     (NNRat.cast_le (K := ℝ) (p := (L.countP (fun X => decide (e ∈ X)) : ℚ≥0)/(L.length : ℚ≥0))
       (q := 2*(factor : ℚ≥0)*originalWeight A w e)).symm
 
-/-- Search at increasing horizons using one representative for each constraining count vector. -/
-def searchAtByCounts {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) :
-    Option (List (Finset (Edge n))) :=
+private abbrev StateBuilder (n : Nat) :=
+  List (Edge n) → List (Finset (Edge n)) → Nat → List (List (Finset (Edge n)))
+
+private def searchAtUsing {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (build : StateBuilder n) : Option (List (Finset (Edge n))) :=
   let pending := constraints A w factor
   if pending = ∅ then some [eligible A w] else
     let axis := coordinates pending
     let choices := minimalInventory A w
     (List.range (pending.card+1)).findSome? fun t =>
-      (UniformInventorySignatures.states (present axis) choices (t+1)).find? (withinCaps A w factor axis)
+      (build axis choices (t+1)).find? (withinCaps A w factor axis)
+
+/-- Search at increasing horizons using one representative for each constraining count vector. -/
+def searchAtByCounts {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) :
+    Option (List (Finset (Edge n))) :=
+  searchAtUsing A w factor (fun axis => UniformInventorySignatures.states (present axis))
 
 private def extensionsAt {n : Nat} (A : Adjacency n) (w : Weights n) (factor T : Nat) : Nat :=
   UniformInventorySignatures.extensionCount (present (coordinates (constraints A w factor)))
@@ -232,9 +240,16 @@ theorem countedExtensionEnvelope_le {n : Nat} (A : Adjacency n) (w : Weights n) 
       (Nat.mul_le_mul (Nat.mul_le_mul_right q smaller) (Nat.pow_le_pow_left smaller c))
   exact (Finset.sum_le_sum each).trans_eq (by simp)
 
-theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+private theorem searchAtUsing_spec {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (build : StateBuilder n)
+    (validState : ∀ axis choices t L, L ∈ build axis choices t →
+      L.length = t ∧ ∀ cut ∈ L, cut ∈ choices)
+    (represent : ∀ axis choices t (L : List (Finset (Edge n))), L.length = t →
+      (∀ cut ∈ L, cut ∈ choices) → ∃ S ∈ build axis choices t,
+        UniformInventorySignatures.signature (present axis) S =
+          UniformInventorySignatures.signature (present axis) L)
     (valid : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
-    ∃ L, searchAtByCounts A w factor = some L ∧
+    ∃ L, searchAtUsing A w factor build = some L ∧
       0 < L.length ∧ L.length ≤ (constraints A w factor).card+1 ∧
       (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
@@ -242,7 +257,7 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
   obtain ⟨R,reference,positive,bounded,good,law⟩ := searchAt_spec A w factor valid
   by_cases allPaid : constraints A w factor = ∅
   · refine ⟨R,?_,positive,bounded,good,law⟩
-    simpa only [searchAtByCounts,searchAt,ite_eq_left allPaid] using reference
+    simpa only [searchAtUsing,searchAt,ite_eq_left allPaid] using reference
   · let axis := coordinates (constraints A w factor)
     let choices := minimalInventory A w
     obtain ⟨M,length,available,cap⟩ := minimalize A w
@@ -254,8 +269,8 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
     have inRange : t ∈ List.range ((constraints A w factor).card+1) := by
       apply List.mem_range.mpr
       omega
-    obtain ⟨S,member,same⟩ := UniformInventorySignatures.states_cover (present axis) choices fit available
-    have slen := (UniformInventorySignatures.states_sound (present axis) choices _ member).1
+    obtain ⟨S,member,same⟩ := represent axis choices (t+1) M fit available
+    have slen := (validState axis choices _ _ member).1
     have passes : withinCaps A w factor axis S = true := by
       apply (withinCaps_iff A w factor axis S).mpr
       intro e coordinate
@@ -265,10 +280,10 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
         simpa only [UniformInventorySignatures.signature,Vector.getElem_ofFn,present,read] using value
       rw [sameCount,slen,← fit]
       exact cap e
-    let visit (s : Nat) := (UniformInventorySignatures.states (present axis) choices (s+1)).find?
+    let visit (s : Nat) := (build axis choices (s+1)).find?
       (withinCaps A w factor axis)
     have hasCandidate : (visit t).isSome := by
-      change ((UniformInventorySignatures.states (present axis) choices (t+1)).find?
+      change ((build axis choices (t+1)).find?
         (withinCaps A w factor axis)).isSome = true
       rw [List.isSome_find?,List.any_eq_true]
       exact ⟨S,member,passes⟩
@@ -277,7 +292,7 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
       exact ⟨t,inRange,hasCandidate⟩
     obtain ⟨L,result⟩ := Option.isSome_iff_exists.mp nonempty
     obtain ⟨steps,timeInRange,selected⟩ := List.exists_of_findSome?_eq_some result
-    have selectedState := UniformInventorySignatures.states_sound (present axis) choices _
+    have selectedState := validState axis choices _ _
       (List.mem_of_find?_eq_some selected)
     have len_pos : 0 < L.length := by rw [selectedState.1]; omega
     have horizon : L.length ≤ (constraints A w factor).card+1 := by
@@ -285,7 +300,7 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
       exact List.mem_range.mp timeInRange
     have usable (X : Finset (Edge n)) (used : X ∈ L) : Good A w X ∧ X ⊆ eligible A w :=
       (inventory_iff A w X).mp (RationalInstanceEdgeFactor.minimalCuts_subset _ (selectedState.2 X used))
-    refine ⟨L,by simpa only [searchAtByCounts,ite_eq_right allPaid] using result,len_pos,horizon,usable,?_⟩
+    refine ⟨L,by simpa only [searchAtUsing,ite_eq_right allPaid] using result,len_pos,horizon,usable,?_⟩
     intro e
     by_cases onAxis : e ∈ axis
     · exact (withinCaps_iff A w factor axis L).mp (List.find?_some selected) e onAxis
@@ -299,5 +314,98 @@ theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (facto
           List.countP_eq_zero.mpr (fun C member hit => picked ((usable C member).2 (of_decide_eq_true hit)))
         rw [zero,Nat.cast_zero,zero_div]
         positivity
+
+theorem searchAtByCounts_spec {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (valid : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
+    ∃ L, searchAtByCounts A w factor = some L ∧
+      0 < L.length ∧ L.length ≤ (constraints A w factor).card+1 ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(factor : ℝ)*(originalWeight A w e : ℝ) := by
+  exact searchAtUsing_spec A w factor (fun axis => UniformInventorySignatures.states (present axis))
+    (fun axis choices t _ => UniformInventorySignatures.states_sound (present axis) choices t)
+    (fun axis choices _ _ => UniformInventorySignatures.states_cover (present axis) choices) valid
+
+private def firstWithFee {S C : Type} (act : S → Option C × Nat) : List S → Option C × Nat
+  | [] => (none,0)
+  | s :: tail =>
+    let step := act s
+    match step.1 with
+    | some value => (some value,step.2)
+    | none =>
+      let rest := firstWithFee act tail
+      (rest.1,step.2+rest.2)
+
+private theorem firstWithFee_spec {S C : Type} (act : S → Option C × Nat) (budget : S → Nat)
+    (bounded : ∀ s, (act s).2 ≤ budget s) (items : List S) :
+    (firstWithFee act items).1 = items.findSome? (fun s => (act s).1) ∧
+      (firstWithFee act items).2 ≤ (items.map budget).sum := by
+  induction items with
+  | nil => simp [firstWithFee]
+  | cons s tail ih =>
+    cases h : (act s).1 with
+    | none =>
+      simpa only [firstWithFee,h,List.findSome?,List.map_cons,List.sum_cons] using
+        And.intro ih.1 (Nat.add_le_add (bounded s) ih.2)
+    | some val =>
+      simpa only [firstWithFee,h,List.findSome?,List.map_cons,List.sum_cons] using
+        And.intro (Eq.refl (some val)) ((bounded s).trans (Nat.le_add_right (budget s) _))
+
+private def visitWithFee {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (axis : List (Edge n)) (choices : List (Finset (Edge n))) (T : Nat) :
+    Option (List (Finset (Edge n))) × Nat :=
+  let reached := MeasuredInventoryStates.states (present axis) choices T
+  (reached.1.find? (withinCaps A w factor axis),reached.2)
+
+/-- Record binary key construction and comparisons in the reached count states. -/
+def searchAtRecorded {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) :
+    Option (List (Finset (Edge n))) × Nat :=
+  let pending := constraints A w factor
+  if pending = ∅ then (some [eligible A w],0) else
+    let axis := coordinates pending
+    let choices := minimalInventory A w
+    firstWithFee (fun t => visitWithFee A w factor axis choices (t+1)) (List.range (pending.card+1))
+
+private def countStateBudget (c q T : Nat) : Nat :=
+  T*MeasuredInventoryStates.roundBudget c (q*T^c) T
+
+/-- Upper bound the recorded key work across every horizon the search may reach. -/
+theorem searchAtRecorded_steps_le {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat) :
+    let c := (constraints A w factor).card
+    let q := (minimalInventory A w).length
+    (searchAtRecorded A w factor).2 ≤ ((List.range (c+1)).map (fun t => countStateBudget c q (t+1))).sum := by
+  let c := (constraints A w factor).card
+  let choices := minimalInventory A w
+  let axis := coordinates (constraints A w factor)
+  by_cases allPaid : constraints A w factor = ∅
+  · simp only [searchAtRecorded,ite_eq_left allPaid,Nat.zero_le]
+  · have bounded (t : Nat) : (visitWithFee A w factor axis choices (t+1)).2 ≤
+        countStateBudget c choices.length (t+1) := by
+      have h := MeasuredInventoryStates.states_steps_le (present axis) choices (t+1)
+      simpa only [visitWithFee,countStateBudget,axis,coordinates_length,c] using h
+    exact (show (searchAtRecorded A w factor).2 ≤ _ from by
+      simp only [searchAtRecorded,ite_eq_right allPaid]
+      exact (firstWithFee_spec _ _ bounded (List.range (c+1))).2)
+
+theorem searchAtRecorded_spec {n : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (valid : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
+    ∃ L, (searchAtRecorded A w factor).1 = some L ∧
+      0 < L.length ∧ L.length ≤ (constraints A w factor).card+1 ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(factor : ℝ)*(originalWeight A w e : ℝ) := by
+  let build : StateBuilder n := fun axis choices t =>
+    (MeasuredInventoryStates.states (present axis) choices t).1
+  have output : (searchAtRecorded A w factor).1 = searchAtUsing A w factor build := by
+    by_cases allPaid : constraints A w factor = ∅
+    · simp only [searchAtRecorded,searchAtUsing,ite_eq_left allPaid]
+    · simp only [searchAtRecorded,searchAtUsing,ite_eq_right allPaid]
+      exact (firstWithFee_spec _ (fun t => (visitWithFee A w factor
+        (coordinates (constraints A w factor)) (minimalInventory A w) (t+1)).2)
+        (fun _ => le_rfl) _).1
+  rw [output]
+  exact searchAtUsing_spec A w factor build
+    (fun axis choices t => (MeasuredInventoryStates.states_spec (present axis) choices t).1)
+    (fun axis choices t => (MeasuredInventoryStates.states_spec (present axis) choices t).2.1) valid
 
 end DirectedFlowCutGap.RationalInstanceConstrainedUniform
