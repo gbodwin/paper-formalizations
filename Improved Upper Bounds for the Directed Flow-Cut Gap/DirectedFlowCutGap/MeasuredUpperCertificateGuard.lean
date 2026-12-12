@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.StoredCorridorCutMask
 import DirectedFlowCutGap.BinaryCertificateGuard
 import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.MeasuredDirectDemandClosure
@@ -156,5 +157,151 @@ theorem check_total_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (factor :
   (check_paid A w factor cut mass width (fun u v => edgesFit (u,v))).trans
     (Nat.add_le_add_right
       (BinaryCertificateGuard.check_scalar_paid A w factor cut mass width positive factorFits edgesFit massesFit) _)
+
+open StoredCorridorCutMask (Mask read toCut)
+
+/-- Reshape the supplied stored mask by reading its cells directly. -/
+private def toAdj {n : Nat} (mask : Mask n) : Adjacency n × Nat :=
+  MeasuredDirectDemandMask.table (fun s t => read mask (s,t))
+
+private theorem toAdj_value {n : Nat} (mask : Mask n) :
+    (toAdj mask).1 = DirectDemandWire.mask (toCut mask) := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  have cell := MeasuredDirectDemandMask.table_cell (fun s t => read mask (s,t)) ⟨i,hi⟩ ⟨j,hj⟩
+  change (toAdj mask).1[i][j] = (DirectDemandWire.mask (toCut mask))[i][j]
+  rw [show (toAdj mask).1[i][j] = (read mask (⟨i,hi⟩,⟨j,hj⟩)).1 from cell]
+  simp [DirectDemandWire.mask, StoredCorridorCutMask.mem_toCut]
+
+private theorem toAdj_paid {n : Nat} (mask : Mask n) :
+    (toAdj mask).2 ≤ MeasuredDirectDemandMask.tableBudget n 7 :=
+  MeasuredDirectDemandMask.table_paid _ (fun _ _ => le_rfl)
+
+private def packedCut {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (mask : Mask n) : Bool × Nat :=
+  let packed := toAdj mask
+  let edges := incidence A packed.1
+  let closure := packedChecks A D packed.1
+  (edges.1 && closure.1,edges.2+closure.2+4+packed.2)
+
+private def withFee (result : Bool × Nat) (extra : Nat) : Bool × Nat :=
+  (result.1,result.2+extra)
+
+private theorem packedCut_eq {n : Nat} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) :
+    packedCut A D mask = withFee (cutCheck A D (toCut mask)) (toAdj mask).2 := by
+  simp [packedCut,withFee,cutCheck,toAdj_value]
+
+private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
+  let entries := List.ofFn fun i =>
+    let selected := read (masks i) e
+    (if selected.1 then mass i else BinaryRational.zero, selected.2)
+  let total := BinaryFractionalRows.sum (entries.map Prod.fst)
+  let cap := BinaryRational.mul ⟨factor.bits,[true],by decide⟩ w[e.1.val][e.2.val]
+  let cmp := BinaryRational.le total.1 cap.1
+  (cmp.1,total.2+cap.2+cmp.2+8+(entries.map Prod.snd).sum)
+
+private theorem packedMargin_eq {n s : Nat} (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) :
+    packedMargin w factor masks mass e =
+      withFee (marginal w factor (fun i => toCut (masks i)) mass e) (7*s) := by
+  simp only [packedMargin,withFee,List.map_ofFn,Function.comp_def]
+  have same : (List.ofFn fun i => if (read (masks i) e).1 then mass i else BinaryRational.zero) =
+      (List.ofFn fun i => if e ∈ toCut (masks i) then mass i else BinaryRational.zero) := by
+    congr 1
+    funext i
+    simp [StoredCorridorCutMask.mem_toCut]
+  rw [same]
+  have fee : (List.ofFn fun _ : Fin s => (7 : Nat)).sum = 7*s := by
+    simp [Nat.mul_comm]
+  change (_, _ + (List.ofFn fun _ : Fin s => (7 : Nat)).sum) = _
+  rw [fee]
+  rfl
+
+private def extra {n s : Nat} (masks : Fin s → Mask n) : Nat :=
+  (List.ofFn fun i => (toAdj (masks i)).2).sum + n*n*(7*s)
+
+private theorem all_withFee {α : Type*} (xs : List α) (result : α → Bool × Nat) (fee : α → Nat) :
+    (xs.map (fun a => withFee (result a) (fee a))).all Prod.fst =
+      (xs.map result).all Prod.fst := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons,List.all_cons,ih]
+    rfl
+
+private theorem sum_withFee {α : Type*} (xs : List α) (result : α → Bool × Nat) (fee : α → Nat) :
+    ((xs.map (fun a => withFee (result a) (fee a))).map Prod.snd).sum =
+      ((xs.map result).map Prod.snd).sum + (xs.map fee).sum := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.map_cons,List.sum_cons,ih]
+    dsimp only [withFee]
+    omega
+
+def checkPacked {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) : Bool × Nat :=
+  let table := prepareRows A w
+  let pairs := demandsPrepared table.1
+  let checked := List.ofFn (fun i => packedCut A pairs.1 (masks i))
+  let init := normalize mass
+  let paid := (RetainedTapeInput.allPairs n).map (packedMargin w factor masks mass)
+  (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
+    table.2+pairs.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+
+private theorem checkPacked_eq {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
+    checkPacked A w factor masks mass =
+      withFee (check A w factor (fun i => toCut (masks i)) mass) (extra masks) := by
+  let D := (demandsPrepared (prepareRows A w).1).1
+  let xs := RetainedTapeInput.allPairs n
+  let cut : Fin s → Bool × Nat := fun i => cutCheck A D (toCut (masks i))
+  let load : Fin s → Nat := fun i => (toAdj (masks i)).2
+  let marg : Edge n → Bool × Nat := marginal w factor (fun i => toCut (masks i)) mass
+  have cutsMapped : (List.ofFn fun i => packedCut A D (masks i)) = (List.finRange s).map (fun i => withFee (cut i) (load i)) := by
+    simp [List.ofFn_eq_map,cut,load,packedCut_eq]
+  have marginMapped : xs.map (packedMargin w factor masks mass) = xs.map (fun e => withFee (marg e) (7*s)) := by
+    simp [marg,packedMargin_eq]
+  have count : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
+  have sumFee : (xs.map fun _ => 7*s).sum = n*n*(7*s) := by
+    simp [List.map_const',count]
+  simp only [checkPacked,check,arithmetic,withFee,extra]
+  rw [show (List.ofFn fun i => packedCut A (demandsPrepared (prepareRows A w).1).1 (masks i)) =
+      (List.finRange s).map (fun i => withFee (cut i) (load i)) from cutsMapped, marginMapped,
+    all_withFee,sum_withFee,all_withFee,sum_withFee, sumFee]
+  simp only [← List.ofFn_eq_map,cut,load,marg]
+  apply Prod.ext
+  · rfl
+  · dsimp only [D,xs]
+    omega
+
+def extraMaskBudget (n s : Nat) : Nat := s*MeasuredDirectDemandMask.tableBudget n 7+n*n*(7*s)
+
+private theorem extra_paid {n s : Nat} (masks : Fin s → Mask n) : extra masks ≤ extraMaskBudget n s := by
+  let fees := List.ofFn fun i => (toAdj (masks i)).2
+  have each : ∀ fee ∈ fees, fee ≤ MeasuredDirectDemandMask.tableBudget n 7 := by
+    intro fee hs
+    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hs
+    exact toAdj_paid (masks i)
+  have paid := List.sum_le_length_nsmul fees _ each
+  simp only [fees,List.length_ofFn,nsmul_eq_mul] at paid
+  exact Nat.add_le_add_right paid _
+
+theorem checkPacked_value {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
+    (checkPacked A w factor masks mass).1 =
+      (check A w factor (fun i => toCut (masks i)) mass).1 := by
+  rw [checkPacked_eq]
+  rfl
+
+theorem checkPacked_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
+    (checkPacked A w factor masks mass).2 ≤
+      (check A w factor (fun i => toCut (masks i)) mass).2 + extraMaskBudget n s := by
+  rw [checkPacked_eq]
+  exact Nat.add_le_add_left (extra_paid masks) _
 
 end DirectedFlowCutGap.MeasuredUpperCertificateGuard

@@ -2325,3 +2325,8 @@ checker bounds, and preserves the current outcome and unread suffix.
 bounds the recorded costs for arbitrary graph and certificate bit lists
 with one polynomial in their total input size. This includes the fees
 reached before syntax rejection as well as complete verification.
+
+[Direct upper mask verification](verification/PACKED_UPPER_CERTIFICATE_20261212.md)
+reads decoded packed upper masks for cut incidence, demand checking and
+marginal selection. It preserves decisions and unread suffixes and
+extends the uniform polynomial bound on modeled verification fees.
