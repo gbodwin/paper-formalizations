@@ -14642,3 +14642,45 @@ The test is sufficient. A large packing alone does not produce a bridge or refut
 · [`PersistentNesting`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L14)
 · [`indexed`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L22)
 · [`literal`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L61)
+
+### Eliminating short directed cycles by reserving reverse routes
+
+Fix an integer h ≥ 3. A simple indexed family of positive mass M excluding full bridges through **h(h+1)+1** has an output within both budgets excluding full bridges through **h+5**, with mass H and the four factor-four caps at its **own averages**, where
+
+    H ≤ M ≤ 392(4h)^h H.
+
+For example, input cutoff 13 gives output cutoff 8 with denominator 677376. Distinct nonempty paths can remain distinct and nonempty at an additional factor of 18 when M ≥ n and both budgets are positive. This is a comparison between two full cutoffs. It does not assume that either maximum approximates the other or the half maximum.
+
+A route is a sequence of forward comparisons. Its row list records a path index for each comparison. Repeated vertices are allowed. A cycle here is one comparison followed by a route back to its start, with all row indices distinct. For every h ≥ 1, full exclusion through h(h+1)+1 lets us retain ordered sublists of mass at least M/(4h)^h with no such cycle of length at most h+1.
+
+* At an incidence (P,y), choose the earliest point on P reachable from y by at most h comparisons on distinct rows other than P, allowing the empty route. Activate rows independently with probability 1/(2h). Keep the incidence if P is active and the chosen route uses only inactive rows. The union bound gives a choice keeping at least a 1/(4h) share. If a surviving step x → y on P has a surviving return in at most h steps on distinct other rows, its chosen landing is no later than x. Continue to x along P if necessary.
+* Iterate h times. On a surviving cycle, reverse all but one of its steps, reserving a different layer for each. The reverse routes have disjoint row lists. Reserved rows are inactive at subsequent layers, and the complementary part of the cycle is avoided. The resulting alternative route for the omitted comparison has at most h(h+1) steps. Erasing repeated vertices gives a forbidden bridge.
+* For h ≥ 3 the input also excludes full bridges through h+5. In a shortest competing walk at this cutoff a repeated row would leave at least two exterior steps. A closest repeat encloses at most h comparisons on distinct other rows and gives a prohibited cycle. Thus every restriction to a rectangle admits both width splits. The output-average cleaning theorem now applies, with a separate linear construction for small mass.
+
+**Same cutoff and original averages.** For h ≥ 1 assume full exclusion through h+5, positive budgets and M ≥ max(n,p). If ordered sublists retaining at least 4M/7 have no cycle of the indicated kind through h+1, we obtain mass between M/294 and M with all four caps relative to M/n and M/p. This holds for indexed paths and for distinct nonempty paths. The retained fraction from the general cycle removal argument is insufficient for this hypothesis. Unconditional original averages at full cutoff eight and above, and the printed half benchmark of Lemma 39, remain open.
+
+[`Route`](OnlineReachabilityPreservers/DetourRoute.lean#L9)
+· [`Route.single`](OnlineReachabilityPreservers/DetourRoute.lean#L13)
+· [`Route.append`](OnlineReachabilityPreservers/DetourRoute.lean#L16)
+· [`Route.lift`](OnlineReachabilityPreservers/DetourRoute.lean#L22)
+· [`Route.active`](OnlineReachabilityPreservers/DetourRoute.lean#L30)
+· [`Route.segment`](OnlineReachabilityPreservers/DetourRoute.lean#L38)
+· [`Route.forbidden`](OnlineReachabilityPreservers/DetourRoute.lean#L70)
+· [`Layer`](OnlineReachabilityPreservers/DetourLayer.lean#L13)
+· [`layer_exists`](OnlineReachabilityPreservers/DetourLayer.lean#L59)
+· [`Reverses`](OnlineReachabilityPreservers/DetourReverse.lean#L10)
+· [`reverse_layers`](OnlineReachabilityPreservers/DetourReverse.lean#L55)
+· [`NoCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L75)
+· [`Reverses.noCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L79)
+· [`eliminate_cycles`](OnlineReachabilityPreservers/DetourReverse.lean#L88)
+· [`NoCycle.unique`](OnlineReachabilityPreservers/DetourWalk.lean#L9)
+· [`NoCycle.noWalk`](OnlineReachabilityPreservers/DetourWalk.lean#L67)
+· [`rectangles`](OnlineReachabilityPreservers/DetourWalk.lean#L84)
+· [`cutoff_le`](OnlineReachabilityPreservers/DetourOutput.lean#L10)
+· [`safe_core`](OnlineReachabilityPreservers/DetourOutput.lean#L13)
+· [`indexed`](OnlineReachabilityPreservers/DetourOutput.lean#L23)
+· [`literal`](OnlineReachabilityPreservers/DetourOutput.lean#L57)
+· [`packed_score_294_of_four_sevenths`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L9)
+· [`frozen_of_no_walk`](OnlineReachabilityPreservers/DetourFrozen.lean#L13)
+· [`frozen`](OnlineReachabilityPreservers/DetourFrozen.lean#L43)
+· [`frozen_literal`](OnlineReachabilityPreservers/DetourFrozen.lean#L59)

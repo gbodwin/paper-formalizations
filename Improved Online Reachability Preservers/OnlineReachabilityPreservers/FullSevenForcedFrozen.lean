@@ -6,7 +6,7 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem packed_score_294_of_four_sevenths {M K : ℕ} (upper : K≤M) (lower : 4*M≤7*K) :
+theorem packed_score_294_of_four_sevenths {M K : ℕ} (upper : K≤M) (lower : 4*M≤7*K) :
     12*(294+2)*M^2+5*294*K^2≤24*294*M*K := by
   have fits : (K:ℝ)≤M := by exact_mod_cast upper
   have enough : (4:ℝ)*(M:ℝ)≤7*(K:ℝ) := by exact_mod_cast lower
