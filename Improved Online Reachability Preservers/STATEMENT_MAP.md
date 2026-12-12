@@ -13354,3 +13354,45 @@ does not compare the half maximum to a full-free output in Lemma 39.
 · [`literal_mass_of_reserve`](OnlineReachabilityPreservers/LiteralCompletion.lean#L82)
 · [`literal_mass_five`](OnlineReachabilityPreservers/LiteralCompletion.lean#L153)
 · [`diagonal_band_to_square`](OnlineReachabilityPreservers/LiteralCompletion.lean#L198)
+
+### A two-budget estimate for the half benchmark in Lemma 39
+
+Fix any cutoff k ≥ 4 and positive vertex and path budgets n,p for
+which a literal half-free system exists. Write H for its exact maximum
+mass, with the last-arc ordering convention. There is a family of
+distinct nonempty simple paths within both budgets excluding full
+bridges of every size. With T its mass, one absolute C gives
+
+\[
+  T\le H\le C\min\{n^{3483/25000},p^{5/37}\}T .
+\]
+
+The four factor-four bounds use the output averages. The vertex
+exponent is 0.13932, below the earlier 7/50 with vanishing slack,
+and the path exponent is about 0.13514. This is still a polynomial
+loss. The printed constant-factor comparison remains open.
+
+Choose one iteration of Theorem 38 with a ≥ 27/37 and
+b ≥ 14017/20000. The latter threshold lies strictly below the
+limiting cubic root. Compare the two nonlinear terms to the maximum
+of n, p and the lattice rates in dimensions one, two and three.
+Taking logarithms gives linear inequalities in log n and log p.
+For the first term use a ≥ 27/37 when n ≤ p² and the linear n
+bound otherwise. For the second use b ≥ 14017/20000 when p ≤ n²
+and the linear p bound otherwise. Each comparison permits either
+loss exponent, so one can take their minimum.
+
+The lattice comparison first controls H by the indexed all-size
+full maximum. Restrict that full input to exactly the smaller of
+its mass and H before cleaning. Any set of that many incidences
+suffices, since projection and padding preserve full exclusion.
+This step ensures T ≤ H even if the indexed full maximum exceeds
+the literal half maximum. The existing all-size cleaning and
+distinct-path transfer then cost a factor of 9414.
+
+[`three_lattice_rates_le_full`](OnlineReachabilityPreservers/HalfFullLatticeComparison.lean#L250)
+· [`halfFullLoss`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L12)
+· [`indexed_half_to_full_two_budget`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L86)
+· [`full_subfamily_exact_mass`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L128)
+· [`half_to_full_two_budget`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L147)
+· [`literal_half_maximum_two_budget`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L187)

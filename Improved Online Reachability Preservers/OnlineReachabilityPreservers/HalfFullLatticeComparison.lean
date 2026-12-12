@@ -245,4 +245,15 @@ theorem literal_full_witness_controls_half_with_lattice_loss :
       mul_le_mul_of_nonneg_left retention (mul_nonneg (zero_le_one.trans C1) (by positivity))
     _ = _ := by ring
 
+/-- The three lattice lower bounds hold simultaneously at one full
+maximizer. The row budget itself suffices as the full cutoff. -/
+theorem three_lattice_rates_le_full {n p : ℕ} (hn : 2 ≤ n) (hp : 0 < p) (pCap : p ≤ n^2)
+    (full : Fin p → List (Fin n))
+    (maximal : ∀ rows : Fin p → List (Fin n), (∀ i, (rows i).Nodup) → BridgeFree (Before rows) p →
+      (∑ i, (rows i).length) ≤ ∑ i, (full i).length) :
+    max ((n:ℝ)^(2/3:ℝ)*(p:ℝ)^(1/2:ℝ))
+      (max ((n:ℝ)^(1/2:ℝ)*(p:ℝ)^(2/3:ℝ)) ((n:ℝ)^(2/5:ℝ)*(p:ℝ)^(3/4:ℝ))) ≤
+      7077888*((∑ i, (full i).length : ℕ):ℝ) :=
+  lattice_comparison_rate_le_full_maximum hn hp pCap full maximal
+
 end OnlineReachabilityPreservers
