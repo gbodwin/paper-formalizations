@@ -289,6 +289,8 @@ import DirectedFlowCutGap.AddressedWordOutput
 import DirectedFlowCutGap.AdjacentBandGaps
 import DirectedFlowCutGap.AffordableQuotaThinning
 import DirectedFlowCutGap.AlignedPotentialBandFamily
+import DirectedFlowCutGap.AllowedPriceLaw
+import DirectedFlowCutGap.AllowedPricePlay
 import DirectedFlowCutGap.AmplificationFrameLayout
 import DirectedFlowCutGap.AmplifiedBudgetedSparsestEdge
 import DirectedFlowCutGap.AmplifiedNormalizedVertexSparsest
@@ -682,6 +684,7 @@ import DirectedFlowCutGap.ComputedCorridorBitOutput
 import DirectedFlowCutGap.ComputedGroupedAllowanceWire
 import DirectedFlowCutGap.ComputedPotential
 import DirectedFlowCutGap.ComputedPotentialWire
+import DirectedFlowCutGap.ComputedPriceLower
 import DirectedFlowCutGap.ConcreteExpressionBounds
 import DirectedFlowCutGap.ConcreteExpressionProgram
 import DirectedFlowCutGap.ConcurrentDuality
@@ -923,6 +926,7 @@ import DirectedFlowCutGap.FlexibleCandidateSchedule
 import DirectedFlowCutGap.FlexibleClosureRounding
 import DirectedFlowCutGap.FlexibleGridProvider
 import DirectedFlowCutGap.FloorFrequencyFamily
+import DirectedFlowCutGap.ForbiddenPriceMass
 import DirectedFlowCutGap.ForwardFactorBudget
 import DirectedFlowCutGap.ForwardFactorDraw
 import DirectedFlowCutGap.ForwardFactorLoop
@@ -1122,6 +1126,8 @@ import DirectedFlowCutGap.IntegralMaxFlow
 import DirectedFlowCutGap.IntegralNetworkFlow
 import DirectedFlowCutGap.IntegralSystemWidths
 import DirectedFlowCutGap.InventoryKeyTrie
+import DirectedFlowCutGap.JointPriceCertificate
+import DirectedFlowCutGap.JointPriceReport
 import DirectedFlowCutGap.JointShortCertificate
 import DirectedFlowCutGap.JointShortDraw
 import DirectedFlowCutGap.JointShortList
@@ -1609,6 +1615,7 @@ import DirectedFlowCutGap.ObjectiveProductListProgram
 import DirectedFlowCutGap.ObjectiveProductListTrace
 import DirectedFlowCutGap.ObjectiveRowExecution
 import DirectedFlowCutGap.ObjectiveRowProgram
+import DirectedFlowCutGap.ObservedPriceLoss
 import DirectedFlowCutGap.OneSidedBisection
 import DirectedFlowCutGap.OptimalFlowCutBounds
 import DirectedFlowCutGap.OptimalPathClipping
@@ -2222,6 +2229,8 @@ import DirectedFlowCutGap.ShortListPlay
 import DirectedFlowCutGap.ShortListPrices
 import DirectedFlowCutGap.ShortListTrial
 import DirectedFlowCutGap.ShortPotentialBandFamily
+import DirectedFlowCutGap.ShortPriceMass
+import DirectedFlowCutGap.ShortPriceObstruction
 import DirectedFlowCutGap.ShortUniformConstrainedMarginal
 import DirectedFlowCutGap.ShortUniformMarginal
 import DirectedFlowCutGap.ShortUniformResidualBlocks

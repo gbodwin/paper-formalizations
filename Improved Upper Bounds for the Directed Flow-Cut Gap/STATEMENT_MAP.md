@@ -2680,3 +2680,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Joint short list and finite fair draw](verification/JOINT_SHORT_LIST_20261212.md) constructs one uniform list with O(n log(2n)) entries for n > 0. The clipped preprocessed budget gives coefficient 8 for uniform entries and 16 for finite fair tapes. A successful discount, a verified observed score, or fewer than 2n constrained arcs gives those same coefficients at the original total. Unrestricted dense original-budget length and full bit time remain open.
 
 [Binary list access for both graph samplers](verification/BIT_LIST_ACCESS_20261212.md) preserves the selected result and exact suffix. Its count and seek use explicit bit operations. The recorded forward-solver cost grows by at most a factor of five.
+
+[The reported search level and forbidden mass](verification/PRICE_OBSTRUCTION_20261212.md) give a lower bound on the original factor and an explicit multiplier for a vertex-near-linear uniform family. The multiplier can grow on unrestricted dense inputs.
