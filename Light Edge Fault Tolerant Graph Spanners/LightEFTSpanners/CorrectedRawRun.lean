@@ -3,7 +3,7 @@ import LightEFTSpanners.CorrectedOrderedProbability
 import LightEFTSpanners.CorrectedRuntimeIntroGuarantees
 
 /-! Conditional composition with the actual, tail-first voting loop.
-The caller still implements the LP solver, computes component hosts and
+The caller still implements a checked seed, computes component hosts and
 supplies independent batches. Only the named metrics are charged. -/
 namespace LightEFTSpanners.Raw
 open SimpleGraph Finset LightSpanners CorrectedRuntime
@@ -16,10 +16,10 @@ structure Result (n : ℕ) where
   loops : ℕ
 
 def run {J : Type*} [DecidableEq J] (xs : List (Row n)) (hv : Valid xs)
-    (solve : Solver n) (indices : List J) (eligible : Key n → Finset J)
+    (zSeed : SeedData n) (indices : List J) (eligible : Key n → Finset J)
     (host : J → Finset (Key n)) (t : ℚ) (h : ℕ) (tape : CorrectedVoting.Tape (Fin n) J) :
     Result n :=
-  let z := solveSeed xs solve
+  let z := zSeed
   let q := (restrictRows xs z.1).map Row.key
   let c := candidates xs q
   let r := CorrectedExecution.edgesWork indices q.toFinset (weight xs)
@@ -53,14 +53,14 @@ def reps (n s : ℕ) := CorrectedVoting.polynomialRepetitions (Fintype.card (Fin
 
 theorem conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : ℕ)
     (eps : ℚ) (hbudget : 2*f+h≤q+1) (hf : 2≤f) (hh : 0<h) (hk : 0<k) (heps : 0<eps)
-    (solve : Solver n) (hs : oracleOK xs q solve)
+    (zSeed : SeedData n) (hs : seedOK xs q zSeed)
     (F : Fin (q+1) → SimpleGraph (Fin n))
-    (hp : CorrectedVoting.Packing (graph xs) (edgeGraph (solveSeed xs solve).1) F)
+    (hp : CorrectedVoting.Packing (graph xs) (edgeGraph (zSeed).1) F)
     (indices : List (ForestComponentIndex F)) (hi : indices.toFinset = univ) :
     ∃ R, IsMinimumFTPreserver (graph xs) R (realWeight xs) q ∧
     (CorrectedVoting.executionLaw (V:=Fin n) (J:=ForestComponentIndex F) f hf
-      (reps n s) (candidates xs (seedKeys xs solve)).1).prob (fun a =>
-        let z := run xs hv solve indices (CorrectedVoting.componentEligible univ F)
+      (reps n s) (candidates xs (seedKeys xs zSeed)).1).prob (fun a =>
+        let z := run xs hv zSeed indices (CorrectedVoting.componentEligible univ F)
           (CorrectedVoting.componentHost F) (introStretch eps k) h (CorrectedVoting.assignmentTape a)
         ¬(Valid z.rows ∧ z.rows.Sublist xs ∧
           IsEFTSpanner (graph xs) (graph z.rows) (realWeight xs) (introStretch eps k:ℝ) f ∧
@@ -70,7 +70,7 @@ theorem conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : ℕ)
           z.loops ≤ 1+xs.length*(indices.length*(reps n s*(distanceBudget n+2)+5)+4))) ≤
       ((n:ℝ)^s)⁻¹ := by
   unfold reps
-  let Q := edgeGraph (solveSeed xs solve).1
+  let Q := edgeGraph (zSeed).1
   obtain ⟨R,hr⟩ := exists_minimum_preserver (graph xs) (realWeight xs) q
   obtain ⟨hrep,hq,hcalls,happrox,hl⟩ := raw_seed_spec hv hs
   refine ⟨R,hr,?_⟩
@@ -78,15 +78,15 @@ theorem conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : ℕ)
     hq (happrox R hr.1) hbudget hf hh hk (introEpsilon_pos heps hk)
     (weight_nonneg hv) (positive hv) hl hp indices hi
   rw [paperStretch_introEpsilon eps hk] at hm
-  have hkeys : (seedKeys xs solve).toFinset = Q.edgeFinset := by
+  have hkeys : (seedKeys xs zSeed).toFinset = Q.edgeFinset := by
     ext e
     rw [List.mem_toFinset,mem_edgeFinset]
     exact hrep e
-  have hlen : (seedKeys xs solve).length ≤ xs.length := by
+  have hlen : (seedKeys xs zSeed).length ≤ xs.length := by
     rw [seedKeys,List.length_map]
     exact List.length_filter_le _ _
-  have hc := candidates_work xs (seedKeys xs solve)
-  have hlc : (candidates xs (seedKeys xs solve)).1.length ≤ xs.length := by
+  have hc := candidates_work xs (seedKeys xs zSeed)
+  have hlc : (candidates xs (seedKeys xs zSeed)).1.length ≤ xs.length := by
     rw [candidates_value,List.length_map]
     exact prepare_length _ _
   apply (FiniteProbability.Law.prob_mono _ ?_).trans hm
@@ -95,8 +95,8 @@ theorem conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : ℕ)
   apply bad
   obtain ⟨hsp,hlight,hcost⟩ := good
   rw [introStretch_threshold] at hlight
-  simp only [run,← show seedKeys xs solve =
-    (restrictRows xs (solveSeed xs solve).1).map Row.key from rfl,hkeys]
+  simp only [run,← show seedKeys xs zSeed =
+    (restrictRows xs (zSeed).1).map Row.key from rfl,hkeys]
   rw [restrict_graph hv hsp.1]
   refine ⟨restrict_valid hv _,List.filter_sublist,hsp,hlight,hcalls,hc.trans ?_,hcost.trans ?_⟩
   · exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _

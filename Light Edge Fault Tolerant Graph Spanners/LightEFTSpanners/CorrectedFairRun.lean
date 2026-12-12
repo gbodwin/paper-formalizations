@@ -9,7 +9,7 @@ namespace LightEFTSpanners.Raw
 open SimpleGraph Finset LightSpanners CorrectedRuntime Fair
 variable {n : ℕ}
 
-def order (xs : List (Row n)) (solve : Solver n) := (candidates xs (seedKeys xs solve)).1
+def order (xs : List (Row n)) (zSeed : SeedData n) := (candidates xs (seedKeys xs zSeed)).1
 
 def wordWidth (n f s : ℕ) (J : Type*) [Fintype J] (d : ℕ) :=
   width n f s (cells (Fin n) J (reps n (s+1)) d)
@@ -18,12 +18,12 @@ def sourceBits (n f s : ℕ) (J : Type*) [Fintype J] (d : ℕ) :=
   cells (Fin n) J (reps n (s+1)) d * wordWidth n f s J d
 
 def fairRun {J : Type*} [Fintype J] [DecidableEq J]
-    (xs : List (Row n)) (hv : Valid xs) (solve : Solver n)
+    (xs : List (Row n)) (hv : Valid xs) (zSeed : SeedData n)
     (indices : List J) (eligible : Key n → Finset J) (host : J → Finset (Key n))
     (f h k s : ℕ) (eps : ℚ) :
     Decoder (TapeWords (Fin n) J (reps n (s+1))
-      (wordWidth n f s J (order xs solve).length) (order xs solve).length) (Result n) :=
-  let z := solveSeed xs solve
+      (wordWidth n f s J (order xs zSeed).length) (order xs zSeed).length) (Result n) :=
+  let z := zSeed
   let q := (restrictRows xs z.1).map Row.key
   let c := candidates xs q
   (decode J f (reps n (s+1)) (wordWidth n f s J c.1.length) c.1).map fun a =>
@@ -36,20 +36,20 @@ on the number of word slots and random bits. -/
 def slotBound (n s m j : ℕ) := n^2 * (128*(s+1+5)*n+1) * j * m
 
 theorem sourceBits_le {J : Type*} [Fintype J] [DecidableEq J]
-    (xs : List (Row n)) (solve : Solver n) (f s : ℕ)
+    (xs : List (Row n)) (zSeed : SeedData n) (f s : ℕ)
     (indices : List J) (hi : indices.toFinset = univ) :
     let B := slotBound n s xs.length indices.length
-    sourceBits n f s J (order xs solve).length ≤ B*(B+f+n*(s+1)+1) := by
+    sourceBits n f s J (order xs zSeed).length ≤ B*(B+f+n*(s+1)+1) := by
   have hk : Fintype.card (Sym2 (Fin n)) ≤ n^2 := by
     simpa only [Fintype.card_prod,Fintype.card_fin,pow_two] using
       Fintype.card_le_of_surjective Sym2.mk.uncurry (Sym2.mk_surjective (α:=Fin n))
   have hj : Fintype.card J ≤ indices.length := by
     rw [← card_univ,← hi]
     exact List.toFinset_card_le indices
-  have hl : (order xs solve).length ≤ xs.length := by
+  have hl : (order xs zSeed).length ≤ xs.length := by
     rw [order,candidates_value,List.length_map]
     exact prepare_length _ _
-  have hb : cells (Fin n) J (reps n (s+1)) (order xs solve).length ≤
+  have hb : cells (Fin n) J (reps n (s+1)) (order xs zSeed).length ≤
       slotBound n s xs.length indices.length := by
     rw [slotBound,cells,reps_eq]
     exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_right _ hk) hj) hl
@@ -64,15 +64,15 @@ Both regimes satisfy 2 f + h = q + 1. No input seed, optimal preserver,
 candidate order, accuracy event or sample assignment is assumed. -/
 theorem fair_conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : ℕ)
     (eps : ℚ) (hn : 2 ≤ n) (hbudget : 2*f+h≤q+1) (hf : 2≤f) (hh : 0<h)
-    (hk : 0<k) (heps : 0<eps) (solve : Solver n) (hs : oracleOK xs q solve)
+    (hk : 0<k) (heps : 0<eps) (zSeed : SeedData n) (hs : seedOK xs q zSeed)
     (F : Fin (q+1) → SimpleGraph (Fin n))
-    (hp : CorrectedVoting.Packing (graph xs) (edgeGraph (solveSeed xs solve).1) F)
+    (hp : CorrectedVoting.Packing (graph xs) (edgeGraph (zSeed).1) F)
     (indices : List (ForestComponentIndex F)) (hi : indices.toFinset = univ) :
     ∃ R, IsMinimumFTPreserver (graph xs) R (realWeight xs) q ∧
     (tapeLaw (Fin n) (ForestComponentIndex F) (reps n (s+1))
-      (wordWidth n f s (ForestComponentIndex F) (order xs solve).length)
-      (order xs solve).length).prob (fun x =>
-        let dec := fairRun xs hv solve indices (CorrectedVoting.componentEligible univ F)
+      (wordWidth n f s (ForestComponentIndex F) (order xs zSeed).length)
+      (order xs zSeed).length).prob (fun x =>
+        let dec := fairRun xs hv zSeed indices (CorrectedVoting.componentEligible univ F)
           (CorrectedVoting.componentHost F) f h k s eps
         let z := dec.value x
         dec.ok x ≠ true ∨ ¬(Valid z.rows ∧ z.rows.Sublist xs ∧
@@ -83,9 +83,9 @@ theorem fair_conditional_run (xs : List (Row n)) (hv : Valid xs) (q f h k s : �
           z.loops ≤ 1+xs.length*(indices.length*(reps n (s+1)*(distanceBudget n+2)+5)+4))) ≤
       ((n:ℝ)^s)⁻¹ := by
   obtain ⟨R,hr,hprob⟩ := conditional_run xs hv q f h k (s+1) eps hbudget hf hh hk heps
-    solve hs F hp indices hi
+    zSeed hs F hp indices hi
   refine ⟨R,hr,?_⟩
-  have h := transfer n f s (reps n (s+1)) hn hf (order xs solve) _ hprob
+  have h := transfer n f s (reps n (s+1)) hn hf (order xs zSeed) _ hprob
   exact h
 
 /-- Deterministic short circuit for saturated budgets, including n = 0,1.

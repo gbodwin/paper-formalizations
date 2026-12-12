@@ -53,11 +53,11 @@ def incidence (es : Forests n p) (j : Index es) : Finset (Key n) :=
 def eligible (es : Forests n p) (e : Key n) : Finset (Index es) :=
   (finiteIndex es).elems.filter (fun j => e ∈ incidence es j)
 
-def controller (xs : List (Row n)) (hv : Valid xs) (solve : Solver n)
+def controller (xs : List (Row n)) (hv : Valid xs) (zSeed : SeedData n)
     (es : Forests n p) (f h k s : ℕ) (eps : ℚ) :=
   let _ := indexEq es
   let _ := finiteIndex es
-  fairRun xs hv solve (indices es) (eligible es) (host es) f h k s eps
+  fairRun xs hv zSeed (indices es) (eligible es) (host es) f h k s eps
 
 attribute [local instance] Classical.propDecidable
 
