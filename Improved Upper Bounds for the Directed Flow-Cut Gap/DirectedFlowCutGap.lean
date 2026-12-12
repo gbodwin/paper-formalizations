@@ -340,6 +340,7 @@ import DirectedFlowCutGap.AvoidingZeroContextProgram
 import DirectedFlowCutGap.AvoidingZeroContextTrace
 import DirectedFlowCutGap.BalancedQuotaSum
 import DirectedFlowCutGap.Basic
+import DirectedFlowCutGap.BidirectedPriceGuarantee
 import DirectedFlowCutGap.BinaryAdditionProgram
 import DirectedFlowCutGap.BinaryAllocationTrace
 import DirectedFlowCutGap.BinaryAmplificationPreparation
@@ -926,7 +927,11 @@ import DirectedFlowCutGap.FlexibleCandidateSchedule
 import DirectedFlowCutGap.FlexibleClosureRounding
 import DirectedFlowCutGap.FlexibleGridProvider
 import DirectedFlowCutGap.FloorFrequencyFamily
+import DirectedFlowCutGap.ForbiddenComponents
+import DirectedFlowCutGap.ForbiddenCrossings
 import DirectedFlowCutGap.ForbiddenPriceMass
+import DirectedFlowCutGap.ForbiddenReach
+import DirectedFlowCutGap.ForbiddenReduction
 import DirectedFlowCutGap.ForwardFactorBudget
 import DirectedFlowCutGap.ForwardFactorDraw
 import DirectedFlowCutGap.ForwardFactorLoop
@@ -1562,6 +1567,7 @@ import DirectedFlowCutGap.MeteredPreparedDraw
 import DirectedFlowCutGap.MeteredSortedLabelledDraw
 import DirectedFlowCutGap.MeteredSortedLabels
 import DirectedFlowCutGap.MeteredSurplusSlots
+import DirectedFlowCutGap.MinimalForbiddenCover
 import DirectedFlowCutGap.MinimalInventoryAntichain
 import DirectedFlowCutGap.MinimalInventoryCuts
 import DirectedFlowCutGap.MinimalInventoryPruning
@@ -1939,6 +1945,8 @@ import DirectedFlowCutGap.PreparedPayloadTrieCommands
 import DirectedFlowCutGap.PreparedPayloadTrieWrite
 import DirectedFlowCutGap.PreparedRowEmit
 import DirectedFlowCutGap.PricedOracleFamily
+import DirectedFlowCutGap.ProtectedForest
+import DirectedFlowCutGap.ProtectedPriceMass
 import DirectedFlowCutGap.PrunedSearchSupport
 import DirectedFlowCutGap.PrunedSetupCost
 import DirectedFlowCutGap.PrunedSourceBudget
@@ -2103,6 +2111,8 @@ import DirectedFlowCutGap.RecordedMerge
 import DirectedFlowCutGap.RecordedSort
 import DirectedFlowCutGap.RecordedSortLogBudget
 import DirectedFlowCutGap.RecoveredEdgeProjection
+import DirectedFlowCutGap.ReducedForbiddenMass
+import DirectedFlowCutGap.ReducedPriceCertificate
 import DirectedFlowCutGap.ReferencePrefixMaterialization
 import DirectedFlowCutGap.ReferenceProgramInvocation
 import DirectedFlowCutGap.ReferenceProgramLabels
@@ -2343,6 +2353,7 @@ import DirectedFlowCutGap.TotalTypedDispatch
 import DirectedFlowCutGap.TunedCoreThinningFamily
 import DirectedFlowCutGap.TunedResidualThinningFamily
 import DirectedFlowCutGap.TunedThinningFamily
+import DirectedFlowCutGap.TwoProtectedForests
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
 import DirectedFlowCutGap.UniformCutDenominator
