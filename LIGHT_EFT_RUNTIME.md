@@ -301,3 +301,39 @@ across calls. An earlier function-valued version led to repeated work in
 the interpreter. On the same test with four disjoint routes of length two,
 the first run was interrupted after three minutes. The explicit tables
 passed that test along with the doubled triangle and empty case.
+
+## Measured packing and revised runtime boundary
+
+`Pack.Meter.packed` returns materialized rows and an integer work count.
+`packed_spec` identifies those rows with the unpriced producer and bounds
+the count. `uniform_packing` gives one polynomial independent of the
+instance. `Raw.Binary.polynomial_of_seed` supplies the forests in both
+regimes and retains the joint failure, output and work statements.
+Its single producer hypothesis is now `PolynomialSeed`. Correctness and
+a justified price for the seed are still required.
+
+The packing price is defined on scalar slots of a padded binary RAM.
+Each slot allows operand reads, writes and control plus a scan of the
+addressable arena for indirect accesses, charged at Binary.heavy. The
+computation addresses seed keys and endpoints by index. Original
+rational weights and numeric IDs stay in the controller input table.
+For m input rows there are at most 2m tagged identities. The number of
+colors is at most n on the branch that performs the preparation.
+
+* CorrectedFlowTariff charges a capacity matrix scan, n residual-search
+  sweeps per round and a matrix update for each successful augmentation.
+  Route lists have at most n arcs. Cell magnitudes are bounded by twice
+  the number of active identities. The bound also covers loops.
+* CorrectedPaidScan, CorrectedPaidExchange and CorrectedPaidPaint charge
+  the executed searches and the scheduled height passes. Table and
+  control prices are padded by the full input size for each scan.
+* CorrectedPaidSplit and CorrectedPaidReduction charge every pair query
+  at a tested triple or every representative search in the contraction
+  branch. CorrectedPaidDescent includes the table copies and lift.
+* CorrectedPaidProjection charges a connectivity test per projected
+  key and the masks and row scans. CorrectedPaidPacking bounds addresses
+  and integer registers using the padded arena and proves a total bound
+  on the returned work count. This is an algorithm-level cost model.
+  It does not describe compiler optimizations, memory management or
+  wall-clock time. The identification with the intended machine and
+  sufficiency of the declared tariffs require independent semantic review.
