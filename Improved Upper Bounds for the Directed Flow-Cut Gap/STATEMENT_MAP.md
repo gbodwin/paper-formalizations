@@ -2662,3 +2662,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Preparing the pruned search graph](verification/ROW_PREPARED_SEARCH_20261212.md) measures the original threshold flags, light graph, reflexive closure and Boolean products once per reached trial. The new draw keeps the exact optional result and adds a source-polynomial preparation fee. Its general search allowance remains exponential.
 
 [Binary trial controls and horizon](verification/MEASURED_FACTOR_ROUNDS_20261212.md) compute the precision, normalized clipped weight table, residual mass and exact round count in each reached trial. Their recorded charges have a source-polynomial bound. Full physical time and an efficient unrestricted search remain open.
+
+[Deferred mask construction](verification/SELECTED_RESIDUAL_MASK_20261212.md) keeps the paid mask alongside the residual family through first success. DeferredLiftDraw.draw merges the selected entry only. Its encoded result agrees on every frame and tape, including the default and every short prefix. It retains the original-demand marginal bound and adds a polynomial allowance to the recorded fees.
