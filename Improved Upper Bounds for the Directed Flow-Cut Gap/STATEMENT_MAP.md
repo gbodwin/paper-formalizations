@@ -2668,3 +2668,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Forward binary scan](verification/FORWARD_FACTOR_SCAN_20261212.md) preserves the first accepted family, emitted mask and tape suffix. The control fee uses the width of the upper limit and the actual count of attempted trials, with an explicit formula even on complete refusal.
 
 [Vertex discounts](verification/VERTEX_DISCOUNTS_20261212.md) preserve all original threshold demands. When the adjusted total fits the original budget, the vertex-near-linear uniform family has marginal at most 8 efg(n,W) w(e). The uniform discount test weakly improves ordinary capped doubling and has an exact rational decision procedure. The unrestricted mass condition remains open.
+
+[Directional allowances](verification/POTENTIAL_DISCOUNTS_20261212.md) use endpoint potentials to certify the same original-budget near-linear family. A rational check accepts a denser-weight example that fails the uniform discount. The theorem is conditional on the potential inequalities and total adjusted mass.
