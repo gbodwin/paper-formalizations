@@ -182,7 +182,7 @@ def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
   (reached.1.map (fun h => h.cuts.map (· ∪ RationalQuadraticCorridorFamily.paidArcs A w a)),reached.2)
 
 /-- Share the candidate, fee and Boolean decision of a measured proposal. -/
-private def loopWithValidation {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+def loopWithValidation {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
     (next : (E → ℚ≥0) → (Finset E × ℕ) × Bool) : ℕ → Option (History E) × ℕ
   | 0 => (some ⟨fun _ => 1,[]⟩,0)
   | t+1 =>
