@@ -406,3 +406,63 @@ so this change and the budget-row error together cost at most one
 scaled unit. CorrectedConstructiveSeed composes these facts with the
 budgeted rounding proof. Binary charging and integration with the full
 runtime remain open at this checkpoint.
+
+## Combined result on raw data
+
+The entry point is LightEFTSpanners.Raw.Binary.end_to_end in
+CorrectedEndToEndRuntime. The jobs algorithmTwo and algorithmThree
+are specializations of two and three with actual producers.
+The theorem instantiates polynomial_of_seed with the proof
+SeedMatrix.Meter.polynomial_seed. There is no seed, packing, optimizer,
+ordering, tape assignment, cost function or correctness hypothesis
+for an external subroutine in this statement.
+
+Read Verified, Outcome, Job.failure and Job.output_iff in
+CorrectedBinaryJob for the meaning of the result. The work guarantee
+is for every tape, including rejection exhaustion. The simultaneous
+stretch and competitive-lightness guarantee is with respect to the
+unconditional tape law. Failure includes exhaustion. The source is
+a finite product of fresh uniform words of power-of-two range, charged
+by its full bit capacity. The guarantee is on the rational simple
+graph domain only, including the deterministic saturated branch.
+Input size is n + m + inputBits + s + 1. Confidence s and the vertex
+count enter numerically, while f, k, positive rational epsilon and
+eta, edge IDs and weight magnitudes enter by binary length.
+The measured work is an algorithm-level binary RAM tariff, not
+execution time for Lean's evaluator or a compiled host architecture.
+
+### Seed tariff and supporting bounds
+
+* CorrectedIntegerGrowth and CorrectedSolverRegisters bound matrix
+  growth, normalization products, the accumulated perceptron position
+  and partial sums. A row transformation with grid M multiplies
+  coefficient magnitudes by at most (1+2d)M². Each failed iteration
+  therefore adds at most that many magnitude bits. The register
+  scratch bound includes dot products and the signed update.
+* CorrectedPaidPerceptron and CorrectedPaidRescaling charge a scan
+  of all rows per inner step including reconstructing positions
+  from the trail. Charge the final scan, frequency computation,
+  normalization, direction and changed table as applicable. The
+  charged loop equals the solver and satisfies the indicated slot
+  bound. Safe tracks every matrix reached, including failure.
+* CorrectedProbeDimensions and CorrectedPaidProbe bound every call
+  by 1+n²+n⁴ columns (including repetitions in the cache), and at
+  most 3+n²+n²(3n²+n+1) rows including the homogeneous positivity
+  row. Pair classification is padded to a capacity construction and n
+  augmentations per pair. Matrix assembly reserves a full scan for
+  every coefficient, including scans of original rational records.
+  The charged trial uses the actual number of solver iterations.
+* CorrectedPaidPurchases performs a full scan even after a hit.
+  CorrectedPaidBudget charges each trial, including unsuccessful
+  trials and the final purchase run at the selected budget. It
+  pays for the preserver checks by the same all-pairs tariff.
+* CorrectedSeedMachine pays for a scan of a padded arena for every
+  scalar slot and prices the signed word including scratch at
+  Binary.heavy. The accounting is separate from the mathematical
+  SeedData field counting exact optimization calls (zero).
+  CorrectedPolynomialSeed establishes the uniform size bound.
+
+The chronological sections above describe earlier checkpoints.
+Open obligations in those sections that are explicitly addressed
+by later sections do not remain premises of end_to_end. Verification
+receipts, semantic review, and CI status must be read separately.
