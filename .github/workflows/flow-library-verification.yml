@@ -125,7 +125,12 @@ permissions:
 env:
   LEAN_NUM_THREADS: 1
 jobs:
-  library:
+  build-library:
+    name: Compile the exact flow-cut library
+    outputs:
+      artifact: ${{ steps.pack.outputs.artifact }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      commit: ${{ steps.pack.outputs.commit }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -137,10 +142,70 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code HEAD --
           python3 scripts/CheckReferenceRecovery.py
-      - &flow_setup
-        uses: ./.github/actions/flow-lean-setup
+      - uses: ./.github/actions/flow-lean-setup
         with:
           target: DirectedFlowCutGap
+      - name: Bind the compiled library to the checked commit
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          python3 scripts/CheckReferenceRecovery.py
+          cd .lake/build/lib/lean
+          test -s DirectedFlowCutGap.olean
+          test -d DirectedFlowCutGap
+          tar -cf - DirectedFlowCutGap DirectedFlowCutGap.* | zstd -T2 -3 -o "$RUNNER_TEMP/flow.tar.zst"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/flow.tar.zst" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "artifact=flow-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.pack.outputs.artifact }}
+          path: ${{ runner.temp }}/flow.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+  library:
+    needs: build-library
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - *flow_checkout
+      - *flow_bind
+      - &flow_install
+        name: Install pinned Lean
+        run: bash scripts/InstallFlowCiElan.sh
+      - &flow_dependencies
+        name: Prepare the locked dependencies
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build Cli
+      - &flow_download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ needs.build-library.outputs.artifact }}
+          path: ${{ runner.temp }}/flow-bundle
+          digest-mismatch: error
+      - &flow_restore
+        name: Verify and restore this run's exact library
+        env:
+          FLOW_COMMIT: ${{ needs.build-library.outputs.commit }}
+          FLOW_SHA256: ${{ needs.build-library.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_SHA" = "$FLOW_COMMIT"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          archive="$RUNNER_TEMP/flow-bundle/flow.tar.zst"
+          [[ "$FLOW_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          printf '%s  %s\n' "$FLOW_SHA256" "$archive" | sha256sum --check --strict
+          mkdir -p .lake/build/lib/lean
+          zstd -dc "$archive" | tar -xf - -C .lake/build/lib/lean
+          test -s .lake/build/lib/lean/DirectedFlowCutGap.olean
+          git diff --exit-code HEAD --
       - name: Check all project imports, audit, replay, and execute the binary routines
         run: bash scripts/CheckFlowLibrary.sh
       - name: Execute the cached upper and predecessor certificate fixtures
@@ -527,13 +592,17 @@ jobs:
           git diff --exit-code HEAD --
           python3 scripts/CheckReferenceRecovery.py
   rounding-fixtures:
+    needs: build-library
     name: Rounding and cover fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - *flow_checkout
       - *flow_bind
-      - *flow_setup
+      - *flow_install
+      - *flow_dependencies
+      - *flow_download
+      - *flow_restore
       - name: Check the fixed sampled-cut state update
         if: github.ref_name == 'codex/flow-round-state-20261119' || github.ref_name == 'codex/flow-midpoint-round-20261119' || github.ref_name == 'codex/flow-guarded-epoch-20261119' || github.ref_name == 'codex/flow-residual-matrix-20261119' || github.ref_name == 'codex/flow-residual-augmentation-20261119' || github.ref_name == 'codex/flow-physical-min-cut-20261119' || github.ref_name == 'codex/flow-candidate-closure-20261119' || github.ref_name == 'codex/flow-candidate-capacities-20261119' || github.ref_name == 'codex/flow-candidate-setup-20261119' || github.ref_name == 'codex/flow-candidate-numerators-20261119' || github.ref_name == 'codex/flow-raw-candidate-20261119' || github.ref_name == 'codex/flow-epoch-input-20261119' || github.ref_name == 'codex/flow-selected-epoch-round-20261119' || github.ref_name == 'codex/flow-candidate-refresh-20261119' || github.ref_name == 'codex/flow-adaptive-round-refresh-20261119' || github.ref_name == 'codex/flow-ci-runtime-20261119' || github.ref_name == 'codex/flow-physical-epoch-scan-20261119' || github.ref_name == 'codex/flow-physical-controller-20261119' || github.ref_name == 'codex/flow-original-controller-20261119' || github.ref_name == 'codex/flow-control-fixture-20261119' || github.ref_name == 'codex/flow-raw-controller-20261119' || github.ref_name == 'codex/flow-amplified-solver-20261119' || github.ref_name == 'codex/flow-amplified-cost-20261119' || github.ref_name == 'codex/flow-original-input-phases-20261119' || github.ref_name == 'codex/flow-binary-vertex-preparation-20261119' || github.ref_name == 'codex/flow-binary-edge-preparation-20261119' || github.ref_name == 'codex/flow-binary-adaptive-family-20261119' || github.ref_name == 'codex/flow-binary-integer-cutoff-20261119'
         run: bash scripts/CheckFlowRoundStateUpdate.sh
@@ -1067,13 +1136,17 @@ jobs:
           timeout 900 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/MeasuredBudgetCoverSmoke.lean"
       - *flow_recheck
   original-input-fixtures:
+    needs: build-library
     name: Original-input rounding fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - *flow_checkout
       - *flow_bind
-      - *flow_setup
+      - *flow_install
+      - *flow_dependencies
+      - *flow_download
+      - *flow_restore
       - name: Check measured original sparsest selection and the rational positive-arc sampler
         if: github.ref_name == 'codex/flow-measured-original-sparsest-20261124' || github.ref_name == 'codex/flow-measured-path-columns-20261124' || github.ref_name == 'codex/flow-measured-sparsest-preparation-20261124' || github.ref_name == 'codex/flow-guarded-original-edge-family-20261124' || github.ref_name == 'codex/flow-measured-sparsest-tape-20261125' || github.ref_name == 'codex/flow-paid-sparsest-dispatch-20261125' || github.ref_name == 'codex/flow-arc-pruned-family-20261125' || github.ref_name == 'codex/flow-positive-factor-support-20261125' || github.ref_name == 'codex/flow-budget-rescale-family-20261125' || github.ref_name == 'codex/flow-measured-budget-rescale-20261125' || github.ref_name == 'codex/flow-bisected-edge-factor-20261125' || github.ref_name == 'codex/flow-wire-endpoint-factor-20261125' || github.ref_name == 'codex/flow-ranked-edge-oracle-20261125' || github.ref_name == 'codex/flow-addressed-payload-trie-20261129' || github.ref_name == 'codex/flow-addressed-payload-write-20261129' || github.ref_name == 'codex/flow-edge-preprocessing-factor-20261129' || github.ref_name == 'codex/flow-fixed-payload-copy-20261129' || github.ref_name == 'codex/flow-fixed-payload-block-20261129' || github.ref_name == 'codex/flow-legacy-payload-block-20261129' || github.ref_name == 'codex/flow-legacy-reserve-20261129' || github.ref_name == 'codex/flow-addressed-array-push-20261129' || github.ref_name == 'codex/flow-addressed-cache-append-20261129' || github.ref_name == 'codex/flow-addressed-cache-resume-20261129' || github.ref_name == 'codex/flow-addressed-cache-readback-20261129' || github.ref_name == 'codex/flow-addressed-cache-controller-20261129' || github.ref_name == 'codex/flow-addressed-source-wires-20261129' || github.ref_name == 'codex/flow-addressed-native-exec-20261129' || github.ref_name == 'codex/flow-addressed-resource-bounds-20261129' || github.ref_name == 'codex/flow-addressed-fractional-plan-20261129' || github.ref_name == 'codex/flow-addressed-packed-rounding-20261129' || github.ref_name == 'codex/flow-addressed-solver-rounding-20261129' || github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: |
@@ -1553,13 +1626,17 @@ jobs:
           done
       - *flow_recheck
   addressed-execution-fixtures:
+    needs: build-library
     name: Addressed execution fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - *flow_checkout
       - *flow_bind
-      - *flow_setup
+      - *flow_install
+      - *flow_dependencies
+      - *flow_download
+      - *flow_restore
       - name: Verify addressed survivor adjacency in the paired closed-port preparation
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: |
@@ -1956,13 +2033,17 @@ jobs:
           timeout 180 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/CopiedFramedWiresSmoke.lean"
       - *flow_recheck
   rational-edge-fixtures:
+    needs: build-library
     name: Recorded execution and rational edge fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
       - *flow_checkout
       - *flow_bind
-      - *flow_setup
+      - *flow_install
+      - *flow_dependencies
+      - *flow_download
+      - *flow_restore
       - name: Check original inputs with machine rows and shared source controls
         if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
         run: |
@@ -2259,6 +2340,7 @@ jobs:
           timeout --verbose 600 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/DirectDemandFirstPackedEdgeSmoke.lean"
       - *flow_recheck
   addressed-original-input:
+    needs: build-library
     if: github.ref_name == 'codex/flow-addressed-solver-control-20261130' || github.ref_name == 'codex/flow-integrated-paper-20261211'
     name: Original input (${{ matrix.fixture }})
     runs-on: ubuntu-latest
@@ -2337,9 +2419,14 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code HEAD --
           python3 scripts/CheckReferenceRecovery.py
-      - uses: ./.github/actions/flow-lean-setup
-        with:
-          target: ${{ matrix.module }}
+      - *flow_install
+      - *flow_dependencies
+      - *flow_download
+      - *flow_restore
+      - name: Check the fixture import
+        env:
+          FLOW_MODULE: ${{ matrix.module }}
+        run: test -s ".lake/build/lib/lean/${FLOW_MODULE//.//}.olean"
       - name: Execute the original-input fixture
         env:
           FIXTURE: ${{ matrix.fixture }}
