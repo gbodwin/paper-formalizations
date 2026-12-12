@@ -2260,3 +2260,8 @@ arcs plus one. The separate uniform search uses doubled caps at a supplied
 valid factor or the computed least instance factor. A vertex-sized
 constraining count suffices for a vertex-sized uniform list. General
 computation and the unrestricted dense uniform horizon remain open.
+
+[Inclusion-minimal uniform search](verification/PRUNED_CONSTRAINING_UNIFORM_20261212.md)
+restricts the positive-constraint search to minimal eligible original-demand
+cuts. It preserves the earlier horizon and marginal upper bounds and
+specializes to the universal factor at the original total weight.

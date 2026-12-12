@@ -9,8 +9,8 @@ open scoped NNRat NNReal
 open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights)
 open RationalEdgeDecomposition (Good originalWeight originalWeight_eq)
-open RationalExactEdgeOracle (Edge)
-open RationalShortUniformSearch (eligible eligible_value searchWithin searchWithin_of_witness)
+open RationalExactEdgeOracle (Edge candidates mem_candidates)
+open RationalShortUniformSearch (eligible eligible_value searchInventoryWithin searchInventoryWithin_of_witness)
 open ShortUniformConstrainedMarginal (constrainedArcsAt edge_uniform_at_constrained_arc_count)
 
 def constraints {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ) : Finset (Edge n) :=
@@ -33,10 +33,25 @@ theorem constraints_eq {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ
       2*(factor : ℚ≥0)*originalWeight A w e < 1)
   simpa only [NNRat.cast_mul,NNRat.cast_natCast,NNRat.cast_ofNat,NNRat.cast_one,quiet] using cast.symm
 
+private def inventory {n : ℕ} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
+  candidates A (RationalEdgeThresholds.demands A w) (Finset.univ \ eligible A w)
+
+private theorem inventory_iff {n : ℕ} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n)) :
+    X ∈ inventory A w ↔ Good A w X ∧ X ⊆ eligible A w := by
+  rw [inventory,mem_candidates,Good]
+  simp only [and_assoc]
+  rw [Finset.disjoint_left]
+  simp only [Finset.mem_sdiff,Finset.mem_univ,true_and,not_not]
+  rfl
+
+/-- Restrict tuple enumeration to inclusion-minimal original-demand cuts on eligible arcs. -/
+def minimalInventory {n : ℕ} (A : Adjacency n) (w : Weights n) : List (Finset (Edge n)) :=
+  RationalInstanceEdgeFactor.minimalCuts (inventory A w)
+
 def searchAt {n : Nat} (A : Adjacency n) (w : Weights n) (factor : ℕ) :
     Option (List (Finset (Edge n))) :=
   let pending := constraints A w factor
-  if pending = ∅ then some [eligible A w] else searchWithin A w (pending.card+1)
+  if pending = ∅ then some [eligible A w] else searchInventoryWithin A w (minimalInventory A w) (pending.card+1)
 
 def search {n : Nat} (A : Adjacency n) (w : Weights n) : Option (List (Finset (Edge n))) :=
   searchAt A w (RationalDirectInstanceFactor.evaluate A w)
@@ -80,7 +95,37 @@ theorem searchAt_spec {n : Nat} (A : Adjacency n) (w : Weights n) (α : ℕ)
           Nat.zero_add,Nat.cast_one,div_one] using paidReal
       · simp only [List.countP_singleton,decide_eq_false picked,Bool.false_eq_true,ite_false,Nat.cast_zero,zero_div]
         positivity
-  · obtain ⟨L,found,rest⟩ := searchWithin_of_witness (a := α) A w R positive bound good (fun e _ => law e)
+  · classical
+    have listed (X : Finset (Edge n)) (member : X ∈ R) : X ∈ inventory A w :=
+      (inventory_iff A w X).mpr (good X member)
+    let shrink (X : Finset (Edge n)) : Finset (Edge n) :=
+      if h : X ∈ inventory A w then
+        (RationalInstanceEdgeFactor.exists_minimal_subset (inventory A w) X h).choose
+      else ∅
+    have shrinkSpec (X : Finset (Edge n)) (member : X ∈ R) :
+        shrink X ∈ minimalInventory A w ∧ shrink X ⊆ X := by
+      simpa only [shrink,dite_eq_left (listed X member),minimalInventory] using
+        (RationalInstanceEdgeFactor.exists_minimal_subset (inventory A w) X (listed X member)).choose_spec
+    let minimized := R.map shrink
+    have length : minimized.length = R.length := by simp [minimized]
+    have usable (X : Finset (Edge n)) (present : X ∈ minimalInventory A w) :
+        Good A w X ∧ X ⊆ eligible A w :=
+      (inventory_iff A w X).mp (RationalInstanceEdgeFactor.minimalCuts_subset _ present)
+    have belongs (X : Finset (Edge n)) (present : X ∈ minimized) : X ∈ minimalInventory A w := by
+      obtain ⟨Y,member,rfl⟩ := List.mem_map.mp present
+      exact (shrinkSpec Y member).1
+    have margin (e : Edge n) : (minimized.countP (fun X => decide (e ∈ X)) : ℝ)/(minimized.length : ℝ) ≤
+        2*(α : ℝ)*(weights w e : ℝ) := by
+      have counts : minimized.countP (fun X => decide (e ∈ X)) ≤ R.countP (fun X => decide (e ∈ X)) := by
+        change (R.map shrink).countP (fun X => decide (e ∈ X)) ≤ _
+        rw [List.countP_map]
+        apply List.countP_mono_left
+        intro X member selected
+        exact decide_eq_true ((shrinkSpec X member).2 (of_decide_eq_true selected))
+      rw [length]
+      exact (div_le_div_of_nonneg_right (Nat.cast_le.mpr counts) (by positivity)).trans (law e)
+    obtain ⟨L,found,rest⟩ := searchInventoryWithin_of_witness (a := α) A w (minimalInventory A w)
+      minimized (length.symm ▸ positive) (length.symm ▸ bound) usable belongs (fun e _ => margin e)
     exact ⟨L,by simpa [searchAt,allPaid] using found,rest⟩
 
 theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
@@ -91,5 +136,14 @@ theorem search_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
         2*(α : ℝ)*(originalWeight A w e : ℝ) := by
   simpa only [search,RationalDirectInstanceFactor.evaluate_eq] using
     searchAt_spec A w (RationalInstanceEdgeFactor.least A w) (RationalInstanceEdgeFactor.least_valid A w)
+
+/-- The original total-weight factor is a valid supplied factor for the same search. -/
+theorem searchAt_original_factor_spec {n : Nat} (A : Adjacency n) (w : Weights n) :
+    let α := ExactFlowCutGap.efg n (totalEdgeWeight (graph A) (weights w))
+    ∃ L, searchAt A w α = some L ∧ 0 < L.length ∧ L.length ≤ (constraints A w α).card+1 ∧
+      (∀ X ∈ L, Good A w X ∧ X ⊆ eligible A w) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤
+        2*(α : ℝ)*(originalWeight A w e : ℝ) :=
+  searchAt_spec A w _ (ExactFlowCutGap.efg_bound n _ (graph A) (weights w) rfl)
 
 end DirectedFlowCutGap.RationalInstanceConstrainedUniform
