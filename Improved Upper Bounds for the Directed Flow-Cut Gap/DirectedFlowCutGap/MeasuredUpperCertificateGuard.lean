@@ -719,12 +719,41 @@ theorem checkPhysicalWeightsAndMassesOn_refines {n s cap : Nat}
     dsimp only [ready,indices] at measured
     omega
 
+private def incidenceRead {n : Nat} (graphRead cutRead : Edge n → Bool × Nat)
+    (e : Edge n) : Bool × Nat :=
+  let present := graphRead e
+  let removed := cutRead e
+  (!removed.1 || present.1,present.2+removed.2+4)
+
 private def incidenceFromFlags {n : Nat} (graphRead cutRead : Edge n → Bool × Nat) : Bool × Nat :=
-  let scanned := (RetainedTapeInput.allPairs n).map fun e =>
-    let present := graphRead e
-    let removed := cutRead e
-    (!removed.1 || present.1,present.2+removed.2+4)
+  let scanned := (RetainedTapeInput.allPairs n).map (incidenceRead graphRead cutRead)
   (scanned.all Prod.fst,(scanned.map Prod.snd).sum)
+
+private def addIncidence (state entry : Bool × Nat) : Bool × Nat :=
+  (state.1 && entry.1,state.2+entry.2)
+
+private theorem fold_incidence {α : Type} (read : α → Bool × Nat) (indices : List α)
+    (state : Bool × Nat) :
+    indices.foldl (fun sum i => addIncidence sum (read i)) state =
+      (state.1 && (indices.map read).all Prod.fst,state.2+((indices.map read).map Prod.snd).sum) := by
+  induction indices generalizing state with
+  | nil => simp
+  | cons next rest ih =>
+    rw [List.foldl_cons,ih]
+    simp only [addIncidence,List.map_cons,List.all_cons,List.sum_cons,Bool.and_assoc,Nat.add_assoc]
+
+private def incidenceStream {n : Nat} (graphRead cutRead : Edge n → Bool × Nat) : Bool × Nat :=
+  let labels := List.finRange n
+  labels.foldl (fun state s =>
+    labels.foldl (fun subtotal t => addIncidence subtotal (incidenceRead graphRead cutRead (s,t))) state)
+      (true,0)
+
+@[csimp] theorem incidenceFromFlags_compiler_eq : @incidenceFromFlags = @incidenceStream := by
+  funext n graphRead cutRead
+  unfold incidenceFromFlags
+  have folded := fold_incidence (incidenceRead graphRead cutRead) (RetainedTapeInput.allPairs n) (true,0)
+  simpa only [← ActiveDemandListProgram.all_pairs,RetainedMassTableProgram.pairOrder,List.product,
+    List.foldl_flatMap,List.foldl_map,incidenceStream,Bool.true_and,Nat.zero_add] using folded.symm
 
 private theorem incidenceFromFlags_refines {n graphCap cutCap : Nat}
     (A removed : Adjacency n) (graphRead cutRead : Edge n → Bool × Nat)

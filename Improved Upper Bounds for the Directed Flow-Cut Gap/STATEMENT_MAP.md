@@ -2445,3 +2445,8 @@ checks while preserving the Boolean decision and recorded fee exactly.
 [Early upper incidence refusal](verification/LAZY_UPPER_INCIDENCE_20261212.md)
 skips residual closure on a foreign arc, preserving the literal factor,
 decision and suffix and the existing recorded-work bound.
+
+
+[Streamed upper incidence](verification/STREAMED_UPPER_INCIDENCE_20261212.md)
+accumulates the same row-major incidence decision and recorded fee
+without constructing the intermediate lists of observations.
