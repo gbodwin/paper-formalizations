@@ -2297,3 +2297,9 @@ bounds recorded work in the size of the explicit certificate.
 provide a canonical prefix parser for the checked lower proof. The
 combined verifier retains the exact suffix and bounds its recorded
 certificate fee by the supplied dimensions, widths, and tree input size.
+
+[Literal least-factor certificates](verification/LEAST_FACTOR_CERTIFICATE_WIRE_20261212.md)
+generate a binary upper and lower certificate from every decoded original
+rational graph. The binary verifier certifies the least factor, retains the
+unread suffix and records framing and verification costs in their stated
+models. General certificate synthesis still uses exhaustive search.

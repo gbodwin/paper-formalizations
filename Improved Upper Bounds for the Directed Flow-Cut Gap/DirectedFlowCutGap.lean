@@ -1121,6 +1121,7 @@ import DirectedFlowCutGap.LambdaRowProgram
 import DirectedFlowCutGap.LambdaRowTrace
 import DirectedFlowCutGap.LastTwoWordProgram
 import DirectedFlowCutGap.LazyFairBitTrees
+import DirectedFlowCutGap.LeastFactorCertificateWire
 import DirectedFlowCutGap.LegacyPayloadBlock
 import DirectedFlowCutGap.LevelCut
 import DirectedFlowCutGap.LevelCutProbability
