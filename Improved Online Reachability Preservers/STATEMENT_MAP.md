@@ -15148,3 +15148,38 @@ In a forbidden half bridge, adjacent arcs and the river at either end have diffe
 · [`regularization_list_frozen_half_fourth_power_after_repair_distinct`](OnlineReachabilityPreservers/SpliceCopies.lean#L52)
 · [`regularization_list_frozen_full_fourth_power`](OnlineReachabilityPreservers/SpliceFullFrozen.lean#L14)
 · [`regularization_list_frozen_full_fourth_power_distinct`](OnlineReachabilityPreservers/SpliceFullFrozen.lean#L54)
+
+### Lemma 23 at the fourth-power threshold without vertex repair
+
+For h ≥ 2, take p simple indexed paths on n vertices with half exclusion through h+4, n and p positive and M total incidences. Assume
+
+    M ≥ 30n(h+1),   M ≥ 30ph,   M⁴ ≥ 30 · 2^(2h+7) · 60³ · n³p².
+
+Within the original budgets one can retain between M/294 and M incidences, with the same half exclusion and all four factor-four bounds relative to M/n and M/p. Distinct nonempty inputs allow distinct nonempty outputs. No vertex repair or intersection hypothesis is needed. For fixed h and equal budgets this reduces the sufficient growth rate from n^(4/3) in the cubic test to n^(5/4). The earlier tests still offer different dependence on h, p and retention. No proof here forces this density at a general maximum.
+
+**Earlier paths provide witnesses.** Put D = ⌊M/(30n)⌋, L = ⌊M/(30p)⌋ and T = D+h+1. For each z clip the incidences (j,z) with fewer than T earlier paths c through z such that j never goes from z to another point of c. At most 2T+1 incidences per vertex are clipped. Indeed, among the clipped paths other than the last two, every one is eligible for at least one of the last two by the one-exception lemma. The external comparisons on c always refer to the original family.
+
+**Counting even adjacent returns.** For each remaining terminal (i,y) with a step x → y reversible on at most h distinct other paths and at least T later paths with L+h successors of y, fix a witness. Use the suffix of the return beginning at its last occurrence of y. Reserve the arrivals of this suffix and all path labels of the original return. Choose D later paths j and L endpoints z on each as in the half cubic argument. For each z choose D eligible external paths c avoiding i and the reverse. Activate i,j,c and y,z and deactivate the reserved labels. On a second copy of the vertex set mark y and leave z unmarked.
+
+Within one coloring, (x,c) recovers the record. Equal endpoints follow from the two-step recovery theorem. For different endpoints orient z → v on c, writing the other route as x → w → v on a,b. Eligibility forces j ≠ b, and the earlier-path intersection argument gives i ≠ b. Follow the second reverse from w to x, then use i,j,c to v. The reverse avoids all active paths and never lands at v. The marker excludes y = v. Thus the last arrival is earlier than b, which contradicts half exclusion using b as the direct path. The size is at most h+4 since we use the exact x. This works even if i = a.
+
+With at most 2h+7 prescribed bits, the terminal count B satisfies B D² L ≤ 2^(2h+7) np. The density test gives 30B ≤ M. Clipping costs at most 5M/30. Short suffixes, low counts of later paths and these B terminals together cost at most another 5M/30. The remaining two thirds suffice for the original-average fitting theorem because every return of length at most h against a surviving comparison has been removed.
+
+[`Record`](OnlineReachabilityPreservers/HarborRecover.lean#L11)
+· [`ordered`](OnlineReachabilityPreservers/HarborRecover.lean#L24)
+· [`recover`](OnlineReachabilityPreservers/HarborRecover.lean#L66)
+· [`pool`](OnlineReachabilityPreservers/HarborColumn.lean#L12)
+· [`poor`](OnlineReachabilityPreservers/HarborColumn.lean#L16)
+· [`column`](OnlineReachabilityPreservers/HarborColumn.lean#L19)
+· [`clip`](OnlineReachabilityPreservers/HarborClip.lean#L11)
+· [`external`](OnlineReachabilityPreservers/HarborClip.lean#L31)
+· [`lit`](OnlineReachabilityPreservers/HarborMask.lean#L12)
+· [`dark`](OnlineReachabilityPreservers/HarborMask.lean#L15)
+· [`cost`](OnlineReachabilityPreservers/HarborMask.lean#L17)
+· [`apart`](OnlineReachabilityPreservers/HarborMask.lean#L27)
+· [`record`](OnlineReachabilityPreservers/HarborMask.lean#L36)
+· [`count`](OnlineReachabilityPreservers/HarborCount.lean#L11)
+· [`quartic`](OnlineReachabilityPreservers/HarborPurge.lean#L11)
+· [`purge`](OnlineReachabilityPreservers/HarborPurge.lean#L31)
+· [`regularization_list_frozen_half_quartic`](OnlineReachabilityPreservers/HarborFrozen.lean#L11)
+· [`regularization_list_frozen_half_quartic_distinct`](OnlineReachabilityPreservers/HarborFrozen.lean#L28)

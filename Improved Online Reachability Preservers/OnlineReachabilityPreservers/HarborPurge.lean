@@ -1,0 +1,68 @@
+import OnlineReachabilityPreservers.HarborCount
+
+/-! Removing terminals after clipping makes both vertex and path splitting safe. -/
+set_option autoImplicit false
+namespace OnlineReachabilityPreservers.Detour.Harbor
+open Finset
+open Beacon (far loss)
+local notation "Before" => SourceAudit.BeforeIn
+variable {n p M h : ℕ}
+
+theorem quartic {B : ℕ} (hn : 0 < n) (hp : 0 < p)
+    (dense : 30*n ≤ M) (long : 30*p ≤ M)
+    (volume : 30 * 2^(2*h+7) * 60^3 * n^3 * p^2 ≤ M^4)
+    (counted : B * (M/(30*n)) * (M/(30*p)) * (M/(30*n)) ≤ 2^(2*h+7)*(n*p)) :
+    30*B ≤ M := by
+  let D := M/(30*n)
+  let L := M/(30*p)
+  have d : M ≤ 2*(30*n)*D := Fork.twice (by omega) dense
+  have l : M ≤ 2*(30*p)*L := Fork.twice (by omega) long
+  have pos : 0 < M := by omega
+  apply Nat.le_of_mul_le_mul_right _ (show 0 < M*M*M by positivity)
+  calc
+    _ ≤ 30*B*((2*(30*n)*D)*(2*(30*p)*L)*(2*(30*n)*D)) :=
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul d l) d)
+    _ = 30*60^3*n^2*p*(B*D*L*D) := by ring
+    _ ≤ 30*60^3*n^2*p*(2^(2*h+7)*(n*p)) := Nat.mul_le_mul_left _ counted
+    _ = 30 * 2^(2*h+7) * 60^3 * n^3 * p^2 := by ring
+    _ ≤ M^4 := volume
+    _ = _ := by ring
+
+theorem purge (rows : Fin p → List (Fin n))
+    (ss : ∀ i, (rows i).Nodup) (large : 2 ≤ h)
+    (free : HalfBridgeFree (Before rows) (h+4))
+    (hn : 0 < n) (hp : 0 < p) (dense : 30*n*(h+1) ≤ ∑ i, (rows i).length)
+    (long : 30*p*h ≤ ∑ i, (rows i).length)
+    (volume : 30 * 2^(2*h+7) * 60^3 * n^3 * p^2 ≤ (∑ i, (rows i).length)^4) :
+    ∃ kept, (∀ i, List.Sublist (kept i) (rows i)) ∧
+      2*(∑ i, (rows i).length) ≤ 3*(∑ i, (kept i).length) ∧ NoCycle kept h := by
+  let M := ∑ i, (rows i).length
+  let D := M/(30*n)
+  let L := M/(30*p)
+  have tall : 30*n ≤ M := (Nat.le_mul_of_pos_right _ (by omega : 0 < h+1)).trans dense
+  have wide : 30*p ≤ M := (Nat.le_mul_of_pos_right _ (by omega : 0 < h)).trans long
+  have six : HalfBridgeFree (Before rows) 6 := fun _ size => free (size.trans (by omega))
+  obtain ⟨mid,part,first,rich⟩ := clip ss six (D+h+1)
+  have nd (i) := (part i).nodup (ss i)
+  have small : 30*(far mid h D L 1).card ≤ M :=
+    quartic (h := h) hn hp tall wide volume (by simpa only [Fintype.card_fin] using count ss part large free rich L)
+  obtain ⟨E,cost,near⟩ := loss mid h D L 1
+  rw [Fintype.card_fin] at cost first
+  let kept := erasePieceIncidences mid E
+  have sub := erasePieceIncidences_sublist mid E
+  refine ⟨kept,fun i => (sub i).trans (part i),?_,?_⟩
+  · have paid : (∑ i, (mid i).length) ≤ (∑ i, (kept i).length) + E.card :=
+      (erasePieceIncidences_mass_add_loss nd univ E).symm.trans_le
+        (Nat.add_le_add le_rfl (card_le_card inter_subset_right))
+    have a : 30*(p*L) ≤ M := by rw [← mul_assoc]; exact Nat.mul_div_le ..
+    have b : 30*(n*D) ≤ M := by rw [← mul_assoc]; exact Nat.mul_div_le ..
+    rw [show p*(L+h) = p*L+p*h by ring,show n*(D+h+1) = n*D+n*(h+1) by ring] at cost
+    rw [show n*(2*(D+h+1)+1) = 2*(n*D)+2*(n*(h+1))+n by ring] at first
+    rw [mul_assoc] at dense long
+    omega
+  intro i x y a step ret simple off len
+  have orig := listBefore_of_sublist (nd i) (sub i) step
+  have gap := near i x y a (mem_erasePieceIncidences.mp step.2.1).2 orig (ret.lift nd sub) simple off len
+  exact (Nat.not_lt_of_ge orig.2.2) gap
+
+end OnlineReachabilityPreservers.Detour.Harbor
