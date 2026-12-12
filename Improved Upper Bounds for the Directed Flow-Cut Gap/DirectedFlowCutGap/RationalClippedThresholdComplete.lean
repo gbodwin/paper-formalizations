@@ -68,15 +68,12 @@ open RationalEdgeDecomposition (weightQ originalTotal)
 open RationalTunableEdgeFamily (processed processed_value originalTotal_value)
 open ExactFlowCutGap
 
-theorem clippedGuard_of_positive_path {n a multiplier span : ℕ}
-    (nPos : 0 < n) (aPos : 0 < a) (positive : 0 < multiplier) (spanPos : 0 < span)
-    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
-    (budget : (originalTotal A w : ℝ) * (span : ℝ) ≤
-      2 * ((a : ℝ) - 1) * ((a : ℝ) * (multiplier : ℝ)))
-    {s t : Fin n}
-    (demand : (s,t) ∈ edgeThresholdDemands (graph (corridorAdjacency A w a)) (weights w))
-    (p : SimplePath (graph (corridorAdjacency A w a)) s t)
-    (shortEnough : (p.edges.filter fun e => 0 < budgetReweight (a * multiplier) (weights w) e).card ≤ span) :
+theorem clippedGuard_of_rational_threshold {n a multiplier : ℕ} (aPos : 0 < a)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w) (threshold : ℚ≥0)
+    (affordable : let H := graph (corridorAdjacency A w a)
+      let q := budgetReweight (a * multiplier) (weights w)
+      (totalEdgeWeight H q : ℝ) - (totalEdgeWeight (graph A) (weights w) : ℝ) + (threshold : ℝ) ≤
+        2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (threshold : ℝ) (q e : ℝ))) :
     clippedGuard A w a multiplier = true := by
   let W := totalEdgeWeight (graph A) (weights w)
   let Wq := originalTotal A w
@@ -89,30 +86,54 @@ theorem clippedGuard_of_positive_path {n a multiplier span : ℕ}
     rw [mem_graphEdges]
     change (corridorAdjacency A w a)[e.1.val][e.2.val] = true ↔ _
     simp only [corridorAdjacency,adjacencyFromArcs,Vector.getElem_ofFn,Fin.eta,decide_eq_true_eq,K]
-  have weightBound : totalEdgeWeight H (weights w) ≤ W := by
-    apply Finset.sum_le_sum_of_subset
-    intro e present
-    change e ∈ graphEdges (graph (corridorAdjacency A w a)) at present
-    rw [corridorAdjacency_graph,lightAdjacency_graph] at present
-    exact (mem_graphEdges _ _).mpr ((mem_graphEdges _ _).mp present).1.1
   have wCast : (Wq : ℝ) = (W : ℝ) := by
     exact congrArg ((↑) : ℝ≥0 → ℝ) (originalTotal_value A w)
   have wordCast (e : Fin n × Fin n) : (qr e : ℝ) = (q e : ℝ) := by
     have each : (qr e : ℝ≥0) = q e := congrFun (processed_value (a * multiplier) w) e
     exact congrArg ((↑) : ℝ≥0 → ℝ) each
-  have cap := path_mass_affords_clipping nPos aPos positive spanPos H (weights w)
-    weightBound demand p shortEnough (by simpa only [← wCast] using budget)
   change SortedClippedQuadraticTest.test K qr Wq a = true
-  apply SortedClippedQuadraticTest.test_of_threshold K qr Wq a unit aPos ((2 : ℚ≥0) / span)
+  apply SortedClippedQuadraticTest.test_of_threshold K qr Wq a unit aPos threshold
   dsimp only
   rw [← NNRat.cast_le (K := ℝ)]
   push_cast [SortedClippedQuadraticTest.cast_min_real]
   rw [wCast]
   simp only [wordCast,← corridorEdges,← NNReal.coe_sum]
-  change (totalEdgeWeight H q : ℝ) + 2/(span : ℝ) ≤ _
-  change (totalEdgeWeight H q : ℝ) - (W : ℝ) + 2/(span : ℝ) ≤
-    2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (2/(span : ℝ)) (q e : ℝ)) at cap
+  change (totalEdgeWeight H q : ℝ) + (threshold : ℝ) ≤ _
+  change (totalEdgeWeight H q : ℝ) - (W : ℝ) + (threshold : ℝ) ≤
+    2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min ((threshold : ℝ)) (q e : ℝ)) at affordable
   linarith
+
+theorem corridor_original_weight_le {n a : ℕ} (A : Adjacency n) (w : Weights n) :
+    totalEdgeWeight (graph (corridorAdjacency A w a)) (weights w) ≤
+      totalEdgeWeight (graph A) (weights w) := by
+  apply Finset.sum_le_sum_of_subset
+  intro e present
+  change e ∈ graphEdges (graph (corridorAdjacency A w a)) at present
+  rw [corridorAdjacency_graph,lightAdjacency_graph] at present
+  exact (mem_graphEdges _ _).mpr ((mem_graphEdges _ _).mp present).1.1
+
+theorem clippedGuard_of_positive_path {n a multiplier span : ℕ}
+    (nPos : 0 < n) (aPos : 0 < a) (positive : 0 < multiplier) (spanPos : 0 < span)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (budget : (originalTotal A w : ℝ) * (span : ℝ) ≤
+      2 * ((a : ℝ) - 1) * ((a : ℝ) * (multiplier : ℝ)))
+    {s t : Fin n}
+    (demand : (s,t) ∈ edgeThresholdDemands (graph (corridorAdjacency A w a)) (weights w))
+    (p : SimplePath (graph (corridorAdjacency A w a)) s t)
+    (shortEnough : (p.edges.filter fun e => 0 < budgetReweight (a * multiplier) (weights w) e).card ≤ span) :
+    clippedGuard A w a multiplier = true := by
+  let W := totalEdgeWeight (graph A) (weights w)
+  let H := graph (corridorAdjacency A w a)
+  have weightBound := corridor_original_weight_le (a := a) A w
+  have wCast : (originalTotal A w : ℝ) = (W : ℝ) := by
+    exact congrArg ((↑) : ℝ≥0 → ℝ) (originalTotal_value A w)
+  have budgetAtW : (W : ℝ) * (span : ℝ) ≤ 2 * ((a : ℝ) - 1) * ((a : ℝ) * (multiplier : ℝ)) := by
+    rw [← wCast]
+    exact budget
+  have cap := path_mass_affords_clipping (W := W) nPos aPos positive spanPos H (weights w)
+    weightBound demand p shortEnough budgetAtW
+  exact clippedGuard_of_rational_threshold aPos A w unit ((2 : ℚ≥0) / span)
+    (by push_cast; exact cap)
 
 end DirectedFlowCutGap.RationalQuadraticCorridorGuard
 

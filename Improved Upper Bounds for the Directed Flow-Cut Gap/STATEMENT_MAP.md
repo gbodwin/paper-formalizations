@@ -2513,3 +2513,8 @@ canonical clipped cut list.
 [Automatic support span](verification/AUTOMATIC_POSITIVE_SUPPORT_20261212.md)
 computes the exact maximal admissible span and proves that its
 single check covers all admissible supplied spans.
+
+
+[Optimized positive-support condition](verification/OPTIMAL_POSITIVE_SUPPORT_20261212.md)
+improves the sufficient scalar bound, checks an actual unit-budget
+path with the optimized guard, and proves acceptance of the clipped guard.

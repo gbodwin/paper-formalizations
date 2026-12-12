@@ -6,14 +6,11 @@ namespace DirectedFlowCutGap.ExactFlowCutGap
 
 open scoped BigOperators NNReal
 
-theorem clipped_mass_ge_of_path {ι : Type} {n : ℕ} (positive : 0 < n)
+theorem clipped_mass_lower_of_path {ι : Type} {n : ℕ} {t : ℝ} (tNonneg : 0 ≤ t)
     (arcs path : Finset ι) (included : path ⊆ arcs) (q : ι → ℝ)
     (nonnegative : ∀ e ∈ arcs, 0 ≤ q e) (length : path.card ≤ n)
     (pathMass : 1 ≤ ∑ e ∈ path, q e) :
-    (1 : ℝ) / n ≤ ∑ e ∈ arcs, q e * min (2 / (n : ℝ)) (q e) := by
-  let t : ℝ := 2 / n
-  have nPos : 0 < (n : ℝ) := Nat.cast_pos.mpr positive
-  have tPos : 0 < t := div_pos (by norm_num) nPos
+    t - (n : ℝ) * (t^2 / 4) ≤ ∑ e ∈ arcs, q e * min t (q e) := by
   have lower : (∑ e ∈ path, (t * q e - t^2 / 4)) ≤
       ∑ e ∈ path, q e * min t (q e) := by
     apply Finset.sum_le_sum
@@ -23,18 +20,71 @@ theorem clipped_mass_ge_of_path {ι : Type} {n : ℕ} (positive : 0 < n)
       nlinarith [sq_nonneg t]
     · rw [min_eq_right below]
       nlinarith [sq_nonneg (q e - t/2)]
-  have pathLower : (1 : ℝ) / n ≤ ∑ e ∈ path, (t * q e - t^2 / 4) := by
+  have pathLower : t - (n : ℝ) * (t^2 / 4) ≤ ∑ e ∈ path, (t * q e - t^2 / 4) := by
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
-    have adjusted := mul_le_mul_of_nonneg_left pathMass tPos.le
     have count : (path.card : ℝ) ≤ (n : ℝ) := by exact_mod_cast length
+    have mass := mul_le_mul_of_nonneg_left pathMass tNonneg
     have charged := mul_le_mul_of_nonneg_right count (show 0 ≤ t^2/4 by positivity)
-    have identity : t - (n : ℝ) * (t^2/4) = 1/(n : ℝ) := by
-      dsimp only [t]
-      field_simp
-      ring
     linarith
   exact (pathLower.trans lower).trans (Finset.sum_le_sum_of_subset_of_nonneg included
-    (fun e present _ => mul_nonneg (nonnegative e present) (le_min tPos.le (nonnegative e present))))
+    (fun e present _ => mul_nonneg (nonnegative e present) (le_min tNonneg (nonnegative e present))))
+
+theorem clipped_mass_ge_of_path {ι : Type} {n : ℕ} (positive : 0 < n)
+    (arcs path : Finset ι) (included : path ⊆ arcs) (q : ι → ℝ)
+    (nonnegative : ∀ e ∈ arcs, 0 ≤ q e) (length : path.card ≤ n)
+    (pathMass : 1 ≤ ∑ e ∈ path, q e) :
+    (1 : ℝ) / n ≤ ∑ e ∈ arcs, q e * min (2 / (n : ℝ)) (q e) := by
+  have nPos : 0 < (n : ℝ) := Nat.cast_pos.mpr positive
+  have identity : 2 / (n : ℝ) - (n : ℝ) * ((2 / (n : ℝ))^2/4) = 1/(n : ℝ) := by
+    field_simp
+    ring
+  rw [← identity]
+  exact clipped_mass_lower_of_path (by positivity) arcs path included q nonnegative length pathMass
+
+theorem reweighted_path_clipped_mass {n k span : ℕ}
+    (nPos : 0 < n) (kPos : 0 < k) (H : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    {s t : Fin n} (demand : (s,t) ∈ edgeThresholdDemands H w) (p : SimplePath H s t)
+    (shortEnough : (p.edges.filter fun e => 0 < budgetReweight k w e).card ≤ span)
+    {threshold : ℝ} (tNonneg : 0 ≤ threshold) :
+    let q := budgetReweight k w
+    threshold - (span : ℝ) * (threshold^2/4) ≤
+      ∑ e ∈ graphEdges H, (q e : ℝ) * min threshold (q e : ℝ) := by
+  let q := budgetReweight k w
+  have pathBound := (coe_le_edgeDistance_iff H q s t 1).mp
+    (budgetReweight_demands nPos kPos H w demand) p
+  let P := p.edges.filter fun e => 0 < q e
+  have sumPositive : (∑ e ∈ P, q e) = p.edgeWeight q := by
+    rw [SimplePath.edgeWeight]
+    unfold P
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro e _
+    by_cases pos : 0 < q e
+    · rw [ite_eq_left pos]
+    · have zero : q e = 0 := le_antisymm (le_of_not_gt pos) bot_le
+      rw [ite_eq_right pos,zero]
+  apply clipped_mass_lower_of_path tNonneg (graphEdges H) P
+    (fun _ e => (mem_graphEdges H _).mpr (p.edge_adj ((Finset.mem_filter.mp e).1)))
+    (fun e => (q e : ℝ)) (fun e _ => (q e).coe_nonneg) shortEnough
+  rw [← sumPositive] at pathBound
+  exact_mod_cast pathBound
+
+theorem reweighted_excess_le {n k : ℕ} {W : ℝ≥0} (kPos : 0 < k) (H : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (weightBound : totalEdgeWeight H w ≤ W) :
+    (totalEdgeWeight H (budgetReweight k w) : ℝ) - (W : ℝ) ≤ (W : ℝ) / (k : ℝ) := by
+  let q := budgetReweight k w
+  have kReal : (0 : ℝ) < k := Nat.cast_pos.mpr kPos
+  have scaled := (budgetReweight_total k H w).trans
+    (mul_le_mul_of_nonneg_left weightBound (zero_le : 0 ≤ budgetScale k))
+  have real : (totalEdgeWeight H q : ℝ) ≤ (budgetScale k : ℝ) * (W : ℝ) := by
+    exact_mod_cast scaled
+  have scaleValue : (budgetScale k : ℝ) = 1 + (k : ℝ)⁻¹ := by
+    unfold budgetScale
+    push_cast
+    field_simp
+  rw [scaleValue] at real
+  rw [div_eq_mul_inv]
+  linarith
 
 theorem path_mass_affords_clipping {n a multiplier span : ℕ} {W : ℝ≥0}
     (nPos : 0 < n) (aPos : 0 < a) (positive : 0 < multiplier) (spanPositive : 0 < span)
@@ -52,36 +102,12 @@ theorem path_mass_affords_clipping {n a multiplier span : ℕ} {W : ℝ≥0}
   have kPos : 0 < k := Nat.mul_pos aPos positive
   have kReal : (0 : ℝ) < k := Nat.cast_pos.mpr kPos
   have mass : (1 : ℝ) / span ≤ ∑ e ∈ graphEdges H, (q e : ℝ) * min (2/(span : ℝ)) (q e : ℝ) := by
-    have pathBound := (coe_le_edgeDistance_iff H q s t 1).mp
-      (budgetReweight_demands nPos kPos H w demand) p
-    let P := p.edges.filter fun e => 0 < q e
-    have sumPositive : (∑ e ∈ P, q e) = p.edgeWeight q := by
-      rw [SimplePath.edgeWeight]
-      unfold P
-      rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro e _
-      by_cases pos : 0 < q e
-      · rw [ite_eq_left pos]
-      · have zero : q e = 0 := le_antisymm (le_of_not_gt pos) bot_le
-        rw [ite_eq_right pos,zero]
-    apply clipped_mass_ge_of_path spanPositive (graphEdges H) P
-      (fun _ e => (mem_graphEdges H _).mpr (p.edge_adj ((Finset.mem_filter.mp e).1)))
-      (fun e => (q e : ℝ)) (fun e _ => (q e).coe_nonneg) shortEnough
-    rw [← sumPositive] at pathBound
-    exact_mod_cast pathBound
-  have excess : (totalEdgeWeight H q : ℝ) - (W : ℝ) ≤ (W : ℝ) / (k : ℝ) := by
-    have scaled := (budgetReweight_total k H w).trans
-      (mul_le_mul_of_nonneg_left weightBound (zero_le : 0 ≤ budgetScale k))
-    have real : (totalEdgeWeight H q : ℝ) ≤ (budgetScale k : ℝ) * (W : ℝ) := by
-      exact_mod_cast scaled
-    have scaleValue : (budgetScale k : ℝ) = 1 + (k : ℝ)⁻¹ := by
-      unfold budgetScale
-      push_cast
+    have identity : 2 / (span : ℝ) - (span : ℝ) * ((2 / (span : ℝ))^2/4) = 1/(span : ℝ) := by
       field_simp
-    rw [scaleValue] at real
-    rw [div_eq_mul_inv]
-    linarith
+      ring
+    rw [← identity]
+    exact reweighted_path_clipped_mass nPos kPos H w demand p shortEnough (by positivity)
+  have excess := reweighted_excess_le kPos H w weightBound
   have room : (W : ℝ) / (k : ℝ) ≤ 2 * ((a : ℝ) - 1) / (span : ℝ) := by
     apply (div_le_div_iff₀ kReal spanReal).mpr
     simpa only [k,Nat.cast_mul,mul_assoc] using budget

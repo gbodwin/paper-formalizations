@@ -158,6 +158,7 @@ jobs:
           timeout --verbose 1800 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/SortedClippedQuadraticTestSmoke.lean"
           timeout --verbose 1800 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalPositiveSupportSmoke.lean"
           timeout --verbose 1800 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalAutomaticPositiveSupportSmoke.lean"
+          timeout --verbose 1800 lake env lean -j1 -M11500 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/RationalOptimalPositiveSupportSmoke.lean"
       - name: Check the composed vertex modes and adaptive width proof
         run: bash scripts/CheckFlowChargedVertex.sh
       - name: Check the exhaustive short uniform edge sampler
