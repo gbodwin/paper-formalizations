@@ -14436,3 +14436,43 @@ With pairwise intersections of size at most one, half-six-free inputs have only 
 · [`splitProfile_iff`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L29)
 · [`splitSets_half_six`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L39)
 · [`splitSets_full_eight`](OnlineReachabilityPreservers/SplitProfileSizes.lean#L56)
+
+### Half-six cleaning with double logarithmic loss outside a mixed case
+
+Take positive budgets n,p and simple half-six-free indexed paths of mass M ≥ max(n,p). Put L = ⌊M/p⌋, h(d) = ⌊log₂ ⌊log₂ ⌊d/L⌋⌋⌋ with log₂ 0 taken as zero, and t = h(n)+1. The output-average retention denominator is
+
+    768000 · (16000t) · (4 · 32100).
+
+For distinct nonempty input the distinct nonempty output costs a further factor of 18. The following sufficient condition is on the original paths. At each incidence (P,z) count it once if there are y before w before z on P such that y qualifies as an arc start for z and there is a two-step return from z to w off P ending on an earlier row. The two possible arrival tests for the transitive triangle are those of RowArcStart. If the count is at most M/20 the bound applies, however many witnesses each endpoint has.
+
+**Sharper exception.** Repair by taking ordered sublists with pairwise intersections of size at most one, no shared departure and mass H ≥ M/10. Such a repair always exists. On each repaired row of length d, at endpoint z let a be the latest qualifying arc start index and b the latest early return landing index, both using zero as default. Put W = L · 2^(2^h(d)). An incidence is mixed when
+
+    0 < a,    ⌊a/W⌋ < ⌊b/W⌋ = ⌊index(z)/W⌋.
+
+It suffices that one such repair has at most H/2 mixed incidences. Every mixed endpoint supplies an original witness as above, since the positive maxima are attained and sublists preserve comparisons. The case in which every such repair has more than half mixed is unresolved by this test. The unconditional square-root-logarithmic estimate still applies. These bounds concern the output averages, leaving unrestricted constant retention and the original averages open.
+
+**Two ways to pack.** Either a score is zero or both scores share a W-block, or both scores are in blocks strictly earlier than the position block, or the incidence is mixed. These alternatives may overlap. The ordering follows from the earlier return bound when b is positive. The first group uses the compatible-endpoint packing at width W. In the second group apply two cuts, each retaining at least a fifth, so selected positions avoid all selected arc blocks and all selected return blocks. If q = ⌊d/W⌋, the two earlier block numbers fit in q² ≤ ⌊d/L⌋ tags. A fine width-L packing by these paired tags costs at most another factor of five. Avoidance holds for each score separately, so either score spanning a comparison on a different piece is impossible.
+
+If the second count totals at least M/40, use the fine width globally. Otherwise the compatible count totals at least M/40. There are at most t coarse widths and W ≤ d+2L. The charged selection lemma chooses one with target mass at least M/(320t) and total overhead at most 640 times its target. In either case, actual mass is at least the target divided by 50 and total slot capacity is at most 32100 times actual mass. Capacity trimming and degree regularization finish the proof.
+
+[`missedScorePositions`](OnlineReachabilityPreservers/HalfSixPairedScores.lean#L11)
+· [`paired_score_pack`](OnlineReachabilityPreservers/HalfSixPairedScores.lean#L53)
+· [`gridLevel`](OnlineReachabilityPreservers/HalfSixSquareGrid.lean#L8)
+· [`gridWidth`](OnlineReachabilityPreservers/HalfSixSquareGrid.lean#L10)
+· [`gridWidth_bounds`](OnlineReachabilityPreservers/HalfSixSquareGrid.lean#L12)
+· [`gridCommon`](OnlineReachabilityPreservers/HalfSixGridChoice.lean#L10)
+· [`gridMissed`](OnlineReachabilityPreservers/HalfSixGridChoice.lean#L13)
+· [`grid_common_pack`](OnlineReachabilityPreservers/HalfSixGridChoice.lean#L16)
+· [`grid_missed_pack`](OnlineReachabilityPreservers/HalfSixGridChoice.lean#L34)
+· [`grid_charged_selection`](OnlineReachabilityPreservers/HalfSixGridChoice.lean#L45)
+· [`gridMixed`](OnlineReachabilityPreservers/HalfSixGridMixed.lean#L10)
+· [`grid_split_cover`](OnlineReachabilityPreservers/HalfSixGridMixed.lean#L17)
+· [`grid_credit`](OnlineReachabilityPreservers/HalfSixGridMixed.lean#L45)
+· [`halfSixGridLoss`](OnlineReachabilityPreservers/HalfSixGridOutput.lean#L12)
+· [`halfSix_grid_output`](OnlineReachabilityPreservers/HalfSixGridOutput.lean#L14)
+· [`PersistentMixed`](OnlineReachabilityPreservers/HalfSixGridOutput.lean#L84)
+· [`regularization_list_output_average_half_six_grid`](OnlineReachabilityPreservers/HalfSixGridOutput.lean#L92)
+· [`regularization_literal_output_average_half_six_grid`](OnlineReachabilityPreservers/HalfSixGridOutput.lean#L113)
+· [`orderedScorePairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L12)
+· [`gridMixed_subset_orderedScorePairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L29)
+· [`not_persistentMixed_of_few_pairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L50)
