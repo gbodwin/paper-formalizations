@@ -13469,3 +13469,80 @@ benchmark of the printed Lemma 39 open.
 · [`dense_score_clipping`](OnlineReachabilityPreservers/DenseScore.lean#L100)
 · [`dense_score_frozen`](OnlineReachabilityPreservers/DenseScore.lean#L165)
 · [`large_dense_score_frozen`](OnlineReachabilityPreservers/DenseScoreExamples.lean#L89)
+
+### Prescribe the vertex count and count ranges of path budgets
+
+Fix full exclusion through k ≥ 3, and let r ≥ 40 be an integer. For
+**every** n ≥ 2⁴⁶r⁹ some exact path count q ≤ n admits a literal
+maximizer of the indexed full maximum H ≥ rn. A distinct nonempty
+family within both budgets retains between H/104 and H incidences.
+Its four factor-four bounds use the original H/n and H/q.
+One can prescribe a ceiling p ≤ n on q if p⁴ ≥ 2⁴⁶n³r⁹.
+
+For r ≥ 64 let g count the different indices ⌊log₂ q⌋ attained by
+such successful q ≤ p. Then
+
+\[
+ p^4 \le 2^{46}n^3r^9\,2^{11g}.
+\]
+
+Taking p = n gives n ≤ 2⁴⁶r⁹ 2¹¹ᵍ. For fixed r, the lower limiting
+fraction of dyadic indices is at least 1/11. Each counted interval
+contains at least one successful path count. These results compare
+full exclusion with the full maximum. They leave both prescribed
+budgets and the half benchmark of Lemma 39 open.
+
+If trimming at the length cap costs at most 7H/15, full vertex
+splitting and peeling give the desired witness. Otherwise the rows
+above the cap have mass T and count a with T⁶q > H⁶a. Indeed the
+opposite inequality would imply 120Tq ≤ 55Hq + 400Ha by weighted
+arithmetic and geometric means. This bounds the clipping loss even
+after rounding. Descending to a rows increases the score H¹²/q².
+The cubic bound keeps the mass above the target. The initial score
+comes from the symmetric lattice construction. In the counting proof,
+r ≥ 64 forces q ≥ 64 at each success. The heaviest ⌊q/2⌋ rows carry at least
+32H/65. Their score exceeds the old score divided by 2¹¹ and their
+dyadic index strictly decreases.
+
+### Whole rectangles at the original averages
+
+For k ≥ 3 and r ≥ 64 count an index ⌊log₂ q⌋ only if some q ≤ p
+at that index works for **every** exact vertex count from n to
+⌊33n/32⌋ and every path count from q to ⌊33q/32⌋. For each pair
+the full maximum is at least rn and a distinct witness retains
+at least 1/104 of it with all four bounds at that pair’s original
+averages. The maximizers and witnesses may vary across the rectangle.
+
+For 33p ≤ 32n the same inequality p⁴ ≤ 2⁴⁶n³r⁹ 2¹¹ᵍ holds for this
+stricter count g. At p = ⌊n/2⌋ and n ≥ 2 this gives n ≤ 2⁵³r⁹ 2¹¹ᵍ.
+Thus even with this requirement the lower limiting fraction of
+indices is at least 1/11. The rectangles use the full maximum.
+The theorem does not prescribe a particular path count or give
+the half-to-full comparison in Lemma 39.
+
+Suppose clipping fails at a larger pair with t rows and mass M.
+For the a overlong rows of mass T, the sharper bound
+32⁷T⁶t > 33⁷M⁶a follows by weighted arithmetic and geometric means.
+Otherwise 150Tt ≤ 70Mt + 575Ma, contradicting loss above 7M/15.
+Keeping the heaviest n vertices preserves at least 32T/33 incidences.
+Six powers of 33/32 pay for this restriction and one pays for t/q.
+The resulting smaller row budget strictly improves the sixth-power
+score at the original vertex count. Repeating the descent gives the
+whole rectangle, and the same halving argument counts the indices.
+
+[`sixth_gain_of_length_excess`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L41)
+· [`FullFrozenAt`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L72)
+· [`full_frozen_by_row_descent`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L85)
+· [`fixed_vertex_seed`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L141)
+· [`full_frozen_fixed_vertex`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L185)
+· [`full_frozen_every_large_vertex`](OnlineReachabilityPreservers/FixedVertexFrozen.lean#L201)
+· [`FullFrozenBox`](OnlineReachabilityPreservers/FixedVertexBox.lean#L11)
+· [`full_frozen_box_descent`](OnlineReachabilityPreservers/FixedVertexBox.lean#L133)
+· [`fullFrozenBands`](OnlineReachabilityPreservers/FixedVertexBands.lean#L12)
+· [`fullFrozenBoxBands`](OnlineReachabilityPreservers/FixedVertexBands.lean#L18)
+· [`full_frozen_growth_account`](OnlineReachabilityPreservers/FixedVertexBands.lean#L115)
+· [`full_frozen_box_growth`](OnlineReachabilityPreservers/FixedVertexBands.lean#L125)
+· [`full_frozen_band_count`](OnlineReachabilityPreservers/FixedVertexBands.lean#L135)
+· [`full_frozen_many_bands`](OnlineReachabilityPreservers/FixedVertexBands.lean#L150)
+· [`full_frozen_box_count`](OnlineReachabilityPreservers/FixedVertexBands.lean#L158)
+· [`full_frozen_many_boxes`](OnlineReachabilityPreservers/FixedVertexBands.lean#L173)
