@@ -15028,3 +15028,50 @@ For each coloring keep the records with i,j,c active and the return rows inactiv
 · [`trim`](OnlineReachabilityPreservers/LedgerTrim.lean#L12)
 · [`regularization_list_frozen_full_dense`](OnlineReachabilityPreservers/LedgerFull.lean#L14)
 · [`regularization_list_frozen_full_dense_distinct`](OnlineReachabilityPreservers/LedgerFull.lean#L55)
+
+### Half six at the original averages in two density regimes
+
+For Lemma 23 take p simple indexed paths on n vertices, with n,p positive, half-bridge exclusion through six and total mass M. In either of the following cases we obtain simple half-six-free paths within the two budgets, with all four factor-four caps at the **original** averages. Distinct nonempty inputs admit distinct nonempty outputs with the same bounds.
+
+* If M ≥ 20n, M ≥ 20p and M³ ≥ 320 · 40² · n³p, the output mass H satisfies M/294 ≤ H ≤ M. No additional structural hypothesis is used.
+* If M ≥ 300n, M ≥ 100p and M⁴ ≥ 6400 · 200³ · n³p², assume that the canonical vertex split at width ⌊4M/n⌋ preserves half-six exclusion. Then M/12 ≤ H ≤ M. The indexed proof only needs exclusion on the copies. This condition holds, for instance, if degrees are already capped.
+
+These are sufficient conditions. They do not establish the required density for extremizers or resolve arbitrary inputs. On the diagonal the exponents of the two thresholds are 4/3 and 5/4 respectively, with different constants and hypotheses.
+
+**Choosing a later path.** At a terminal incidence (i,y) consider only later paths j offering L further positions after y. At most one such j can go from y to another point of i. Indeed two such choices either duplicate a comparison or make a transitive triangle ending on i against a later direct path. Exclude this exception. Thus whenever j goes from y to z, z lies outside i. No global assumption about intersections is needed.
+
+**Recovering a route.** Suppose a step t → y on i admits a return y to t on at most two distinct other paths. Choose x from t up to but excluding y on i. Give i and j color one and all return paths color zero. The return, possibly extended from t to x on i, avoids any arrival at z. An intermediate arrival would duplicate y → z, and the landing and extension lie on i. The same argument permits moving x farther inward.
+
+Consider two visible routes x → y → z and x → w → z. Crosswise path coincidences violate either the exclusion of a repeated comparison or the later-path condition above. With four different paths, reverse the first step of the route whose second path is later, then follow the other route. This gives at most five steps competing with the later direct step, with an earlier final arrival even after erasing repeated vertices. If first paths coincide, order y,w on that path. If second paths coincide, order them there. In either case different middle vertices would yield a transitive triangle with reversible first step. Its direct path must be earlier than its last path. Reversing the first step and appending the direct path now violates half exclusion. Thus x,z determine the middle vertex and both paths.
+
+**Counting and cleaning.** Let N be the number of vertices in the family being counted. Count B terminal incidences as above with returning span at least S and at least D+3 later eligible paths. Fix one return per incidence. There are S choices of start, D later eligible paths after exclusions and L end choices. Each record is visible in at least 1/16 of all colorings, so B S D L ≤ 16 N². The last L positions per path and last D+3 eligible paths per vertex cost at most pL + N(D+3).
+
+For the cubic test use N = n, D = ⌊M/(20n)⌋, L = ⌊M/(20p)⌋ and S = 1. Erasing all three charges retains at least 7M/10 and eliminates every one- or two-step return on distinct other paths against a surviving comparison. The existing cycle-free cleaning result applies. For the fourth-power test first split vertices, giving N ≤ 2n. Take D = ⌊M/(100n)⌋ and S = L = ⌊M/(100p)⌋. Split paths at width ⌊4M/p⌋. In addition to the three charges, erase the first L positions in each block after the first. This hits every short return across blocks at its starting vertex, the later endpoint on the parent path. At least 93M/100 survives before budget trimming.
+
+[`Clear`](OnlineReachabilityPreservers/ArcLater.lean#L11)
+· [`exception`](OnlineReachabilityPreservers/ArcLater.lean#L14)
+· [`cross`](OnlineReachabilityPreservers/ArcLater.lean#L31)
+· [`Reverse`](OnlineReachabilityPreservers/ArcReverse.lean#L11)
+· [`Reverse.inward`](OnlineReachabilityPreservers/ArcReverse.lean#L16)
+· [`back`](OnlineReachabilityPreservers/ArcReverse.lean#L47)
+· [`reject`](OnlineReachabilityPreservers/ArcContest.lean#L10)
+· [`triangle`](OnlineReachabilityPreservers/ArcContest.lean#L31)
+· [`Seen`](OnlineReachabilityPreservers/ArcRecover.lean#L10)
+· [`recover`](OnlineReachabilityPreservers/ArcRecover.lean#L40)
+· [`wide`](OnlineReachabilityPreservers/ArcChoice.lean#L11)
+· [`later`](OnlineReachabilityPreservers/ArcChoice.lean#L14)
+· [`interval`](OnlineReachabilityPreservers/ArcChoice.lean#L17)
+· [`starts`](OnlineReachabilityPreservers/ArcChoice.lean#L26)
+· [`choose`](OnlineReachabilityPreservers/ArcChoice.lean#L38)
+· [`charge`](OnlineReachabilityPreservers/ArcScale.lean#L8)
+· [`far`](OnlineReachabilityPreservers/ArcCount.lean#L11)
+· [`count`](OnlineReachabilityPreservers/ArcCount.lean#L17)
+· [`loss`](OnlineReachabilityPreservers/ArcLoss.lean#L10)
+· [`split`](OnlineReachabilityPreservers/ArcSplit.lean#L13)
+· [`repair`](OnlineReachabilityPreservers/ArcSix.lean#L15)
+· [`regularization_list_frozen_half_six_dense`](OnlineReachabilityPreservers/ArcSix.lean#L40)
+· [`cubic`](OnlineReachabilityPreservers/ArcPurge.lean#L12)
+· [`purge`](OnlineReachabilityPreservers/ArcPurge.lean#L31)
+· [`regularization_list_frozen_half_six_cubic`](OnlineReachabilityPreservers/ArcFrozen.lean#L12)
+· [`regularization_list_frozen_half_six_cubic_distinct`](OnlineReachabilityPreservers/ArcFrozen.lean#L26)
+· [`regularization_list_frozen_half_six_dense_distinct`](OnlineReachabilityPreservers/ArcFrozen.lean#L42)
