@@ -11074,3 +11074,45 @@ Lemma 23. The general constant and original-average claims stay open.
 · [`HalfSixProfile.spread`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L102)
 · [`HalfSixProfile.cubic`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L144)
 · [`halfSix_literal_maximum_profile`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L173)
+
+### Reducing the path budget at half cutoff six
+
+Suppose a single profile at mass ceiling M gives comparisons with K.
+For an indexed witness K is its mass. For the distinct witness use
+18 times its mass. Take any simple indexed half-six-free input of mass
+A ≤ M on n labels and p rows. For integers q,B ≥ 0 with p ≤ B(q+1),
+one common prefix length D leaves at most q nonempty suffixes. Their
+mass is at least
+
+\[
+ A-F(\lfloor\log_2(2B)\rfloor)K,
+\]
+
+where F is the level loss above. In particular any upper bound on
+the mass at at most q rows also bounds A after adding that error.
+
+Take the least D for which at most q lengths exceed D. If D is
+positive, at least q+1 lengths reach D. The deleted mass U therefore
+satisfies pD ≤ BU, also true at D = 0. The profile occupancy bound
+applied to these prefixes gives the error. The suffixes inherit the
+exclusion rule in the original arrival order.
+
+Let R(n,p) be the limiting Theorem 38 expression with its vanishing
+exponent slack. For one uniform positive coefficient c and every
+positive integer t, use B = t² and q = ⌊p/t²⌋. Applying Theorem 38
+to the surviving suffixes gives
+
+\[
+ tA \le c(tn + R(n,p)) + tF(\lfloor\log_2(2t^2)\rfloor)K.
+\]
+
+For A > 0 and n ≤ K, take t = ⌈2cR(n,p)/A⌉ + 1. Then
+A ≤ 2(c + F(⌊log₂(2t²)⌋))K. For large R/A this replaces logarithmic
+growth in the rate ratio by square-root logarithmic growth.
+The witness uses its output averages. Neither the rate ratio nor
+the resulting loss is known here to be uniformly bounded.
+
+[`HalfSixProfile.suffixes`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L13)
+· [`HalfSixProfile.budget`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L58)
+· [`halfSix_profile_tradeoff`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L83)
+· [`halfSix_profile_at_rate`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L117)
