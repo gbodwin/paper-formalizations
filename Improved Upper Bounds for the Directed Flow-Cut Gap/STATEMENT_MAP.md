@@ -2599,3 +2599,9 @@ edge weight on acceptance under efg(n, W) ≤ a ≤ n.
 preserves the same horizon and marginal bound under the displayed
 oracle contract. The fee-tracking variant preserves the list for
 the supplied choices and bounds the total oracle fees.
+
+
+[Checked priced-cut oracle on the literal corridor](verification/CHECKED_CORRIDOR_PRICED_ORACLE_WIRE_20261212.md)
+composes the literal guard with validation of every reached proposal.
+Accepted families satisfy the original-demand guarantee under the
+supplied upper bound, and the recorded fee includes reached refusals.
