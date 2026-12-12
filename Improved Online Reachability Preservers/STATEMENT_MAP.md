@@ -13857,8 +13857,8 @@ with mass between M/9800 and M and all four factor-four bounds at
 the **output averages**. At an exact feasible maximum over distinct
 nonempty simple paths the output can also be distinct and nonempty,
 with retention at least M/176400. Both statements compare full
-exclusion with full exclusion. The original-average case and the
-comparison with the half maximum printed in Lemma 39 remain open.
+exclusion with full exclusion. The original averages are handled below. The
+comparison with the half maximum printed in Lemma 39 remains open.
 
 First prune opposite intersections, keeping at least half the mass
 with at most one intersection between distinct rows. For each remaining
@@ -14003,8 +14003,8 @@ if some natural number w satisfies n < (w+1)w² and M ≥ 7wn.
 The opposite-link graph has at most wn edges by the depth-three
 bound, so pruning gives the required sublists. None of these
 statements assumes that a maximum necessarily satisfies the
-intersection or density test. The unrestricted original-average
-claim and the comparison to the half maximum remain open.
+intersection or density test. The unrestricted original-average result
+appears below. The half-maximum comparison remains open.
 
 **Counting triangles.** Fix a row and a vertex on it. Among returns
 using two comparisons off the row, choose the earliest landing on
@@ -14114,8 +14114,8 @@ cuts using the original opposite pairs. For surviving mass H there
 are at most 2⌊H/L⌋ cuts in total. Every piece has length at most L,
 and all surviving positions occur exactly once. Splitting therefore
 keeps the original comparison argument and the smaller cut budget.
-The unrestricted full-seven original-average guarantee and the
-comparison to the printed half maximum in Lemma 39 remain open.
+The unrestricted full-seven original-average guarantee is proved below.
+The comparison to the printed half maximum in Lemma 39 remains open.
 
 [`regularization_list_frozen_full_of_packed_blocks`](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L108)
 · [`regularization_list_frozen_full_of_safe_synchronized_splits`](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L159)
@@ -14168,8 +14168,8 @@ same family. Charge total family mass S with multiplicity. The bound
 of its mass to break its triangles. One linear support with no prior
 deletions always fits this budget if it covers every open triangle.
 Both erasure and cover results transfer to distinct nonempty paths.
-This is a sufficient condition. Existence of such covers in general
-and unrestricted Lemma 39 at this cutoff remain unresolved.
+The direct deletion result below meets this budget for all inputs.
+The comparison to the printed half maximum in Lemma 39 remains open.
 
 
 For example, [4,0,1,2,5], [3,1,0], [2,3] have two open triangles.
@@ -14190,3 +14190,106 @@ would share both 0 and 1. This illustrates the cover condition only.
 · [`fullSeven_open_cover_erasure`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L23)
 · [`regularization_list_frozen_full_seven_of_open_cover`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L68)
 · [`regularization_literal_frozen_full_seven_of_open_cover`](OnlineReachabilityPreservers/FullSevenOpenCover.lean#L90)
+
+### Full cutoff seven at the original averages without intersection restrictions
+
+For positive n,p and simple indexed rows excluding full bridges
+through seven, let M ≥ max(n,p) be their total length. There is a
+full-seven-free family of mass in **[M/48,M]** on at most n labels
+and at most p rows, with all four factor-four bounds at M/n and M/p.
+Distinct nonempty rows can remain distinct and nonempty. The extremal
+versions take M to be the corresponding **full** maximum, with
+feasibility for the distinct version. The half maximum printed in
+Lemma 39 is a separate comparison. That comparison, half cleaning
+from six on and full cleaning from eight on remain open in general.
+
+**Two forced sides.** An open directed triangle uses P from y to x,
+Q from x to z and T from z to y, with three distinct rows and each
+opposite corner absent. Any other label on T and P outside Q can
+replace y. A transitive orientation would give a competing two-step
+walk. The same argument works after rotation.
+
+At (T,y), choose an open return y → a → u through two other rows
+landing earliest on T. Record those two row indices. Do the same at
+(Q,z). At least one record must be the indicated pair (P,Q) or
+(T,P), respectively. Otherwise the two returns, joined by the
+segments from u to z and from the second landing to x, would compete
+with the step from y to x. The proof handles repeated rows explicitly.
+For example, if the first return starts on P, it suffices to compete
+with the shorter comparison from a to x. Repeated vertices can be
+removed by deleting closed portions of the walk. Since y and z can
+be replaced independently, at least one of these two records is
+forced for **every** possible label on its side. Rotating gives at
+least two whole forced sides.
+
+**Coordinate the choices.** For each eligible incidence t = (T,y)
+with record (P,Q), point it to f(t) = (P,y). Use the set of oriented
+row pairs {(T,P),(P,Q),(Q,T)} as its key. Two eligible incidences
+with equal key and label must coincide, since the label is missing
+from the third row. Ineligible incidences have the empty key. Give
+each key an independent fair bit. With two forced sides, distinguish
+them by whether the next side is forced. With three, use ascent
+versus descent in the row order. Either bit marks at least one forced
+side, so deleting one endpoint of each marked eligible arrow hits
+every originally open triangle.
+
+**Two deletion rules.** The direct rule deletes marked eligible
+sources. The second rule initially deletes all marked incidences.
+Spare a marked eligible t only when f(t) is marked and a third bit
+test succeeds. If f(t) is eligible and f(f(t)) differs from t, require
+f(f(t)) to be unmarked. Otherwise use a separate fair bit and the
+order of the endpoints, so at most one end of a two-cycle is spared.
+In all cases the target stays deleted. Three distinct keys or two
+keys and the extra bit make the saving probability exactly 1/8 per
+eligible source. If C incidences are eligible, one copy of the first
+rule and four of the second have total expected cost
+C/2 + 4(M/2 − C/8) = 2M. A choice costing at most 2M/5 exists.
+The original-center packing bound above now applies without any
+assumption on pairwise intersections or a supplied cover.
+
+
+[`Route`](OnlineReachabilityPreservers/FullSevenRainbowRoute.lean#L10)
+· [`one`](OnlineReachabilityPreservers/FullSevenRainbowRoute.lean#L18)
+· [`pref`](OnlineReachabilityPreservers/FullSevenRainbowRoute.lean#L29)
+· [`clash`](OnlineReachabilityPreservers/FullSevenRainbowRoute.lean#L71)
+· [`last`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L14)
+· [`chain`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L19)
+· [`compareOn`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L22)
+· [`final_row`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L29)
+· [`middle_row`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L39)
+· [`start_before`](OnlineReachabilityPreservers/FullSevenOpenTurnEnds.lean#L49)
+· [`open_forced_turn`](OnlineReachabilityPreservers/FullSevenOpenTurn.lean#L11)
+· [`Corner`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L11)
+· [`Open`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L14)
+· [`Open.rot`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L25)
+· [`Open.corner`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L28)
+· [`Open.replace`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L31)
+· [`Forced`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L48)
+· [`exists_forced`](OnlineReachabilityPreservers/FullSevenOpenSides.lean#L51)
+· [`one_bit`](OnlineReachabilityPreservers/FullSevenCoverBits.lean#L31)
+· [`three_bits`](OnlineReachabilityPreservers/FullSevenCoverBits.lean#L35)
+· [`Choices`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L10)
+· [`mark`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L22)
+· [`tie`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L24)
+· [`guardKey`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L27)
+· [`guardBit`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L30)
+· [`save`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L33)
+· [`guard_count`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L44)
+· [`keep_target`](OnlineReachabilityPreservers/FullSevenCoverSavings.lean#L62)
+· [`direct`](OnlineReachabilityPreservers/FullSevenChoiceBound.lean#L11)
+· [`economy`](OnlineReachabilityPreservers/FullSevenChoiceBound.lean#L13)
+· [`paid`](OnlineReachabilityPreservers/FullSevenChoiceBound.lean#L17)
+· [`exists_erasure`](OnlineReachabilityPreservers/FullSevenChoiceBound.lean#L38)
+· [`cycleKey`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L13)
+· [`rotate_key`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L15)
+· [`color`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L20)
+· [`colors`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L24)
+· [`Eligible`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L43)
+· [`key`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L46)
+· [`at_label`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L49)
+· [`scheme`](OnlineReachabilityPreservers/FullSevenOpenKeys.lean#L64)
+· [`fullSeven_open_erasure`](OnlineReachabilityPreservers/FullSevenOpenErasure.lean#L11)
+· [`regularization_list_frozen_full_seven`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L11)
+· [`regularization_list_frozen_full_seven_distinct`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L23)
+· [`localOrderExtremal_frozen_full_seven`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L36)
+· [`localOrderDistinctExtremal_frozen_full_seven`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L47)
