@@ -2191,7 +2191,13 @@ failure and random-bit bounds.
 
 [Measured binary weighted ticket drawing](verification/BINARY_WEIGHTED_TICKET_DRAW_20261212.md)
 packs supplied stored rational masses with explicit binary arithmetic and
-uses one record per label. It refines the integer weighted selection on the
+uses one record per supplied label–mass pair. It refines the integer weighted selection on the
 checked literal ticket, preserves the unread tape suffix and bounds the
 recorded work. The input certification and full host bit-time scopes
 remain separate.
+
+[The guarded binary certificate law](verification/BINARY_WEIGHTED_CERTIFICATE_LAW_20261212.md)
+checks the supplied upper-factor certificate and the exact stored data under
+its label interpretation. For a sufficiently long uniform literal tape,
+the resulting cut law equals the certified rational cut law, including the
+no-cut outcome. The work bound still covers the stored-ticket components.
