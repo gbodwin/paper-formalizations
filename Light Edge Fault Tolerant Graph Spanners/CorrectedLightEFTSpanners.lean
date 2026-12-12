@@ -111,3 +111,5 @@ import LightEFTSpanners.CorrectedPaidBudget
 import LightEFTSpanners.CorrectedSeedMachine
 import LightEFTSpanners.CorrectedPolynomialSeed
 import LightEFTSpanners.CorrectedEndToEndRuntime
+import LightEFTSpanners.CorrectedSmallSeed
+import LightEFTSpanners.CorrectedSeedExecutionBounds

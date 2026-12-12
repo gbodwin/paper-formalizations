@@ -366,7 +366,7 @@ and complete accounting of this seed still require implementation.
 ### Strict linear feasibility
 
 The integer matrix solver in StrictLP.loop takes finite row and
-column lists for caching and an iteration limit. It reconstructs the
+column lists for caching and an iteration limit. The specification reconstructs the
 perceptron from a trail, uses exact positive integer row multipliers,
 rounds a frequent violation to a grid with denominator 8d², and
 changes the rows using integer operations. StrictLP.loop_sound
@@ -440,8 +440,8 @@ execution time for Lean's evaluator or a compiled host architecture.
   therefore adds at most that many magnitude bits. The register
   scratch bound includes dot products and the signed update.
 * CorrectedPaidPerceptron and CorrectedPaidRescaling charge a scan
-  of all rows per inner step including reconstructing positions
-  from the trail. Charge the final scan, frequency computation,
+  of all rows and a cached position update per inner step.
+  The cached position equals the exact sum of the trail. Charge the final scan, frequency computation,
   normalization, direction and changed table as applicable. The
   charged loop equals the solver and satisfies the indicated slot
   bound. Safe tracks every matrix reached, including failure.
@@ -466,3 +466,25 @@ The chronological sections above describe earlier checkpoints.
 Open obligations in those sections that are explicitly addressed
 by later sections do not remain premises of end_to_end. Verification
 receipts, semantic review, and CI status must be read separately.
+
+### Execution refinements
+
+CorrectedSmallSeed proves every preserver is the entire graph for
+m ≤ q+1 and small_compute identifies this with the same seed.
+SeedMatrix.Meter.machine uses this branch and charges records.
+The general solver uses explicit memo tables for the current
+perceptron position and the matrix between rescalings. Its
+search_spec and run_spec prove exact agreement with the trail
+and functional-matrix specification. CorrectedSeedExecutionBounds
+instantiates both Safe and the query work bound at the purchase
+states used in every trial with budget at most top. The inductive
+proof of search_spec in CorrectedPaidBudget enforces that bound on
+the midpoints, even on unsuccessful trials.
+
+scripts/CorrectedConstructiveTests.lean covers contradictory and
+feasible one-dimensional systems, zero rows, signed rounding, exact
+integerization, both jobs in saturation and outside saturation on
+empty and nonempty sparse examples. The nonempty examples outside
+saturation take the small-seed shortcut. The high-degree polynomial
+general solver is intended for the asymptotic claim and has not been
+benchmarked on a full dense graph.

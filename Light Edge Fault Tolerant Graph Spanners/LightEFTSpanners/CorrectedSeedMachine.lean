@@ -1,4 +1,4 @@
-import LightEFTSpanners.CorrectedPaidBudget
+import LightEFTSpanners.CorrectedSmallSeed
 
 /-! A binary tariff on the actual seed computation. A scalar slot
 includes a full padded arena scan for indirect operand fetch.
@@ -28,8 +28,11 @@ theorem seed_width (n m b : ℕ) :
   omega
 
 def machine (n : ℕ) : SeedMachine n := fun xs q =>
-  let y := generatePaid xs q
-  (y.1,y.2 * price n xs.length (rowBits xs))
+  let p := price n xs.length (rowBits xs)
+  if xs.length ≤ q+1 then ((keys xs,0),records n xs.length * p)
+  else
+    let y := generatePaid xs q
+    (y.1,y.2 * p)
 
 def quota (n : ℕ) (xs : List (Row n)) (_ : ℕ) := budget n xs.length (rowBits xs)
 
@@ -38,7 +41,13 @@ theorem machine_spec (hv : Valid xs) (hq : q+1 ≤ n) :
     (machine n xs q).2 ≤ quota n xs q ∧ ValidRegisters xs q (rowBits xs) := by
   have hb := rows_fit (xs:=xs) le_rfl
   obtain ⟨he,hc⟩ := generate_spec hv hb hq
-  exact ⟨he,Nat.mul_le_mul_right _ hc,safe_all hv hb hq⟩
+  simp only [machine]
+  split
+  · rename_i hm
+    have ht : records n xs.length ≤ total n xs.length (rowBits xs) := by
+      unfold total; exact (Nat.le_add_right _ _).trans (Nat.le_add_right _ _)
+    exact ⟨(small_compute hv hm).symm,Nat.mul_le_mul_right _ ht,safe_all hv hb hq⟩
+  · exact ⟨he,Nat.mul_le_mul_right _ hc,safe_all hv hb hq⟩
 
 theorem machine_correct (n : ℕ) : GivenSeed (machine n) (quota n) := by
   intro xs hv q hq
