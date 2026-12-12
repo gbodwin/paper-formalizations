@@ -2573,3 +2573,7 @@ agreement theorem for the existing verified cut list.
 [Charged Boolean light closure](verification/ADDRESSED_REFLEXIVE_CORRIDOR_20261212.md)
 verifies an alternative light-reachability stage in the quadratic corridor
 and preserves the full optimized support-search decision.
+
+[Shared addressed distance reads](verification/STORED_DISTANCE_READ_CACHE_20261212.md)
+preserve the exact distance table and ledger while sharing compiled reads.
+The full charged guard is exercised by the 41-arc unit-budget fixture.

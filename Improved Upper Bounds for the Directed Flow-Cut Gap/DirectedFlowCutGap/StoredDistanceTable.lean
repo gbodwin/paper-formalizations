@@ -13,12 +13,16 @@ open IntegralNetworkFlow IntegralNetworkFlow.Tabulated
 
 variable {n : Nat}
 
-private def column (store : PhysicalAllowanceFields.Store) (target : Fin n) :
+private def columnUsing (read : StoredWalkRead.ReadArc n) (target : Fin n) :
     Vector (Option Fraction) n × Nat :=
   let vertices := (ResidualSearch.Enumeration.fin n).vertices
-  let kept := StoredWalkRead.rounds vertices (StoredGraphWalk.readArc store) target vertices
+  let kept := StoredWalkRead.rounds vertices read target vertices
   let reached := Vector.ofFn fun source => BinaryFractionalWalkOracle.lookup source kept.1
   (reached.map fun value => value.1.map (·.cost),kept.2+(∑ source : Fin n, (reached.get source).2)+n+1)
+
+private def column (store : PhysicalAllowanceFields.Store) (target : Fin n) :
+    Vector (Option Fraction) n × Nat :=
+  columnUsing (StoredGraphWalk.readArc store) target
 
 def columnReadBudget (n width : Nat) : Nat := n*(n*((n+1)*StoredGraphWalk.readBudget n width))
 
@@ -42,15 +46,35 @@ private theorem column_refines (A : Adjacency n) (w : Weights n) (target : Fin n
       target E.vertices).2 ≤ (BinaryFractionalWalkOracle.rounds E.vertices A (cost w) target E.vertices).2+
       E.vertices.length*(E.vertices.length*((E.vertices.length+1)*StoredGraphWalk.readBudget n width)) at paid
   rw [vertexCount] at paid
-  dsimp only [column,CachedDistanceTable.binaryColumn,columnReadBudget]
+  dsimp only [column,columnUsing,CachedDistanceTable.binaryColumn,columnReadBudget]
   dsimp only [E] at same paid
   rw [same]
   exact ⟨rfl,by omega⟩
 
+private def tableUsing (read : StoredWalkRead.ReadArc n) (initial : Nat) :
+    Vector (Vector (Option Fraction) n) n × Nat :=
+  let columns := Vector.ofFn (columnUsing read)
+  (columns.map Prod.fst,initial+(∑ target : Fin n, (columns.get target).2)+n+1)
+
 private def tableFromStore (stored : PhysicalAllowanceFields.Store × Nat) :
     Vector (Vector (Option Fraction) n) n × Nat :=
-  let columns := Vector.ofFn (column stored.1)
-  (columns.map Prod.fst,stored.2+(∑ target : Fin n, (columns.get target).2)+n+1)
+  tableUsing (StoredGraphWalk.readArc stored.1) stored.2
+
+private def tableFromStoreCached (stored : PhysicalAllowanceFields.Store × Nat) :
+    Vector (Vector (Option Fraction) n) n × Nat :=
+  let reads := Vector.ofFn fun u : Fin n => Vector.ofFn (StoredGraphWalk.readArc stored.1 u)
+  tableUsing (fun u v => (reads.get u).get v) stored.2
+
+/-- Each arc read is shared across the compiled distance columns.
+The cached cell retains both the exact option and its original fee. -/
+@[csimp] theorem tableFromStore_compiler_eq : @tableFromStore = @tableFromStoreCached := by
+  funext n stored
+  let read : StoredWalkRead.ReadArc n := StoredGraphWalk.readArc stored.1
+  let reads := Vector.ofFn fun u : Fin n => Vector.ofFn (read u)
+  have same : (fun u v : Fin n => (reads.get u).get v) = read := by
+    funext u v
+    simp only [reads,Vector.get_ofFn]
+  exact congrArg (fun reader => tableUsing reader stored.2) same.symm
 
 def binaryTable (A : Adjacency n) (w : Weights n) : Vector (Vector (Option Fraction) n) n × Nat :=
   tableFromStore (PhysicalAllowanceFields.prepare A w)
@@ -73,7 +97,8 @@ theorem binaryTableFlatWithStore_refines (A : Adjacency n) (w : Vector Fraction 
 theorem binaryTableFlat_compares (A : Adjacency n) (w : Weights n) :
     (binaryTableFlat A w.flatten).1 = (binaryTable A w).1 ∧
       (binaryTableFlat A w.flatten).2 ≤ (binaryTable A w).2 := by
-  simp only [binaryTableFlat,binaryTable,tableFromStore,PhysicalAllowanceFields.prepareFlat_state,true_and]
+  simp only [binaryTableFlat,binaryTable,tableFromStore,tableUsing,PhysicalAllowanceFields.prepareFlat_state,
+    true_and]
   have setup := PhysicalAllowanceFields.prepareFlat_le A w
   omega
 
@@ -88,7 +113,8 @@ theorem binaryTable_refines (A : Adjacency n) (w : Weights n) {width : Nat}
   constructor
   · apply Vector.ext
     intro i hi
-    simp only [binaryTable,tableFromStore,CachedDistanceTable.binaryTable,Vector.getElem_map,Vector.getElem_ofFn]
+    simp only [binaryTable,tableFromStore,tableUsing,CachedDistanceTable.binaryTable,Vector.getElem_map,
+      Vector.getElem_ofFn]
     exact (column_refines A w ⟨i,hi⟩ dimension sizes).1
   · have columns : (∑ t : Fin n, (column store.1 t).2) ≤
         (∑ t : Fin n, (CachedDistanceTable.binaryColumn A w t).2)+n*columnReadBudget n width := by
@@ -96,7 +122,7 @@ theorem binaryTable_refines (A : Adjacency n) (w : Weights n) {width : Nat}
         _ ≤ ∑ t : Fin n, ((CachedDistanceTable.binaryColumn A w t).2+columnReadBudget n width) :=
           Finset.sum_le_sum (fun t _ => (column_refines A w t dimension sizes).2)
         _ = _ := by simp [Finset.sum_add_distrib]
-    simp only [binaryTable,tableFromStore,CachedDistanceTable.binaryTable,Vector.get_ofFn]
+    simp only [binaryTable,tableFromStore,tableUsing,CachedDistanceTable.binaryTable,Vector.get_ofFn]
     change store.2+(∑ t : Fin n, (column store.1 t).2)+n+1 ≤ _
     omega
 
