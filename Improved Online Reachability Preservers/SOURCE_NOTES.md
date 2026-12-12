@@ -13146,3 +13146,43 @@ The two axes cannot saturate together since that would require np ≥ 2q⁶. On 
 · [`half_mass`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L12)
 · [`volume`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L63)
 · [`localOrderDistinctExtremal_frozen_full_three_at_prime_power_scale`](OnlineReachabilityPreservers/WengerPrimeFullThree.lean#L17)
+
+### Two growing budget ratios for the original averages in Lemma 39
+
+At cutoff three, either of these conditions suffices. The roles of n and p may be exchanged throughout a condition.
+
+* **Quadratic.** The product np is at least 500,000^9 and n^5 and p^4 are within a factor of 512 of one another.
+* **Hermitian.** The product np is at least 500,000^15 and n^8 and p^7 are within a factor of 512 of one another.
+
+In each case the literal half maximum H exists on n vertices and p distinct nonempty simple paths. A distinct nonempty simple full-three-free family fits both budgets and has mass T between H/4 and H. Its degrees lie in [H/(4n),4H/n] and its lengths in [H/(4p),4H/p]. The comparison holds for every integer pair in the indicated ranges. For example, one can take (t⁴,t⁵) or (t⁷,t⁸) for every integer t ≥ 500,000, without requiring t to be a field order. The ratio then grows with t. There are still budget pairs outside all three ranges, and the general comparison is open.
+
+**Choosing the field.** Use (s,i,j,c) = (3,1,2,2) or (5,2,3,7), exchanging i and j for the other orientation. Choose a field order q ≥ 500,000 with
+
+    2np ≤ c q^(3s),    4q^(3s) ≤ 39np.
+
+Above the finite table range the short prime interval works since 8·1261^(3s) ≤ 39c·1000^(3s). For smaller products the suffix of the same table starting at 739 gives prime squares. Consecutive primes r,u satisfy 8u^(6s) ≤ 39c r^(6s), so the corresponding product intervals overlap.
+
+**Controlling saturation.** Put A = q^i, B = q^j and S = AB = q^s. The budget comparison yields n^(3s) ≤ 512(np)^(s+i). Using the field window on all s+i factors or just the last i gives
+
+    n ≤ 3AS,    n² ≤ 8pA³.
+
+The same calculation gives p ≤ 3BS and p² ≤ 8nB³. Use width w = min(A,⌊n/S⌋−1) and degree d = min(2B,⌊p/S⌋−1). The factor two permits reversed paths. The construction has wS vertices, dS paths and mass T = wdS. Each axis uses at least one third of its budget and each uncapped axis uses at least 256/257. The square bounds handle either single saturation. If both saturate then T = 2S² and np ≤ 4S³, giving (np)² ≤ 2T³. In every case (np)² ≤ 10T³. The width and degree are both at least 16,384, so 64(64n+p) ≤ T. The shifted cubic estimate implies H ≤ 4T.
+
+The unused layer has S labels and 4p ≤ S². A disjoint family on spare labels pads to both exact budgets, proving T ≤ H. The reported witness remains the regular family before padding.
+
+[`overlapping_prime_squares`](OnlineReachabilityPreservers/WengerPrimeCover.lean#L65)
+· [`unsaturated`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L34)
+· [`saturation`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L48)
+· [`field`](OnlineReachabilityPreservers/CurveFieldWindow.lean#L58)
+· [`axis`](OnlineReachabilityPreservers/CurveAxis.lean#L13)
+· [`layers`](OnlineReachabilityPreservers/CurveAxis.lean#L53)
+· [`volume`](OnlineReachabilityPreservers/CurveVolume.lean#L14)
+· [`Quarter`](OnlineReachabilityPreservers/CurvePadding.lean#L15)
+· [`pad`](OnlineReachabilityPreservers/CurvePadding.lean#L27)
+· [`Supply`](OnlineReachabilityPreservers/CurveWitness.lean#L15)
+· [`witness`](OnlineReachabilityPreservers/CurveWitness.lean#L22)
+· [`Shape`](OnlineReachabilityPreservers/CurveConstruction.lean#L13)
+· [`supply_field`](OnlineReachabilityPreservers/CurveConstruction.lean#L17)
+· [`comparison`](OnlineReachabilityPreservers/CurveConstruction.lean#L38)
+· [`localOrderDistinctExtremal_frozen_full_three_quadratic_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L15)
+· [`localOrderDistinctExtremal_frozen_full_three_hermitian_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L36)

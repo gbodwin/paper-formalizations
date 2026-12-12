@@ -31,21 +31,21 @@ theorem half_mass {n p scale : ℕ} (hn : 0 < n) (hp : 0 < p)
     _ = _ := by ring
   exact (not_lt_of_ge cap) (pow_lt_pow_left₀ gap (Nat.zero_le _) (by decide : 3 ≠ 0))
 
-private theorem unsaturated {n p q T : ℕ}
-    (positive : 0 < n*p) (vol : 4*q^6 ≤ 39*(n*p))
-    (cap : 256^2*(n*p) ≤ 257^2*(T*q^2)) : (n*p)^2 ≤ 10*T^3 := by
+theorem unsaturated {n p S T : ℕ}
+    (positive : 0 < n*p) (vol : 4*S^3 ≤ 39*(n*p))
+    (cap : 256^2*(n*p) ≤ 257^2*(T*S)) : (n*p)^2 ≤ 10*T^3 := by
   apply Nat.le_of_mul_le_mul_right (c := n*p) _ positive
   apply Nat.le_of_mul_le_mul_left (c := 4*256^6) _ (by decide)
   calc
     _ = 4*(256^2*(n*p))^3 := by ring
-    _ ≤ 4*(257^2*(T*q^2))^3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cap _)
-    _ = (257^6*T^3)*(4*q^6) := by ring
+    _ ≤ 4*(257^2*(T*S))^3 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cap _)
+    _ = (257^6*T^3)*(4*S^3) := by ring
     _ ≤ (257^6*T^3)*(39*(n*p)) := Nat.mul_le_mul_left _ vol
     _ = (39*257^6)*(T^3*(n*p)) := by ring
     _ ≤ (40*256^6)*(T^3*(n*p)) := Nat.mul_le_mul_right _ (by decide)
     _ = _ := by ring
 
-private theorem saturation {n p T s : ℕ}
+theorem saturation {n p T s : ℕ}
     (cube : 2*(n*p)^2 ≤ 19*s^3) (loss : 256*s ≤ 257*T) :
     (n*p)^2 ≤ 10*T^3 := by
   apply Nat.le_of_mul_le_mul_left (c := 2*256^3) _ (by decide)
@@ -68,7 +68,7 @@ theorem volume {n p q w d : ℕ} (positive : 0 < n*p)
     (degreeFit : 256*p ≤ 257*(d*q^2) ∨ d = 2*q) :
     (n*p)^2 ≤ 10*(w*d*q^2)^3 := by
   rcases widthFit with hw | rfl <;> rcases degreeFit with hd | rfl
-  · exact unsaturated positive hi (by convert Nat.mul_le_mul hw hd using 1 <;> ring)
+  · exact unsaturated (S := q^2) positive (by rw [← pow_mul]; exact hi) (by convert Nat.mul_le_mul hw hd using 1 <;> ring)
   · apply saturation (s := n*(2*q))
     · calc
         _ = 2*n^2*p^2 := by ring

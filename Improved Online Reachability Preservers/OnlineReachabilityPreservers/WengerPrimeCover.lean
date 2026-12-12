@@ -60,4 +60,17 @@ theorem field_in_sixth_window {P : ℕ} (large : 65536^6 ≤ P) :
     rw [← pow_mul]
     exact ⟨lo, hi⟩
 
+/-- The same prime table has a suffix covering both the ninth-power
+quadratic windows and the fifteenth-power Hermitian windows. -/
+theorem overlapping_prime_squares :
+    ∃ l : List ℕ, (∀ r ∈ 739 :: l, Nat.Prime r ∧ 739 ≤ r) ∧
+      (739 :: l).getLast (by simp) = 270701 ∧
+      (739 :: l).IsChain (fun a b => 8*b^18 ≤ 78*a^18) ∧
+      (739 :: l).IsChain (fun a b => 8*b^30 ≤ 273*a^30) := by
+  refine ⟨rest.drop 8, ?_, by decide +kernel, by decide +kernel, by decide +kernel⟩
+  have large : ∀ r ∈ 739 :: rest.drop 8, 739 ≤ r := by decide +kernel
+  intro r hr
+  change r ∈ (307 :: rest).drop 8 at hr
+  exact ⟨(primes r (List.mem_of_mem_drop hr)).1, large r hr⟩
+
 end OnlineReachabilityPreservers.WengerPrime

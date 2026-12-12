@@ -345,11 +345,11 @@ duplicate-free quotient.
 
 The [forward-run tally](OnlineReachabilityPreservers/DeterministicListWork.lean#L753)
 adds successor selection and purchases. The
-[sink](OnlineReachabilityPreservers/SccLiftListWork.lean#L976) and
-[source](OnlineReachabilityPreservers/SccLiftListWork.lean#L999) prefix theorems
+[sink](OnlineReachabilityPreservers/SccLiftListWork.lean#L977) and
+[source](OnlineReachabilityPreservers/SccLiftListWork.lean#L1000) prefix theorems
 return the exact edge set at every reveal. They charge both connector directions,
 the lift, and materializing and recomputing all prefixes. The
-[offline tally](OnlineReachabilityPreservers/SccLiftListWork.lean#L1021)
+[offline tally](OnlineReachabilityPreservers/SccLiftListWork.lean#L1022)
 includes sorting into the same lexicographic order, all tested greedy deletions,
 and the final lift. The model starts from the supplied arc and vertex lists,
 counts each composite key operation as one unit, and excludes counter maintenance.
@@ -361,9 +361,9 @@ constructing this list once. Conversion from other vertex representations,
 machine allocation and comparison costs, and bit arithmetic remain outside this tally. The [native SCC-lifted forward run](OnlineReachabilityPreservers/SteinerUnarySccPreserverMachine.lean#L716) and [native transposed source run](OnlineReachabilityPreservers/SteinerUnarySccSourceMachine.lean#L413) count actual transitions for original unary rows.
 The preassigned paths and Steiner algorithm have the separate bounds below.
 [Vertex enumeration](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L46)
-· [Sink prefixes](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L69)
-· [Source prefixes](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L84)
-· [Offline deletion and lift](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L99).
+· [Sink prefixes](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L88)
+· [Source prefixes](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L103)
+· [Offline deletion and lift](OnlineReachabilityPreservers/DeterministicEnumerationWork.lean#L118).
 
 The [preassigned-path counter](OnlineReachabilityPreservers/AssignmentSearchWork.lean)
 combines the calls made by quota certification and path selection with the
@@ -592,27 +592,27 @@ uses the rounded graph already computed for the final check when all checks
 pass. The
 [thin work bound](OnlineReachabilityPreservers/SteinerThinReplay.lean#L869)
 covers that initialization, indexed updates on separating cuts, and
-indexed rounding with repeated doubling. The [late equality](OnlineReachabilityPreservers/SteinerLateReplay.lean#L284)
+indexed rounding with repeated doubling. The [late equality](OnlineReachabilityPreservers/SteinerLateReplay.lean#L291)
 preserves the rounded graph and previous search tally for every trace,
-including the missed-thick fallback. The [complete replay specification](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L840)
+including the missed-thick fallback. The [complete replay specification](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L841)
 preserves every earlier record and the evaluation count for every fixed
-bit sample. With reachable requests, the [prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L902)
+bit sample. With reachable requests, the [prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L903)
 adds the measured early and late work to the cumulative polynomial for
 each fixed height. Remaining time obligations include separator, hub,
 and container operations, bit arithmetic, and native array costs. The
 inherited computation of the finite vertex count can also traverse the
 vertex enumeration in the compiled evaluator.
 
-The [indexed thin separator](OnlineReachabilityPreservers/SeparatorWork.lean#L668)
+The [indexed thin separator](OnlineReachabilityPreservers/SeparatorWork.lean#L669)
 replaces the signed flow function by one array of ordered pairs for each
 cut search. Each chosen augmenting arc increments its forward entry and
 decrements its reverse entry. The selected augmenting paths, final flow,
 cut and earlier search tally agree. For supply \(m\), the additional charge
 per thin separator call is bounded by \(4n^2+m(20n+10)+23\). The
 [thin bound](OnlineReachabilityPreservers/SteinerThinReplay.lean#L893)
-uses the feasible trace's bound on the number of calls. The [complete replay](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L920)
+uses the feasible trace's bound on the number of calls. The [complete replay](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L921)
 includes this charge in the fixed-height polynomial and returns the same
-prefix graphs on feasible traces. The [record equality](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L857)
+prefix graphs on feasible traces. The [record equality](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L858)
 also holds on exhaustion and infeasible traces.
 
 The [rounded-list service check](OnlineReachabilityPreservers/SteinerThinReplay.lean#L268)
@@ -624,15 +624,15 @@ including an entire-graph fallback after a miss. The [polynomial cap](OnlineReac
 adds the service work at each request on feasible traces with valid
 threshold rows. This checkpoint covers the thin run.
 
-The [capacity preparation](OnlineReachabilityPreservers/SeparatorWork.lean#L803)
+The [capacity preparation](OnlineReachabilityPreservers/SeparatorWork.lean#L804)
 initializes one pair table per cut search and evaluates a capacity once
-for each arc in the demand interval. The [residual scan](OnlineReachabilityPreservers/SeparatorWork.lean#L894)
+for each arc in the demand interval. The [residual scan](OnlineReachabilityPreservers/SeparatorWork.lean#L895)
 reads the stored capacity and signed flow at each ordered pair and constructs
 the exact residual graph. It reuses one list of pair addresses across
-augmentations and the final source-side search. The [separator specification](OnlineReachabilityPreservers/SeparatorWork.lean#L1084)
+augmentations and the final source-side search. The [separator specification](OnlineReachabilityPreservers/SeparatorWork.lean#L1085)
 preserves the returned cut and the earlier search tally for every load
 function. The additional work bound uses the load exponents' bound along
-feasible thin traces. The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L966)
+feasible thin traces. The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L967)
 includes these charges in a fixed-height polynomial on feasible traces.
 
 The [list route search](OnlineReachabilityPreservers/AssignmentListRouteWork.lean)
@@ -643,7 +643,7 @@ inspection count is recovered from the two arc counts and the search depth.
 The [cut comparison](OnlineReachabilityPreservers/SeparatorWork.lean#L1240)
 also meters finding the terminal source side from the reversed residual
 list. It returns the previous cut and search tally for every capacity
-table and augmentation supply. The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1011)
+table and augmentation supply. The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1012)
 includes these costs in its fixed-height polynomial on feasible traces.
 
 The [arc preparation](OnlineReachabilityPreservers/SteinerFinArcRowsWork.lean#L136)
@@ -655,7 +655,7 @@ and induced arcs. The [fractional loop](OnlineReachabilityPreservers/ThinSearchW
 shares those rows across the cut searches and updates. The metered filters
 restrict the same residual cut and select the same outgoing arcs for
 doubling. Search and evaluation records still agree for arbitrary inputs.
-The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1073)
+The [complete prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1074)
 includes these charges in the fixed-height polynomial on feasible traces.
 
 The late phase also scans the stored arc list to choose the least sampled
@@ -665,7 +665,7 @@ The replay has the same graph and search records and the same number of
 evaluations for all inputs. On feasible traces, the fixed-height
 polynomial includes the new interval and trace-list operations.
 [Hub selection and fallback scans](OnlineReachabilityPreservers/SteinerLateIntervalWork.lean)
-· [Complete prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1154).
+· [Complete prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1155).
 
 The list-backed hub evaluator uses both projected preserver algorithms
 and the same reachability decisions on their output arcs. It measures
@@ -678,7 +678,7 @@ and the same number of evaluations. The work bound includes the measured
 late work, the earlier early search allowance, and the arc-inspection
 allowance for the rounded thin service tests.
 [Measured routing and service](OnlineReachabilityPreservers/SteinerHubRouteWork.lean)
-· [Complete prefix bound with routing](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1506).
+· [Complete prefix bound with routing](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1507).
 
 The outer union uses a single filter of the late graph against the early
 arc set and a disjoint list append. Both operations have explicit
@@ -688,8 +688,8 @@ bound includes the new union on feasible traces. The remaining thin
 service operations, other container operations, bit
 costs remain outside this tally. The [native prefix run](OnlineReachabilityPreservers/SteinerUnaryOriginalPrefixMachine.lean#L270) counts its actual transitions.
 [Exact metered union](OnlineReachabilityPreservers/SteinerPhaseUnionWork.lean#L70)
-· [Unchanged records](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1463)
-· [Complete prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1525).
+· [Unchanged records](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1464)
+· [Complete prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1526).
 
 The weighted run can also consume a supplied list of all ordered pairs
 with each pair listed once. It stores accepted cuts in reverse order
@@ -710,14 +710,14 @@ shares this list across its weighted calls and preserves each rounded
 early graph and the initial setup tallies. Its old search and weight tally
 does not increase. A separate tally covers the measured weighted run and
 the seed-access costs, with a
-[fixed-height bound](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L286)
+[fixed-height bound](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L287)
 for every prefix and seed with bounded access costs.
 
-The [complete replay with weighted early work](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1635)
+The [complete replay with weighted early work](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1636)
 shares the earlier seed decoder, late evaluator, trace normalization, and
 outer union. Its prefix graphs and evaluation count agree for every input,
 including exhausted seeds. The ordinary search total is no larger. The
-[prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1667)
+[prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1668)
 includes the one-time key preparation and the weighted work across the
 evaluated prefixes on feasible traces. It still uses the earlier search
 conventions inside the weighted residual network. This replay version
@@ -728,7 +728,7 @@ outside the work bound.
 The [charge magnitude bound](OnlineReachabilityPreservers/SteinerWeightedChargeWork.lean#L629)
 adds at most one unit per accepted cut to any starting charge. At fixed
 separator fuel, the total increase is at most the fuel times the number
-of requests. The [measured rounding evaluator](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1468)
+of requests. The [measured rounding evaluator](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1478)
 accepts a charge reader that reports its work. At each paid ancestor
 capacity query it counts the forest membership test, the weight and
 charge reads, and the rounded capacity arithmetic. Under the stated
@@ -738,13 +738,13 @@ Tier and cutoff arithmetic, threshold comparisons, finite set assembly,
 remaining search and service work, and bit and native costs remain outside
 this bound.
 
-The [finite early evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L397)
+The [finite early evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L398)
 passes the weighted solver's paired charge reader directly into those
 rounding trials. The metric graphs and setup tallies agree with the earlier
 seeded evaluator, and the separate count now includes the rounded
-capacity reads. The [complete replay comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1712)
+capacity reads. The [complete replay comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1713)
 keeps all prefix graphs and evaluation counts, including the exhausted
-branch. Its [feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1737)
+branch. Its [feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1738)
 includes the new early rounding count.
 
 The [forest attachment builder](OnlineReachabilityPreservers/SteinerForestAttachmentsWork.lean#L162)
@@ -761,25 +761,25 @@ The [shared enumeration](OnlineReachabilityPreservers/SteinerForestPairKeysWork.
 returns the complete forest rows used on the way to the same ordered
 pair keys. At height \(h\) there are at most \(2n(n+1)^h\) rows, with a
 fixed extra setup allowance to return them. The
-[prepared early evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L445)
+[prepared early evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L446)
 uses these rows and the measured request builder at every evaluated
 metric prefix before running the weighted solver. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1782)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1783)
 keeps the exact history replay's prefix graphs and evaluation count
-for every trace. The [feasible-prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1806)
+for every trace. The [feasible-prefix theorem](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1807)
 bounds the recorded operations with the new attachment costs.
 
 The [measured forest query](OnlineReachabilityPreservers/SteinerForestLabelWork.lean#L49)
 reads both terminal labels in one traversal of each history and then reads
 the stored metric. It returns exactly the earlier value and comparison
-count. The initial [weight plan](OnlineReachabilityPreservers/SteinerWeightedPlanWork.lean#L101)
+count. The initial [weight plan](OnlineReachabilityPreservers/SteinerWeightedPlanWork.lean#L130)
 shares this routine. The [metric prefix evaluator](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2099)
 uses the measured values in the weighted separator and forest rounding,
 with one allowance \(10h+8n^2+46\) for either kind of weight query. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1843)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1844)
 keeps the same prefix graphs and the same evaluation count as the history
 replay on all traces. The
-[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1867)
+[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1868)
 includes these new query tallies.
 
 The [forest route](OnlineReachabilityPreservers/SteinerForestExpansionWork.lean#L37)
@@ -797,12 +797,12 @@ The [early replay](OnlineReachabilityPreservers/SteinerEarlyReplay.lean#L629)
 uses that expansion before each nonempty metric prefix check and for the
 union of bought links when all checks succeed. The old reachability
 checks and fallback decision agree, and the old ordinary search tally is
-bounded above by its prior value. The [finite preparation](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L583)
+bounded above by its prior value. The [finite preparation](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L584)
 supplies the original arc list and the already constructed forest template.
 Every bought link belongs to that template. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1904)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1905)
 preserves all output graphs and evaluation counts for every input trace.
-The [feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1928)
+The [feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1929)
 adds the route, union, and label work of both uses of expansion.
 
 The [demand check](OnlineReachabilityPreservers/SteinerIntervalWork.lean#L298)
@@ -812,9 +812,9 @@ result. It computes reachability in the intersection of the supplied
 arc set and the expanded graph. The [early preparation](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2293)
 proves that each expanded graph is a subgraph of the supplied arcs and
 uses the measured check on every nonempty metric prefix. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1965)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1966)
 keeps the same prefix graphs and evaluation count for every trace. Its
-[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1989)
+[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L1990)
 includes arc filtering, reverse searching, and source membership for those
 checks.
 
@@ -825,9 +825,9 @@ validation records. It merges the bought graphs only if all checks pass.
 Both branches return the same graph and ordinary search tally as the
 prior prefix table. The [prepared evaluator](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2346)
 shares the same metric, expansion, and validation. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2026)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2027)
 retains all graphs and evaluation counts, and its
-[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2050)
+[feasible-prefix work bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2051)
 includes this assembly.
 
 A standalone [capped dyadic routine](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L112)
@@ -845,28 +845,28 @@ returns the same capped capacity and charges enumeration, supplied
 reads, and comparisons. The [cutoff from these rows](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L429)
 charges building the parent history and both minima. It gives the
 reference cutoff when supplied the two correct powers. The
-[forest trials](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1503)
+[forest trials](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1513)
 now charge each gate and use these routines for the reached thresholds.
 Each evaluated link and tier shares its two powers across the threshold
 checks. The checked graph agrees with the previous charge-based trials.
 The word bound includes the tier arithmetic, actual ancestor traversal,
 and the parent arcs used as capacity keys. The seed-read bound is separate. The
-[subset property](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1848)
+[subset property](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1950)
 keeps every link in the input forest.
 
 The [prepared arithmetic evaluator](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2474)
 passes the measured charge reader from the weighted separator to these
 forest trials at every reached early metric. It uses the same prepared
 metric, expansion, validation, and prefix assembly. The
-[finite-index instance](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L805)
+[finite-index instance](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L806)
 bounds the added word work at fixed height. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2087)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2088)
 proves exact agreement of prefix graphs and evaluation counts with the
 early-history replay for every trace. The
-[complete feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2111)
+[complete feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2112)
 includes the measured rounding.
 
-In the [standalone list-backed trials](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1750),
+In the [standalone list-backed trials](OnlineReachabilityPreservers/SteinerRoundingWork.lean#L1851),
 a counted halving loop gives the exact tier count. The routine constructs
 the trial and tier lists once and scans the supplied duplicate-free
 forest links. It keeps a link if one trial selects it. Free links are
@@ -878,13 +878,13 @@ The loop and link assembly have a source-level word bound.
 The [prepared metric](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2537)
 uses the duplicate-free template rows for link selection and expansion.
 Validation continues to scan the supplied original arcs. The
-[finite evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L894)
+[finite evaluator](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L895)
 bounds the measured work at fixed height in terms of the vertex count,
 the raw arc-list length, and the demand-prefix length.
-The [complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2148)
+The [complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2149)
 agrees with the early-history replay on every prefix graph and the number
 of evaluations for every trace. The
-[feasible-prefix polynomial](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2172)
+[feasible-prefix polynomial](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2173)
 includes the trial, tier, and link assembly.
 
 The [standalone weighted residual search](OnlineReachabilityPreservers/SteinerWeightedChargeWork.lean#L872)
@@ -906,13 +906,13 @@ The [charge-reader comparison](OnlineReachabilityPreservers/SteinerWeightedCharg
 shows equality of the full reader and the chronological cut list. The
 [early metric](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2600)
 uses the measured weighted cover before list-backed rounding. The
-[finite preparation](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L989)
+[finite preparation](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L990)
 counts the existing forest vertex list once and uses three times its
 length as the exact weighted-network depth. The
-[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2209)
+[complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2210)
 agrees with the early-history replay on every prefix graph and number
 of evaluations for every trace. The
-[feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2233)
+[feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2234)
 includes the setup and the measured weighted search. The trial-count
 calculation still enumerates the original vertices at each reached
 metric. This enumeration, later service steps, and bit and native costs
@@ -921,29 +921,29 @@ remain outside the bound.
 The [late evaluator with measured thin service](OnlineReachabilityPreservers/SteinerHubRouteWork.lean#L528)
 uses the rounded-list check whenever the late replay runs a thin cover.
 The hub routing and thick fallback agree with the earlier evaluator.
-The [combined whole-replay comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2330)
+The [combined whole-replay comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2331)
 preserves every graph, ordinary search tally, setup field, and evaluation
 count on every trace, including decode exhaustion and unreachable requests.
-The [fixed-height bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2389)
+The [fixed-height bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2390)
 includes the measured weighted search and the additional thin service
 work for feasible traces. The trial-count enumeration and bit and native
 execution costs remain outside this bound.
 
-The [finite trial count](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L1076)
+The [finite trial count](OnlineReachabilityPreservers/SteinerFinWeightedReplayWork.lean#L1077)
 uses measured halving on the supplied original vertex count. The
 [prepared metric](OnlineReachabilityPreservers/SteinerDistanceTable.lean#L2667)
 uses that same count with the same samples at each reached metric. The
-[complete replay](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2421)
+[complete replay](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2422)
 has identical prefix records and evaluation counts, with only the new
-setup tally added to its recorded work. The [feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2437)
+setup tally added to its recorded work. The [feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2438)
 adds at most \(7n+12\). This measures the trial-count calculation for
 the metric, and bit and native execution costs remain outside the ledger.
 
-The [thin parameter setup](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2477)
+The [thin parameter setup](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2478)
 halves the supplied vertex and arc counts to obtain the exact thin
-update cap and rounding offset. The [late comparison](OnlineReachabilityPreservers/SteinerHubRouteWork.lean#L515)
+update cap and rounding offset. The [late comparison](OnlineReachabilityPreservers/SteinerHubRouteWork.lean#L516)
 uses those same parameters and adds the supplied late cutoff to the
-offset. The [complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2520)
+offset. The [complete comparison](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2521)
 preserves every prefix record and evaluation count on all traces. The
 [feasible-prefix bound](OnlineReachabilityPreservers/SteinerFinTraceReplayWork.lean#L2578)
 adds at most \(7(n+m)+19+4(p+1)\) for the setup and reached calls.
@@ -1150,7 +1150,7 @@ the interval setup, every update and at most one terminal cut test.
 The [chronological binary fractional run](OnlineReachabilityPreservers/SteinerBinaryThinCoverWork.lean#L42)
 passes the updated table directly to the next feasible demand and uses the
 reference fuel for each request. The total load increases by at least the
-number of successful updates. Its [entry from zero](OnlineReachabilityPreservers/SteinerBinaryThinCoverWork.lean#L155)
+number of successful updates. Its [entry from zero](OnlineReachabilityPreservers/SteinerBinaryThinCoverWork.lean#L162)
 chooses a payload one bit wider than the supplied ceiling word and agrees
 with the reference fractional cover. With \(m\) arcs, at most
 \(m(1+\lfloor\log_2 m\rfloor)\) successful updates occur across the whole
@@ -7459,7 +7459,7 @@ counts these available incidences. If the sum is at most \(M/12\), the
 [same cleaning conclusion](OnlineReachabilityPreservers/ActiveNestedCutCounting.lean#L135)
 follows.
 
-The [full-block profiles](OnlineReachabilityPreservers/WidthBlockProfiles.lean#L161)
+The [full-block profiles](OnlineReachabilityPreservers/WidthBlockProfiles.lean#L157)
 show that each original vertex and path contributes at most one remainder.
 Keeping all filled blocks and choosing the heaviest remainders bounds the
 [loss across both budgets](OnlineReachabilityPreservers/BalancedRegularization.lean#L697)
@@ -7473,7 +7473,7 @@ or the [later nonterminal count](OnlineReachabilityPreservers/FrozenBlockTrimmin
 is at most \(M/4\).
 
 If rows longer than \(\lfloor 4M/p\rfloor\) carry at least \(2M/3\),
-the [overlong-subfamily theorem](OnlineReachabilityPreservers/FrozenOverlongPaths.lean#L191)
+the [overlong-subfamily theorem](OnlineReachabilityPreservers/FrozenOverlongPaths.lean#L215)
 prunes opposing intersections only in that subfamily before splitting.
 Its path pieces already fit in the original path budget, and
 [vertex trimming](OnlineReachabilityPreservers/BalancedRegularization.lean#L684)
@@ -7543,18 +7543,18 @@ gives \(M/104\) at every full cutoff and at half cutoffs through four.
 The construction uses a common partition to preserve bridge exclusion
 when splitting paths.
 
-An [incidence coloring](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L45)
+An [incidence coloring](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L89)
 assigns a color to each pair of a path and a vertex on it. Tag the row
 pieces and vertex copies with that color. Every bridge stays in one
 color. Projecting therefore preserves distinct vertices, distinct rows,
 and the original arrival order. The transformation preserves the mass
 and both bridge exclusions at every cutoff. The occupied support counts
 sum the number of incident colors at each
-[original vertex](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L142)
-and on each [original path](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L175).
+[original vertex](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L157)
+and on each [original path](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L190).
 If the upper caps hold in each colored piece and the occupied supports
 are at most four thirds of the original budgets,
-[restriction and peeling](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L213)
+[restriction and peeling](OnlineReachabilityPreservers/IncidenceColorCleaning.lean#L228)
 retain at least \(M/16\) with both original budgets and all four frozen
 caps. A [full-cutoff-two family](OnlineReachabilityPreservers/IncidenceColorBudgetAudit.lean#L80)
 on 64 vertices has one increasing row through all vertices and every
@@ -15878,3 +15878,43 @@ The two axes cannot saturate together since that would require np ≥ 2q⁶. On 
 · [`half_mass`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L12)
 · [`volume`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L63)
 · [`localOrderDistinctExtremal_frozen_full_three_at_prime_power_scale`](OnlineReachabilityPreservers/WengerPrimeFullThree.lean#L17)
+
+### Two growing budget ratios for the original averages in Lemma 39
+
+At cutoff three, either of these conditions suffices. The roles of n and p may be exchanged throughout a condition.
+
+* **Quadratic.** The product np is at least 500,000^9 and n^5 and p^4 are within a factor of 512 of one another.
+* **Hermitian.** The product np is at least 500,000^15 and n^8 and p^7 are within a factor of 512 of one another.
+
+In each case the literal half maximum H exists on n vertices and p distinct nonempty simple paths. A distinct nonempty simple full-three-free family fits both budgets and has mass T between H/4 and H. Its degrees lie in [H/(4n),4H/n] and its lengths in [H/(4p),4H/p]. The comparison holds for every integer pair in the indicated ranges. For example, one can take (t⁴,t⁵) or (t⁷,t⁸) for every integer t ≥ 500,000, without requiring t to be a field order. The ratio then grows with t. There are still budget pairs outside all three ranges, and the general comparison is open.
+
+**Choosing the field.** Use (s,i,j,c) = (3,1,2,2) or (5,2,3,7), exchanging i and j for the other orientation. Choose a field order q ≥ 500,000 with
+
+    2np ≤ c q^(3s),    4q^(3s) ≤ 39np.
+
+Above the finite table range the short prime interval works since 8·1261^(3s) ≤ 39c·1000^(3s). For smaller products the suffix of the same table starting at 739 gives prime squares. Consecutive primes r,u satisfy 8u^(6s) ≤ 39c r^(6s), so the corresponding product intervals overlap.
+
+**Controlling saturation.** Put A = q^i, B = q^j and S = AB = q^s. The budget comparison yields n^(3s) ≤ 512(np)^(s+i). Using the field window on all s+i factors or just the last i gives
+
+    n ≤ 3AS,    n² ≤ 8pA³.
+
+The same calculation gives p ≤ 3BS and p² ≤ 8nB³. Use width w = min(A,⌊n/S⌋−1) and degree d = min(2B,⌊p/S⌋−1). The factor two permits reversed paths. The construction has wS vertices, dS paths and mass T = wdS. Each axis uses at least one third of its budget and each uncapped axis uses at least 256/257. The square bounds handle either single saturation. If both saturate then T = 2S² and np ≤ 4S³, giving (np)² ≤ 2T³. In every case (np)² ≤ 10T³. The width and degree are both at least 16,384, so 64(64n+p) ≤ T. The shifted cubic estimate implies H ≤ 4T.
+
+The unused layer has S labels and 4p ≤ S². A disjoint family on spare labels pads to both exact budgets, proving T ≤ H. The reported witness remains the regular family before padding.
+
+[`overlapping_prime_squares`](OnlineReachabilityPreservers/WengerPrimeCover.lean#L65)
+· [`unsaturated`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L34)
+· [`saturation`](OnlineReachabilityPreservers/WengerPrimeVolume.lean#L48)
+· [`field`](OnlineReachabilityPreservers/CurveFieldWindow.lean#L58)
+· [`axis`](OnlineReachabilityPreservers/CurveAxis.lean#L13)
+· [`layers`](OnlineReachabilityPreservers/CurveAxis.lean#L53)
+· [`volume`](OnlineReachabilityPreservers/CurveVolume.lean#L14)
+· [`Quarter`](OnlineReachabilityPreservers/CurvePadding.lean#L15)
+· [`pad`](OnlineReachabilityPreservers/CurvePadding.lean#L27)
+· [`Supply`](OnlineReachabilityPreservers/CurveWitness.lean#L15)
+· [`witness`](OnlineReachabilityPreservers/CurveWitness.lean#L22)
+· [`Shape`](OnlineReachabilityPreservers/CurveConstruction.lean#L13)
+· [`supply_field`](OnlineReachabilityPreservers/CurveConstruction.lean#L17)
+· [`comparison`](OnlineReachabilityPreservers/CurveConstruction.lean#L38)
+· [`localOrderDistinctExtremal_frozen_full_three_quadratic_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L15)
+· [`localOrderDistinctExtremal_frozen_full_three_hermitian_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L36)
