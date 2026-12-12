@@ -11,11 +11,21 @@ variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (
 def block (rows : Fin p → List (Fin n)) (W : ℕ) (i : Fin p) (x : Fin n) :=
   (rows i).idxOf x / W
 
+def Cross (rows : Fin p → List (Fin n)) (W : ℕ) (i : Fin p) (x : Fin n) (d : ℕ) : Prop :=
+  ∃ y a, Route rows x y a ∧ a.Nodup ∧ i ∉ a ∧ a.length ≤ d ∧
+    y ∈ rows i ∧ block rows W i y < block rows W i x
+
+def Supply (rows : Fin p → List (Fin n)) (W : ℕ) (T : Fin p → Finset (Fin n)) : Prop :=
+  ∀ i x, x ∈ T i → ∀ d ≤ 7, Cross rows W i x d → ∀ R t, t ∈ T R →
+    ∃ y a, Route rows t y a ∧ a.Nodup ∧ R ∉ a ∧ a.length ≤ d ∧
+      y ∈ rows R ∧ block rows W R y < block rows W R t ∧ ∀ j ∈ a, T j = ∅
+
 structure Trace (rows : Fin p → List (Fin n)) (W k : ℕ) (T : Fin p → Finset (Fin n)) where
   l : ℕ
   v : ℕ → Fin n
   r : ℕ → Fin p
   R : Fin p
+  supply : Supply rows W T
   small : l+1 ≤ k
   river : Before rows R (v 0) (v l)
   ends : block rows W R (v 0) = block rows W R (v l)
@@ -32,7 +42,7 @@ structure Clean (rows : Fin p → List (Fin n)) (k : ℕ) : Prop where
   safe : NoDirectedComparisonTriangle rows
   free : BridgeFree (Before rows) k
   low : 7 ≤ k
-  high : k ≤ 11
+  high : k ≤ 12
 
 namespace Trace
 variable (w : Trace rows W k T) (h : Clean rows k)

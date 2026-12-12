@@ -6,15 +6,6 @@ namespace OnlineReachabilityPreservers.Span
 open Detour Finset
 variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
 
-def Cross (rows : Fin p → List (Fin n)) (W : ℕ) (i : Fin p) (x : Fin n) (d : ℕ) : Prop :=
-  ∃ y a, Route rows x y a ∧ a.Nodup ∧ i ∉ a ∧ a.length ≤ d ∧
-    y ∈ rows i ∧ block rows W i y < block rows W i x
-
-def Supply (rows : Fin p → List (Fin n)) (W : ℕ) (T : Fin p → Finset (Fin n)) : Prop :=
-  ∀ i x, x ∈ T i → ∀ d ≤ 7, Cross rows W i x d → ∀ R t, t ∈ T R →
-    ∃ y a, Route rows t y a ∧ a.Nodup ∧ R ∉ a ∧ a.length ≤ d ∧
-      y ∈ rows R ∧ block rows W R y < block rows W R t ∧ ∀ j ∈ a, T j = ∅
-
 namespace Trace
 variable (w : Trace rows W k T) (h : Clean rows k)
 

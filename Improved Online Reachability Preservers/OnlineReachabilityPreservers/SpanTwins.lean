@@ -1,6 +1,6 @@
 import OnlineReachabilityPreservers.SpanOrder
 
-/-! Two disjoint repeated pairs in ten steps would force a directed triangle. -/
+/-! Two disjoint spans force a directed triangle or a competing three-step walk. -/
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 local notation "Before" => SourceAudit.BeforeIn
@@ -25,8 +25,41 @@ theorem overlap {a b i j : ℕ} (ab : a < b) (bi : b < i) (ij : i < j) (jl : j <
   have right := (w.descending h ij jl last).1
   have u := w.reverse_step h ab bl first
   have v := w.reverse_step h ij jl last
-  rw [show b+1 = i by omega,show a = 0 by omega] at u
+  by_cases prefixStep : 0 < a
+  · have al : a = 1 := by omega
+    have neq : w.r 0 ≠ w.r i := by
+      intro e
+      have := w.narrow h (by omega) jl (e.trans last)
+      omega
+    rw [show b+1 = i by omega,al] at u
+    rw [show j+1 = w.l by omega] at v
+    refine clash h (w.step 0 (by omega)) (.cons w.river (.cons v (.single u))) ?_ (by simp)
+    simp only [List.mem_cons,not_or,List.not_mem_nil,not_false_eq_true,and_true]
+    exact ⟨w.off h _ (by omega),neq,w.neighbors (by omega)⟩
+  have az : a = 0 := by omega
+  subst a
+  by_cases suffixStep : j+1 < w.l
+  · have neq : w.r (j+1) ≠ w.r 0 := by
+      intro e
+      have := w.narrow h (by omega) suffixStep e.symm
+      omega
+    have diff := last.trans_ne (w.neighbors suffixStep)
+    rw [show b+1 = i by omega] at u
+    have endStep := w.step _ suffixStep
+    rw [show j+1+1 = w.l by omega] at endStep
+    refine clash h endStep (.cons v (.cons u (.single w.river))) ?_ (by simp)
+    simp only [List.mem_cons,not_or,List.not_mem_nil,not_false_eq_true,and_true]
+    exact ⟨diff.symm,neq,w.off h _ suffixStep⟩
   rw [show j+1 = w.l by omega] at v
-  exact h.safe w.river v u
+  by_cases adjacent : b+1 = i
+  · rw [adjacent] at u
+    exact h.safe w.river v u
+  have diff := first.trans_ne (w.neighbors (by omega : b+1 < w.l))
+  have gap := w.step (b+1) (by omega)
+  have e : b+1+1 = i := by omega
+  rw [e] at gap
+  refine clash h gap (.cons u (.cons w.river (.single v))) ?_ (by simp)
+  simp only [List.mem_cons,not_or,List.not_mem_nil,not_false_eq_true,and_true]
+  exact ⟨diff.symm,w.off h _ (by omega),by rw [← e]; exact w.neighbors (by omega)⟩
 
 end OnlineReachabilityPreservers.Span.Trace

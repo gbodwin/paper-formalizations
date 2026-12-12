@@ -48,7 +48,7 @@ theorem split (ss : ∀ i, (rows i).Nodup) (h : Clean rows k) (supply : Supply r
       block rows W j.fst x = block rows W j.fst y :=
     (mem_marked.mp step.1).2.1.trans (mem_marked.mp step.2.1).2.1.symm
   suffices w : Nonempty (Trace rows W k T) from w.some.impossible h supply
-  refine ⟨d+1,v,fun a => (piece a).fst,bridge.river.fst,small,project river,same river,
+  refine ⟨d+1,v,fun a => (piece a).fst,bridge.river.fst,supply,small,project river,same river,
     (mem_marked.mp river.2.1).2.2,fun a ha => project (useStep a ha),
     fun a ha => (mem_marked.mp (useStep a ha).2.1).2.2,fun a ha => same (useStep a ha),?_,?_⟩
   · intro a b ab bl eq
