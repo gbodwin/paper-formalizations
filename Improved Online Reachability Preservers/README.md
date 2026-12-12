@@ -17841,3 +17841,41 @@ most H/4 on each side. The half-mass clipping theorem then applies.
 · [`LiteralFrozenAt`](OnlineReachabilityPreservers/DenseScoreBox.lean#L159)
 · [`near_literal_record`](OnlineReachabilityPreservers/DenseScoreBox.lean#L187)
 · [`literal_frozen_large_rectangles`](OnlineReachabilityPreservers/DenseScoreBox.lean#L219)
+
+### Frequency of original-average rectangles
+
+Fix either exclusion rule, k ≥ 3 and 512 ≤ r ≤ 2ᵗ. Call a scale i
+successful if there are n,p ≥ r with 2ⁱ⁻¹ < max(n,p) ≤ 2ⁱ such that
+every integer pair in the preceding rectangle admits the stated
+distinct cleaning with retention 1/8 and its own literal maximum
+H ≥ r·2ⁱ. Both coordinate intervals contain integers since n,p ≥ 512.
+If g counts successful scales from 0 through j, then
+
+\[
+ j \le 270+33t+54g.
+\]
+
+This gives lower density at least 1/54 for fixed r. It does not
+prescribe which coordinate is larger, the aspect ratio, or the
+individual budgets. The comparison stays within one exclusion rule.
+
+For indexed mass M > 8(n+p) with n,p ≤ 2ʲ, maximize the score
+M²⁰/(np)⁶ over dense systems in the budget square. At the selected
+record with mass A and budgets v,q the cubic bound gives score
+at most 2³⁰ A¹¹. If A ≤ r·2ʲ this pays for the score immediately.
+Otherwise both budgets exceed r. If both fit the preceding square,
+use induction there. Otherwise scale j is successful by the rectangle
+theorem. Pass to indexed maxima at a = ⌈v/2⌉ and b = ⌈q/2⌉. Four
+stripes cover all incidences, so the smaller maximum is at least A/4
+and still exceeds 8(a+b). Since a/v,b/q ≤ 257/512, the score
+costs a factor at most 4²⁰(257/512)¹² ≤ 2²⁹. The induction thus
+bounds the score by 2^(30+11j+18g) r¹¹. For j > 100 use the
+full-exclusion seed at n=p=2ʲ, admissible also in half mode.
+Its mass is at least (2ʲ)^(7/6)/8. Cubing the score comparison
+and cancelling gives 2ʲ ≤ 2^(270+54g) r³³ as claimed.
+
+[`dense_selection`](OnlineReachabilityPreservers/DenseScoreExamples.lean#L10)
+· [`DenseFrozenScale`](OnlineReachabilityPreservers/DenseScoreBands.lean#L14)
+· [`denseFrozenScales`](OnlineReachabilityPreservers/DenseScoreBands.lean#L20)
+· [`dense_frozen_score_bound`](OnlineReachabilityPreservers/DenseScoreBands.lean#L103)
+· [`dense_frozen_many_scales`](OnlineReachabilityPreservers/DenseScoreBands.lean#L179)

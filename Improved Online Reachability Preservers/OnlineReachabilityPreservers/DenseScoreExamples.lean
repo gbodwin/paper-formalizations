@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace OnlineReachabilityPreservers
 open Finset
 
-private theorem dense_selection (half : Bool) {k n p a b : ℕ}
+theorem dense_selection (half : Bool) {k n p a b : ℕ}
     (ha : a ≤ n) (hb : b ≤ p) (pa : 0 < a) (pb : 0 < b)
     (seed : Fin b → List (Fin a)) (seedSimple : ∀ i, (seed i).Nodup)
     (ok : localOrderAdmissible half k seed) (rich : 8*(a+b) < ∑ i, (seed i).length) :
