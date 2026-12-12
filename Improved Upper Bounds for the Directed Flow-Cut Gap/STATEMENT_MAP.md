@@ -2502,3 +2502,9 @@ retained weights under the unit-budget and positive-factor premises.
 [Positive path support and literal guard acceptance](verification/POSITIVE_PATH_WIRE_ACCEPTANCE_20261212.md)
 connects the scalar path condition to the conservative rational
 corridor and the existing graph-only cut-list wire.
+
+
+[Executable positive-support condition](verification/POSITIVE_SUPPORT_SEARCH_20261212.md)
+checks the path premise by minimum integer distance with zero or one
+charge per reweighted arc and connects successful inputs to the
+canonical clipped cut list.
