@@ -2543,3 +2543,8 @@ modeled combined charge for supplied weights.
 [Charged tunable support mask](verification/ADDRESSED_TUNABLE_SUPPORT_SEARCH_20261212.md)
 uses the original encoded weights to derive the positive support and
 proves the same guarded decision without constructing the scaled fractions.
+
+
+[Charged light graph](verification/ADDRESSED_QUADRATIC_LIGHT_GRAPH_20261212.md)
+verifies the paid-arc threshold and modeled preparation charge
+for the quadratic corridor.
