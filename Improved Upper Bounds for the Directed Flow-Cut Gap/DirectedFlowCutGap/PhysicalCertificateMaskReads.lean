@@ -245,4 +245,97 @@ theorem lookupCached_spec {n : Nat} (mask : Mask n) (source : Bits) (edges : Lis
   rw [lookupCached_eq]
   exact lookup_prepared_spec mask source edges
 
+
+open ImmutableReferenceSimulation (Heap appendCell appendCell_bound)
+
+private def installCache (saved : CachedReferenceHeap.Store) : Heap → CachedReferenceHeap.Store × Nat
+  | [] => (saved,0)
+  | cell::rest =>
+    let appended := CachedReferenceHeap.append saved cell
+    let later := installCache appended.1 rest
+    (later.1,appended.2+later.2)
+
+private theorem installCache_value (saved : CachedReferenceHeap.Store) (heap : Heap) :
+    (installCache saved heap).1 = heap.foldl CachedReferenceHeap.push saved := by
+  induction heap generalizing saved with
+  | nil => rfl
+  | cons cell rest ih => simp [installCache,CachedReferenceHeap.append,ih]
+
+private theorem installCache_paid (saved : CachedReferenceHeap.Store) (heap : Heap) {cap width : Nat}
+    (savedFits : Heap.Bounded width saved.cells.toList) (heapFits : Heap.Bounded width heap)
+    (fits : saved.cells.size+heap.length ≤ cap) :
+    (installCache saved heap).2 ≤ heap.length*(10*cap*(width+1)) := by
+  induction heap generalizing saved with
+  | nil => simp [installCache]
+  | cons cell rest ih =>
+    let appended := CachedReferenceHeap.append saved cell
+    have cellFits := heapFits cell List.mem_cons_self
+    have restFits : Heap.Bounded width rest := fun item present => heapFits item (List.mem_cons_of_mem _ present)
+    have stored : appended.1.cells.toList = saved.cells.toList++[cell] :=
+      CachedReferenceHeap.push_value _ _
+    have grown : appended.1.cells.size = saved.cells.size+1 := by
+      simpa only [Array.length_toList,List.length_append,List.length_singleton] using congrArg List.length stored
+    have nextFits : Heap.Bounded width appended.1.cells.toList := by
+      rw [stored]
+      intro item member
+      cases List.mem_append.mp member with
+      | inl old => exact savedFits item old
+      | inr newest =>
+        rw [List.mem_singleton.mp newest]
+        exact cellFits
+    have future := ih appended.1 nextFits restFits (by rw [grown]; simp only [List.length_cons] at fits; omega)
+    have feeSame : appended.2 = (appendCell saved.cells.toList cell).2 :=
+      congrArg Prod.snd (CachedReferenceHeap.append_eq saved cell)
+    have thisFee := appendCell_bound savedFits cellFits
+    rw [Array.length_toList,← feeSame] at thisFee
+    have first : appended.2 ≤ 10*cap*(width+1) :=
+      thisFee.trans (by gcongr; simp only [List.length_cons] at fits; omega)
+    change appended.2+(installCache appended.1 rest).2 ≤ (cell::rest).length*(10*cap*(width+1))
+    rw [List.length_cons,Nat.add_mul,Nat.one_mul]
+    exact (Nat.add_le_add first future).trans_eq (Nat.add_comm _ _)
+
+def cacheCost {R : Type*} [Semiring R] (heap : R) : R := heap*(10*heap*(heap+1))
+
+/-- Charge one construction of the native cache by the reference append ledger. -/
+def prepareMeteredCache {n : Nat} (mask : Mask n) (source : Bits) : CachedMask :=
+  let ready := prepare mask source
+  let cache := installCache CachedReferenceHeap.empty ready.state.heap
+  let before := ready.state
+  ⟨⟨cache.1,before.next,before.registers,before.stack,before.pc,before.source⟩,
+    ready.operations+cache.2+4⟩
+
+theorem prepareMeteredCache_value {n : Nat} (mask : Mask n) (source : Bits) :
+    (prepareMeteredCache mask source).cache = (prepareCached mask source).cache := by
+  simp only [prepareMeteredCache,prepareCached,installCache_value]
+  rfl
+
+theorem prepareMeteredCache_paid {n : Nat} (mask : Mask n) (source : Bits) :
+    (prepareMeteredCache mask source).operations ≤
+      prepareBudget n+cacheCost (AddressedVectorSetup.heapBudget (n*n) (n*n+1) 1)+4 := by
+  let ready := prepare mask source
+  let h := ready.state.heap.length
+  let H := AddressedVectorSetup.heapBudget (n*n) (n*n+1) 1
+  have width : (n*n+1).size ≤ n*n+1 := Nat.size_le.mpr Nat.lt_two_pow_self
+  have cells (i : Fin (n*n)) : ((words mask).1[i.val]).length ≤ 1 := by rw [words_get]; rfl
+  obtain ⟨_,_,_,_,_,fits,_,_,heapCap,_⟩ := AddressedVectorSetup.pack_spec
+    (0 : Fin 1) [] (words mask).1 source (B := n*n+1) (by simp) width cells
+  have bounds : Heap.Bounded h ready.state.heap := fits.2.2.2.1
+  have fitsLength : CachedReferenceHeap.empty.cells.size+ready.state.heap.length ≤ h := by
+    simp [h,CachedReferenceHeap.empty]
+  have increment := installCache_paid CachedReferenceHeap.empty ready.state.heap
+    (cap := h) (width := h) (by simp [Heap.Bounded,CachedReferenceHeap.empty]) bounds fitsLength
+  have hBound : h ≤ H := heapCap
+  have total : (installCache CachedReferenceHeap.empty ready.state.heap).2 ≤ cacheCost H := by
+    apply increment.trans
+    change cacheCost h ≤ cacheCost H
+    unfold cacheCost
+    gcongr
+  exact Nat.add_le_add_right (Nat.add_le_add (prepare_paid mask source) total) 4
+
+theorem lookupMeteredCache_spec {n : Nat} (mask : Mask n) (source : Bits) (edges : List (Edge n)) :
+    ∃ fee ≤ lookupBudget n edges.length,
+      lookupCached (prepareMeteredCache mask source) edges =
+        some (edges.map (fun e => [(StoredCorridorCutMask.read mask e).1]),source,fee) := by
+  simpa only [lookupCached,prepareMeteredCache_value] using lookupCached_spec mask source edges
+
 end DirectedFlowCutGap.PhysicalCertificateMaskReads

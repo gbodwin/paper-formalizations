@@ -2360,3 +2360,7 @@ prepared heap and pays for each phase.
 [Native cache reuse](verification/CACHED_CERTIFICATE_MASK_READS_20261212.md)
 keeps one native cache between addressed reads on a prepared mask and
 proves equality to the prepared reference path.
+
+[Recorded certificate cache installation](verification/METERED_CERTIFICATE_CACHE_20261212.md)
+charges one cache build by the reference append costs. The cached state
+and subsequent addressed reads agree with the earlier cache route.
