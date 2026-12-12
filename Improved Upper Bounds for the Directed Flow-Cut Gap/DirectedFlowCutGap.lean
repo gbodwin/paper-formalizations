@@ -2050,6 +2050,7 @@ import DirectedFlowCutGap.RationalUniversalEdgeFactor
 import DirectedFlowCutGap.RationalUpperFactorBuild
 import DirectedFlowCutGap.RationalUpperFactorCertificate
 import DirectedFlowCutGap.RationalUpperFactorDraw
+import DirectedFlowCutGap.RationalVertexDiscount
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon
@@ -2324,6 +2325,9 @@ import DirectedFlowCutGap.UsedArcBlocks
 import DirectedFlowCutGap.UsedSurplusLabels
 import DirectedFlowCutGap.ValidatedFractionalRows
 import DirectedFlowCutGap.ValidatedOriginalWires
+import DirectedFlowCutGap.VertexDiscountBalance
+import DirectedFlowCutGap.VertexDiscountFamily
+import DirectedFlowCutGap.VertexDiscountPaths
 import DirectedFlowCutGap.VertexFlow
 import DirectedFlowCutGap.VertexGraphArrayLayout
 import DirectedFlowCutGap.VertexGridDistances

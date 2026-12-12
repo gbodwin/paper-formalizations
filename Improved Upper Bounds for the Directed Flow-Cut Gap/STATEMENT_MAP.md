@@ -2666,3 +2666,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Deferred mask construction](verification/SELECTED_RESIDUAL_MASK_20261212.md) keeps the paid mask alongside the residual family through first success. DeferredLiftDraw.draw merges the selected entry only. Its encoded result agrees on every frame and tape, including the default and every short prefix. It retains the original-demand marginal bound and adds a polynomial allowance to the recorded fees.
 
 [Forward binary scan](verification/FORWARD_FACTOR_SCAN_20261212.md) preserves the first accepted family, emitted mask and tape suffix. The control fee uses the width of the upper limit and the actual count of attempted trials, with an explicit formula even on complete refusal.
+
+[Vertex discounts](verification/VERTEX_DISCOUNTS_20261212.md) preserve all original threshold demands. When the adjusted total fits the original budget, the vertex-near-linear uniform family has marginal at most 8 efg(n,W) w(e). The uniform discount test weakly improves ordinary capped doubling and has an exact rational decision procedure. The unrestricted mass condition remains open.
