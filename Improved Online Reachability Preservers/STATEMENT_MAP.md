@@ -13668,3 +13668,79 @@ A dyadic class above half the new mean therefore loses at most
 · [`regularization_list_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L45)
 · [`localOrderExtremal_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L142)
 · [`localOrderDistinctExtremal_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L157)
+
+### Half cutoff six with square-root logarithmic loss
+
+The extra logarithm from the preceding sampling argument can be
+removed. Keep M, n, p and t as above. At the **output averages**
+the new loss for a positive indexed input is
+
+\[
+  768000\cdot16000t\cdot4\cdot32100.
+\]
+
+This applies in particular to an indexed maximum. At a feasible exact
+distinct nonempty maximum, requiring distinct nonempty output paths
+costs at most a further factor of 18. These are large constants. The
+improvement is asymptotic in the inverse density. Constant retention
+and unrestricted cleaning at the original averages remain open.
+
+**Counting only the selected positions.** On a repaired row of length
+d let m endpoints belong to one gap class with gap in [g,2g) in units
+of L-blocks. Keep the larger offset class and cut between position
+and arc blocks, as before. For the remaining positions U use the grid
+
+\[
+ f(x)=\lfloor x/(Lg)\rfloor+
+      \lfloor |\{u\in U:u<x\}|/L\rfloor .
+\]
+
+Both terms increase weakly, so equality of grid values forces agreement
+in both coordinates. Each grid cell contains at most L positions of U.
+Select again using position and return-score grid values. When they
+agree, group by position. When the two sets of values are disjoint,
+split each return-score bin by rank into groups of size at most L.
+Either way each group fixes the coarse return block and hence the
+coarse arc block. This retains at least m/50 in
+at most ⌊d/(Lg)⌋ + 2⌊m/L⌋ + 1 slots.
+
+**Choosing a common width.** On each row, two options with target
+masses C and F satisfy d ≤ 2C + tF. A short row with ⌊d/L⌋ < 2ᵗ
+can be taken whole at a dyadic upper width, with F = 0. Otherwise
+use the earlier coarse and fine cover. Take the largest of the two
+coarse classes and the largest of the t fine classes. Here g ≥ t
+for the fine option and d ≥ Lt. The number of slots times their
+width is at most 4(d+L) + 2C for the first option and
+2⌊d/t⌋ + 2F for the fine option.
+
+The repaired mass H is at least M/10. If H ≤ 2t∑F, take the fine
+option everywhere. Otherwise ∑C ≥ M/40. Group the first options
+by their at most 2t width indices. Their total overhead is at most
+8M. Some group has target at least M/(320t) and overhead at most
+640 times its target. Otherwise, for every group with target X and
+overhead Y, we would have 640·320t X ≤ 640M + 320t Y, contradicting
+the two totals after summation.
+
+**One common length.** In either case, concatenate pieces in parent
+order. The mass A is at least M/(16000t), and the slot count times
+width W is at most 32100A. Pieces shorter than ⌈W/64200⌉ carry at
+most A/2. Trim the others to that length and take the smaller of p and
+the remaining count in arrival order. Since A ≤ M ≤ 2pW this keeps
+at least A/128400. The controlled-row
+theorem supplies the remaining factor 768000.
+
+[`halfSix_sparse_tags`](OnlineReachabilityPreservers/HalfSixSparseBins.lean#L59)
+· [`halfSix_compressed_grid`](OnlineReachabilityPreservers/HalfSixSparseBins.lean#L98)
+· [`SparseGapPack`](OnlineReachabilityPreservers/HalfSixSparseGap.lean#L11)
+· [`halfSix_sparse_gap`](OnlineReachabilityPreservers/HalfSixSparseGap.lean#L118)
+· [`ChargedRowPack`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L12)
+· [`ChargedRowPack.empty`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L21)
+· [`halfSixWidth`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L46)
+· [`halfSixWidth_ge`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L50)
+· [`halfSix_width_pair`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L100)
+· [`halfSix_charged_selection`](OnlineReachabilityPreservers/HalfSixWidthSelection.lean#L40)
+· [`halfSix_capacity_trim`](OnlineReachabilityPreservers/HalfSixCapacityTrim.lean#L47)
+· [`halfSixSqrtLoss`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L13)
+· [`regularization_list_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L19)
+· [`localOrderExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L110)
+· [`localOrderDistinctExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L125)
