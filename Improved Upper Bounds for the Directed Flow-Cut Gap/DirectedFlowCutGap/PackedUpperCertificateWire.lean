@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedFractionFieldCache
 import DirectedFlowCutGap.AddressedCertificateDistances
 import DirectedFlowCutGap.AddressedCertificateWeights
 import DirectedFlowCutGap.AddressedRefutationPrices
@@ -755,15 +756,22 @@ theorem runPhysicalWeights_polynomial (graph certificate : Bits) :
 
 open RationalClippedThresholdDistance (prepareRows demandsPrepared)
 
+private def predecessorOnDemands {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) : Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let lower := MeasuredFactorRefutation.checkPhysicalWeightsOn A D (p.factor-1)
+    (AddressedRefutationPrices.observe ready) read p.tree suffix
+  (lower.1,ready.operations+lower.2+4)
+
+private def finishOnDemands {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) (upper : Bool × Nat) : Bool × Nat :=
+  finish upper p.factor fun _ => predecessorOnDemands A D p suffix read
+
 private def verifyOnDemands {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
     (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) : Bool × Nat :=
   let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsOn A D p.factor
     (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read
-  finish upper p.factor fun _ =>
-    let ready := AddressedRefutationPrices.prepare p.prices suffix
-    let lower := MeasuredFactorRefutation.checkPhysicalWeightsOn A D (p.factor-1)
-      (AddressedRefutationPrices.observe ready) read p.tree suffix
-    (lower.1,ready.operations+lower.2+4)
+  finishOnDemands A D p suffix read upper
 
 private theorem verifyOnDemands_refines {n : Nat} (A : Adjacency n) (w : Weights n)
     (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) :
@@ -937,5 +945,64 @@ theorem runPhysicalDistances_polynomial (graph certificate : Bits) :
         simp only [runPhysicalDistances,runPhysicalWeights,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
+
+private def massFields {n : Nat} (p : Packet n) : Vector BinaryRational.Fraction p.upper.length :=
+  ⟨(p.upper.map Prod.snd).toArray,by simp⟩
+
+private theorem massFields_read {n : Nat} (p : Packet n) (i : Fin p.upper.length) :
+    (massFields p)[i.val] = (p.upper.get i).2 := by
+  simp [massFields,Vector.getElem_mk]
+
+/-- Run the literal upper check with the original mass fraction fields stored
+separately from the physical support masks. -/
+def verifyPhysicalMassesUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedCertificateDistances.table A read
+  let demands := demandsPrepared table.1
+  let fields := AddressedFractionFieldCache.prepare (massFields p) suffix
+  let readMass := AddressedFractionFieldCache.observe fields
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsAndMassesOn A demands.1 p.factor
+    (fun i => (p.upper.get i).1) suffix read readMass
+  let checked := finishOnDemands A demands.1 p suffix read upper
+  (checked.1,ready.operations+table.2+demands.2+checked.2+4+fields.operations+4*p.upper.length+4)
+
+def physicalMassBudget {R : Type*} [Semiring R] (n s width : R) : R :=
+  let cap := AddressedFractionFieldCache.lookupBudget s width
+  AddressedFractionFieldCache.prepBudget s width+(s*(cap+3)+2+n*n*(s*cap))+4*s+4
+
+set_option maxHeartbeats 1000000 in
+theorem verifyPhysicalMassesUsing_refines {n width : Nat}
+    (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared) (p : Packet n) (suffix : Bits)
+    (fits : ∀ i : Fin p.upper.length, BinaryRational.StoredBounded (p.upper.get i).2 width) :
+    (verifyPhysicalMassesUsing A ready p suffix).1 = (verifyPhysicalDistancesUsing A ready p suffix).1 ∧
+    (verifyPhysicalMassesUsing A ready p suffix).2 ≤
+      (verifyPhysicalDistancesUsing A ready p suffix).2 + physicalMassBudget n p.upper.length width := by
+  let masses := massFields p
+  let fields := AddressedFractionFieldCache.prepare masses suffix
+  let readMass := AddressedFractionFieldCache.observe (size := p.upper.length) fields
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedCertificateDistances.table A read
+  let D := (demandsPrepared table.1).1
+  let cap := AddressedFractionFieldCache.lookupBudget p.upper.length width
+  have within (i : Fin p.upper.length) : BinaryRational.StoredBounded masses[i.val] width := by
+    rw [show masses[i.val] = (p.upper.get i).2 from massFields_read p i]
+    exact fits i
+  have same (i : Fin p.upper.length) : (readMass i).1 = (p.upper.get i).2 :=
+    (AddressedFractionFieldCache.observe_spec masses suffix i within).1.trans (massFields_read p i)
+  have paid (i : Fin p.upper.length) : (readMass i).2 ≤ cap :=
+    (AddressedFractionFieldCache.observe_spec masses suffix i within).2
+  have upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsAndMassesOn_refines A D p.factor
+    (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read readMass same paid
+  have install := AddressedFractionFieldCache.prepare_paid masses suffix within
+  have compared := finish_refines (k := p.factor) (fun _ => predecessorOnDemands A D p suffix read)
+    upper.1 upper.2
+  constructor
+  · exact compared.1
+  · unfold verifyPhysicalMassesUsing verifyPhysicalDistancesUsing physicalMassBudget verifyOnDemands finishOnDemands
+    dsimp only
+    have fee := compared.2
+    dsimp only [masses,fields,readMass,read,table,D,cap] at fee install
+    omega
 
 end DirectedFlowCutGap.PackedUpperCertificateWire

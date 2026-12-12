@@ -2393,3 +2393,8 @@ shares the verified threshold demands between the two certificate phases.
 [Direct graph weight installation](verification/FLAT_CERTIFICATE_GRAPH_20261212.md)
 uses the decoder's original flat rational fields and preserves the entire
 shared-distance verifier outcome with no increase in recorded fees.
+
+
+[Addressed certificate masses](verification/ADDRESSED_CERTIFICATE_MASSES_20261212.md)
+reads the original fraction fields for normalization and reached upper
+marginals, with preserved literal outcomes and a source polynomial for recorded work.
