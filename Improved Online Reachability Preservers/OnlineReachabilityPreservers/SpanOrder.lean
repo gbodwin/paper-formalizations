@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.SpanTrace
+import OnlineReachabilityPreservers.SpanCorner
 
 /-! Repeated parents move strictly backwards, and the river parent cannot recur. -/
 set_option autoImplicit false
@@ -16,18 +16,7 @@ theorem descending {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) 
     have right := descending jb bl (e.trans eq)
     rw [e] at right
     exact ⟨by omega,right.2.trans left.2⟩
-  have l := w.small.trans h.high
-  have near : b-(a+1) ≤ 6 := by
-    by_contra! large
-    have left := w.step a (by omega)
-    have right := w.step b bl
-    rw [← eq] at right
-    have x : w.v 0 ∈ rows (w.r a) := (show a = 0 by omega) ▸ left.1
-    have y : w.v w.l ∈ rows (w.r a) := (show b+1 = w.l by omega) ▸ right.2.1
-    have diff : w.r a ≠ w.R := by
-      intro e
-      exact w.diff a (by omega) e (congrArg _ (congrArg w.v (by omega)))
-    exact listBefore_ne w.river (h.unique diff x w.river.1 y w.river.2.1)
+  have near := w.narrow h ab bl eq
   have last := (w.step b bl).1
   rw [← eq] at last
   have ne := w.apart a b ab bl eq
@@ -62,6 +51,8 @@ theorem off (i : ℕ) (hi : i < w.l) : w.r i ≠ w.R := by
   have far := w.down h lb le_rfl y w.river.2.1 (by rw [← same,← w.ends]; exact w.diff b lb eb)
     (fun j bj jl e => (show b < j from bj).not_ge (S.le_max' _ (mem_filter.mpr ⟨mem_range.mpr jl,e⟩)))
   have l := w.small.trans h.high
+  have initial : 3 ≤ a := by by_contra! lt; have := (near.2 (by omega)).1; omega
+  have final : 3 ≤ w.l-(b+1) := by by_contra! lt; have := (far.2 (by omega)).1; omega
   have left := (near.2 (by omega)).2
   have right := (far.2 (by omega)).2
   rw [← same,← w.ends] at right

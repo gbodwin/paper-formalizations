@@ -32,7 +32,7 @@ structure Clean (rows : Fin p → List (Fin n)) (k : ℕ) : Prop where
   safe : NoDirectedComparisonTriangle rows
   free : BridgeFree (Before rows) k
   low : 7 ≤ k
-  high : k ≤ 10
+  high : k ≤ 11
 
 namespace Trace
 variable (w : Trace rows W k T) (h : Clean rows k)

@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.SpanTwins
 import OnlineReachabilityPreservers.SpanInside
 
 /-! The exterior of a widest pair has no repeated label. -/
@@ -42,10 +43,24 @@ theorem widest :
       j-(i+1) ≤ b-(a+1) := by
     rw [len]
     exact S.le_max' _ (mem_filter.mpr ⟨mem_range.mpr (by omega),i,j,ij,jl,e,rfl⟩)
-  have gap := (w.descending h ab bl eq).1
-  have l := w.small.trans h.high
+  have right : (w.labels (b+1) w.l).Nodup := by
+    apply List.nodup_ofFn.mpr
+    intro i j e
+    apply Fin.ext
+    rcases lt_trichotomy i.val j.val with lt|same|lt
+    · exact (w.overlap h ab (by omega) (by omega) (by omega) eq e).elim
+    · exact same
+    exact (w.overlap h ab (by omega) (by omega) (by omega) eq e.symm).elim
+  have left : (w.labels 0 a).Nodup := by
+    apply List.nodup_ofFn.mpr
+    intro i j e
+    apply Fin.ext
+    rcases lt_trichotomy i.val j.val with lt|same|lt
+    · exact (w.overlap h (by omega) (by omega) ab bl e eq).elim
+    · exact same
+    exact (w.overlap h (by omega) (by omega) ab bl e.symm eq).elim
   refine ⟨a,b,ab,bl,eq,List.nodup_append.mpr
-    ⟨w.short_labels h le_rfl (by omega),w.short_labels h (by omega) (by omega),?_⟩,?_⟩
+    ⟨right,left,?_⟩,?_⟩
   · intro x hx y hy same
     subst y
     obtain ⟨i,bi,il,ei⟩ := w.mem_labels hx

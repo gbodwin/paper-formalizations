@@ -22,7 +22,7 @@ private theorem join {A B C : List (Fin p)} (out : (A ++ C).Nodup) (inside : B.N
 include w in
 theorem impossible (h : Clean rows k) (supply : Supply rows W T) : False := by
   obtain ⟨a,b,ab,bl,eq,out,skip⟩ := w.widest h
-  have l := w.small.trans h.high
+  have l := w.narrow h ab bl eq
   obtain ⟨i,x,hit,cross⟩ := w.inside h (show w.Pair (b-(a+1)) from ⟨a,b,ab,bl,eq,rfl⟩)
   obtain ⟨y,u,path,nd,off,len,on,lt,inactive⟩ := supply i x hit _ (by omega) cross _ _ w.endT
   rw [← w.ends] at lt
@@ -44,13 +44,7 @@ theorem impossible (h : Clean rows k) (supply : Supply rows W T) : False := by
       exact absent q ql m
     obtain ⟨q,_,qa,rfl⟩ := w.mem_labels left
     exact absent q (by omega) m
-  have d := (w.descending h ab bl eq).2
-  have e := w.same b bl
-  have endB := (w.step b bl).2.1
-  rw [← eq] at e endB
-  rw [e] at d
-  have direct : Before rows (w.r a) (w.v (b+1)) (w.v a) :=
-    ⟨endB,(w.step a (by omega)).1,lt_of_not_ge fun le => d.not_ge (Nat.div_le_div_right le)⟩
+  have direct := w.reverse_step h ab bl eq
   have combined := ((w.segment bl le_rfl).append back).append (w.segment (Nat.zero_le a) (by omega))
   refine combined.forbidden (join out rev avoid) ?_ direct ?_ h.free
   · simp only [List.mem_append,not_or] at skip ⊢
