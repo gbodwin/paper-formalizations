@@ -2335,3 +2335,8 @@ extends the uniform polynomial bound on modeled verification fees.
 replaces lower-tree edge-set operations with recorded scans and mask edits.
 It preserves the verification result and suffix and bounds the new
 modeled fees together with the earlier framing and checking fees.
+
+[Checked upper mask addresses](verification/CHECKED_UPPER_MASK_ADDRESSES_20261212.md)
+uses machine-computed row-major addresses to read stored upper masks.
+Lean proves the same decision and suffix with a polynomial for the
+combined recorded costs, including the new address arithmetic.

@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.MachineRowMajorMaskRead
 import DirectedFlowCutGap.StoredCorridorCutMask
 import DirectedFlowCutGap.BinaryCertificateGuard
 import DirectedFlowCutGap.RationalClippedThresholdDistance
@@ -158,30 +159,62 @@ theorem check_total_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (factor :
     (Nat.add_le_add_right
       (BinaryCertificateGuard.check_scalar_paid A w factor cut mass width positive factorFits edgesFit massesFit) _)
 
-open StoredCorridorCutMask (Mask read toCut)
+open StoredCorridorCutMask (Mask toCut)
+
+private def readFee {n : Nat} (addressed : Bool) (e : Edge n) : Nat :=
+  if addressed then (MachineRowMajorMaskRead.locate e).2+7 else 7
+
+private def read {n : Nat} (addressed : Bool) (mask : Mask n) (e : Edge n) : Bool × Nat :=
+  if addressed then
+    let position := MachineRowMajorMaskRead.locate e
+    let cell := EncodedArrayStorage.readCallback mask position.1
+    (cell.1,position.2+cell.2)
+  else StoredCorridorCutMask.read mask e
+
+private theorem read_value {n : Nat} (addressed : Bool) (mask : Mask n) (e : Edge n) :
+    (read addressed mask e).1 = (StoredCorridorCutMask.read mask e).1 := by
+  cases addressed <;> simp [read,MachineRowMajorMaskRead.locate_value,StoredCorridorCutMask.read]
+
+private theorem read_fee {n : Nat} (addressed : Bool) (mask : Mask n) (e : Edge n) :
+    (read addressed mask e).2 = readFee addressed e := by
+  cases addressed <;> rfl
+
+private def readCap (addressed : Bool) (n : Nat) : Nat :=
+  if addressed then MachineRowMajorMaskRead.budget n+7 else 7
+
+set_option maxRecDepth 4096 in
+private theorem readFee_paid {n : Nat} (addressed : Bool) (e : Edge n) :
+    readFee addressed e ≤ readCap addressed n := by
+  cases addressed
+  · simp [readFee,readCap]
+  · have size : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
+    change (MachineRowMajorMaskRead.locate e).2+7 ≤ MachineRowMajorMaskRead.budget n+7
+    exact Nat.add_le_add_right (MachineRowMajorMaskRead.locate_paid e size) 7
+
 
 /-- Reshape the supplied stored mask by reading its cells directly. -/
-private def toAdj {n : Nat} (mask : Mask n) : Adjacency n × Nat :=
-  MeasuredDirectDemandMask.table (fun s t => read mask (s,t))
+private def toAdj {n : Nat} (addressed : Bool) (mask : Mask n) : Adjacency n × Nat :=
+  MeasuredDirectDemandMask.table (fun s t => read addressed mask (s,t))
 
-private theorem toAdj_value {n : Nat} (mask : Mask n) :
-    (toAdj mask).1 = DirectDemandWire.mask (toCut mask) := by
+private theorem toAdj_value {n : Nat} (addressed : Bool) (mask : Mask n) :
+    (toAdj addressed mask).1 = DirectDemandWire.mask (toCut mask) := by
   apply Vector.ext
   intro i hi
   apply Vector.ext
   intro j hj
-  have cell := MeasuredDirectDemandMask.table_cell (fun s t => read mask (s,t)) ⟨i,hi⟩ ⟨j,hj⟩
-  change (toAdj mask).1[i][j] = (DirectDemandWire.mask (toCut mask))[i][j]
-  rw [show (toAdj mask).1[i][j] = (read mask (⟨i,hi⟩,⟨j,hj⟩)).1 from cell]
-  simp [DirectDemandWire.mask, StoredCorridorCutMask.mem_toCut]
+  have cell := MeasuredDirectDemandMask.table_cell (fun s t => read addressed mask (s,t)) ⟨i,hi⟩ ⟨j,hj⟩
+  change (toAdj addressed mask).1[i][j] = (DirectDemandWire.mask (toCut mask))[i][j]
+  rw [show (toAdj addressed mask).1[i][j] = (read addressed mask (⟨i,hi⟩,⟨j,hj⟩)).1 from cell]
+  simp [DirectDemandWire.mask, StoredCorridorCutMask.mem_toCut, read_value]
 
-private theorem toAdj_paid {n : Nat} (mask : Mask n) :
-    (toAdj mask).2 ≤ MeasuredDirectDemandMask.tableBudget n 7 :=
-  MeasuredDirectDemandMask.table_paid _ (fun _ _ => le_rfl)
+private theorem toAdj_paid {n : Nat} (addressed : Bool) (mask : Mask n) :
+    (toAdj addressed mask).2 ≤ MeasuredDirectDemandMask.tableBudget n (readCap addressed n) :=
+  MeasuredDirectDemandMask.table_paid _ (fun i j => (read_fee addressed mask (i,j)).le.trans
+    (readFee_paid addressed (i,j)))
 
 private def packedCut {n : Nat} (A : Adjacency n) (D : List (Edge n))
-    (mask : Mask n) : Bool × Nat :=
-  let packed := toAdj mask
+    (addressed : Bool) (mask : Mask n) : Bool × Nat :=
+  let packed := toAdj addressed mask
   let edges := incidence A packed.1
   let closure := packedChecks A D packed.1
   (edges.1 && closure.1,edges.2+closure.2+4+packed.2)
@@ -189,14 +222,14 @@ private def packedCut {n : Nat} (A : Adjacency n) (D : List (Edge n))
 private def withFee (result : Bool × Nat) (extra : Nat) : Bool × Nat :=
   (result.1,result.2+extra)
 
-private theorem packedCut_eq {n : Nat} (A : Adjacency n) (D : List (Edge n)) (mask : Mask n) :
-    packedCut A D mask = withFee (cutCheck A D (toCut mask)) (toAdj mask).2 := by
+private theorem packedCut_eq {n : Nat} (A : Adjacency n) (D : List (Edge n)) (addressed : Bool) (mask : Mask n) :
+    packedCut A D addressed mask = withFee (cutCheck A D (toCut mask)) (toAdj addressed mask).2 := by
   simp [packedCut,withFee,cutCheck,toAdj_value]
 
 private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
-    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
+    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
   let entries := List.ofFn fun i =>
-    let selected := read (masks i) e
+    let selected := read addressed (masks i) e
     (if selected.1 then mass i else BinaryRational.zero, selected.2)
   let total := BinaryFractionalRows.sum (entries.map Prod.fst)
   let cap := BinaryRational.mul ⟨factor.bits,[true],by decide⟩ w[e.1.val][e.2.val]
@@ -204,24 +237,25 @@ private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
   (cmp.1,total.2+cap.2+cmp.2+8+(entries.map Prod.snd).sum)
 
 private theorem packedMargin_eq {n s : Nat} (w : Weights n) (factor : Nat)
-    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) :
-    packedMargin w factor masks mass e =
-      withFee (marginal w factor (fun i => toCut (masks i)) mass e) (7*s) := by
+    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) :
+    packedMargin w factor addressed masks mass e =
+      withFee (marginal w factor (fun i => toCut (masks i)) mass e) (readFee addressed e*s) := by
   simp only [packedMargin,withFee,List.map_ofFn,Function.comp_def]
-  have same : (List.ofFn fun i => if (read (masks i) e).1 then mass i else BinaryRational.zero) =
+  have same : (List.ofFn fun i => if (read addressed (masks i) e).1 then mass i else BinaryRational.zero) =
       (List.ofFn fun i => if e ∈ toCut (masks i) then mass i else BinaryRational.zero) := by
     congr 1
     funext i
-    simp [StoredCorridorCutMask.mem_toCut]
+    simp [StoredCorridorCutMask.mem_toCut,read_value]
   rw [same]
-  have fee : (List.ofFn fun _ : Fin s => (7 : Nat)).sum = 7*s := by
+  simp only [read_fee]
+  have fee : (List.ofFn fun _ : Fin s => readFee addressed e).sum = readFee addressed e*s := by
     simp [Nat.mul_comm]
-  change (_, _ + (List.ofFn fun _ : Fin s => (7 : Nat)).sum) = _
   rw [fee]
   rfl
 
-private def extra {n s : Nat} (masks : Fin s → Mask n) : Nat :=
-  (List.ofFn fun i => (toAdj (masks i)).2).sum + n*n*(7*s)
+private def extra {n s : Nat} (addressed : Bool) (masks : Fin s → Mask n) : Nat :=
+  (List.ofFn fun i => (toAdj addressed (masks i)).2).sum +
+    ((RetainedTapeInput.allPairs n).map (fun e => readFee addressed e*s)).sum
 
 private theorem all_withFee {α : Type*} (xs : List α) (result : α → Bool × Nat) (fee : α → Nat) :
     (xs.map (fun a => withFee (result a) (fee a))).all Prod.fst =
@@ -242,66 +276,100 @@ private theorem sum_withFee {α : Type*} (xs : List α) (result : α → Bool ×
     dsimp only [withFee]
     omega
 
-def checkPacked {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
-    (masks : Fin s → Mask n) (mass : Fin s → Fraction) : Bool × Nat :=
+private def checkPackedUsing {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) : Bool × Nat :=
   let table := prepareRows A w
   let pairs := demandsPrepared table.1
-  let checked := List.ofFn (fun i => packedCut A pairs.1 (masks i))
+  let checked := List.ofFn (fun i => packedCut A pairs.1 addressed (masks i))
   let init := normalize mass
-  let paid := (RetainedTapeInput.allPairs n).map (packedMargin w factor masks mass)
+  let paid := (RetainedTapeInput.allPairs n).map (packedMargin w factor addressed masks mass)
   (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
     table.2+pairs.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
 
-private theorem checkPacked_eq {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
-    (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
-    checkPacked A w factor masks mass =
-      withFee (check A w factor (fun i => toCut (masks i)) mass) (extra masks) := by
+private theorem checkPackedUsing_eq {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
+    checkPackedUsing A w factor addressed masks mass =
+      withFee (check A w factor (fun i => toCut (masks i)) mass) (extra addressed masks) := by
   let D := (demandsPrepared (prepareRows A w).1).1
   let xs := RetainedTapeInput.allPairs n
   let cut : Fin s → Bool × Nat := fun i => cutCheck A D (toCut (masks i))
-  let load : Fin s → Nat := fun i => (toAdj (masks i)).2
+  let load : Fin s → Nat := fun i => (toAdj addressed (masks i)).2
   let marg : Edge n → Bool × Nat := marginal w factor (fun i => toCut (masks i)) mass
-  have cutsMapped : (List.ofFn fun i => packedCut A D (masks i)) = (List.finRange s).map (fun i => withFee (cut i) (load i)) := by
+  have cutsMapped : (List.ofFn fun i => packedCut A D addressed (masks i)) = (List.finRange s).map (fun i => withFee (cut i) (load i)) := by
     simp [List.ofFn_eq_map,cut,load,packedCut_eq]
-  have marginMapped : xs.map (packedMargin w factor masks mass) = xs.map (fun e => withFee (marg e) (7*s)) := by
+  have marginMapped : xs.map (packedMargin w factor addressed masks mass) = xs.map (fun e => withFee (marg e) (readFee addressed e*s)) := by
     simp [marg,packedMargin_eq]
-  have count : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
-  have sumFee : (xs.map fun _ => 7*s).sum = n*n*(7*s) := by
-    simp [List.map_const',count]
-  simp only [checkPacked,check,arithmetic,withFee,extra]
-  rw [show (List.ofFn fun i => packedCut A (demandsPrepared (prepareRows A w).1).1 (masks i)) =
+  simp only [checkPackedUsing,check,arithmetic,withFee,extra]
+  rw [show (List.ofFn fun i => packedCut A (demandsPrepared (prepareRows A w).1).1 addressed (masks i)) =
       (List.finRange s).map (fun i => withFee (cut i) (load i)) from cutsMapped, marginMapped,
-    all_withFee,sum_withFee,all_withFee,sum_withFee, sumFee]
+    all_withFee,sum_withFee,all_withFee,sum_withFee]
   simp only [← List.ofFn_eq_map,cut,load,marg]
   apply Prod.ext
   · rfl
   · dsimp only [D,xs]
     omega
 
-def extraMaskBudget (n s : Nat) : Nat := s*MeasuredDirectDemandMask.tableBudget n 7+n*n*(7*s)
+private def extraUsing (addressed : Bool) (n s : Nat) : Nat :=
+  s*MeasuredDirectDemandMask.tableBudget n (readCap addressed n)+n*n*(readCap addressed n*s)
 
-private theorem extra_paid {n s : Nat} (masks : Fin s → Mask n) : extra masks ≤ extraMaskBudget n s := by
-  let fees := List.ofFn fun i => (toAdj (masks i)).2
-  have each : ∀ fee ∈ fees, fee ≤ MeasuredDirectDemandMask.tableBudget n 7 := by
+private theorem extra_paid {n s : Nat} (addressed : Bool) (masks : Fin s → Mask n) :
+    extra addressed masks ≤ extraUsing addressed n s := by
+  let fees := List.ofFn fun i => (toAdj addressed (masks i)).2
+  have each : ∀ fee ∈ fees, fee ≤ MeasuredDirectDemandMask.tableBudget n (readCap addressed n) := by
     intro fee hs
     obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hs
-    exact toAdj_paid (masks i)
+    exact toAdj_paid addressed (masks i)
   have paid := List.sum_le_length_nsmul fees _ each
   simp only [fees,List.length_ofFn,nsmul_eq_mul] at paid
-  exact Nat.add_le_add_right paid _
+  let reads := (RetainedTapeInput.allPairs n).map fun e => readFee addressed e*s
+  have readsPaid := List.sum_le_length_nsmul reads (readCap addressed n*s) (by
+    intro fee hs
+    obtain ⟨e,_,rfl⟩ := List.mem_map.mp hs
+    exact Nat.mul_le_mul_right _ (readFee_paid addressed e))
+  have count : reads.length = n*n := by simp [reads,RetainedTapeInput.allPairs]
+  simp only [count,nsmul_eq_mul] at readsPaid
+  exact Nat.add_le_add paid readsPaid
+
+def checkPacked {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) : Bool × Nat :=
+  checkPackedUsing A w factor false masks mass
+
+def extraMaskBudget (n s : Nat) : Nat := s*MeasuredDirectDemandMask.tableBudget n 7+n*n*(7*s)
 
 theorem checkPacked_value {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
     (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
     (checkPacked A w factor masks mass).1 =
       (check A w factor (fun i => toCut (masks i)) mass).1 := by
-  rw [checkPacked_eq]
+  rw [checkPacked,checkPackedUsing_eq]
   rfl
 
 theorem checkPacked_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
     (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
     (checkPacked A w factor masks mass).2 ≤
       (check A w factor (fun i => toCut (masks i)) mass).2 + extraMaskBudget n s := by
-  rw [checkPacked_eq]
-  exact Nat.add_le_add_left (extra_paid masks) _
+  rw [checkPacked,checkPackedUsing_eq]
+  exact Nat.add_le_add_left (extra_paid false masks) _
+
+/-- Use the checked machine row-major arithmetic for each packed upper-mask read. -/
+def checkAddressed {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) : Bool × Nat :=
+  checkPackedUsing A w factor true masks mass
+
+def addressedMaskBudget (n s : Nat) : Nat := extraUsing true n s
+
+theorem checkAddressed_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) :
+    (checkAddressed A w factor masks mass).1 = (checkPacked A w factor masks mass).1 ∧
+      (checkAddressed A w factor masks mass).2 ≤
+        (checkPacked A w factor masks mass).2 + addressedMaskBudget n s := by
+  rw [checkAddressed,checkPacked,checkPackedUsing_eq,checkPackedUsing_eq]
+  have bound : extra true masks ≤ extra false masks + addressedMaskBudget n s :=
+    (extra_paid true masks).trans (Nat.le_add_left _ _)
+  constructor
+  · simp only [withFee]
+  · change (check A w factor (fun i => toCut (masks i)) mass).2 + extra true masks ≤
+      (check A w factor (fun i => toCut (masks i)) mass).2 + extra false masks + addressedMaskBudget n s
+    rw [Nat.add_assoc]
+    exact Nat.add_le_add_left bound _
 
 end DirectedFlowCutGap.MeasuredUpperCertificateGuard

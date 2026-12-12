@@ -211,4 +211,109 @@ theorem runMasks_polynomial (graph certificate : Bits) :
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
+
+open MeasuredUpperCertificateGuard (checkAddressed addressedMaskBudget)
+
+def verifyAddresses {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) : Bool × Nat :=
+  let upper := checkAddressed A w p.factor (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2)
+  finish upper p.factor fun _ =>
+    checkFlags A w (p.factor-1) (fun e => p.prices[(finProdFinEquiv e).val]) p.tree
+
+theorem verifyAddresses_refines {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) :
+    (verifyAddresses A w p).1 = (verifyMasks A w p).1 ∧
+    (verifyAddresses A w p).2 ≤ (verifyMasks A w p).2 + addressedMaskBudget n p.upper.length := by
+  obtain ⟨same,paid⟩ := MeasuredUpperCertificateGuard.checkAddressed_refines A w p.factor
+    (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2)
+  exact finish_refines (k := p.factor)
+    (fun _ => checkFlags A w (p.factor-1) (fun e => p.prices[(finProdFinEquiv e).val]) p.tree) same paid
+
+theorem verifyAddresses_sound {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (accepted : (verifyAddresses A w p).1 = true) : RationalInstanceEdgeFactor.least A w = p.factor :=
+  verifyMasks_sound A w p ((verifyAddresses_refines A w p).1 ▸ accepted)
+
+def runAddresses (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyAddresses A w p,suffix),decoded.2+parsed.2)
+
+theorem runAddresses_refines (graph certificate : Bits) :
+    observed (runAddresses graph certificate) = observed (runMasks graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runAddresses,runMasks,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runAddresses,runMasks,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp [runAddresses,runMasks,observed,decoded,parsed,(verifyAddresses_refines A w p).1]
+
+private def trimBudget {R : Type*} [Semiring R] (width : R) : R :=
+  AddressedWordOutput.budget 28 (18*width+12) (2*width+1) width + 8*(2*width+2)
+
+private def productBudget {R : Type*} [Semiring R] (width : R) : R :=
+  MachineNaturalProduct.budget width + 8*(2*width+3)+trimBudget (2*width+1)+4
+
+private def sumBudget {R : Type*} [Semiring R] (width : R) : R :=
+  MachineNaturalSum.budget width + 8*(2*width+3)+trimBudget (width+1)+4
+
+private def indexReadBudget {R : Type*} [Semiring R] (width : R) : R :=
+  48*(width+1)^2+productBudget (2*width)+sumBudget (3*width)+128*(2*width+2)^2+6+7
+
+private def upperAddressBudget {R : Type*} [Semiring R] (n rows : R) : R :=
+  rows*MeasuredDirectDemandMask.tableBudget n (indexReadBudget n)+n*n*(indexReadBudget n*rows)
+
+private theorem upperAddressBudget_eq (n rows : Nat) :
+    upperAddressBudget n rows = addressedMaskBudget n rows := rfl
+
+private theorem upperAddressBudget_mono {n rows span : Nat} (width : n ≤ span) (count : rows ≤ span) :
+    upperAddressBudget n rows ≤ upperAddressBudget span span := by
+  unfold upperAddressBudget indexReadBudget productBudget sumBudget trimBudget
+    MeasuredDirectDemandMask.tableBudget BinaryArrayBatch.childCeiling
+    MachineNaturalSum.budget MachineNaturalSum.fuel MachineNaturalProduct.budget MachineNaturalProduct.fuel
+    AddressedWordOutput.budget
+  gcongr
+
+noncomputable def addressPolynomial : Polynomial Nat := upperAddressBudget X X
+
+private theorem addressPolynomial_eval (span : Nat) :
+    addressPolynomial.eval span = upperAddressBudget span span := by
+  simp [addressPolynomial,upperAddressBudget,indexReadBudget,productBudget,sumBudget,trimBudget,
+    MeasuredDirectDemandMask.tableBudget,BinaryArrayBatch.childCeiling,
+    MachineNaturalSum.budget_eval,MachineNaturalProduct.budget_eval,AddressedWordOutput.budget_eval]
+
+theorem runAddresses_polynomial (graph certificate : Bits) :
+    recordedFee (runAddresses graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + addressPolynomial).eval
+        (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add,addressPolynomial_eval]
+  have base := runMasks_polynomial graph certificate
+  have comparison : recordedFee (runAddresses graph certificate) ≤ recordedFee (runMasks graph certificate) +
+      upperAddressBudget (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runAddresses,runMasks,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runAddresses,runMasks,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have decoded' : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        have parsed' : LeastFactorCertificateWire.parse certificate = some (p,suffix) :=
+          (LeastFactorCertificateWire.parseTreeRecorded_value certificate).symm.trans
+            ((LeastFactorCertificateWire.parseAssemblyRecorded_value certificate).symm.trans parsed)
+        have nFits := (MeasuredRescaleWire.unpack_fields decoded').1
+        have rowsFit := (LeastFactorCertificateWire.parsed_fields parsed').2.1
+        have extra := upperAddressBudget_mono (span := graph.length+certificate.length+1)
+          (n := n) (rows := p.upper.length) (by omega) (by omega)
+        have paid := (verifyAddresses_refines A w p).2
+        rw [upperAddressBudget_eq] at extra
+        simp only [runAddresses,runMasks,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact comparison.trans (Nat.add_le_add_right base _)
+
 end DirectedFlowCutGap.PackedUpperCertificateWire
