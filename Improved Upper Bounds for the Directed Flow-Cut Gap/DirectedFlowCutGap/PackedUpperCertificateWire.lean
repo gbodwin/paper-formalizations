@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedGraphRelaxation
 import DirectedFlowCutGap.AddressedFractionFieldCache
 import DirectedFlowCutGap.AddressedCertificateDistances
 import DirectedFlowCutGap.AddressedCertificateWeights
@@ -953,12 +954,10 @@ private theorem massFields_read {n : Nat} (p : Packet n) (i : Fin p.upper.length
     (massFields p)[i.val] = (p.upper.get i).2 := by
   simp [massFields,Vector.getElem_mk]
 
-/-- Run the literal upper check with the original mass fraction fields stored
-separately from the physical support masks. -/
-def verifyPhysicalMassesUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+private def verifyPhysicalMassesWithTable {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (table : RationalClippedThresholdDistance.Rows n × Nat)
     (p : Packet n) (suffix : Bits) : Bool × Nat :=
   let read := AddressedRefutationPrices.observe (n := n) ready
-  let table := AddressedCertificateDistances.table A read
   let demands := demandsPrepared table.1
   let fields := AddressedFractionFieldCache.prepare (massFields p) suffix
   let readMass := AddressedFractionFieldCache.observe fields
@@ -966,6 +965,13 @@ def verifyPhysicalMassesUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefu
     (fun i => (p.upper.get i).1) suffix read readMass
   let checked := finishOnDemands A demands.1 p suffix read upper
   (checked.1,ready.operations+table.2+demands.2+checked.2+4+fields.operations+4*p.upper.length+4)
+
+/-- Run the literal upper check with the original mass fraction fields stored
+separately from the physical support masks. -/
+def verifyPhysicalMassesUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  verifyPhysicalMassesWithTable A ready
+    (AddressedCertificateDistances.table A (AddressedRefutationPrices.observe ready)) p suffix
 
 def physicalMassBudget {R : Type*} [Semiring R] (n s width : R) : R :=
   let cap := AddressedFractionFieldCache.lookupBudget s width
@@ -999,10 +1005,54 @@ theorem verifyPhysicalMassesUsing_refines {n width : Nat}
     upper.1 upper.2
   constructor
   · exact compared.1
-  · unfold verifyPhysicalMassesUsing verifyPhysicalDistancesUsing physicalMassBudget verifyOnDemands finishOnDemands
+  · unfold verifyPhysicalMassesUsing verifyPhysicalMassesWithTable verifyPhysicalDistancesUsing physicalMassBudget verifyOnDemands finishOnDemands
     dsimp only
     have fee := compared.2
     dsimp only [masses,fields,readMass,read,table,D,cap] at fee install
+    omega
+
+/-- Check the original threshold path requirements using physical flags for
+the reached arc tests in the shared distance recurrence. -/
+def verifyPhysicalGraphUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (graph suffix : Bits) : Bool × Nat :=
+  let adj := PhysicalRefutationMasks.prepare A graph
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedGraphRelaxation.table adj.1 read
+  let result := verifyPhysicalMassesWithTable A ready table p suffix
+  (result.1,result.2+adj.2+4)
+
+def physicalGraphBudget {R : Type*} [Semiring R] (n : R) : R :=
+  PhysicalRefutationMasks.prepCost n +
+    AddressedCertificateDistances.readBudget n (PhysicalRefutationMasks.readCost n)+4
+
+theorem physicalGraphBudget_eval (n : Polynomial Nat) (span : Nat) :
+    (physicalGraphBudget n).eval span = physicalGraphBudget (n.eval span) := by
+  simp only [physicalGraphBudget,Polynomial.eval_add,Polynomial.eval_ofNat,
+    PhysicalRefutationMasks.prepCost_eval,AddressedCertificateDistances.readBudget_eval,
+    PhysicalRefutationMasks.readCost_eval]
+
+theorem physicalGraphBudget_mono {n cap : Nat} (fit : n ≤ cap) :
+    physicalGraphBudget n ≤ physicalGraphBudget cap :=
+  Nat.add_le_add_right
+    (Nat.add_le_add (PhysicalRefutationMasks.prepCost_mono fit)
+      (AddressedCertificateDistances.readBudget_mono fit (PhysicalRefutationMasks.readCost_mono fit))) 4
+
+theorem verifyPhysicalGraphUsing_refines {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (graph suffix : Bits) :
+    (verifyPhysicalGraphUsing A ready p graph suffix).1 = (verifyPhysicalMassesUsing A ready p suffix).1 ∧
+    (verifyPhysicalGraphUsing A ready p graph suffix).2 ≤
+      (verifyPhysicalMassesUsing A ready p suffix).2+physicalGraphBudget n := by
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  have prep := PhysicalRefutationMasks.prepare_paid A graph
+  obtain ⟨value,fee⟩ := AddressedGraphRelaxation.table_refines A graph read
+  unfold verifyPhysicalGraphUsing verifyPhysicalMassesUsing verifyPhysicalMassesWithTable
+  dsimp only
+  dsimp only [read] at value fee
+  rw [value]
+  constructor
+  · rfl
+  · unfold physicalGraphBudget
+    rw [PhysicalRefutationMasks.prepCost_nat,PhysicalRefutationMasks.readCost_nat]
     omega
 
 end DirectedFlowCutGap.PackedUpperCertificateWire

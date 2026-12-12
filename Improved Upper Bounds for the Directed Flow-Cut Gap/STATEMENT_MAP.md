@@ -2398,3 +2398,8 @@ shared-distance verifier outcome with no increase in recorded fees.
 [Addressed certificate masses](verification/ADDRESSED_CERTIFICATE_MASSES_20261212.md)
 reads the original fraction fields for normalization and reached upper
 marginals, with preserved literal outcomes and a source polynomial for recorded work.
+
+
+[Addressed original arc tests](verification/ADDRESSED_GRAPH_RELAXATION_20261212.md)
+uses the cached graph mask for reached distance relaxations, with unchanged
+binary distance rows and literal certificate outcomes.

@@ -190,4 +190,66 @@ theorem runPhysicalMasses_polynomial (graph certificate : Bits) :
         omega
   exact added.trans (Nat.add_le_add_right baseline _)
 
+private def verifyGraph {n : Nat} (D : EncodedEdgeInput.Input n) (p : Packet n) (graph suffix : Bits) : Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare (n := n) D.costs graph
+  verifyPhysicalGraphUsing D.adjacency ready p graph suffix
+
+private theorem verifyGraph_refines {n : Nat} (D : EncodedEdgeInput.Input n) (p : Packet n) (graph suffix : Bits) :
+    (verifyGraph D p graph suffix).1 = (verifyMasses D p graph suffix).1 ∧
+    (verifyGraph D p graph suffix).2 ≤ (verifyMasses D p graph suffix).2+physicalGraphBudget n :=
+  verifyPhysicalGraphUsing_refines D.adjacency (AddressedRefutationPrices.prepare D.costs graph) p graph suffix
+
+def runPhysicalGraph (graph certificate : Bits) : Option Outcome × Nat :=
+  runWith (fun _ => verifyGraph) graph certificate
+
+theorem runPhysicalGraph_refines (graph certificate : Bits) :
+    observed (runPhysicalGraph graph certificate) = observed (runPhysicalMasses graph certificate) := by
+  cases decoded : (parseGraph graph).1 with
+  | none => simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,observed,Option.map_none]
+  | some frame =>
+    obtain ⟨n,D⟩ := frame
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,parsed,observed,Option.map_none]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,parsed,observed,Option.map_some,
+        (verifyGraph_refines D p graph suffix).1]
+
+noncomputable def graphPolynomial : Polynomial Nat := physicalGraphBudget Polynomial.X
+
+theorem runPhysicalGraph_polynomial (graph certificate : Bits) :
+    recordedFee (runPhysicalGraph graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial + physicalMaskPolynomial + physicalWeightPolynomial + physicalDistancePolynomial +
+        massPolynomial + graphPolynomial).eval (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [graphPolynomial,physicalGraphBudget_eval,Polynomial.eval_X]
+  have baseline := runPhysicalMasses_polynomial graph certificate
+  have added : recordedFee (runPhysicalGraph graph certificate) ≤
+      recordedFee (runPhysicalMasses graph certificate) +
+        physicalGraphBudget (graph.length+certificate.length+1) := by
+    cases decoded : (parseGraph graph).1 with
+    | none => simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,recordedFee,
+                Option.map_none,Option.getD_none]
+              exact Nat.le_add_right _ _
+    | some frame =>
+      obtain ⟨n,D⟩ := frame
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,parsed,recordedFee,
+                  Option.map_none,Option.getD_none]
+                exact Nat.le_add_right _ _
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have graphOld : MeasuredRescaleWire.unpack graph =
+            some ⟨n,D.adjacency,PhysicalWeakCutWire.weights D⟩ := by
+          rw [← MeasuredRescaleWire.unpackPaid_value, ← (parseGraph_refines graph).1, decoded]
+          rfl
+        have vertices := (MeasuredRescaleWire.unpack_fields graphOld).1
+        have paid := (verifyGraph_refines D p graph suffix).2
+        have budget := physicalGraphBudget_mono (n := n) (cap := graph.length+certificate.length+1) (by omega)
+        simp only [runPhysicalGraph,runPhysicalMasses,runWith,decoded,parsed,recordedFee,
+          Option.map_some,Option.getD_some]
+        omega
+  exact added.trans (Nat.add_le_add_right baseline _)
+
 end DirectedFlowCutGap.FlatCertificateGraphWire
