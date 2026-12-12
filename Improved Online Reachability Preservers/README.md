@@ -18735,3 +18735,38 @@ If the second count totals at least M/40, use the fine width globally. Otherwise
 · [`orderedScorePairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L12)
 · [`gridMixed_subset_orderedScorePairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L29)
 · [`not_persistentMixed_of_few_pairs`](OnlineReachabilityPreservers/HalfSixGridWitness.lean#L50)
+
+### Sampling groups of blocks to remove short crossed returns
+
+Take simple indexed rows of total length M ≥ max(n,p), with both budgets positive. Assume the input excludes half bridges through six or full bridges through k ≥ 7, according to the chosen case. Split consecutively at width ⌊M/p⌋. In the half-six case test crossed returns of length at most two. For full exclusion up to k ≥ 7 use length at most k−5. A return runs from one piece to a different piece of the same row, landing strictly earlier in the original row. Its steps use distinct other parent rows.
+
+* Count distinct landing pieces per starting incidence and sum over starts. If twice that count is at most rM for a positive integer r, the output-average retention denominator is 196608000r for half-six or 4096r for full exclusion. Distinct nonempty input and output cost an additional factor 18.
+* More generally, group the pieces and list forbidden groups at each incidence, excluding its own group. For every return, some participating incidence must list the group of another participating incidence. Both endpoints of each step participate, as do the start and landing on the repeated row. Twice the sum of list sizes must be at most rM. Singleton groups and the landing lists give the first test.
+* Independently select groups with probability 1/r. Keep an incidence if its group is selected and no listed group is selected. Expected retained mass is at least M/(2r). Accounting for the number of selected pieces times their common width gives a choice retaining at least M/(8r) with capacity at most eight times retained mass. The mask excludes every tested return before trimming.
+
+These are sufficient tests for bounds at the output averages. No uniform bound on the required r is assumed in the unrestricted problems or proved here. The original-average and benchmark questions in Lemmas 23 and 39 remain separate.
+
+[`count_hits`](OnlineReachabilityPreservers/BlockSampleFibers.lean#L10)
+· [`count_pair`](OnlineReachabilityPreservers/BlockSampleFibers.lean#L20)
+· [`survives`](OnlineReachabilityPreservers/BlockSampleFibers.lean#L25)
+· [`count_survival`](OnlineReachabilityPreservers/BlockSampleFibers.lean#L29)
+· [`expected_keep`](OnlineReachabilityPreservers/BlockSampleChoice.lean#L10)
+· [`choose_groups`](OnlineReachabilityPreservers/BlockSampleChoice.lean#L26)
+· [`full_capacity_trim`](OnlineReachabilityPreservers/FullCapacityTrim.lean#L10)
+· [`masked`](OnlineReachabilityPreservers/BlockSamplePieces.lean#L11)
+· [`mem_masked`](OnlineReachabilityPreservers/BlockSamplePieces.lean#L16)
+· [`sample_pieces`](OnlineReachabilityPreservers/BlockSamplePieces.lean#L22)
+· [`loss`](OnlineReachabilityPreservers/BlockSampleOutput.lean#L11)
+· [`sample_output`](OnlineReachabilityPreservers/BlockSampleOutput.lean#L14)
+· [`onReturn`](OnlineReachabilityPreservers/BlockSampleReturns.lean#L11)
+· [`Charges`](OnlineReachabilityPreservers/BlockSampleReturns.lean#L15)
+· [`masked_safe`](OnlineReachabilityPreservers/BlockSampleReturns.lean#L25)
+· [`radius`](OnlineReachabilityPreservers/BlockSampleGuard.lean#L47)
+· [`sampled_guard`](OnlineReachabilityPreservers/BlockSampleGuard.lean#L49)
+· [`budget`](OnlineReachabilityPreservers/BlockSampleRegularization.lean#L11)
+· [`indexed`](OnlineReachabilityPreservers/BlockSampleRegularization.lean#L20)
+· [`literal`](OnlineReachabilityPreservers/BlockSampleRegularization.lean#L48)
+· [`landings`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L10)
+· [`landing_charges`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L20)
+· [`landingCount`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L37)
+· [`budget_of_landings`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L41)
