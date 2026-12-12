@@ -17580,3 +17580,35 @@ open, as does the half-to-full comparison printed in Lemma 39.
 · [`diagonalCleaningBands`](OnlineReachabilityPreservers/DiagonalBands.lean#L113)
 · [`diagonal_growth_account`](OnlineReachabilityPreservers/DiagonalBands.lean#L125)
 · [`many_diagonal_cleaning_bands`](OnlineReachabilityPreservers/DiagonalBands.lean#L179)
+
+### Filling the exact path budget and covering both sides of the diagonal
+
+At every feasible exact budget with n positive and cutoff k ≥ 2,
+the indexed maximum is at most five times the literal maximum.
+Fix the same half or full exclusion rule on both sides. More precisely,
+if s ≤ n and p ≤ s + max(2(s−1), ⌊s²/4⌋), a distinct nonempty family
+retains at least the fraction (n−s)/n of any indexed input mass.
+
+Keep up to n−s vertices of largest degree, then discard rows of length
+below two. The remaining rows are distinct by cutoff two. Fill the missing
+slots with a disjoint family on unused vertices excluding full bridges
+of every size. Each new row contributes at least the mass of one discarded
+row. Concatenating the two arrival orders preserves half exclusion because
+any bridge lies in one summand. Taking s = ⌊3n/4⌋ costs at most a factor
+four when the capacity test holds. Otherwise n² ≤ 8p, and the cutoff-two
+second moment gives M ≤ 5p. Every feasible literal input has mass at least p.
+
+Each counted diagonal scale n = 2ʲ ≥ 12 now gives one distinct cleaned
+output for **all** 2n ≤ N ≤ 4n and n ≤ P ≤ 4n. The square [2n,4n]² lies
+inside this rectangle. The exact input at (n,n) fits with at least n
+vertices left for at most 3n extra paths. Sixteen incidence rectangles
+give the upper bound, multiplying the triangle's denominator by sixteen.
+Discarding the first four indices leaves the lower limiting fraction
+of scales at least 1/11. The four caps use output averages. The proof
+does not compare the half maximum to a full-free output in Lemma 39.
+
+[`finSumListRows_half`](OnlineReachabilityPreservers/LiteralCompletion.lean#L15)
+· [`literal_completion`](OnlineReachabilityPreservers/LiteralCompletion.lean#L54)
+· [`literal_mass_of_reserve`](OnlineReachabilityPreservers/LiteralCompletion.lean#L82)
+· [`literal_mass_five`](OnlineReachabilityPreservers/LiteralCompletion.lean#L153)
+· [`diagonal_band_to_square`](OnlineReachabilityPreservers/LiteralCompletion.lean#L198)
