@@ -13155,3 +13155,54 @@ budgets and the original-average bounds open.
 · [Successive choices](OnlineReachabilityPreservers/HalfSixBands.lean#L216)
 · [General count](OnlineReachabilityPreservers/HalfSixBands.lean#L255)
 · [Explicit fraction bound](OnlineReachabilityPreservers/HalfSixBands.lean#L284)
+
+### Constant retention at selected budgets for every cutoff
+
+Fix a cutoff k ≥ 2. Choose either half or full bridge exclusion. In a
+rectangle of positive budgets choose the pair (n,p) that maximizes
+M^e/(np), where M is the maximum mass of simple indexed rows at that
+pair. Call this a record. For each fixed integer e ≥ 2, a record admits
+output-average cleaning with a constant depending only on e. If M > ep,
+every maximizing row has length at least two and the maximizer is
+literal as well. The cleaned family can then be made literal.
+
+For every integer r ≥ 1 and w ≥ 10816 r^11 there is such a pair with
+n,p ≤ w^6 and M ≥ 13 r^6 w^6. The lifted construction supplies an
+all-size full-free competitor of mass at least w^7/8. At e = 12 the
+record beats its normalized score. Since M ≤ np, cancellation gives
+(w^7/8)^12 ≤ M^11 w^12. The output retains at least
+1/(18·25600·4·(2·4^11)^2) of M. The pair and the witness may depend
+on the exclusion rule and on k. Both input averages can grow without
+bound.
+
+To see why a record cleans well, restrict its incidence set to any
+subset T, preserving the row order. For either coordinate with budget N
+and occupied support of size a in T, we have |T|^e N ≤ M^e a.
+Consequently the fibers above 4^(e−1) times the mean carry at most
+M/4. Remove both upper tails. On the remainder maximize the cube of
+the mass divided by the product of the two occupied support sizes.
+The previous upper caps bound the extra loss. Trimming both tails
+again gives the two upper caps needed for the incidence extraction.
+A separate one-row deletion estimate gives M ≤ ep times each row length.
+
+This handles selected pairs for Lemma 23 at the output averages.
+With full exclusion the reference mass is the full maximum. Lemma 39
+as printed asks for full exclusion relative to the half maximum.
+That comparison and the general prescribed-budget claims remain open.
+
+[`ProjectionPowerBound`](OnlineReachabilityPreservers/PowerProjection.lean#L12)
+· [`projection_power_tail`](OnlineReachabilityPreservers/PowerProjection.lean#L17)
+· [`two_power_tail_trim`](OnlineReachabilityPreservers/PowerProjection.lean#L76)
+· [`exists_cubic_projection_optimum`](OnlineReachabilityPreservers/PowerProjection.lean#L119)
+· [`weak_uniform_cubic_refinement`](OnlineReachabilityPreservers/PowerProjection.lean#L145)
+· [`power_bound_uniform_extraction`](OnlineReachabilityPreservers/PowerProjection.lean#L164)
+· [`power_restrict_incidences`](OnlineReachabilityPreservers/PowerProjection.lean#L184)
+· [`PowerBudgetRecord`](OnlineReachabilityPreservers/PowerProjection.lean#L226)
+· [`power_record_projections`](OnlineReachabilityPreservers/PowerProjection.lean#L231)
+· [`power_record_cleaning`](OnlineReachabilityPreservers/PowerProjection.lean#L271)
+· [`exists_power_budget_record`](OnlineReachabilityPreservers/PowerProjection.lean#L315)
+· [`power_minimum_fiber`](OnlineReachabilityPreservers/PowerProjection.lean#L372)
+· [`power_record_row_floor`](OnlineReachabilityPreservers/PowerProjection.lean#L404)
+· [`power_record_literal_cleaning`](OnlineReachabilityPreservers/PowerProjection.lean#L431)
+· [`exists_large_power_record`](OnlineReachabilityPreservers/PowerProjection.lean#L459)
+· [`all_cutoffs_large_record_cleaning`](OnlineReachabilityPreservers/PowerRecordExamples.lean#L31)
