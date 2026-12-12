@@ -2477,3 +2477,8 @@ literal fair-tape distribution when the guard admits the input.
 extends the rational original-budget guard to a retained clipping
 threshold. The graph wire returns the verified cut list on acceptance,
 and a threshold optimality lemma characterizes an upper-tail crossing.
+
+
+[Sorted clipped weight test](verification/SORTED_CLIPPED_QUADRATIC_20261212.md)
+proves the same guard decision with a single exact rational scan
+after sorting, and bounds the counted threshold comparisons.

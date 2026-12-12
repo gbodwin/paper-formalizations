@@ -51,7 +51,7 @@ def run {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) :
 
 def runClipped {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) :
     Option (List (Finset (Edge n))) :=
-  runUsing clippedQuadraticTest A w a multiplier
+  runUsing SortedClippedQuadraticTest.test A w a multiplier
 
 private theorem corridor_le {n a : ℕ} (A : Adjacency n) (w : Weights n) :
     graphEdges (graph (corridorAdjacency A w a)) ⊆ graphEdges (graph A) := by

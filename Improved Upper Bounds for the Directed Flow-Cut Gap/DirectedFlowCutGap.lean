@@ -2112,6 +2112,7 @@ import DirectedFlowCutGap.ShortcutInteriorReach
 import DirectedFlowCutGap.ShortcutReachability
 import DirectedFlowCutGap.SmallComponentSequentialDraw
 import DirectedFlowCutGap.SmallWeightEdgeFactor
+import DirectedFlowCutGap.SortedClippedQuadraticTest
 import DirectedFlowCutGap.SortedHeavyResidual
 import DirectedFlowCutGap.SortedSurplusGuard
 import DirectedFlowCutGap.SortedTapeLaw

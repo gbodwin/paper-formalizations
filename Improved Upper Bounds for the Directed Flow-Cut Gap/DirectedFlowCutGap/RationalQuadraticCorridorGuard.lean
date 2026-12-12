@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.ClippedQuadraticThinningFamily
+import DirectedFlowCutGap.SortedClippedQuadraticTest
 import DirectedFlowCutGap.RationalDemandPathCorridor
 import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalTunableEdgeFamily
@@ -91,16 +92,21 @@ The soundness theorem assumes the supplied factor is exact at the original budge
 def guard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Bool :=
   quadraticTest (keptArcs A w a) (weightQ (processed (a * multiplier) w)) (originalTotal A w) a
 
-/-- Try the weights of retained arcs as clipping thresholds. -/
-def clippedQuadraticTest {ι : Type} [DecidableEq ι] (K : Finset ι) (q : ι → ℚ≥0)
+/-- The direct threshold search, used as the reference for the sorted test. -/
+abbrev clippedQuadraticTest {ι : Type} [DecidableEq ι] (K : Finset ι) (q : ι → ℚ≥0)
     (W : ℚ≥0) (a : ℕ) : Bool :=
-  let U := ∑ e ∈ K, q e
-  decide (U ≤ W ∨ ∃ t ∈ K, U + q t ≤ W + 2 * (a : ℚ≥0) *
-    (∑ e ∈ K, q e * min (q t) (q e)))
+  SortedClippedQuadraticTest.direct K q W a
 
 def clippedGuard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Bool :=
-  clippedQuadraticTest (keptArcs A w a) (weightQ (processed (a * multiplier) w))
+  SortedClippedQuadraticTest.test (keptArcs A w a) (weightQ (processed (a * multiplier) w))
     (originalTotal A w) a
+
+theorem clippedGuard_eq_direct {n : ℕ} (A : Adjacency n) (w : Weights n)
+    (a multiplier : ℕ) :
+    clippedGuard A w a multiplier =
+      clippedQuadraticTest (keptArcs A w a) (weightQ (processed (a * multiplier) w))
+        (originalTotal A w) a :=
+  SortedClippedQuadraticTest.test_eq ..
 
 theorem clippedQuadraticTest_of_quadraticTest {ι : Type} [DecidableEq ι] (K : Finset ι)
     (q : ι → ℚ≥0) (W : ℚ≥0) (a : ℕ) (accepted : quadraticTest K q W a = true) :
@@ -108,7 +114,7 @@ theorem clippedQuadraticTest_of_quadraticTest {ι : Type} [DecidableEq ι] (K : 
   have narrow : (∑ e ∈ K, q e) ≤ W ∨
       (∑ e ∈ K, q e) + K.sup q ≤ W + 2 * (a : ℚ≥0) * (∑ e ∈ K, (q e)^2) :=
     of_decide_eq_true accepted
-  unfold clippedQuadraticTest
+  unfold clippedQuadraticTest SortedClippedQuadraticTest.direct
   apply decide_eq_true
   rcases narrow with below | bounded
   · exact Or.inl below
@@ -127,8 +133,9 @@ theorem clippedQuadraticTest_of_quadraticTest {ι : Type} [DecidableEq ι] (K : 
       exact bounded
 
 theorem clippedGuard_of_guard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
-    (accepted : guard A w a multiplier = true) : clippedGuard A w a multiplier = true :=
-  clippedQuadraticTest_of_quadraticTest _ _ _ _ accepted
+    (accepted : guard A w a multiplier = true) : clippedGuard A w a multiplier = true := by
+  rw [clippedGuard_eq_direct]
+  exact clippedQuadraticTest_of_quadraticTest _ _ _ _ accepted
 
 private theorem cast_min (x y : ℚ≥0) :
     ((min x y : ℚ≥0) : ℝ≥0) = min (x : ℝ≥0) (y : ℝ≥0) := by
@@ -174,6 +181,7 @@ theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
     change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G v (40 * (efg n W : ℝ))) ∧ _ at arc
     exact lt_of_not_ge fun h => arc.1.2 ((mem_heavyEdges G v _ e).mpr
       ⟨(mem_graphEdges G e).mpr arc.1.1,h⟩)
+  rw [clippedGuard_eq_direct] at accepted
   have compare : (∑ e ∈ K, qr e) ≤ originalTotal A w ∨ ∃ t ∈ K,
       (∑ e ∈ K, qr e) + qr t ≤ originalTotal A w + 2 * (a : ℚ≥0) *
         (∑ e ∈ K, qr e * min (qr t) (qr e)) :=
