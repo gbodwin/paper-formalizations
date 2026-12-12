@@ -2638,3 +2638,5 @@ by max(1, ceil((n−1)/5)). The original-factor guarantee requires n ≥ 2,
 m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.
 
 [A polynomial for the checked scan](verification/MEASURED_FACTOR_BUDGET_20261212.md) bounds the recorded ledger in graph frame length, numeric multiplier and proposal fee cap. With the empty proposal and multiplier one this gives a bound in frame length alone. Full addressed bit time and an original-factor guarantee for arbitrary proposals remain separate.
+
+[Automatic checked family](verification/AUTOMATIC_CHECKED_FAMILY_20261212.md) takes the graph frame alone. Every parsed graph yields a nonempty family with original-demand validity and marginal at most 40 efg(n,W) w(e). The automatic multiplier uses total weight and positive support. Its recorded charges are polynomial in frame length. Exhaustive search may take exponential time and the general horizon can exceed vertex-near-linear size.
