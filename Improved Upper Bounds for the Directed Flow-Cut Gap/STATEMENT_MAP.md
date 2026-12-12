@@ -2369,3 +2369,8 @@ and subsequent addressed reads agree with the earlier cache route.
 install each supplied upper mask once, read the flags from the addressed
 heap and use them in the ordinary upper checks. The complete wire has
 the same decision and unread suffix and retains a polynomial modeled bound.
+
+[Addressed predecessor prices on the literal certificate](verification/ADDRESSED_REFUTATION_PRICES_20261212.md)
+prepare two retained caches only when the predecessor check runs. The actual
+price limit and reached expense tests read the original binary words, and
+the entire input route retains the decision, suffix and polynomial modeled bound.

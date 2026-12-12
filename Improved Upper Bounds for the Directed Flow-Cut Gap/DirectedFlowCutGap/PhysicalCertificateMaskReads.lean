@@ -428,4 +428,82 @@ theorem upperSupportCost_mono {n s cap : Nat} (dims : n ≤ cap) (supports : s �
   dsimp only
   gcongr
 
+
+/-- Prepare a literal word table and pay once for the native lookup cache. -/
+def prepareWordCache {n : Nat} (entries : Vector Bits n) (source : Bits) : CachedMask :=
+  let installed := AddressedVectorSetup.pack (0 : Fin 1) [] entries source
+  let before := installed.1
+  let cache := installCache CachedReferenceHeap.empty before.heap
+  ⟨⟨cache.1,before.next,before.registers,before.stack,before.pc,before.source⟩,
+    installed.2+cache.2+4⟩
+
+private theorem prepareWordCache_value {n : Nat} (entries : Vector Bits n) (source : Bits) :
+    (prepareWordCache entries source).cache =
+      FastState.ofReference (AddressedVectorSetup.pack (0 : Fin 1) [] entries source).1 := by
+  simp only [prepareWordCache,installCache_value]
+  rfl
+
+def wordCachePrepBudget {R : Type*} [Semiring R] (n width : R) : R :=
+  AddressedVectorSetup.packBudget n (n+1) width +
+    cacheCost (AddressedVectorSetup.heapBudget n (n+1) width)+4
+
+theorem prepareWordCache_paid {n width : Nat} (entries : Vector Bits n) (source : Bits)
+    (words : ∀ i : Fin n, entries[i.val].length ≤ width) :
+    (prepareWordCache entries source).operations ≤ wordCachePrepBudget n width := by
+  let initial := AddressedVectorSetup.pack (0 : Fin 1) [] entries source
+  let h := initial.1.heap.length
+  let H := AddressedVectorSetup.heapBudget n (n+1) width
+  have indexWidth : (n+1).size ≤ n+1 := Nat.size_le.mpr Nat.lt_two_pow_self
+  obtain ⟨_,_,_,_,_,fits,_,_,heapCap,prep⟩ := AddressedVectorSetup.pack_spec
+    (0 : Fin 1) [] entries source (B := n+1) (by simp) indexWidth words
+  have bounds : Heap.Bounded h initial.1.heap := fits.2.2.2.1
+  have fitsLength : CachedReferenceHeap.empty.cells.size+initial.1.heap.length ≤ h := by
+    simp [h,CachedReferenceHeap.empty]
+  have increment := installCache_paid CachedReferenceHeap.empty initial.1.heap
+    (cap := h) (width := h) (by simp [Heap.Bounded,CachedReferenceHeap.empty]) bounds fitsLength
+  have hBound : h ≤ H := heapCap
+  have total : (installCache CachedReferenceHeap.empty initial.1.heap).2 ≤ cacheCost H := by
+    apply increment.trans
+    change cacheCost h ≤ cacheCost H
+    unfold cacheCost
+    gcongr
+  exact Nat.add_le_add_right (Nat.add_le_add prep total) 4
+
+def lookupWordCache {n : Nat} (ready : CachedMask) (indices : List (Fin n)) : Option (List Bits × Nat) :=
+  readManyFromCache ready.cache .r1 [] indices
+
+def wordCacheLookupBudget {R : Type*} [Semiring R] (n count width : R) : R :=
+  count*(AddressedVectorRead.budget (AddressedVectorSetup.heapBudget n (n+1) width) (n+1)+8)+4
+
+theorem lookupWordCache_spec {n width : Nat} (entries : Vector Bits n) (source : Bits)
+    (indices : List (Fin n)) (words : ∀ i : Fin n, entries[i.val].length ≤ width) :
+    ∃ fee ≤ wordCacheLookupBudget n indices.length width,
+      lookupWordCache (prepareWordCache entries source) indices = some (indices.map (fun i => entries[i.val]),fee) := by
+  let initial := AddressedVectorSetup.pack (0 : Fin 1) [] entries source
+  have widthBound : (n+1).size ≤ n+1 := Nat.size_le.mpr Nat.lt_two_pow_self
+  obtain ⟨stored,reference,related,layout,_,fits,trie,_,heapCap,_⟩ :=
+    AddressedVectorSetup.pack_spec (0 : Fin 1) [] entries source (B := n+1) (by simp) widthBound words
+  have nBound : n.size ≤ n+1 := (Nat.size_le_size (Nat.le_succ n)).trans widthBound
+  have held : PayloadTrieReadProgram.Trie (eraseState initial.1).heap
+      ((eraseState initial.1).registers.get .r1) stored.tree := trie
+  obtain ⟨fee,paid,ran⟩ := AddressedVectorRead.readMany_spec
+    initial.1 .r1 [] entries indices stored reference fits held related layout (by simp) nBound heapCap
+  refine ⟨fee,paid,?_⟩
+  simp only [lookupWordCache,prepareWordCache_value,readManyFromCache_eq,CachedReferenceExecution.freeze_ofReference]
+  exact ran
+
+
+def checkedEdgeIndexCost {R : Type*} [Semiring R] (n : R) : R := rowAddress n
+theorem checkedEdgeIndexCost_nat (n : Nat) : checkedEdgeIndexCost n = MachineRowMajorMaskRead.budget n := rfl
+
+theorem checkedEdgeIndexCost_eval (n : Polynomial Nat) (span : Nat) :
+    (checkedEdgeIndexCost n).eval span = checkedEdgeIndexCost (n.eval span) := by
+  simp [checkedEdgeIndexCost,rowAddress,trimming,MachineNaturalProduct.budget_eval,
+    MachineNaturalSum.budget_eval,AddressedWordOutput.budget_eval]
+
+theorem checkedEdgeIndexCost_mono {n cap : Nat} (dims : n ≤ cap) :
+    checkedEdgeIndexCost n ≤ checkedEdgeIndexCost cap := by
+  rw [checkedEdgeIndexCost_nat, checkedEdgeIndexCost_nat]
+  exact MachineRowMajorMaskRead.budget_mono dims
+
 end DirectedFlowCutGap.PhysicalCertificateMaskReads

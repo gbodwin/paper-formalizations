@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedRefutationPrices
 import DirectedFlowCutGap.LeastCertificatePolynomialBound
 
 /-! Use direct reads for the upper masks of the supplied certificate. -/
@@ -389,6 +390,133 @@ theorem runPhysical_polynomial (graph certificate : Bits) :
         rw [PhysicalCertificateMaskReads.upperSupportCost_eq] at extra
         simp only [runPhysical,runMasks,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
         exact (Nat.add_le_add_left paid _).trans (by unfold physicalUpperBudget; omega)
+  exact comparison.trans (Nat.add_le_add_right base _)
+
+
+open AddressedRefutationPrices (lowerBudget)
+open MeasuredFactorRefutation (checkPrices priceReadBudget)
+open BinaryRational (Fraction StoredBounded)
+open RationalExactEdgeOracle (Edge)
+
+private def physicalPredecessor {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (suffix : Bits) : Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let checked := checkPrices A w (p.factor-1) (AddressedRefutationPrices.observe ready) p.tree
+  (checked.1,ready.operations+checked.2+4)
+
+private theorem physicalPredecessor_refines {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (suffix : Bits) (fits : ∀ i : Fin (n*n), StoredBounded p.prices[i.val] width) :
+    (physicalPredecessor A w p suffix).1 =
+      (checkFlags A w (p.factor-1) (fun e => p.prices[(finProdFinEquiv e).val]) p.tree).1 ∧
+    (physicalPredecessor A w p suffix).2 ≤
+      (checkFlags A w (p.factor-1) (fun e => p.prices[(finProdFinEquiv e).val]) p.tree).2 +
+        lowerBudget n (nodeCount p.tree) width := by
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let value := fun e : Edge n => p.prices[(finProdFinEquiv e).val]
+  have same (e : Edge n) : (read e).1 = value e :=
+    (AddressedRefutationPrices.observe_spec p.prices suffix e fits).1
+  have paid (e : Edge n) : (read e).2 ≤ AddressedRefutationPrices.lookupBudget n width :=
+    (AddressedRefutationPrices.observe_spec p.prices suffix e fits).2
+  obtain ⟨result,cost⟩ := MeasuredFactorRefutation.checkPrices_refines A w (p.factor-1)
+    read value (AddressedRefutationPrices.lookupBudget n width) same paid p.tree
+  have install : ready.operations ≤ AddressedRefutationPrices.prepBudget n width :=
+    AddressedRefutationPrices.prepare_paid p.prices suffix fits
+  constructor
+  · exact result
+  · change ready.operations+(checkPrices A w (p.factor-1) read p.tree).2+4 ≤
+      (checkFlags A w (p.factor-1) value p.tree).2 + lowerBudget n (nodeCount p.tree) width
+    unfold lowerBudget priceReadBudget at *
+    omega
+
+def verifyPhysicalPrices {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  let upper := checkPhysical A w p.factor (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix
+  finish upper p.factor fun _ => physicalPredecessor A w p suffix
+
+theorem verifyPhysicalPrices_refines {n width : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (suffix : Bits) (fits : ∀ i : Fin (n*n), StoredBounded p.prices[i.val] width) :
+    (verifyPhysicalPrices A w p suffix).1 = (verifyPhysical A w p suffix).1 ∧
+    (verifyPhysicalPrices A w p suffix).2 ≤
+      (verifyPhysical A w p suffix).2+lowerBudget n (nodeCount p.tree) width := by
+  obtain ⟨same,paid⟩ := physicalPredecessor_refines A w p suffix fits
+  exact finish_lower same paid
+
+private theorem priceWidth_exists {n : Nat} (p : Packet n) :
+    ∃ width : Nat, ∀ i : Fin (n*n), StoredBounded p.prices[i.val] width := by
+  let size := fun i : Fin (n*n) => max p.prices[i.val].num.length p.prices[i.val].den.length
+  refine ⟨Finset.univ.sup size,?_⟩
+  intro i
+  have cap : size i ≤ Finset.univ.sup size := Finset.le_sup (Finset.mem_univ i)
+  exact ⟨(le_max_left _ _).trans cap,(le_max_right _ _).trans cap⟩
+
+theorem verifyPhysicalPrices_value {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (suffix : Bits) :
+    (verifyPhysicalPrices A w p suffix).1 = (verifyPhysical A w p suffix).1 := by
+  obtain ⟨_,fits⟩ := priceWidth_exists p
+  exact (verifyPhysicalPrices_refines A w p suffix fits).1
+
+theorem verifyPhysicalPrices_sound {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) (suffix : Bits)
+    (accepted : (verifyPhysicalPrices A w p suffix).1 = true) : RationalInstanceEdgeFactor.least A w = p.factor :=
+  verifyPhysical_sound A w p suffix (verifyPhysicalPrices_value A w p suffix ▸ accepted)
+
+def runPhysicalPrices (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyPhysicalPrices A w p suffix,suffix),decoded.2+parsed.2)
+
+theorem runPhysicalPrices_refines (graph certificate : Bits) :
+    observed (runPhysicalPrices graph certificate) = observed (runPhysical graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runPhysicalPrices,runPhysical,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runPhysicalPrices,runPhysical,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp [runPhysicalPrices,runPhysical,observed,decoded,parsed,verifyPhysicalPrices_value]
+
+noncomputable def physicalPricePolynomial : Polynomial Nat := lowerBudget X X X
+
+theorem runPhysicalPrices_polynomial (graph certificate : Bits) :
+    recordedFee (runPhysicalPrices graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial).eval (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [physicalPricePolynomial,AddressedRefutationPrices.lowerBudget_eval,Polynomial.eval_X]
+  have base := runPhysical_polynomial graph certificate
+  have comparison : recordedFee (runPhysicalPrices graph certificate) ≤
+      recordedFee (runPhysical graph certificate) +
+        lowerBudget (graph.length+certificate.length+1) (graph.length+certificate.length+1)
+          (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runPhysicalPrices,runPhysical,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runPhysicalPrices,runPhysical,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have decoded' : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        have parsed' : LeastFactorCertificateWire.parse certificate = some (p,suffix) :=
+          (LeastFactorCertificateWire.parseTreeRecorded_value certificate).symm.trans
+            ((LeastFactorCertificateWire.parseAssemblyRecorded_value certificate).symm.trans parsed)
+        have nFits := (MeasuredRescaleWire.unpack_fields decoded').1
+        have nodesFit := LeastFactorCertificateWire.parse_tree_nodes parsed'
+        have priceFits (i : Fin (n*n)) : StoredBounded p.prices[i.val] certificate.length := by
+          simpa only [Equiv.apply_symm_apply] using
+            (LeastFactorCertificateWire.parsed_fields parsed').2.2.2
+              ((finProdFinEquiv : Edge n ≃ Fin (n*n)).symm i)
+        have extra := AddressedRefutationPrices.lowerBudget_mono
+          (nn := graph.length+certificate.length+1) (nnodes := graph.length+certificate.length+1)
+          (wwidth := graph.length+certificate.length+1) (n := n) (nodes := nodeCount p.tree)
+          (width := certificate.length) (by omega) (by omega) (by omega)
+        have paid := (verifyPhysicalPrices_refines A w p suffix priceFits).2
+        simp only [runPhysicalPrices,runPhysical,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
 end DirectedFlowCutGap.PackedUpperCertificateWire

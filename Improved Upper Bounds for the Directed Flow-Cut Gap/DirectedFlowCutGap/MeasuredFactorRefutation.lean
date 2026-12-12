@@ -602,4 +602,160 @@ theorem refutationMaskBudget_mono {n m nodes cap : Nat} (width : n ≤ m) (size 
   unfold refutationMaskBudget refutationBranchMaskBudget maskEditBudget tableBudget BinaryArrayBatch.childCeiling comparisonCap
   gcongr
 
+
+private theorem select_length {n : Nat} (mask : Adjacency n) : (select mask).1.length ≤ n*n := by
+  unfold select
+  rw [prefixScan_value]
+  exact (List.length_filter_le _ _).trans (by simp [RetainedTapeInput.allPairs])
+
+private def collectPrices {n : Nat} (read : Edge n → Fraction × Nat) (edges : List (Edge n)) :
+    List Fraction × Nat :=
+  let items := edges.map read
+  (items.map Prod.fst,(items.map Prod.snd).sum+3*edges.length+2)
+
+private theorem collectPrices_value {n : Nat} (read : Edge n → Fraction × Nat) (value : Edge n → Fraction)
+    (same : ∀ e, (read e).1 = value e) (edges : List (Edge n)) :
+    (collectPrices read edges).1 = edges.map value := by
+  simp [collectPrices,List.map_map,Function.comp_def,same]
+
+private theorem collectPrices_paid {n : Nat} (read : Edge n → Fraction × Nat) (cap : Nat)
+    (fits : ∀ e, (read e).2 ≤ cap) (edges : List (Edge n)) :
+    (collectPrices read edges).2 ≤ edges.length*(cap+3)+2 := by
+  have each : ∀ fee ∈ (edges.map read).map Prod.snd, fee ≤ cap := by
+    intro fee member
+    obtain ⟨entry,seen,rfl⟩ := List.mem_map.mp member
+    obtain ⟨e,_,rfl⟩ := List.mem_map.mp seen
+    exact fits e
+  have paid := List.sum_le_length_nsmul ((edges.map read).map Prod.snd) _ each
+  simp only [List.length_map,nsmul_eq_mul] at paid
+  unfold collectPrices
+  rw [Nat.mul_add,Nat.mul_comm edges.length 3]
+  exact Nat.add_le_add_right (Nat.add_le_add_right paid _) _
+
+def priceReadBudget (n cap : Nat) : Nat := n*n*(cap+3)+2
+
+private theorem collectSelected_paid {n : Nat} (read : Edge n → Fraction × Nat) (cap : Nat)
+    (fits : ∀ e, (read e).2 ≤ cap) (mask : Adjacency n) :
+    (collectPrices read (select mask).1).2 ≤ priceReadBudget n cap :=
+  (collectPrices_paid read cap fits _).trans
+    (Nat.add_le_add_right (Nat.mul_le_mul_right _ (select_length mask)) _)
+
+private def branchPrices {n : Nat} (A : Adjacency n) (D : List (Edge n)) (read : Edge n → Fraction × Nat)
+    (limit : Fraction) : Adjacency n → Adjacency n → Proof n → Bool × Nat
+  | required, _, .expensive =>
+    let chosen := select required
+    let prices := collectPrices read chosen.1
+    let total := sum prices.1
+    let compare := BinaryRational.le total.1 limit
+    (!compare.1,total.2+compare.2+4+chosen.2+prices.2)
+  | _, allowed, .impossible =>
+    let cut := packedChecks A D allowed
+    (!cut.1,cut.2+4)
+  | required, allowed, .split arc included excluded =>
+    let active := adjacent allowed arc.1 arc.2
+    let already := adjacent required arc.1 arc.2
+    let guard := active.2+already.2+4
+    if active.1 && !already.1 then
+      let insertWork := edit required arc true
+      let yes := branchPrices A D read limit insertWork.1 allowed included
+      if yes.1 then
+        let eraseWork := edit allowed arc false
+        let no := branchPrices A D read limit required eraseWork.1 excluded
+        (no.1,yes.2+no.2+guard+insertWork.2+eraseWork.2)
+      else (false,yes.2+guard+insertWork.2)
+    else (false,guard)
+
+private theorem branchPrices_refines {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (read : Edge n → Fraction × Nat) (value : Edge n → Fraction) (cap : Nat)
+    (same : ∀ e, (read e).1 = value e) (fits : ∀ e, (read e).2 ≤ cap)
+    (limit : Fraction) (tree : Proof n) (required allowed : Adjacency n) :
+    (branchPrices A D read limit required allowed tree).1 = (branchFlags A D value limit required allowed tree).1 ∧
+    (branchPrices A D read limit required allowed tree).2 ≤
+      (branchFlags A D value limit required allowed tree).2 + nodeCount tree*priceReadBudget n cap := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    have paid := collectSelected_paid read cap fits required
+    constructor
+    · simp only [branchPrices,branchFlags,collectPrices_value read value same]
+    · simp only [branchPrices,branchFlags,collectPrices_value read value same,nodeCount,Nat.one_mul]
+      exact Nat.add_le_add_left paid _
+  | impossible =>
+    simp [branchPrices,branchFlags]
+  | split e included excluded ihYes ihNo =>
+    have yes := ihYes (edit required e true).1 allowed
+    have no := ihNo required (edit allowed e false).1
+    simp only [branchPrices,branchFlags,nodeCount,Nat.add_mul,Nat.one_mul,yes.1]
+    split
+    · split
+      · exact ⟨no.1,by have a := yes.2; have b := no.2; omega⟩
+      · exact ⟨rfl,by have a := yes.2; omega⟩
+    · exact ⟨rfl,by omega⟩
+
+
+private def priceFlagsUsing {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (read : Edge n → Fraction × Nat) : Fraction × Nat :=
+  let selected := select A
+  let readbacks := selected.1.map fun e =>
+    let q := read e
+    (BinaryRational.mul q.1 w[e.1.val][e.2.val],q.2)
+  let products := readbacks.map Prod.fst
+  let total := sum (products.map Prod.fst)
+  let result := BinaryRational.mul (natural k) total.1
+  let readFee := (readbacks.map Prod.snd).sum+3*selected.1.length+2
+  (result.1,(products.map Prod.snd).sum+total.2+result.2+4+selected.2+readFee)
+
+private theorem priceFlagsUsing_refines {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (read : Edge n → Fraction × Nat) (value : Edge n → Fraction) (cap : Nat)
+    (same : ∀ e, (read e).1 = value e) (fits : ∀ e, (read e).2 ≤ cap) :
+    (priceFlagsUsing A w k read).1 = (priceFlags A w k value).1 ∧
+    (priceFlagsUsing A w k read).2 ≤ (priceFlags A w k value).2+priceReadBudget n cap := by
+  have fee := collectSelected_paid read cap fits A
+  let edges := (select A).1
+  have productsEq :
+      (edges.map fun e => (BinaryRational.mul (read e).1 w[e.1.val][e.2.val],(read e).2)).map Prod.fst =
+        edges.map fun e => BinaryRational.mul (value e) w[e.1.val][e.2.val] := by
+    simp [List.map_map,Function.comp_def,same]
+  have feesEq :
+      (edges.map fun e => (BinaryRational.mul (read e).1 w[e.1.val][e.2.val],(read e).2)).map Prod.snd =
+        (edges.map read).map Prod.snd := by
+    simp [List.map_map,Function.comp_def]
+  unfold priceFlagsUsing priceFlags
+  dsimp only
+  rw [show ((select A).1.map fun e =>
+    (BinaryRational.mul (read e).1 w[e.1.val][e.2.val],(read e).2)).map Prod.fst =
+      (select A).1.map fun e => BinaryRational.mul (value e) w[e.1.val][e.2.val] from productsEq]
+  rw [show ((select A).1.map fun e =>
+    (BinaryRational.mul (read e).1 w[e.1.val][e.2.val],(read e).2)).map Prod.snd =
+      ((select A).1.map read).map Prod.snd from feesEq]
+  exact ⟨rfl,Nat.add_le_add_left fee _⟩
+
+/-- Refute the predecessor factor using charged accesses to its price table. -/
+def checkPrices {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (read : Edge n → Fraction × Nat)
+    (tree : Proof n) : Bool × Nat :=
+  let input := prepareRows A w
+  let demand := demandsPrepared input.1
+  let limit := priceFlagsUsing A w k read
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let reached := branchPrices A demand.1 read limit.1 blank.1 A tree
+  (reached.1,input.2+demand.2+limit.2+reached.2+4+blank.2)
+
+theorem checkPrices_refines {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (read : Edge n → Fraction × Nat) (value : Edge n → Fraction) (cap : Nat)
+    (same : ∀ e, (read e).1 = value e) (fits : ∀ e, (read e).2 ≤ cap) (tree : Proof n) :
+    (checkPrices A w k read tree).1 = (checkFlags A w k value tree).1 ∧
+    (checkPrices A w k read tree).2 ≤
+      (checkFlags A w k value tree).2+(nodeCount tree+1)*priceReadBudget n cap := by
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let D := (demandsPrepared (prepareRows A w).1).1
+  have limit := priceFlagsUsing_refines A w k read value cap same fits
+  have reached := branchPrices_refines A D read value cap same fits (priceFlags A w k value).1
+    tree blank.1 A
+  simp only [checkPrices,checkFlags,limit.1,Nat.add_mul,Nat.one_mul]
+  constructor
+  · exact reached.1
+  · have first := limit.2
+    have later := reached.2
+    dsimp only [D,blank] at later
+    omega
+
 end DirectedFlowCutGap.MeasuredFactorRefutation
