@@ -5,8 +5,8 @@ import OnlineReachabilityPreservers.SpanInside
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 open Detour Finset
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
-variable (w : Trace rows W k T) (h : Clean rows k)
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable (w : Trace rows W k g T) (h : Clean rows k g)
 
 def labels (a b : ℕ) := List.ofFn fun j : Fin (b-a) => w.r (a+j.val)
 

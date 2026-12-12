@@ -4,10 +4,10 @@ import OnlineReachabilityPreservers.SpanOrder
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span
 open Detour Finset
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
 
 namespace Trace
-variable (w : Trace rows W k T) (h : Clean rows k)
+variable (w : Trace rows W k g T) (h : Clean rows k g)
 
 def Pair (d : ℕ) : Prop := ∃ i j, i < j ∧ j < w.l ∧ w.r i = w.r j ∧ j-(i+1) = d
 

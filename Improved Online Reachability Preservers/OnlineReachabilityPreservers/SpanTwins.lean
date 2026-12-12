@@ -4,8 +4,8 @@ import OnlineReachabilityPreservers.SpanOrder
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
-variable (w : Trace rows W k T) (h : Clean rows k)
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable (w : Trace rows W k g T) (h : Clean rows k g)
 include h
 
 theorem reverse_step {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) :
@@ -53,7 +53,11 @@ theorem overlap {a b i j : ℕ} (ab : a < b) (bi : b < i) (ij : i < j) (jl : j <
   rw [show j+1 = w.l by omega] at v
   by_cases adjacent : b+1 = i
   · rw [adjacent] at u
-    exact h.safe w.river v u
+    have distinct := first.trans_ne (show w.r b ≠ w.r i by rw [← adjacent]; exact w.neighbors (by omega))
+    refine h.cycle w.river (.cons v (.single u)) ?_ ?_ (by simp)
+    · simpa using distinct.symm
+    simp only [List.mem_cons,not_or,List.not_mem_nil,not_false_eq_true,and_true]
+    exact ⟨(w.off h i (by omega)).symm,(w.off h 0 (by omega)).symm⟩
   have diff := first.trans_ne (w.neighbors (by omega : b+1 < w.l))
   have gap := w.step (b+1) (by omega)
   have e : b+1+1 = i := by omega

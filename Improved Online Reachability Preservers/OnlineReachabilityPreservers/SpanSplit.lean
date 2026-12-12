@@ -5,7 +5,7 @@ set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span
 open Finset MixedBlock
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
 
 private theorem different {i j : ListBlockIndex rows W} {x y : Fin n}
     (ne : i ≠ j) (same : i.fst = j.fst)
@@ -20,7 +20,7 @@ private theorem different {i j : ListBlockIndex rows W} {x y : Fin n}
   exact congrArg (fun z => (⟨i,z⟩ : ListBlockIndex rows W))
     (Fin.ext ((mem_marked.mp a).2.1.symm.trans (e.trans (mem_marked.mp b).2.1)))
 
-theorem split (ss : ∀ i, (rows i).Nodup) (h : Clean rows k) (supply : Supply rows W T) :
+theorem split (ss : ∀ i, (rows i).Nodup) (h : Clean rows k g) (supply : Supply rows W g T) :
     BridgeFree (Before (marked rows W T)) k := by
   let retained := marked rows W T
   have project {j x y} (step : Before retained j x y) : Before rows j.fst x y :=
@@ -47,7 +47,7 @@ theorem split (ss : ∀ i, (rows i).Nodup) (h : Clean rows k) (supply : Supply r
   have same {j x y} (step : Before retained j x y) :
       block rows W j.fst x = block rows W j.fst y :=
     (mem_marked.mp step.1).2.1.trans (mem_marked.mp step.2.1).2.1.symm
-  suffices w : Nonempty (Trace rows W k T) from w.some.impossible h supply
+  suffices w : Nonempty (Trace rows W k g T) from w.some.impossible h supply
   refine ⟨d+1,v,fun a => (piece a).fst,bridge.river.fst,supply,small,project river,same river,
     (mem_marked.mp river.2.1).2.2,fun a ha => project (useStep a ha),
     fun a ha => (mem_marked.mp (useStep a ha).2.1).2.2,fun a ha => same (useStep a ha),?_,?_⟩

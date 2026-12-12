@@ -5,8 +5,8 @@ intersection or gives a three-bridge, in either orientation. -/
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
-variable (w : Trace rows W k T) (h : Clean rows k)
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable (w : Trace rows W k g T) (h : Clean rows k g)
 
 theorem endpoint {i : ℕ} (il : i < w.l) (endpt : i = 0 ∨ i+1 = w.l) : w.r i ≠ w.R := by
   intro e
@@ -23,7 +23,7 @@ theorem neighbors {i : ℕ} (il : i+1 < w.l) : w.r i ≠ w.r (i+1) := by
 
 include h in
 theorem narrow {a b : ℕ} (ab : a < b) (bl : b < w.l) (eq : w.r a = w.r b) :
-    b-(a+1) ≤ 7 := by
+    b-(a+1) ≤ 2*g+7 := by
   have l := w.small.trans h.high
   by_contra! wide
   have x := (w.step a (by omega)).1

@@ -47,12 +47,24 @@ theorem regularization_list_output_average_full_seven_to_twelve_constant {n p k 
   have uniq {i j x y} (ne : i ≠ j) (a : x ∈ kept i) (b : x ∈ kept j)
       (c : y ∈ kept i) (d : y ∈ kept j) : x = y :=
     one ne ((inside i).subset a) ((inside j).subset b) ((inside i).subset c) ((inside j).subset d)
+  have cycle : Detour.NoCycle kept 2 := by
+    intro i x y a xy route _ off size
+    cases route with
+    | nil => exact listBefore_ne xy rfl
+    | cons yz tail =>
+      cases tail with
+      | nil =>
+        exact listBefore_ne xy (uniq (by simpa using off) xy.1 yz.2.1 xy.2.1 yz.1)
+      | cons zu rest =>
+        cases rest with
+        | nil => exact safe xy yz zu
+        | cons => simp at size
   let K := ∑ i, (kept i).length
   have lower : M ≤ 50*K := half.trans
     ((Nat.mul_le_mul_left 2 mass).trans_eq (by rw [← mul_assoc]; rfl))
   have upper : K ≤ M := sum_le_sum fun i _ => ((inside i).trans (sub i)).length_le
   obtain ⟨v,hv,q,hq,out,nd',ok',low,cap,caps⟩ :=
-    Span.trim kept simple ⟨@uniq,safe,legal,lo,hi⟩ hn hp
+    Span.trim (g := 0) kept simple ⟨@uniq,cycle,legal,lo,hi⟩ hn hp
       (show n ≤ K by omega) (show p ≤ K by omega)
   change K ≤ 8128512 * _ at low
   exact ⟨v,hv,q,hq,out,nd',ok',by omega,cap.trans upper,caps⟩

@@ -1,26 +1,26 @@
 import OnlineReachabilityPreservers.SpanChoice
 import OnlineReachabilityPreservers.SpanSplit
 
-/-! One fixed width works after opposite intersections and triangles are removed. -/
+/-! One fixed width works after short cycles are removed. -/
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span
 open Finset MixedBlock
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p k : ℕ}
+variable {n p k g : ℕ}
 
 theorem trim (rows : Fin p → List (Fin n)) (ss : ∀ i, (rows i).Nodup)
-    (h : Clean rows k)
+    (h : Clean rows k g)
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ ∑ i, (rows i).length)
     (long : p ≤ ∑ i, (rows i).length) :
     let M := ∑ i, (rows i).length
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
       (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) k ∧
-      M ≤ 8128512*(∑ i, (clean i).length) ∧
+      M ≤ (16*((4*(2*g+7)*(2*g+9))*(4*(2*(4*(2*g+7)*(2*g+9))))))*(∑ i, (clean i).length) ∧
       (∑ i, (clean i).length) ≤ M ∧ listOutputAverageCaps clean := by
   intro M
   let W := M/p
   have pos : 0 < W := Nat.div_pos long hp
-  obtain ⟨T,sub,share,side⟩ := select rows ss W
+  obtain ⟨T,sub,share,side⟩ := select rows ss W g
   let pieces := marked rows W T
   have inside (j) : (pieces j).Sublist (splitListPaths rows W j) := List.filter_sublist
   have simple (j) : (pieces j).Nodup := (inside j).nodup (List.filter_sublist.nodup (ss _))
@@ -41,9 +41,10 @@ theorem trim (rows : Fin p → List (Fin n)) (ss : ∀ i, (rows i).Nodup)
     have a : p*W ≤ M := Nat.mul_div_le M p
     have b := Nat.div_mul_le_self M W
     omega
-  exact full_capacity_trim (r := 252) pieces simple (split ss h side)
-    hn hp dense long le_rfl (by decide : 0 < 504)
-    (slots.trans (by unfold M; omega))
+  let C := 4*(2*g+7)*(2*g+9)
+  exact full_capacity_trim (r := C) pieces simple (split ss h side)
+    hn hp dense long le_rfl (by unfold C; positivity : 0 < 2*C)
+    (slots.trans ((Nat.mul_le_mul_left 2 share).trans_eq (mul_assoc 2 C _).symm))
     (fun j => (inside j).length_le.trans (localPathBlock_length _ (ss _) pos _)) share upper
 
 end OnlineReachabilityPreservers.Span

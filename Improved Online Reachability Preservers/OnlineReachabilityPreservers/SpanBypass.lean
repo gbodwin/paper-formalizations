@@ -5,8 +5,8 @@ set_option autoImplicit false
 namespace OnlineReachabilityPreservers.Span.Trace
 open Detour Finset
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p W k : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
-variable (w : Trace rows W k T)
+variable {n p W k g : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
+variable (w : Trace rows W k g T)
 
 private theorem join {A B C : List (Fin p)} (out : (A ++ C).Nodup) (inside : B.Nodup)
     (avoid : ∀ i ∈ B, i ∉ A ++ C) : (A ++ B ++ C).Nodup := by
@@ -20,7 +20,7 @@ private theorem join {A B C : List (Fin p)} (out : (A ++ C).Nodup) (inside : B.N
   exact avoid _ right (List.mem_append.mpr (.inr hj))
 
 include w in
-theorem impossible (h : Clean rows k) (supply : Supply rows W T) : False := by
+theorem impossible (h : Clean rows k g) (supply : Supply rows W g T) : False := by
   obtain ⟨a,b,ab,bl,eq,out,skip⟩ := w.widest h
   have l := w.narrow h ab bl eq
   obtain ⟨i,x,hit,cross⟩ := w.inside h (show w.Pair (b-(a+1)) from ⟨a,b,ab,bl,eq,rfl⟩)
