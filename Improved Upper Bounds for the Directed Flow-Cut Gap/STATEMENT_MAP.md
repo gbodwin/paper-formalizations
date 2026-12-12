@@ -2330,3 +2330,8 @@ reached before syntax rejection as well as complete verification.
 reads decoded packed upper masks for cut incidence, demand checking and
 marginal selection. It preserves decisions and unread suffixes and
 extends the uniform polynomial bound on modeled verification fees.
+
+[Packed predecessor certificate verification](verification/PACKED_PREDECESSOR_CERTIFICATE_20261212.md)
+replaces lower-tree edge-set operations with recorded scans and mask edits.
+It preserves the verification result and suffix and bounds the new
+modeled fees together with the earlier framing and checking fees.

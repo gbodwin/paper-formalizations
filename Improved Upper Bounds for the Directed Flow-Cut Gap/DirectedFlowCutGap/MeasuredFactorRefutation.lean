@@ -366,4 +366,240 @@ theorem checkLeast_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
   · split <;> dsimp only <;> omega
   · omega
 
+open BinaryFractionalWalkOracle (adjacent)
+open MeasuredDirectDemandMask (table tableBudget labelEq comparisonCap)
+
+private def prefixScan {α : Type*} (test : α → Bool × Nat) : List α → List α × Nat
+  | [] => ([],1)
+  | a::as =>
+      let hit := test a
+      let rest := prefixScan test as
+      (if hit.1 then a::rest.1 else rest.1,hit.2+rest.2+3)
+
+private theorem prefixScan_value {α : Type*} (test : α → Bool × Nat) (xs : List α) :
+    (prefixScan test xs).1 = xs.filter (fun a => (test a).1) := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih => simp [prefixScan,ih,List.filter_cons]
+
+private theorem prefixScan_paid {α : Type*} (test : α → Bool × Nat) (xs : List α) (cap : Nat)
+    (fits : ∀ x, (test x).2 ≤ cap) : (prefixScan test xs).2 ≤ xs.length*(cap+3)+1 := by
+  induction xs with
+  | nil => simp [prefixScan]
+  | cons x xs later =>
+    have head := fits x
+    simp only [prefixScan,List.length_cons,Nat.add_mul,Nat.one_mul]
+    omega
+
+private def select {n : Nat} (mask : Adjacency n) : List (Edge n) × Nat :=
+  prefixScan (fun e => adjacent mask e.1 e.2) (RetainedTapeInput.allPairs n)
+
+private theorem select_value {n : Nat} (C : Finset (Edge n)) :
+    (select (DirectDemandWire.mask C)).1 = ordered C := by
+  rw [select,prefixScan_value,ordered]
+  congr 1
+  funext e
+  simp [adjacent,DirectDemandWire.mask,EncodedArrayStorage.readCallback]
+
+private theorem select_paid {n : Nat} (mask : Adjacency n) :
+    (select mask).2 ≤ n*n*21+1 := by
+  have paid := prefixScan_paid (fun e : Edge n => adjacent mask e.1 e.2)
+    (RetainedTapeInput.allPairs n) 18 (fun _ => le_rfl)
+  simpa [select,RetainedTapeInput.allPairs] using paid
+
+private theorem actual_mask {n : Nat} (A : Adjacency n) :
+    DirectDemandWire.mask (arcSet A) = A := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  simp only [DirectDemandWire.mask,Vector.getElem_ofFn]
+  apply Bool.eq_iff_iff.mpr
+  rw [decide_eq_true_eq,arcSet_value,mem_graphEdges]
+  rfl
+
+private def edit {n : Nat} (mask : Adjacency n) (e : Edge n) (bit : Bool) : Adjacency n × Nat :=
+  table fun s t =>
+    let row := labelEq e.1 s
+    let col := labelEq e.2 t
+    if row.1 && col.1 then (bit,row.2+col.2+2)
+    else
+      let old := adjacent mask s t
+      (old.1,row.2+col.2+old.2+2)
+
+private theorem edit_cell {n : Nat} (mask : Adjacency n) (e : Edge n) (bit : Bool) (s t : Fin n) :
+    (edit mask e bit).1[s.val][t.val] = if (s,t) = e then bit else mask[s.val][t.val] := by
+  rw [edit,MeasuredDirectDemandMask.table_cell]
+  by_cases same : (s,t) = e
+  · cases same
+    simp [MeasuredDirectDemandMask.labelEq_value]
+  · have different : ¬ (e.1 = s ∧ e.2 = t) := fun both => same (Prod.ext both.1.symm both.2.symm)
+    simp [MeasuredDirectDemandMask.labelEq_value,adjacent,EncodedArrayStorage.readCallback,same,different]
+
+private theorem edit_add {n : Nat} (C : Finset (Edge n)) (e : Edge n) :
+    (edit (DirectDemandWire.mask C) e true).1 = DirectDemandWire.mask (insert e C) := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  rw [edit_cell _ _ _ ⟨i,hi⟩ ⟨j,hj⟩]
+  by_cases same : (⟨i,hi⟩,⟨j,hj⟩) = e <;> simp [DirectDemandWire.mask,same]
+
+private theorem edit_erase {n : Nat} (C : Finset (Edge n)) (e : Edge n) :
+    (edit (DirectDemandWire.mask C) e false).1 = DirectDemandWire.mask (C.erase e) := by
+  apply Vector.ext
+  intro i hi
+  apply Vector.ext
+  intro j hj
+  rw [edit_cell _ _ _ ⟨i,hi⟩ ⟨j,hj⟩]
+  by_cases same : (⟨i,hi⟩,⟨j,hj⟩) = e <;> simp [DirectDemandWire.mask,same]
+
+def maskEditBudget {R : Type*} [Semiring R] (n : R) : R := tableBudget n (2*comparisonCap n+20)
+
+private theorem edit_paid {n : Nat} (mask : Adjacency n) (e : Edge n) (bit : Bool) :
+    (edit mask e bit).2 ≤ maskEditBudget n := by
+  apply MeasuredDirectDemandMask.table_paid
+  intro s t
+  have row := MeasuredDirectDemandMask.labelEq_paid e.1 s
+  have col := MeasuredDirectDemandMask.labelEq_paid e.2 t
+  dsimp only
+  split <;> simp only [adjacent,EncodedArrayStorage.readCallback] <;> omega
+
+
+private theorem adjacent_mask {n : Nat} (C : Finset (Edge n)) (e : Edge n) :
+    (adjacent (DirectDemandWire.mask C) e.1 e.2).1 = decide (e ∈ C) := by
+  simp [adjacent,DirectDemandWire.mask,EncodedArrayStorage.readCallback]
+
+private def branchFlags {n : Nat} (A : Adjacency n) (D : List (Edge n)) (p : Edge n → Fraction)
+    (limit : Fraction) : Adjacency n → Adjacency n → Proof n → Bool × Nat
+  | required, _, .expensive =>
+    let chosen := select required
+    let total := sum (chosen.1.map p)
+    let compare := BinaryRational.le total.1 limit
+    (!compare.1,total.2+compare.2+4+chosen.2)
+  | _, allowed, .impossible =>
+    let cut := packedChecks A D allowed
+    (!cut.1,cut.2+4)
+  | required, allowed, .split arc included excluded =>
+    let active := adjacent allowed arc.1 arc.2
+    let already := adjacent required arc.1 arc.2
+    let guard := active.2+already.2+4
+    if active.1 && !already.1 then
+      let insertWork := edit required arc true
+      let yes := branchFlags A D p limit insertWork.1 allowed included
+      if yes.1 then
+        let eraseWork := edit allowed arc false
+        let no := branchFlags A D p limit required eraseWork.1 excluded
+        (no.1,yes.2+no.2+guard+insertWork.2+eraseWork.2)
+      else (false,yes.2+guard+insertWork.2)
+    else (false,guard)
+
+def refutationBranchMaskBudget {R : Type*} [Semiring R] (n : R) : R := n*n*21+1+36+2*maskEditBudget n
+
+private theorem branchFlags_refines {n : Nat} (A : Adjacency n) (D : List (Edge n))
+    (p : Edge n → Fraction) (limit : Fraction) (tree : Proof n) (required allowed : Finset (Edge n)) :
+    (branchFlags A D p limit (DirectDemandWire.mask required) (DirectDemandWire.mask allowed) tree).1 =
+      (branch A D p limit required allowed tree).1 ∧
+    (branchFlags A D p limit (DirectDemandWire.mask required) (DirectDemandWire.mask allowed) tree).2 ≤
+      (branch A D p limit required allowed tree).2 + nodeCount tree*refutationBranchMaskBudget n := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    have scan := select_paid (DirectDemandWire.mask required)
+    constructor
+    · simp [branchFlags,branch,select_value,priceCost]
+    · simp only [branchFlags,branch,nodeCount,Nat.one_mul,select_value,priceCost]
+      have cap : (select (DirectDemandWire.mask required)).2 ≤ refutationBranchMaskBudget n := by
+        unfold refutationBranchMaskBudget
+        omega
+      exact Nat.add_le_add_left cap _
+  | impossible =>
+    simp [branchFlags,branch]
+  | split e included excluded ihYes ihNo =>
+    have yes := ihYes (insert e required) allowed
+    have no := ihNo required (allowed.erase e)
+    have insertion := edit_paid (DirectDemandWire.mask required) e true
+    have erasure := edit_paid (DirectDemandWire.mask allowed) e false
+    have adjoin := edit_add required e
+    have remove := edit_erase allowed e
+    have cap : 36+2*maskEditBudget n ≤ refutationBranchMaskBudget n := by
+      unfold refutationBranchMaskBudget
+      omega
+    have guard : (decide (e ∈ allowed) && !decide (e ∈ required)) = true ↔
+        e ∈ allowed ∧ e ∉ required := by simp
+    have allowedRead : (adjacent (DirectDemandWire.mask allowed) e.1 e.2).2 = 18 := rfl
+    have requiredRead : (adjacent (DirectDemandWire.mask required) e.1 e.2).2 = 18 := rfl
+    simp only [branchFlags,branch,adjacent_mask,guard,allowedRead,requiredRead,Nat.add_mul,
+      Nat.one_mul,nodeCount]
+    by_cases enabled : e ∈ allowed ∧ e ∉ required
+    · simp [enabled,adjoin,remove,yes.1]
+      by_cases accepted : (branch A D p limit (insert e required) allowed included).1 = true
+      · simp [accepted,no.1]
+        omega
+      · simp [accepted]
+        omega
+    · simp [enabled]
+      omega
+
+
+private def priceFlags {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) : Fraction × Nat :=
+  let selected := select A
+  let entries := selected.1.map fun e => BinaryRational.mul (p e) w[e.1.val][e.2.val]
+  let total := sum (entries.map Prod.fst)
+  let result := BinaryRational.mul (natural k) total.1
+  (result.1,(entries.map Prod.snd).sum+total.2+result.2+4+selected.2)
+
+private theorem priceFlags_eq {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction) :
+    priceFlags A w k p = ((priceBudget A w k p).1,(priceBudget A w k p).2+(select A).2) := by
+  have selection : (select A).1 = ordered (arcSet A) :=
+    (congrArg (fun mask => (select mask).1) (actual_mask A)).symm.trans (select_value (arcSet A))
+  simp [priceFlags,priceBudget,selection,products]
+
+/-- Start with the actual adjacency and update typed masks through the predecessor proof. -/
+def checkFlags {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction)
+    (tree : Proof n) : Bool × Nat :=
+  let input := prepareRows A w
+  let demand := demandsPrepared input.1
+  let limit := priceFlags A w k p
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let reached := branchFlags A demand.1 p limit.1 blank.1 A tree
+  (reached.1,input.2+demand.2+limit.2+reached.2+4+blank.2)
+
+def refutationMaskBudget {R : Type*} [Semiring R] (n nodes : R) : R :=
+  n*n*21+1 + tableBudget n 0+nodes*refutationBranchMaskBudget n
+
+theorem checkFlags_refines {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction)
+    (tree : Proof n) :
+    (checkFlags A w k p tree).1 = (check A w k p tree).1 ∧
+    (checkFlags A w k p tree).2 ≤ (check A w k p tree).2 + refutationMaskBudget n (nodeCount tree) := by
+  let blank := table (n := n) (fun _ _ => (false,0))
+  let demandsList := (demandsPrepared (prepareRows A w).1).1
+  have emptyMask : blank.1 = DirectDemandWire.mask (∅ : Finset (Edge n)) := by
+    apply Vector.ext
+    intro i hi
+    apply Vector.ext
+    intro j hj
+    rw [show blank.1[i][j] = false from MeasuredDirectDemandMask.table_cell _ ⟨i,hi⟩ ⟨j,hj⟩]
+    simp [DirectDemandWire.mask]
+  have blankFee : blank.2 ≤ tableBudget n 0 := MeasuredDirectDemandMask.table_paid _ (fun _ _ => le_rfl)
+  have priced := select_paid A
+  have reached := branchFlags_refines A demandsList p (priceBudget A w k p).1 tree ∅ (arcSet A)
+  rw [actual_mask A,← emptyMask] at reached
+  simp only [checkFlags,check,priceFlags_eq,refutationMaskBudget]
+  constructor
+  · exact reached.1
+  · change (prepareRows A w).2+(demandsPrepared (prepareRows A w).1).2+
+      ((priceBudget A w k p).2+(select A).2)+
+      (branchFlags A demandsList p (priceBudget A w k p).1 blank.1 A tree).2+4+blank.2 ≤
+      (prepareRows A w).2+(demandsPrepared (prepareRows A w).1).2+(priceBudget A w k p).2+
+        (branch A demandsList p (priceBudget A w k p).1 ∅ (arcSet A) tree).2+4+
+        (n*n*21+1 + tableBudget n 0+nodeCount tree*refutationBranchMaskBudget n)
+    have paid := reached.2
+    omega
+
+theorem refutationMaskBudget_mono {n m nodes cap : Nat} (width : n ≤ m) (size : nodes ≤ cap) :
+    refutationMaskBudget n nodes ≤ refutationMaskBudget m cap := by
+  unfold refutationMaskBudget refutationBranchMaskBudget maskEditBudget tableBudget BinaryArrayBatch.childCeiling comparisonCap
+  gcongr
+
 end DirectedFlowCutGap.MeasuredFactorRefutation

@@ -120,4 +120,95 @@ theorem run_polynomial (graph certificate : Bits) :
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
+
+open MeasuredFactorRefutation (checkFlags nodeCount refutationMaskBudget)
+
+/-- Read the upper masks and maintain the predecessor work as charged masks. -/
+def verifyMasks {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) : Bool × Nat :=
+  let upper := checkPacked A w p.factor (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2)
+  finish upper p.factor fun _ =>
+    checkFlags A w (p.factor-1) (fun e => p.prices[(finProdFinEquiv e).val]) p.tree
+
+private theorem finish_lower {upper : Bool × Nat} {k extra : Nat} {new old : Unit → Bool × Nat}
+    (value : (new ()).1 = (old ()).1) (paid : (new ()).2 ≤ (old ()).2 + extra) :
+    (finish upper k new).1 = (finish upper k old).1 ∧
+      (finish upper k new).2 ≤ (finish upper k old).2 + extra := by
+  unfold finish
+  split
+  · split
+    · exact ⟨rfl,Nat.le_add_right _ _⟩
+    · dsimp only
+      exact ⟨value,by omega⟩
+  · exact ⟨rfl,Nat.le_add_right _ _⟩
+
+theorem verifyMasks_refines {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n) :
+    (verifyMasks A w p).1 = (verify A w p).1 ∧
+    (verifyMasks A w p).2 ≤ (verify A w p).2 + refutationMaskBudget n (nodeCount p.tree) := by
+  have refinement := MeasuredFactorRefutation.checkFlags_refines A w (p.factor-1)
+    (fun e => p.prices[(finProdFinEquiv e).val]) p.tree
+  exact finish_lower refinement.1 refinement.2
+
+theorem verifyMasks_sound {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (accepted : (verifyMasks A w p).1 = true) : RationalInstanceEdgeFactor.least A w = p.factor :=
+  verify_sound A w p ((verifyMasks_refines A w p).1 ▸ accepted)
+
+def runMasks (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyMasks A w p,suffix),decoded.2+parsed.2)
+
+theorem runMasks_refines (graph certificate : Bits) :
+    observed (runMasks graph certificate) = observed (run graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runMasks,run,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runMasks,run,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      simp [runMasks,run,observed,decoded,parsed,(verifyMasks_refines A w p).1]
+
+noncomputable def refutationMaskPolynomial : Polynomial Nat := refutationMaskBudget X X
+
+private theorem refutationMaskPolynomial_eval (span : Nat) :
+    refutationMaskPolynomial.eval span = refutationMaskBudget span span := by
+  simp [refutationMaskPolynomial,refutationMaskBudget,MeasuredFactorRefutation.refutationBranchMaskBudget,
+    MeasuredFactorRefutation.maskEditBudget,MeasuredDirectDemandMask.tableBudget,
+    MeasuredDirectDemandMask.comparisonCap,BinaryArrayBatch.childCeiling]
+
+theorem runMasks_polynomial (graph certificate : Bits) :
+    recordedFee (runMasks graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial).eval
+        (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add,refutationMaskPolynomial_eval]
+  have base := run_polynomial graph certificate
+  have comparison : recordedFee (runMasks graph certificate) ≤ recordedFee (run graph certificate) +
+      refutationMaskBudget (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runMasks,run,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runMasks,run,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have decoded' : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        have parsed' : LeastFactorCertificateWire.parse certificate = some (p,suffix) :=
+          (LeastFactorCertificateWire.parseTreeRecorded_value certificate).symm.trans
+            ((LeastFactorCertificateWire.parseAssemblyRecorded_value certificate).symm.trans parsed)
+        have nFits := (MeasuredRescaleWire.unpack_fields decoded').1
+        have nodesFit := LeastFactorCertificateWire.parse_tree_nodes parsed'
+        have extra := MeasuredFactorRefutation.refutationMaskBudget_mono
+          (m := graph.length+certificate.length+1) (cap := graph.length+certificate.length+1)
+          (n := n) (nodes := nodeCount p.tree) (by omega) (by omega)
+        have paid := (verifyMasks_refines A w p).2
+        simp only [runMasks,run,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact comparison.trans (Nat.add_le_add_right base _)
+
 end DirectedFlowCutGap.PackedUpperCertificateWire
