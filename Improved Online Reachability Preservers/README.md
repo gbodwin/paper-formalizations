@@ -6632,8 +6632,8 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   A deletion of at most \(2M/7\) incidences that removes those chains
   gives the corresponding \(M/232\) witnesses.
   [General split](OnlineReachabilityPreservers/SynchronizedDistinctRowCycles.lean#L42)
-  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L190)
-  · [Distinct nonempty erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L239).
+  · [Distinct nonempty witness](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L229)
+  · [Distinct nonempty erasure](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L278).
 - At a finite full cutoff \(k\ge7\), a supplied cover can remove
   the crossed returns of length at most \(k-5\) on the actual
   synchronized pieces. Under the same original budgets and mass
@@ -18327,3 +18327,75 @@ overlap away from the specified triangle incidences.
 · [`regularization_literal_frozen_full_seven_of_opposite_link_density`](OnlineReachabilityPreservers/FullSevenForcedDensity.lean#L36)
 · [`regularization_list_frozen_full_seven_of_linear_triangle_support`](OnlineReachabilityPreservers/FullSevenForcedSupport.lean#L14)
 · [`regularization_literal_frozen_full_seven_of_linear_triangle_support`](OnlineReachabilityPreservers/FullSevenForcedSupport.lean#L61)
+
+### Full cutoff seven when only triangles without a common corner need repair
+
+Let the input consist of simple paths with full exclusion through
+seven, positive budgets n,p and mass M ≥ max(n,p). The following
+guarantees use **the original averages M/n and M/p**. In every
+case the output has mass at most M, stays within both budgets and
+has full exclusion through seven. Distinct nonempty input paths
+can give distinct nonempty output paths at the same factors.
+
+* A directed triangle on three different rows has a common corner
+  if one of its three vertices belongs to all three rows. If every
+  such triangle has a common corner, the output keeps at least M/8.
+* If at most 2M/7 incidence deletions suffice to hit every triangle
+  on three different rows without a common corner, keep at least
+  M/232. The common-corner test uses the **input**, even when a
+  deletion removes a corner from the third row.
+* Call the triangles needing repair open. Suppose sublists containing
+  the six incidences of every open triangle meet pairwise at most
+  once. There is no size condition on the sublists. The output keeps
+  at least M/294. If their mass K satisfies 7K ≥ 6M, use the preceding
+  large-subfamily theorem. Otherwise the one-third erasure on the
+  sublists hits all open triangles for cost ≤ K/3 ≤ 2M/7.
+
+To see why the first case works, write the triangle as P from x to y,
+Q from y to z, T from z to x. If z also lies on P, full exclusion
+through two forces x before z before y on P. Each of the two
+subintervals has an opposite comparison. Their endpoints stay in
+order in the packed ranks, and mirrored cuts separate them exactly
+when they separate the corresponding opposite pair. Thus the edge
+on P stays together precisely when both other edges do. Any two
+intact edges suffice to keep the third intact.
+
+This reasoning can fail if we first delete and then inspect the
+rows. The three rows [0,2,1], [1,2], [2,0] exclude bridges of every
+size. Removing 2 on the first row turns their triangle into an open
+one. This is a counterexample to inheritance of the test. It does
+not disprove the cleaning conclusion.
+
+Instead use the packed ranks of the original rows, count positions
+only among surviving incidences and place a cut after each full
+group of L = ⌊4M/p⌋ survivors that has a successor. Mirror those
+cuts using the original opposite pairs. For surviving mass H there
+are at most 2⌊H/L⌋ cuts in total. Every piece has length at most L,
+and all surviving positions occur exactly once. Splitting therefore
+keeps the original comparison argument and the smaller cut budget.
+The unrestricted full-seven original-average guarantee and the
+comparison to the printed half maximum in Lemma 39 remain open.
+
+[`regularization_list_frozen_full_of_packed_blocks`](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L108)
+· [`regularization_list_frozen_full_of_safe_synchronized_splits`](OnlineReachabilityPreservers/SynchronizedFullCleaning.lean#L159)
+· [`packedPathBlock_le_of_opposite`](OnlineReachabilityPreservers/FullSevenSynchronizedCenter.lean#L10)
+· [`synchronized_center_iff`](OnlineReachabilityPreservers/FullSevenSynchronizedCenter.lean#L28)
+· [`DirectedTrianglesHaveCommonCorner`](OnlineReachabilityPreservers/FullSevenSynchronizedCenter.lean#L54)
+· [`OriginalCenter`](OnlineReachabilityPreservers/FullSevenOriginalCenter.lean#L10)
+· [`packedPathPiece_fullFree_seven_of_original_center`](OnlineReachabilityPreservers/FullSevenOriginalCenter.lean#L15)
+· [`packedPathPiece_fullFree_seven_of_common_corner`](OnlineReachabilityPreservers/FullSevenOriginalCenter.lean#L70)
+· [`selected_rank_cuts`](OnlineReachabilityPreservers/FullSevenSurvivorCuts.lean#L10)
+· [`survivorPiece`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L11)
+· [`survivorPiece_sum`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L15)
+· [`survivor_packing`](OnlineReachabilityPreservers/FullSevenSurvivorPacking.lean#L46)
+· [`regularization_list_frozen_full_seven_of_common_corner`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L12)
+· [`regularization_literal_frozen_full_seven_of_common_corner`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L34)
+· [`regularization_list_frozen_full_seven_of_original_center_after_erasure`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L51)
+· [`regularization_literal_frozen_full_seven_of_original_center_after_erasure`](OnlineReachabilityPreservers/FullSevenCommonCornerCleaning.lean#L87)
+· [`centerRows`](OnlineReachabilityPreservers/FullSevenCenterAudit.lean#L14)
+· [`centerRows_fullFree`](OnlineReachabilityPreservers/FullSevenCenterAudit.lean#L21)
+· [`centerRows_has_center`](OnlineReachabilityPreservers/FullSevenCenterAudit.lean#L24)
+· [`centerRows_erasure_opens`](OnlineReachabilityPreservers/FullSevenCenterAudit.lean#L28)
+· [`OpenTriangleSupport`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L13)
+· [`regularization_list_frozen_full_seven_of_linear_open_triangle_support`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L21)
+· [`regularization_literal_frozen_full_seven_of_linear_open_triangle_support`](OnlineReachabilityPreservers/FullSevenOpenTriangleSupport.lean#L67)
