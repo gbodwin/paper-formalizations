@@ -13253,3 +13253,28 @@ printed Lemma 39 is separate.
 · [`regularization_list_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L10)
 · [`localOrderExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L62)
 · [`localOrderDistinctExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L78)
+
+### A single cleaned family for a rectangle of exact budgets
+
+Fix a cutoff k ≥ 2 and choose either half or full exclusion. For
+positive integers r and w with w ≥ 10816r¹¹, there are n and p between
+13r⁶ and w⁶ such that one distinct nonempty output works for **every**
+integer pair (N,P) in [2n,3n] × [p,2p]. Its four bounds use its own
+averages. Its mass is at least the indexed maximum divided by
+6·18·25600·4·(2·4¹¹)² and at most the literal maximum at each pair.
+Both maxima are at least 13r⁶w⁶. Thus the same conclusion with that
+factor holds under either input convention.
+
+Start with the dense record at (n,p). Keep one complete copy and
+P − p rows of a second copy on disjoint vertices in the inherited
+order. This supplies a distinct input at the new budgets. For the
+upper bound partition any larger input by path index modulo two and
+vertex index modulo three. Each of the six incidence sets fits in
+the original budgets after restriction and relabeling. Their masses
+sum to the mass of the input. This leaves the unrestricted choice of
+budgets open. The full case compares with the full maximum, so the
+printed half benchmark in Lemma 39 remains a separate question.
+
+[`two_copy_literal_extension`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L13)
+· [`six_rectangle_mass_bound`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L81)
+· [`all_cutoffs_large_cleaning_boxes`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L118)
