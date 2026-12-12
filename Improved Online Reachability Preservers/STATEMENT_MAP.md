@@ -14293,3 +14293,85 @@ assumption on pairwise intersections or a supplied cover.
 · [`regularization_list_frozen_full_seven_distinct`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L23)
 · [`localOrderExtremal_frozen_full_seven`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L36)
 · [`localOrderDistinctExtremal_frozen_full_seven`](OnlineReachabilityPreservers/FrozenFullSevenCleaning.lean#L47)
+
+### An eighth-root bound for half cutoff six at output averages
+
+Take simple half-six-free paths with mass M at least both positive
+budgets n,p. First prune opposite intersections as above. The pruned
+rows meet pairwise at most once and have mass K ≥ M/2. Count unions
+of incidence sets formed by a transitive triangle and a directed cycle
+of three comparisons when they share a row or the terminal vertex of
+the transitive triangle is a corner of the cycle. Count each union once,
+even if it has several descriptions. Write E for this count.
+
+For **any positive integer r with 2E ≤ r⁸ K**, there is a half-six-free
+output within both budgets of mass between M/(1568r) and M with
+the four bounds at its own averages. Distinct nonempty input can
+give distinct nonempty output with denominator 28224r. This gives
+constant retention if E/K is bounded. The following
+scope check explains why the estimate alone leaves the general case open.
+
+For d ≥ 1 take d triples [xᵢ,yᵢ], [xᵢ,0], [yᵢ,0] in this order,
+then d triples [0,aⱼ], [aⱼ,bⱼ], [bⱼ,0]. All nonzero labels are
+private to their triples. A simple competing path must stay within
+one triple, since an excursion through another triple would repeat 0.
+The only competing path uses xᵢ → yᵢ → 0, with final row later than
+the direct row. Thus all half cutoffs hold. No pruning is needed and
+K = 12d. The d² choices of a transitive triple and a directed cycle
+give distinct unions at the common terminal 0, so E/K is unbounded.
+This family illustrates a limitation of the counting estimate.
+It is a mathematical scope check outside the Lean declarations below.
+
+Each union has at least nine cells. Two consecutive cycle comparisons
+cannot both lie in the six cells of the transitive triangle. Otherwise
+they follow its two increasing steps and the remaining row of the cycle
+would have to reverse the direct comparison, violating either the
+intersection condition or the row order. At least one cycle row is new,
+since intersections of two old rows are fixed. This contributes two
+cells, and the other two steps contribute at least one more. The rows
+[0,1], [0,2], [1,2,3], [3,0] attain nine and satisfy half exclusion
+at all cutoffs.
+
+Give the incidences independent uniform colors from r possibilities.
+The first color contains K/r incidences in expectation, and at most
+E/r⁹ whole unions in expectation. Delete one incidence per surviving
+union. Some choice keeps at least K/(2r), hence at least M/(4r).
+Apply the arrival-triangle repair and output-average cleaning theorem.
+
+**Why the earlier full-seven argument cannot just lower its cutoff.**
+The nine rows [3,0,1], [4,1,2], [5,2,0], [0,6], [6,5], [2,7],
+[7,4], [1,8], [8,3] are full-six-free. The first three form an open
+triangle, yet at all three corners every earliest open return uses a
+different ordered pair of rows. There is a full bridge of size seven
+from 0 to 1 via 6,5,2,7,4. This example has no mixed unions after
+pruning. It limits the earliest-return argument alone and gives no
+counterexample to either cleaning statement.
+
+
+[`sixTurnRows`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L16)
+· [`sixTurnRows_fullFree`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L27)
+· [`EarliestOpenRecords`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L39)
+· [`earliestOpenRecords_exist`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L44)
+· [`sixTurnRows_miss_all`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L60)
+· [`sixTurnRows_not_fullSeven`](OnlineReachabilityPreservers/FullSixOpenTurnAudit.lean#L81)
+· [`fiber`](OnlineReachabilityPreservers/HalfSixAvoidanceSample.lean#L9)
+· [`average`](OnlineReachabilityPreservers/HalfSixAvoidanceSample.lean#L32)
+· [`avoid`](OnlineReachabilityPreservers/HalfSixAvoidanceSample.lean#L70)
+· [`TransitiveTriple`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L13)
+· [`LinearRows`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L21)
+· [`transitive_card`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L27)
+· [`transitive_step`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L31)
+· [`no_two_sides`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L45)
+· [`shared`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L61)
+· [`extra`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L80)
+· [`mixed_nine`](OnlineReachabilityPreservers/HalfSixMixedCorners.lean#L116)
+· [`cells`](OnlineReachabilityPreservers/HalfSixMixedSample.lean#L10)
+· [`mixedSets`](OnlineReachabilityPreservers/HalfSixMixedSample.lean#L16)
+· [`mixedSets_large`](OnlineReachabilityPreservers/HalfSixMixedSample.lean#L22)
+· [`mixedSets_cover`](OnlineReachabilityPreservers/HalfSixMixedSample.lean#L33)
+· [`pruned_mixed_sample`](OnlineReachabilityPreservers/HalfSixMixedSample.lean#L45)
+· [`regularization_list_output_average_half_six_of_mixed_count`](OnlineReachabilityPreservers/HalfSixMixedBound.lean#L9)
+· [`regularization_literal_output_average_half_six_of_mixed_count`](OnlineReachabilityPreservers/HalfSixMixedBound.lean#L24)
+· [`nineCellRows`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L11)
+· [`nineCellRows_sharp`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L30)
+· [`sixTurnRows_no_mixed_sets`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L49)
