@@ -15447,3 +15447,56 @@ Two disjoint repeated spans occupy at least 2(g+5) steps, leaving at most one ex
 · [`regularization_list_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L12)
 · [`localOrderExtremal_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L28)
 · [`localOrderDistinctExtremal_output_average_full_seven_to_fourteen_constant`](OnlineReachabilityPreservers/SpanFourteen.lean#L43)
+
+### Half cutoff six with a linear count of destination blocks
+
+**Scope.** This is a sufficient condition for the output-average version of the regularization in Lemma 23. Let M be the total length of simple indexed paths with half exclusion through six, with n,p positive and M ≥ max(n,p). Set L = ⌊M/p⌋ and divide each original path into consecutive blocks of width L, starting at index zero. A return from x to y on P goes from x to y in two steps on paths other than P, with y before x on P. It is early if the second path precedes P. For each occurrence x on P count the distinct blocks containing a t for which all of the following hold.
+
+* There is a return from x to y, and an early return from y to t.
+* There is also an early return from x to w, with y strictly before w.
+* A qualifying transitive triangle for x has its start v at or before y on P. The two orientations and arrival comparisons are those of RowArcStart.
+
+Sum these counts over occurrences. If the sum is at most D M, the output stays within both budgets, has half exclusion through six and all four caps at its own averages, and retains at least M divided by 10¹³ · 200 · (1+2D). For distinct nonempty paths there is a further factor of 18. Multiplicities within a block cost nothing extra. We have no uniform bound on D here. The unrestricted output statement and the starting averages remain open at six.
+
+**Why the input test works.** Repair the paths to have at most one common vertex per pair and no exceptional shared departure. On the repaired row write A(x) for the last qualifying triangle start index and B(x) for the last early return index, taking zero for an empty set. The key of x is ⌊B(x)/L⌋. If at least half the repaired mass has a zero score or equal score blocks, use compatible endpoint packing. Otherwise consider the remaining occurrences. At each such x charge once for each key of a return landing y whose position block lies strictly below the key of x. For a nonzero charge key the attaining positions v,w,t for A(x), B(x), B(y) exist. The return bound places v at or before y. The strict block inequality puts y before w. All these comparisons lift to the original input. The t's in one original block meet at most two repaired blocks since deletion only shortens distances. Block parity distinguishes these two. Allowing one more key for zero at every occurrence bounds the total charge by M plus twice the input sum.
+
+**Preserving half exclusion.** Group remaining positions by key and pack pieces of width at most L. For a given parent no other piece can contain a position in the piece's key block. Sample keys, keeping an occurrence only when its key is selected and none of its charged keys is selected. In either repeated-arc placement the two pieces on P have steps y to v and s to x. There is an external two-step walk from x to y, and v qualifies as a triangle start for s. Thus the block of y is at least the key of x. On the other side v lies at or before B(s) since A(s) ≤ B(s). As s and x have the same key this forces y into the forbidden block. When the river s to t and the middle arc u to v have the same parent, the prefix and suffix instead give B(u) ≤ index(s) < index(t) ≤ B(v), including in the strictly nested case. This gives the same contradiction.
+
+**Capacity.** For L ≥ 100 the initial pool keeps at least M/100 and its slot count times L is at most 3M. If 200 times the repaired charge is at most r M for positive r, joint sampling of pieces and keys costs at most 8r. Charging slots at width ⌊L/100⌋ bounds the selected capacity at width L by 1600 times the surviving mass. Capacity trimming gives the stated factor with r = 200(1+2D). The small-width case uses the linear bound.
+
+[`early`](OnlineReachabilityPreservers/RavelRank.lean#L13)
+· [`early_le`](OnlineReachabilityPreservers/RavelRank.lean#L16)
+· [`Return`](OnlineReachabilityPreservers/RavelRank.lean#L20)
+· [`key`](OnlineReachabilityPreservers/RavelRank.lean#L24)
+· [`key_val`](OnlineReachabilityPreservers/RavelRank.lean#L28)
+· [`lower`](OnlineReachabilityPreservers/RavelRank.lean#L38)
+· [`apart`](OnlineReachabilityPreservers/RavelRank.lean#L42)
+· [`below`](OnlineReachabilityPreservers/RavelRank.lean#L52)
+· [`above`](OnlineReachabilityPreservers/RavelRank.lean#L62)
+· [`Fits`](OnlineReachabilityPreservers/RavelSeparate.lean#L13)
+· [`Fits.exclude`](OnlineReachabilityPreservers/RavelSeparate.lean#L23)
+· [`Fits.no_arc`](OnlineReachabilityPreservers/RavelSeparate.lean#L34)
+· [`Fits.split`](OnlineReachabilityPreservers/RavelSplit.lean#L10)
+· [`rest`](OnlineReachabilityPreservers/RavelPack.lean#L9)
+· [`pack`](OnlineReachabilityPreservers/RavelPack.lean#L14)
+· [`Pool`](OnlineReachabilityPreservers/RavelPool.lean#L11)
+· [`assemble`](OnlineReachabilityPreservers/RavelPool.lean#L23)
+· [`support`](OnlineReachabilityPreservers/RavelCharge.lean#L11)
+· [`charge`](OnlineReachabilityPreservers/RavelCharge.lean#L14)
+· [`ban`](OnlineReachabilityPreservers/RavelCharge.lean#L21)
+· [`project`](OnlineReachabilityPreservers/RavelCharge.lean#L23)
+· [`bounds`](OnlineReachabilityPreservers/RavelCharge.lean#L40)
+· [`separate`](OnlineReachabilityPreservers/RavelGuard.lean#L13)
+· [`guard`](OnlineReachabilityPreservers/RavelGuard.lean#L17)
+· [`sample`](OnlineReachabilityPreservers/RavelSample.lean#L10)
+· [`Ravel.Certificate`](OnlineReachabilityPreservers/RavelOutput.lean#L10)
+· [`regularization_list_output_average_half_six_of_landing_keys`](OnlineReachabilityPreservers/RavelOutput.lean#L18)
+· [`compress`](OnlineReachabilityPreservers/RavelCompress.lean#L28)
+· [`Target`](OnlineReachabilityPreservers/RavelRelay.lean#L13)
+· [`relay`](OnlineReachabilityPreservers/RavelRelay.lean#L17)
+· [`budget`](OnlineReachabilityPreservers/RavelRelay.lean#L20)
+· [`witness`](OnlineReachabilityPreservers/RavelRelay.lean#L35)
+· [`allowance`](OnlineReachabilityPreservers/RavelAllowance.lean#L10)
+· [`Ravel.loss`](OnlineReachabilityPreservers/RavelInput.lean#L10)
+· [`regularization_list_output_average_half_six_of_relay_budget`](OnlineReachabilityPreservers/RavelInput.lean#L12)
+· [`regularization_literal_output_average_half_six_of_relay_budget`](OnlineReachabilityPreservers/RavelInput.lean#L29)
