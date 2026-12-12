@@ -253,3 +253,32 @@ at most m(1+n²) minimizations against a compact LP with these additional
 rows. `Optimizes` assumes exact linear minimization on feasible requests.
 No vertex or progress oracle remains. This call count does not bound
 the work per minimization or the rational widths of their answers.
+
+## Constructive Eulerian packing
+
+`Pack.allocate_spec` in CorrectedPackingDescent is for finite integer
+edge tables with explicit distinct identifiers, including loops and
+parallel copies. Every cut must have even size. For k positive it
+constructs k disjoint edge sets. Each connects all pairs whose edge
+connectivity is at least 2k. The methods use exact integer comparisons
+and a bounded flow procedure, with no supplied split decisions or
+initial coloring. In the paper application k here is q+1.
+
+* `canSpan_spec` reduces graphic span to an integral flow check. Each
+  original identity contributes one unit per cut it crosses.
+* `paint_spec` uses m(m+1)+km(m+2)+1 iterations for m active edges.
+  If a free edge can enter a color, add it or exchange for a lower
+  edge. If every color spans it at its current level, raise its level.
+  The sum of levels plus the sum of one plus level over assigned edges
+  increases. A missing level gives a block spanned internally by each
+  color. A complete assignment gives a low-degree vertex by handshaking.
+* `combine_spec` lifts colorings through simultaneous contraction of
+  all components of the block. `safe_partner` derives a splice from
+  the even splitting lemma when the block is empty. The executable
+  scans a list of n times the square of the input length of triples
+  and checks the actual connectivity of every pair.
+  `restore_spec` assigns both spliced edges the same color on return.
+* `descent_spec` proves one active identifier disappears per step at
+  minimum. The implementation caches the updated endpoint table and
+  the colors. The returned sets may have cycles. The projection to
+  simple forests and the charged implementation require further proofs.
