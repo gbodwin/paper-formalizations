@@ -64,3 +64,4 @@ import LightEFTSpanners.CorrectedVotingPolynomialSamples
 import LightEFTSpanners.CorrectedVotingQueryCount
 import LightEFTSpanners.CorrectedVotingSubtreeWeight
 import LightEFTSpanners.CorrectedVotingWeightIncidence
+import LightEFTSpanners.CorrectedRawGraph
