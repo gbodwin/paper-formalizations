@@ -2760,9 +2760,9 @@ Lean formalization of [Bodwin–Le, arXiv:2410.20471v1](https://arxiv.org/abs/24
   For distinct nonempty paths and a cutoff of at least two, the general
   coefficient is \(18\cdot102400\). Both results keep the original budgets
   and apply when the input maximizes mass in its own exclusion mode.
-  [One weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L127)
-  · [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
-  · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L310).
+  [One weakly capped region](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L220)
+  · [Indexed witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L239)
+  · [Distinct witness](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L329).
   A factor-four block whose two means are at least \(1/C\) of the
   target means gives a witness retaining at least \(M/(2C)\) by
   disjoint copies, provided the block fits both budgets and has
@@ -17464,3 +17464,50 @@ That comparison and the general prescribed-budget claims remain open.
 · [`power_record_literal_cleaning`](OnlineReachabilityPreservers/PowerProjection.lean#L431)
 · [`exists_large_power_record`](OnlineReachabilityPreservers/PowerProjection.lean#L459)
 · [`all_cutoffs_large_record_cleaning`](OnlineReachabilityPreservers/PowerRecordExamples.lean#L31)
+
+### One logarithm at every cutoff
+
+Let M be the positive mass of any indexed family of simple paths
+satisfying the chosen bridge exclusion. Set L = 1 + ⌊log₂ M⌋.
+There is a family within both budgets preserving that exclusion and
+retaining at least M/(25600·1024·L), with all four factor-four bounds
+at the output averages. At an exact feasible literal maximum and
+cutoff k ≥ 2 the same conclusion holds with distinct nonempty rows
+and an additional factor 18 in the denominator. This improves the
+general squared-logarithm dependence for half cutoffs from seven on.
+The smaller constants in earlier special cases still apply.
+
+The key quantity for copying a block is its mean on each side. For a
+set S of incidences, call an endpoint low if its load is at most eight
+times its side's mean. If fewer than a quarter of the incidences have
+a low endpoint on each respective side, restrict to the incidences
+with both endpoints high. At least half survive and each occupied
+support shrinks by a factor of at least eight. This improves both
+means. Repeat until one low side accounts for at least a quarter.
+
+Call that side rows, and let p and n be the current support sizes.
+On the retained incidences take one dyadic class of column degrees
+at least half their mean. Its mass m is at least |S|/(8L). If it
+occupies B columns then |S|B ≤ 8mn. Maximize K³/(ab) within this
+class, with K incidences on a rows and b columns. The three bounds
+
+- m³ab ≤ K³pB from optimality,
+- Kp ≤ 8|S|a from the row cap, and
+- KB ≤ 2mb from the column class
+
+give ma ≤ 64Kp and mb ≤ 64Kn. Trim the two upper tails of the cubic
+optimum. This retains at least half its mass and both means are now
+at least the original means divided by 1024L. If either mean is
+small the linear construction suffices. Otherwise the factor-four
+extraction followed by disjoint copies proves the stated bound.
+
+This is an output-average result. It still loses a logarithm. Full
+inputs here use their own mass, so the half-to-full comparison in the
+printed Lemma 39 is separate.
+
+[`exists_output_caps_from_weak_incidence_means`](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L126)
+· [`LogBlockDensity`](OnlineReachabilityPreservers/SingleLogProjection.lean#L149)
+· [`exists_log_density_block`](OnlineReachabilityPreservers/SingleLogProjection.lean#L225)
+· [`regularization_list_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L10)
+· [`localOrderExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L62)
+· [`localOrderDistinctExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L78)

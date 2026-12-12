@@ -121,14 +121,14 @@ private theorem spanningRowFamily_spec (width cutoff : ℕ) :
   refine ⟨simple,free,by simp [spanningRowFamily],?_⟩
   exact outputAverageCaps_of_uniform (l := width) _ simple degree (by simp [spanningRowFamily])
 
-/-- One density-maximizing piece suffices when disjoint copies are
-allowed. A weakly capped input region of mass `T.card` containing at
-least `M/C` incidences gives `M/(1024*C)` retention in the original budgets. -/
-theorem exists_output_caps_from_weak_incidence_region {n p k M C : ℕ} (half : Bool)
+/-- Disjoint copies allow both mean bounds to replace an absolute
+lower bound on the mass of the weakly capped region. -/
+theorem exists_output_caps_from_weak_incidence_means {n p k M C : ℕ} (half : Bool)
     (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
     (allowed : localOrderAdmissible half k paths) (T : Finset (Fin p × Fin n))
     (within : T ⊆ pieceIncidences paths univ) (present : T.Nonempty) (cpos : 0<C)
-    (massFloor : M≤C*T.card) (massCeiling : T.card≤M)
+    (rowDensity : M*(T.image Prod.fst).card ≤ C*T.card*p)
+    (vertexDensity : M*(T.image Prod.snd).card ≤ C*T.card*n) (massCeiling : T.card≤M)
     (weakRows : ProjectionWeakUniform T Prod.fst 64) (weakVertices : ProjectionWeakUniform T Prod.snd 64)
     (rowMean : 25600≤(T.card:ℝ)/(T.image Prod.fst).card)
     (vertexMean : 25600≤(T.card:ℝ)/(T.image Prod.snd).card) :
@@ -182,7 +182,7 @@ theorem exists_output_caps_from_weak_incidence_region {n p k M C : ℕ} (half : 
   obtain ⟨clean,cleanSimple,cleanLegal,mass,caps⟩ :=
     factor_four_path_witness_on_occupied_support half paths simple allowed kept (keptSub.trans within)
       weakenRows weakenVertices
-  have floor {old new cap : ℕ} (oldPos : 0<old) (newPos : 0<new) (fits : old≤cap)
+  have floor {old new cap : ℕ} (oldPos : 0<old) (newPos : 0<new) (fits : M*old ≤ C*T.card*cap)
       (localFloor : (T.card:ℝ)/old/512 ≤ (kept.card:ℝ)/new) :
       M*new≤(512*C)*kept.card*cap := by
     have oldR : (0:ℝ)<old := Nat.cast_pos.mpr oldPos
@@ -190,30 +190,49 @@ theorem exists_output_caps_from_weak_incidence_region {n p k M C : ℕ} (half : 
     rw [div_div] at localFloor
     have raw := (div_le_div_iff₀ (by positivity : (0:ℝ)<(old:ℝ)*512) newR).mp localFloor
     have rawNat : T.card*new≤kept.card*(old*512) := by exact_mod_cast raw
+    apply Nat.le_of_mul_le_mul_right _ oldPos
     calc
-      M*new ≤ (C*T.card)*new := Nat.mul_le_mul_right _ massFloor
-      _ = C*(T.card*new) := by ring
-      _ ≤ C*(kept.card*(old*512)) := Nat.mul_le_mul_left _ rawNat
-      _ = (512*C)*kept.card*old := by ring
-      _ ≤ _ := Nat.mul_le_mul_left _ fits
+      M*new*old = M*old*new := by ring
+      _ ≤ C*T.card*cap*new := Nat.mul_le_mul_right _ fits
+      _ = C*cap*(T.card*new) := by ring
+      _ ≤ C*cap*(kept.card*(old*512)) := Nat.mul_le_mul_left _ rawNat
+      _ = _ := by ring
   have rowRoom : (kept.image Prod.fst).card≤p := by simpa [Fintype.card_fin] using card_le_univ (kept.image Prod.fst)
   have vertexRoom : (kept.image Prod.snd).card≤n := by simpa [Fintype.card_fin] using card_le_univ (kept.image Prod.snd)
   have rowPos : 0<(kept.image Prod.fst).card := card_pos.mpr (populated.image Prod.fst)
   have vertexPos : 0<(kept.image Prod.snd).card := card_pos.mpr (populated.image Prod.snd)
-  have fitsN : B.card≤n := by simpa [Fintype.card_fin] using card_le_univ B
-  have fitsP : A.card≤p := by simpa [Fintype.card_fin] using card_le_univ A
   rw [← rowEq] at rFloor
   rw [← vertexEq] at vFloor
   have copyMass : 0 < ∑ i, (clean i).length := mass.symm ▸ card_pos.mpr populated
   have copyFit : (∑ i, (clean i).length) ≤ M := mass.symm ▸ (card_le_card keptSub).trans massCeiling
   have vDensity : M*(kept.image Prod.snd).card ≤ (512*C)*(∑ i, (clean i).length)*n :=
-    mass.symm ▸ floor bPos vertexPos fitsN vFloor
+    mass.symm ▸ floor bPos vertexPos vertexDensity vFloor
   have rDensity : M*(kept.image Prod.fst).card ≤ (512*C)*(∑ i, (clean i).length)*p :=
-    mass.symm ▸ floor aPos rowPos fitsP rFloor
+    mass.symm ▸ floor aPos rowPos rowDensity rFloor
   obtain ⟨v,hv,q,hq,copied,copiedSimple,copiedLegal,retained,under,caps',_⟩ :=
     exists_output_caps_from_compatible_path_block clean cleanSimple cleanLegal caps vertexPos rowPos
       (Nat.mul_pos (by decide) cpos) vertexRoom rowRoom copyMass copyFit vDensity rDensity
   exact ⟨v,hv,q,hq,copied,copiedSimple,copiedLegal,by simpa only [← Nat.mul_assoc] using retained,under,caps'⟩
+
+/-- One density-maximizing piece suffices when disjoint copies are
+allowed. A weakly capped input region of mass `T.card` containing at
+least `M/C` incidences gives `M/(1024*C)` retention in the original budgets. -/
+theorem exists_output_caps_from_weak_incidence_region {n p k M C : ℕ} (half : Bool)
+    (paths : Fin p → List (Fin n)) (simple : ∀ i, (paths i).Nodup)
+    (allowed : localOrderAdmissible half k paths) (T : Finset (Fin p × Fin n))
+    (within : T ⊆ pieceIncidences paths univ) (present : T.Nonempty) (cpos : 0<C)
+    (massFloor : M≤C*T.card) (massCeiling : T.card≤M)
+    (weakRows : ProjectionWeakUniform T Prod.fst 64) (weakVertices : ProjectionWeakUniform T Prod.snd 64)
+    (rowMean : 25600≤(T.card:ℝ)/(T.image Prod.fst).card)
+    (vertexMean : 25600≤(T.card:ℝ)/(T.image Prod.snd).card) :
+    ∃ v≤n, ∃ q≤p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half k clean ∧
+      M≤(1024*C)*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length)≤M ∧ listOutputAverageCaps clean := by
+  have fitsN : (T.image Prod.snd).card ≤ n := by simpa using card_le_univ (T.image Prod.snd)
+  have fitsP : (T.image Prod.fst).card ≤ p := by simpa using card_le_univ (T.image Prod.fst)
+  exact exists_output_caps_from_weak_incidence_means half paths simple allowed T within present cpos
+    (Nat.mul_le_mul massFloor fitsP) (Nat.mul_le_mul massFloor fitsN) massCeiling
+    weakRows weakVertices rowMean vertexMean
 
 /-- Factor-four caps at the output means through any given cutoff,
 with logarithmic-square loss in the indexed convention. -/
