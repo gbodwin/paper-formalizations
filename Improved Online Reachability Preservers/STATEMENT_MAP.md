@@ -14820,3 +14820,62 @@ This is a sufficient test. Unrestricted constant retention and the original aver
 · [`BothTurns.room`](OnlineReachabilityPreservers/TurnRoom.lean#L10)
 · [`BothTurns.length`](OnlineReachabilityPreservers/TurnRoom.lean#L37)
 · [`fewTurns_of_short_row`](OnlineReachabilityPreservers/TurnRoom.lean#L43)
+
+### Two ways to avoid forbidden bridges after splitting
+
+Both tests apply to either bridge definition and any cutoff k. Write U for the incidences of simple indexed rows, M for their total number and H for the output mass. Assume positive n and p, with M at least both. Outputs respect both budgets and the chosen exclusion. For distinct nonempty input rows already satisfying the exclusion and k ≥ 2, the distinct versions give distinct nonempty outputs and need only M ≥ n.
+
+**Output averages.** Fix a positive integer r. Use all distinct supports in U of forbidden bridges possible after taking sublists, restricting to a rectangle and splitting at arbitrary positive widths (the Lean family also allows zero widths). A star at x consists of r supports containing x and pairwise disjoint away from x. Test only subsets S of U larger than M/2 in which every x centers a star entirely inside S. For each such S, find a family C of nonempty certificates so every support inside S contains a member of C and
+
+    ∑ over c in C of r^(1−|c|) ≤ M/2.
+
+Here powers are rational. Clearing denominators with d+1 at least the maximum certificate size gives the Lean test. Smaller d with truncated natural subtraction gives a sufficient bound too. Certificates can be shared. The earlier whole-family weight condition suffices, and if no S qualifies there is nothing to check.
+
+Remove a point without a star and recurse. When restoring it, blocking every color would exhibit a star. A remainder of size at most M/2 can be discarded. Otherwise use an r-coloring with at most M/2 monochromatic certificates by averaging, then delete one incidence per such certificate. After restoration the largest surviving color has at least M/(2r) incidences. Regularizing gives the four output-average caps with H ≤ M ≤ 392r H, or 7056r H in the distinct version.
+
+**Original averages.** Use only the two fixed widths ⌊4M/n⌋ and ⌊4M/p⌋, with no rectangle restriction, on all sublists retaining at least 4M/7 incidences in total. Cover every resulting forbidden support by a nonempty certificate contained in it. Assign rational retention probabilities q(x) in [0,1] to all cells. It suffices that
+
+    ∑ over x in U of q(x) − ∑ over certificates c of ∏ over x in c of q(x) ≥ 4M/7.
+
+Use a common denominator b and d+1 at least the largest certificate size to clear denominators. Independent selection and deletion of one cell per surviving certificate give a safe subfamily. The four original-average caps follow with H ≤ M ≤ 294 H in both versions. For instance, at most 15M certificates of size 12 suffice at probability 5/8, or 101M of size 16 at probability 3/5. The corresponding support counts suffice if every support is at least that large, by choosing a subset of each.
+
+These are conditional results. Shorter supports are possible in the definition. The numerical hypotheses do not follow just from the cutoff. Taking r larger than the number of supports rules out stars, since supports have at least four cells and the petals must be distinct. A uniform r independent of the budgets and the general original-average test remain open for the unresolved cases of Lemmas 23 and 39. Neither argument settles the full-to-half comparison.
+
+
+[`Bad`](OnlineReachabilityPreservers/PeelAverage.lean#L32)
+· [`color_average`](OnlineReachabilityPreservers/PeelAverage.lean#L44)
+· [`color_exceptions`](OnlineReachabilityPreservers/PeelAverage.lean#L66)
+· [`Star`](OnlineReachabilityPreservers/PeelExtension.lean#L10)
+· [`Valid`](OnlineReachabilityPreservers/PeelExtension.lean#L14)
+· [`restore`](OnlineReachabilityPreservers/PeelExtension.lean#L17)
+· [`Test`](OnlineReachabilityPreservers/PeelExtension.lean#L46)
+· [`color`](OnlineReachabilityPreservers/PeelExtension.lean#L52)
+· [`Test.of_weight`](OnlineReachabilityPreservers/PeelSelect.lean#L10)
+· [`Test.of_no_core`](OnlineReachabilityPreservers/PeelSelect.lean#L15)
+· [`Test.avoid`](OnlineReachabilityPreservers/PeelSelect.lean#L21)
+· [`SplitTest`](OnlineReachabilityPreservers/PeelOutput.lean#L9)
+· [`of_profile`](OnlineReachabilityPreservers/PeelOutput.lean#L12)
+· [`split_core`](OnlineReachabilityPreservers/PeelOutput.lean#L21)
+· [`regularization_list_output_average_of_split_test`](OnlineReachabilityPreservers/PeelOutput.lean#L36)
+· [`regularization_literal_output_average_of_split_test`](OnlineReachabilityPreservers/PeelOutput.lean#L66)
+· [`selection_count`](OnlineReachabilityPreservers/PeelRates.lean#L9)
+· [`charge`](OnlineReachabilityPreservers/PeelRates.lean#L37)
+· [`selection_loss`](OnlineReachabilityPreservers/PeelRates.lean#L40)
+· [`selection_gain`](OnlineReachabilityPreservers/PeelRates.lean#L52)
+· [`Pays`](OnlineReachabilityPreservers/PeelShare.lean#L12)
+· [`Pays.sample`](OnlineReachabilityPreservers/PeelShare.lean#L15)
+· [`Pays.keep`](OnlineReachabilityPreservers/PeelShare.lean#L48)
+· [`fixedCell`](OnlineReachabilityPreservers/PeelFixed.lean#L13)
+· [`fixedCell_mem`](OnlineReachabilityPreservers/PeelFixed.lean#L17)
+· [`fixedCell_one`](OnlineReachabilityPreservers/PeelFixed.lean#L24)
+· [`fixedSets`](OnlineReachabilityPreservers/PeelFixed.lean#L45)
+· [`fixedSets_size`](OnlineReachabilityPreservers/PeelFixed.lean#L56)
+· [`fixedSets_hit`](OnlineReachabilityPreservers/PeelFixed.lean#L64)
+· [`FixedTest`](OnlineReachabilityPreservers/PeelFrozen.lean#L10)
+· [`regularization_list_frozen_of_fixed_test`](OnlineReachabilityPreservers/PeelFrozen.lean#L16)
+· [`regularization_list_frozen_distinct_of_fixed_test`](OnlineReachabilityPreservers/PeelFrozen.lean#L45)
+· [`Covered`](OnlineReachabilityPreservers/PeelUniform.lean#L9)
+· [`Covered.of_count`](OnlineReachabilityPreservers/PeelUniform.lean#L15)
+· [`Covered.uniform`](OnlineReachabilityPreservers/PeelUniform.lean#L34)
+· [`Covered.twelve`](OnlineReachabilityPreservers/PeelUniform.lean#L48)
+· [`Covered.sixteen`](OnlineReachabilityPreservers/PeelUniform.lean#L52)
