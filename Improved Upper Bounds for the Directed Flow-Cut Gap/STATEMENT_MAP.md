@@ -2538,3 +2538,8 @@ the optimized path allowance from the supplied total and factor.
 [Charged optimized support search](verification/ADDRESSED_OPTIMAL_SUPPORT_SEARCH_20261212.md)
 connects the binary cap to the stored-distance search and proves the
 modeled combined charge for supplied weights.
+
+
+[Charged tunable support mask](verification/ADDRESSED_TUNABLE_SUPPORT_SEARCH_20261212.md)
+uses the original encoded weights to derive the positive support and
+proves the same guarded decision without constructing the scaled fractions.
