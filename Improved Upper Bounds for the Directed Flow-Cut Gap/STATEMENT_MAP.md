@@ -2533,3 +2533,8 @@ supplied original and reweighted corridor weights.
 [Charged optimized support span](verification/ADDRESSED_OPTIMAL_SPAN_20261212.md)
 verifies the binary evaluation, output width and scalar charge of
 the optimized path allowance from the supplied total and factor.
+
+
+[Charged optimized support search](verification/ADDRESSED_OPTIMAL_SUPPORT_SEARCH_20261212.md)
+connects the binary cap to the stored-distance search and proves the
+modeled combined charge for supplied weights.

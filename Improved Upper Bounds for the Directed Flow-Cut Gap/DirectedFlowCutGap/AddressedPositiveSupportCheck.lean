@@ -38,14 +38,18 @@ private def tests {n : ℕ} (demand support : Table n) (limit : Fraction) :
     (demanded.1 && short.1, demandColumn.2 + demandCell.2 + supportColumn.2 + supportCell.2 +
       demanded.2 + short.2 + 3)
 
-def check {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ) : Bool × ℕ :=
+def checkWithLimit {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : Fraction) : Bool × ℕ :=
   let prepared := AddressedPositiveSupportWeights.prepare q
   let original := StoredDistanceTable.binaryTable A w
   let support := StoredDistanceTable.binaryTable A prepared.1
-  let bound := supportLimit limit
-  let qualified := tests original.1 support.1 bound.1
+  let qualified := tests original.1 support.1 limit
   (qualified.1.any id,
-    prepared.2 + original.2 + support.2 + bound.2 + qualified.2 + 10*(n*n) + 5)
+    prepared.2 + original.2 + support.2 + qualified.2 + 10*(n*n) + 5)
+
+def check {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ) : Bool × ℕ :=
+  let encoded := supportLimit limit
+  let tested := checkWithLimit A w q encoded.1
+  (tested.1, tested.2 + encoded.2)
 
 
 private theorem distance_exact {n width : ℕ} (A : Adjacency n) (w : Weights n)
@@ -86,10 +90,11 @@ private theorem metric_path {n : ℕ} (q : Weights n) {G : Digraph (Fin n)} {s t
   rw [← Finset.sum_filter]
   simp
 
-private theorem support_iff {n : ℕ} (A : Adjacency n) (q : Weights n) (limit : ℕ) (s t : Fin n) :
+private theorem support_iff {n : ℕ} (A : Adjacency n) (q : Weights n) (limit : Fraction)
+    (cap : ℕ) (integral : (BinaryRational.decode limit).value = (cap : ℚ≥0)) (s t : Fin n) :
     let table := (StoredDistanceTable.binaryTable A (AddressedPositiveSupportWeights.prepare q).1).1
-    (isShort (supportLimit limit).1 ((table.get t).get s)).1 = true ↔
-      ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ limit := by
+    (isShort limit ((table.get t).get s)).1 = true ↔
+      ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ cap := by
   intro table
   let metric := AddressedPositiveSupportWeights.metric q
   have exactDistance := distance_exact A (AddressedPositiveSupportWeights.prepare q).1
@@ -107,7 +112,7 @@ private theorem support_iff {n : ℕ} (A : Adjacency n) (q : Weights n) (limit :
       exact False.elim (absent ⟨p⟩)
   | some d =>
     simp only [got,isShort,BinaryRational.le_decode,RawNonnegativeRational.Code.le_eq_true,
-      supportLimit,BinaryRawRational.encode_value,RawNonnegativeRational.Code.value_ofNat] at exactDistance ⊢
+      integral] at exactDistance ⊢
     change (((BinaryRational.decode d).value : ℝ≥0) : ℝ≥0∞) = _ at exactDistance
     constructor
     · intro bound
@@ -119,7 +124,7 @@ private theorem support_iff {n : ℕ} (A : Adjacency n) (q : Weights n) (limit :
       have same := ENNReal.coe_injective (exactDistance.trans distance)
       change _ = p.edgeWeight (AddressedPositiveSupportWeights.metric q) at same
       rw [metric_path] at same
-      have realBound : ((BinaryRational.decode d).value : ℝ≥0) ≤ (limit : ℝ≥0) := by exact_mod_cast bound
+      have realBound : ((BinaryRational.decode d).value : ℝ≥0) ≤ (cap : ℝ≥0) := by exact_mod_cast bound
       rw [same] at realBound
       exact ⟨p,by exact_mod_cast realBound⟩
     · rintro ⟨p,short⟩
@@ -128,26 +133,26 @@ private theorem support_iff {n : ℕ} (A : Adjacency n) (q : Weights n) (limit :
         (p.edgeWeight (AddressedPositiveSupportWeights.metric q) : ℝ≥0∞) at bound
       rw [← exactDistance,metric_path] at bound
       have inside := (ENNReal.coe_le_coe.mp bound).trans
-        (by exact_mod_cast short : ((p.edges.filter fun e => 0 < weights q e).card : ℝ≥0) ≤ limit)
+        (by exact_mod_cast short : ((p.edges.filter fun e => 0 < weights q e).card : ℝ≥0) ≤ cap)
       exact_mod_cast inside
 
 
-theorem check_iff {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ)
+theorem checkWithLimit_iff {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : Fraction)
+    (cap : ℕ) (integral : (BinaryRational.decode limit).value = (cap : ℚ≥0))
     (dimension : n.size ≤ width) (bounded : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
-    (check A w q limit).1 = true ↔
+    (checkWithLimit A w q limit).1 = true ↔
       ∃ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧
-        ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ limit := by
+        ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ cap := by
   let equiv := (finProdFinEquiv : (Fin n × Fin n) ≃ Fin (n*n))
   let original := (StoredDistanceTable.binaryTable A w).1
   let support := (StoredDistanceTable.binaryTable A (AddressedPositiveSupportWeights.prepare q).1).1
-  let bound := (supportLimit limit).1
-  let qualified := (tests original support bound).1
+  let qualified := (tests original support limit).1
   have pairCheck (s t : Fin n) :
       qualified[(equiv (s,t)).val] = true ↔
         (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧
-          ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ limit := by
+          ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ cap := by
     have cell : qualified[(equiv (s,t)).val] =
-        ((isDemand ((original.get t).get s)).1 && (isShort bound ((support.get t).get s)).1) := by
+        ((isDemand ((original.get t).get s)).1 && (isShort limit ((support.get t).get s)).1) := by
       unfold qualified tests
       rw [EncodedRoundingInput.tabulate_get]
       have same : (finProdFinEquiv : (Fin n × Fin n) ≃ Fin (n*n)).symm (equiv (s,t)) = (s,t) :=
@@ -162,7 +167,7 @@ theorem check_iff {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : �
       rw [distance_exact A w dimension bounded]
       rfl
     rw [cell,Bool.and_eq_true,demand]
-    exact and_congr_right fun _ => support_iff A q limit s t
+    exact and_congr_right fun _ => support_iff A q limit cap integral s t
   change qualified.any id = true ↔ _
   rw [Vector.any_eq_true]
   constructor
@@ -175,8 +180,17 @@ theorem check_iff {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : �
   · rintro ⟨s,t,found⟩
     exact ⟨(equiv (s,t)).val, (equiv (s,t)).isLt, (pairCheck s t).mpr found⟩
 
-theorem check_refines {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ) :
-    (check A w q limit).1 = RationalPositiveSupportSearch.check A w q limit := by
+theorem check_iff {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ)
+    (dimension : n.size ≤ width) (bounded : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) :
+    (check A w q limit).1 = true ↔
+      ∃ s t, (s,t) ∈ edgeThresholdDemands (graph A) (weights w) ∧
+        ∃ p : SimplePath (graph A) s t, (p.edges.filter fun e => 0 < weights q e).card ≤ limit := by
+  apply checkWithLimit_iff A w q _ limit _ dimension bounded
+  simp [supportLimit]
+
+theorem checkWithLimit_refines {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : Fraction)
+    (cap : ℕ) (integral : (BinaryRational.decode limit).value = (cap : ℚ≥0)) :
+    (checkWithLimit A w q limit).1 = RationalPositiveSupportSearch.check A w q cap := by
   let needed (edge : Fin n × Fin n) :=
     max w[edge.1.val][edge.2.val].num.length w[edge.1.val][edge.2.val].den.length
   let width := max n.size ((Finset.univ : Finset (Fin n × Fin n)).sup needed)
@@ -184,8 +198,14 @@ theorem check_refines {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ
     have fits : needed (s,t) ≤ width :=
       (Finset.le_sup (f := needed) (Finset.mem_univ (s,t))).trans (le_max_right _ _)
     exact ⟨(le_max_left _ _).trans fits,(le_max_right _ _).trans fits⟩
-  exact Bool.eq_iff_iff.mpr ((check_iff A w q limit (le_max_left _ _) bounded).trans
-    (RationalPositiveSupportSearch.check_iff A w q limit).symm)
+  exact Bool.eq_iff_iff.mpr
+    ((checkWithLimit_iff A w q limit cap integral (le_max_left _ _) bounded).trans
+      (RationalPositiveSupportSearch.check_iff A w q cap).symm)
+
+theorem check_refines {n : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ) :
+    (check A w q limit).1 = RationalPositiveSupportSearch.check A w q limit := by
+  apply checkWithLimit_refines A w q _ limit
+  simp [supportLimit]
 
 
 private theorem distance_stored {n width : ℕ} (A : Adjacency n) (w : Weights n)
@@ -225,35 +245,38 @@ private theorem short_paid {width : ℕ} (entry : Option Fraction) (limit : Frac
   | some d =>
     exact Nat.add_le_add_right (BinaryRational.le_charge (bounded d rfl) limitFit) 2
 
-private def comparisonWidth (n width limit : ℕ) : ℕ :=
-  max (n*(width+2)+1) (max (n*3+1) (limit.size+1))
+private def comparisonWidth (n width limitWidth : ℕ) : ℕ :=
+  max (n*(width+2)+1) (max (n*3+1) limitWidth)
 
-private def testsBudget (n width limit : ℕ) : ℕ :=
-  n*n*(31 + 2*comparisonBudget (comparisonWidth n width limit)) +
+private def testsBudget (n width limitWidth : ℕ) : ℕ :=
+  n*n*(31 + 2*comparisonBudget (comparisonWidth n width limitWidth)) +
     EncodedRoundingInput.arrayBound (n*n)
 
-def budget (n width limit : ℕ) : ℕ :=
+def budgetWithLimit (n width limitWidth : ℕ) : ℕ :=
   AddressedPositiveSupportWeights.budget n width + StoredDistanceTable.tableBudget n width +
-    StoredDistanceTable.tableBudget n (n+1) + 40*(limit.size+2)^2 +
-    testsBudget n width limit + 10*(n*n) + 5
+    StoredDistanceTable.tableBudget n (n+1) +
+    testsBudget n width limitWidth + 10*(n*n) + 5
+
+def budget (n width limit : ℕ) : ℕ :=
+  budgetWithLimit n width (limit.size+1) + 40*(limit.size+2)^2
 
 
-theorem check_paid {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ)
+theorem checkWithLimit_paid {n width limitWidth : ℕ} (A : Adjacency n) (w q : Weights n)
+    (limit : Fraction) (limitBounds : StoredBounded limit limitWidth)
     (dimension : n.size ≤ width) (originalBounds : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width)
     (numeratorBounds : ∀ s t : Fin n, q[s.val][t.val].num.length ≤ width) :
-    (check A w q limit).2 ≤ budget n width limit := by
+    (checkWithLimit A w q limit).2 ≤ budgetWithLimit n width limitWidth := by
   let prepared := AddressedPositiveSupportWeights.prepare q
   let original := StoredDistanceTable.binaryTable A w
   let support := StoredDistanceTable.binaryTable A prepared.1
-  let bound := supportLimit limit
-  let B := comparisonWidth n width limit
+  let B := comparisonWidth n width limitWidth
   have originalWidth : n*(width+2)+1 ≤ B := le_max_left _ _
   have supportWidth : n*3+1 ≤ B := (le_max_left _ _).trans (le_max_right _ _)
-  have boundWidth : limit.size+1 ≤ B := (le_max_right _ _).trans (le_max_right _ _)
+  have boundWidth : limitWidth ≤ B := (le_max_right _ _).trans (le_max_right _ _)
   have oneFits : 1 ≤ B := (by omega : 1 ≤ n*3+1).trans supportWidth
-  have boundFits : StoredBounded bound.1 B :=
-    BinaryFractionalWalkBounds.stored_mono (BinaryRawRational.encode_width (limit_bounded limit)) boundWidth
-  have tested : (tests original.1 support.1 bound.1).2 ≤ testsBudget n width limit := by
+  have boundFits : StoredBounded limit B :=
+    BinaryFractionalWalkBounds.stored_mono limitBounds boundWidth
+  have tested : (tests original.1 support.1 limit).2 ≤ testsBudget n width limitWidth := by
     unfold tests testsBudget
     apply EncodedRoundingInput.tabulate_bound
     intro i
@@ -262,24 +285,30 @@ theorem check_paid {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : 
     let fresh := (support.1.get e.2).get e.1
     have left := demand_paid old oneFits fun d found =>
       BinaryFractionalWalkBounds.stored_mono (distance_stored A w originalBounds e.1 e.2 found) originalWidth
-    have right := short_paid fresh bound.1 boundFits fun d found =>
+    have right := short_paid fresh limit boundFits fun d found =>
       BinaryFractionalWalkBounds.stored_mono
         (distance_stored A prepared.1 (AddressedPositiveSupportWeights.preparedWeight_stored q) e.1 e.2 found) supportWidth
-    change 7+7+7+7 + (isDemand old).2 + (isShort bound.1 fresh).2 + 3 ≤
+    change 7+7+7+7 + (isDemand old).2 + (isShort limit fresh).2 + 3 ≤
       31 + 2*comparisonBudget B
     omega
   have preparePaid := AddressedPositiveSupportWeights.prepare_paid q numeratorBounds
   have originalPaid := StoredDistanceTable.binaryTable_paid A w dimension originalBounds
   have supportPaid := StoredDistanceTable.binaryTable_paid A prepared.1
     (nat_size_le_succ n) (prepared_width q)
-  have limitPaid := BinaryRawRational.encode_paid (limit_bounded limit)
-  change prepared.2 + original.2 + support.2 + bound.2 +
-    (tests original.1 support.1 bound.1).2 + 10*(n*n) + 5 ≤ budget n width limit
-  unfold budget
+  change prepared.2 + original.2 + support.2 +
+    (tests original.1 support.1 limit).2 + 10*(n*n) + 5 ≤ budgetWithLimit n width limitWidth
+  unfold budgetWithLimit
   change prepared.2 ≤ _ at preparePaid
   change original.2 ≤ _ at originalPaid
   change support.2 ≤ _ at supportPaid
-  change bound.2 ≤ _ at limitPaid
   omega
+
+theorem check_paid {n width : ℕ} (A : Adjacency n) (w q : Weights n) (limit : ℕ)
+    (dimension : n.size ≤ width) (originalBounds : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width)
+    (numeratorBounds : ∀ s t : Fin n, q[s.val][t.val].num.length ≤ width) :
+    (check A w q limit).2 ≤ budget n width limit := by
+  have encoded := BinaryRawRational.encode_width (limit_bounded limit)
+  exact Nat.add_le_add (checkWithLimit_paid A w q _ encoded dimension originalBounds numeratorBounds)
+    (BinaryRawRational.encode_paid (limit_bounded limit))
 
 end DirectedFlowCutGap.AddressedPositiveSupportCheck
