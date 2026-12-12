@@ -2664,3 +2664,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Binary trial controls and horizon](verification/MEASURED_FACTOR_ROUNDS_20261212.md) compute the precision, normalized clipped weight table, residual mass and exact round count in each reached trial. Their recorded charges have a source-polynomial bound. Full physical time and an efficient unrestricted search remain open.
 
 [Deferred mask construction](verification/SELECTED_RESIDUAL_MASK_20261212.md) keeps the paid mask alongside the residual family through first success. DeferredLiftDraw.draw merges the selected entry only. Its encoded result agrees on every frame and tape, including the default and every short prefix. It retains the original-demand marginal bound and adds a polynomial allowance to the recorded fees.
+
+[Forward binary scan](verification/FORWARD_FACTOR_SCAN_20261212.md) preserves the first accepted family, emitted mask and tape suffix. The control fee uses the width of the upper limit and the actual count of attempted trials, with an explicit formula even on complete refusal.
