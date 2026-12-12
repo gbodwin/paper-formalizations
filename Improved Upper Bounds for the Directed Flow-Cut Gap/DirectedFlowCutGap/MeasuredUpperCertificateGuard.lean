@@ -754,8 +754,25 @@ private def physicalCutFromFlags {n s : Nat} (D : List (Edge n)) (graphRead : Ed
     (ready : Vector CachedMask s) (i : Fin s) : Bool × Nat :=
   let cutRead := readSupport (n := n) ready i
   let edges := incidenceFromFlags graphRead cutRead
-  let closed := MeasuredDirectDemandClosure.packedChecksFromFlags D graphRead cutRead
-  (edges.1 && closed.1,edges.2+closed.2+4)
+  if edges.1 then
+    let closed := MeasuredDirectDemandClosure.packedChecksFromFlags D graphRead cutRead
+    (closed.1,edges.2+closed.2+4)
+  else (false,edges.2+4)
+
+/-- An incidence failure returns without entering the residual closure,
+and preserves the eager check's Boolean result on every input. -/
+private theorem physicalCutFromFlags_eager {n s : Nat} (D : List (Edge n))
+    (graphRead : Edge n → Bool × Nat) (ready : Vector CachedMask s) (i : Fin s) :
+    let cutRead := readSupport (n := n) ready i
+    let edges := incidenceFromFlags graphRead cutRead
+    let closed := MeasuredDirectDemandClosure.packedChecksFromFlags D graphRead cutRead
+    let reached := physicalCutFromFlags D graphRead ready i
+    reached.1 = (edges.1 && closed.1) ∧ reached.2 ≤ edges.2+closed.2+4 ∧
+      (edges.1 = false → reached.2 = edges.2+4) := by
+  dsimp only
+  unfold physicalCutFromFlags
+  dsimp only
+  cases (incidenceFromFlags graphRead (readSupport (n := n) ready i)).1 <;> simp
 
 def cachedCutBudget {R : Type*} [Semiring R] (n graphCap cutCap : R) : R :=
   n*n*(graphCap+cutCap+4)+MeasuredDirectDemandClosure.residualReadBudget n graphCap cutCap
@@ -779,13 +796,14 @@ private theorem physicalCutFromFlags_refines {n s graphCap : Nat}
   have incidence := incidenceFromFlags_refines A old graphRead cutRead graphValue cutValue graphPaid cutPaid
   have closed := MeasuredDirectDemandClosure.packedChecksFromFlags_refines A old D graphRead cutRead
     graphValue cutValue graphPaid cutPaid
-  unfold physicalCutFromFlags physicalCut cachedCutBudget
-  dsimp only
+  have eager := physicalCutFromFlags_eager D graphRead ready i
+  unfold physicalCut cachedCutBudget
+  dsimp only [ready,cutRead,old] at incidence closed eager ⊢
   constructor
-  · rw [incidence.1,closed.1]
+  · rw [eager.1,incidence.1,closed.1]
   · have a := incidence.2
     have b := closed.2
-    dsimp only [ready,cutRead,old] at a b
+    have paid := eager.2.1
     omega
 
 /-- Check upper incidence and closure directly from the existing graph and

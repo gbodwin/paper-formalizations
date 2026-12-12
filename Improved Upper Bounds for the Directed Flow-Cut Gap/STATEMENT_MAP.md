@@ -2440,3 +2440,8 @@ path and all arcs retained.
 [Retained final closure reads](verification/RETAINED_FINAL_CERTIFICATE_CLOSURE_20261212.md)
 reuse the prepared closure matrix in the ordered certificate demand
 checks while preserving the Boolean decision and recorded fee exactly.
+
+
+[Early upper incidence refusal](verification/LAZY_UPPER_INCIDENCE_20261212.md)
+skips residual closure on a foreign arc, preserving the literal factor,
+decision and suffix and the existing recorded-work bound.
