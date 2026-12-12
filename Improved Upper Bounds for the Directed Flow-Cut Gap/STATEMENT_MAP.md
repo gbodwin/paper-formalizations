@@ -2221,3 +2221,10 @@ start with the original rational graph and weights, compute the least
 integer factor and construct checked upper and lower witnesses. The exact
 upper witness uses at most one plus the actual arc count. The construction
 remains exhaustive in general.
+
+[Literal drawing from a computed least-factor certificate](verification/RATIONAL_LEAST_FACTOR_LITERAL_DRAW_20261212.md)
+starts from the original rational graph and weights. Every returned cut
+meets the original demands on any literal tape. On a sufficiently long fair
+tape the cut and no-cut law agrees with the certified rational law at the
+computed factor and obeys the original-total marginal bound. The
+construction is exhaustive in general and realizes a nonuniform law.
