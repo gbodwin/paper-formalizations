@@ -2188,3 +2188,10 @@ most one more cut than the number of actual arcs. The bounded draw samples
 a supplied accepted certificate. Each event has probability equal to its
 witness mass times the ticket acceptance probability, with explicit finite
 failure and random-bit bounds.
+
+[Measured binary weighted ticket drawing](verification/BINARY_WEIGHTED_TICKET_DRAW_20261212.md)
+packs supplied stored rational masses with explicit binary arithmetic and
+uses one record per label. It refines the integer weighted selection on the
+checked literal ticket, preserves the unread tape suffix and bounds the
+recorded work. The input certification and full host bit-time scopes
+remain separate.
