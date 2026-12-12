@@ -2234,3 +2234,9 @@ retain the exact original-demand and marginal guarantees while checking
 only positive-arc minimal cuts in the upper certificate. The executable
 traverses support tuples depth first. The complete search remains
 exhaustive in general.
+
+[Finite tape and rejection bounds](verification/LITERAL_CERTIFICATE_LIMITS_20261212.md)
+show that the original-input exact sampler returns a valid cut with
+probability at least one minus two to the negative trial count on the
+sufficient uniform tape. The bit bound is in terms of the number of actual
+arcs, the stored certificate mass widths and the trial count.

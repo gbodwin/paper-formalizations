@@ -41,6 +41,34 @@ private def data {n : ℕ} (cert : Certificate n) : List (Finset (Edge n) × Cod
 def tapeBudget {n : ℕ} (cert : Certificate n) (fuel : Bits) : ℕ :=
   FairBitWords.width (value (BinaryWeightedMasses.encode (store (data cert))).denominator) * value fuel
 
+theorem tapeBudget_le {n : ℕ} (cert : Certificate n) (fuel : Bits) (B : ℕ)
+    (widths : ∀ entry ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass,
+      entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B) :
+    tapeBudget cert fuel ≤ (cert.upper.size*B+1)*value fuel := by
+  let masses := store (data cert)
+  have storedWidth (entry : Bits × Fraction) (member : entry ∈ masses) :
+      entry.2.num.length ≤ B ∧ entry.2.den.length ≤ B := by
+    obtain ⟨⟨item,i⟩,listed,rfl⟩ := List.mem_map.mp member
+    have count : item ∈ data cert := by
+      rw [← List.zipIdx_map_fst 0 (data cert)]
+      exact List.mem_map.mpr ⟨(item,i),listed,rfl⟩
+    exact widths item count
+  have width := (BinaryWeightedMasses.encode_width masses B storedWidth).1
+  have sized : masses.length = cert.upper.size := by simp [masses,store,data,RationalUpperFactorDraw.data]
+  have fit : FairBitWords.width (value (BinaryWeightedMasses.encode masses).denominator) ≤ cert.upper.size*B+1 := by
+    rw [← BinaryBoundedSampler.size_eq_width (MeasuredWeightedTicketDraw.denominator_positive masses)]
+    exact (Nat.size_le.mpr (value_lt _)).trans (by simpa only [sized] using width)
+  exact Nat.mul_le_mul_right _ fit
+
+theorem computed_tapeBudget_le {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n)
+    (fuel : Bits) (B : ℕ) (built : RationalLeastFactorBuild.build A w = some cert)
+    (widths : ∀ entry ∈ RationalUpperFactorDraw.data cert.upper.cut cert.upper.mass,
+      entry.2.num.bits.length ≤ B ∧ entry.2.den.bits.length ≤ B) :
+    tapeBudget cert fuel ≤ ((RationalExactEdgeOracle.arcSet A).card.succ*B+1)*value fuel := by
+  have size := (RationalLeastFactorBuild.build_spec A w built).2
+  exact (tapeBudget_le cert fuel B widths).trans
+    (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.mul_le_mul_right B size) 1))
+
 def draw {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel tape : Bits) :
     Option (Finset (Edge n)) :=
   MeasuredWeightedCertificateCut.drawChecked A w cert.factor cert.upper.cut cert.upper.mass
@@ -165,6 +193,19 @@ theorem execute_marginal {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Cer
     (checked_upper A w cert accepted) e).trans
   apply mul_le_mul_of_nonneg_right _ (by positivity)
   exact_mod_cast (same.symm ▸ atMost : cert.factor ≤ _)
+
+theorem execute_success_lower {n : ℕ} (A : Adjacency n) (w : Weights n) (cert : Certificate n) (fuel : Bits)
+    (q : ℕ) (enough : tapeBudget cert fuel ≤ q) (built : RationalLeastFactorBuild.build A w = some cert) :
+    1 - ((1 : ℝ)/2)^value fuel ≤
+      FiniteAmplification.probability ((EncodedSolverBits.fairTape q).map (execute A w fuel))
+        (fun output => output.isSome = true) := by
+  have accepted := (RationalLeastFactorBuild.build_spec A w built).1
+  have same := RationalLeastFactorBuild.check_sound A w cert accepted
+  have upper := checked_upper A w cert accepted
+  have positive := RationalUpperFactorDraw.tickets_positive A w cert.factor cert.upper.cut cert.upper.mass upper
+  rw [execute_law A w cert fuel q enough built,← same,
+    RationalUpperFactorDraw.success_probability A w cert.factor (value fuel) cert.upper.cut cert.upper.mass upper]
+  exact sub_le_sub_left (BoundedBitRejection.law_failure_le positive (value fuel)) 1
 
 end
 end DirectedFlowCutGap.RationalLeastFactorLiteralDraw

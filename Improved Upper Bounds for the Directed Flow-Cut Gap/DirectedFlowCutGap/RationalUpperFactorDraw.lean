@@ -31,6 +31,16 @@ private theorem data_value {n s : ℕ} (cut : Fin s → Finset (Edge n)) (mass :
     rw [max_eq_left (nonnegative i)]
   rw [value]
 
+theorem tickets_positive {n s : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
+    (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ)
+    (accepted : RationalUpperFactorCertificate.check A w factor cut mass = true) :
+    0 < BoundedWeightedCutDraw.tickets (data cut mass) := by
+  obtain ⟨_,_,nonnegative,normalized,_⟩ := of_decide_eq_true accepted
+  apply RawWeightedMasses.encode_total_positive
+  have normReal : (∑ i, (mass i : ℝ)) = 1 := by exact_mod_cast normalized
+  rw [data_value _ _ nonnegative]
+  simp [normReal]
+
 theorem accepted_bits_le {n s : ℕ} (A : Adjacency n) (w : Weights n) (factor T B : ℕ)
     (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ)
     (accepted : RationalUpperFactorCertificate.check A w factor cut mass = true)
