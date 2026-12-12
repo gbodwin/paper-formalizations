@@ -1117,6 +1117,9 @@ import DirectedFlowCutGap.IntegralMaxFlow
 import DirectedFlowCutGap.IntegralNetworkFlow
 import DirectedFlowCutGap.IntegralSystemWidths
 import DirectedFlowCutGap.InventoryKeyTrie
+import DirectedFlowCutGap.JointShortCertificate
+import DirectedFlowCutGap.JointShortDraw
+import DirectedFlowCutGap.JointShortList
 import DirectedFlowCutGap.KeptAdjacencyInputCallLift
 import DirectedFlowCutGap.KeptAdjacencyInputCalls
 import DirectedFlowCutGap.KeptAdjacencyInputExecution
@@ -1562,6 +1565,7 @@ import DirectedFlowCutGap.MinimumGuessProgram
 import DirectedFlowCutGap.MinimumGuessRange
 import DirectedFlowCutGap.MinimumGuessTrace
 import DirectedFlowCutGap.MinimumGuessWidth
+import DirectedFlowCutGap.MinimumListLoss
 import DirectedFlowCutGap.MinimumShiftBound
 import DirectedFlowCutGap.MinimumShiftCallLift
 import DirectedFlowCutGap.MinimumShiftCalls
@@ -2315,6 +2319,8 @@ import DirectedFlowCutGap.TerminalTypedDispatch
 import DirectedFlowCutGap.TightLabelSpan
 import DirectedFlowCutGap.TinyEdgePreprocessing
 import DirectedFlowCutGap.TotalAddressedExecution
+import DirectedFlowCutGap.TotalDiscountList
+import DirectedFlowCutGap.TotalDiscountWeights
 import DirectedFlowCutGap.TotalGuardedPackedExecution
 import DirectedFlowCutGap.TotalMassClipping
 import DirectedFlowCutGap.TotalRawGraphExecution
