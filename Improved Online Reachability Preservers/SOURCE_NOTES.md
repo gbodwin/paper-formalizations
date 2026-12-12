@@ -13,7 +13,7 @@ The printed splitting argument in Lemma 23 can introduce a half bridge even on a
 | Full input, output averages | [Every fixed cutoff](OnlineReachabilityPreservers/CascadeFull.lean#L20) for positive input mass. The retained fraction depends only on the cutoff. The [distinct nonempty version](OnlineReachabilityPreservers/CascadeFull.lean#L83) uses a feasible exact maximum at positive budgets and cutoff at least two. |
 | Half input, output averages | Constant retention through cutoff five at positive indexed maxima. The general case from six on remains open. |
 | Starting averages | For positive budgets n and p and input mass M ≥ max(n,p), general bounds through half cutoff five and full cutoff seven. Beyond those cutoffs there are sufficient conditions, including a [density test for half bridges](OnlineReachabilityPreservers/InteriorHalf.lean#L11). |
-| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. At the output averages, the [equivalence](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) isolates the comparison with the indexed full maximum. For k ≥ 3 the [short-chain test](OnlineReachabilityPreservers/SeparatorComparison.lean#L38) suffices. The comparison remains open in general. |
+| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. At the output averages, the [equivalence](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) isolates the comparison with the indexed full maximum. For k ≥ 3 the [short-chain test](OnlineReachabilityPreservers/SeparatorComparison.lean#L38) suffices. The comparison remains open in general. At four it would [imply the offline rate online](OnlineReachabilityPreservers/ConsequenceOnline.lean#L83). |
 
 The starting averages divide the input mass by the original vertex and path counts. The output averages use the resulting family’s mass and counts. The cutoff-sixteen example rules out a particular pair of midpoint cuts. It leaves the existence theorem intact.
 
@@ -13576,3 +13576,36 @@ Choose the least n+p at which W(M) > 2c(B+P(n+p)). A failure at 10c ensures such
 · [`ShortTest.no_expanding`](OnlineReachabilityPreservers/SeparatorComparison.lean#L26)
 · [`ShortTest.printed`](OnlineReachabilityPreservers/SeparatorComparison.lean#L32)
 · [`printed_iff_short`](OnlineReachabilityPreservers/SeparatorComparison.lean#L38)
+
+### Why the half benchmark in Lemma 39 matters for Theorem 1
+
+**Conditional consequence, separate from the paper’s unconditional Theorem 1.** If the printed comparison at the output averages holds at cutoff four for some constant C, then the actual online construction in this formalization satisfies the exact limiting rate in the Lean version of Theorem 4 at every prefix. The paper allows an o(1) term in the exponent 2−√2. For n vertices and p requests, put
+
+    R(n,p) = n + n^(3/4) p^(1/2) + n^(2−√2) p^(1/√2).
+
+There would be a single L such that the online output has at most L R(n,p) edges. The same algorithm would preserve every demand and only add edges as requests arrive. For example, at p=n the exponent of the largest term would be 2−1/√2. This is smaller than the limiting exponent 2−α of Theorem 1 at p=n. It does not disprove Lemma 39. The full-maximum cleaning theorem alone gives no such inference.
+
+**Unconditional alternative on finite inputs.** There is a constant K ≥ 1 independent of the graph, prefix and scale. At every prefix of any directed graph and every natural number a, write c = a+3. At least one of the following holds.
+
+* The online output has at most (10c K+2) R(n,p) edges.
+* There are positive v,q with v+q ≤ n+p and a distinct nonempty half-four-free family attaining the indexed half maximum M there. For b the indexed full-four maximum at (v,q), one has M > c(b+v+q). This same maximizer satisfies the preceding all-cuts inequality at c and the short-chain bound. Only the combined budget is controlled. The obstructing paths need not come from the original graph.
+
+To see this, compress the forward run on the condensation into half-four-free ordered paths. Lemma 10 for forward growth excludes an earlier first arc. Reading vertices in reverse topological order converts that to the last-arc condition while preserving demand order. Sorting and relabeling preserve this convention. The mass is exactly the number of forward edges plus p, and the connectors cost at most 2n. At positive budgets write B for the indexed full-four maximum at (n,p). If the compression has mass at most 10c B, the online edge count plus p is at most 10c B+2n. Otherwise the weighted minimum in the preceding proof occurs at a total budget no larger than n+p.
+
+For 0 < p ≤ n², Theorem 43 on arbitrary simple ordered lists gives B ≤ K R(n,p). For p above n² the elementary n² edge cap suffices, and zero budgets need no edges. The second alternative rules out the short-chain test at factor a. Taking a = C gives the conditional implication, because the printed comparison implies that test. The formal proof of Theorem 1 uses neither this implication nor the comparison.
+
+[`pack_sorted`](OnlineReachabilityPreservers/ConsequenceCompression.lean#L14)
+· [`pack_run`](OnlineReachabilityPreservers/ConsequenceCompression.lean#L30)
+· [`online_account`](OnlineReachabilityPreservers/ConsequenceCompression.lean#L43)
+· [`Barrier`](OnlineReachabilityPreservers/ConsequenceFinite.lean#L12)
+· [`barrier_of_gap`](OnlineReachabilityPreservers/ConsequenceFinite.lean#L19)
+· [`Barrier.excludes`](OnlineReachabilityPreservers/ConsequenceFinite.lean#L52)
+· [`sharp`](OnlineReachabilityPreservers/ConsequenceRate.lean#L10)
+· [`vertexPower`](OnlineReachabilityPreservers/ConsequenceRate.lean#L13)
+· [`sharp_lower`](OnlineReachabilityPreservers/ConsequenceRate.lean#L19)
+· [`sharp_middle`](OnlineReachabilityPreservers/ConsequenceRate.lean#L23)
+· [`sharp_large`](OnlineReachabilityPreservers/ConsequenceRate.lean#L37)
+· [`indexed_sharp`](OnlineReachabilityPreservers/ConsequenceRate.lean#L53)
+· [`online_price_or_barrier`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L14)
+· [`online_dichotomy`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L27)
+· [`printed_four_implies_online_offline_rate`](OnlineReachabilityPreservers/ConsequenceOnline.lean#L83)
