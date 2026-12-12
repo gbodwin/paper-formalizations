@@ -2246,3 +2246,10 @@ gives an equivalent scalar checker for stored masses with an explicit
 arithmetic budget. The original-demand checks and host structures have
 separate costs. The ticket proof bounds recorded packing, rejection and
 selection using certificate support and stored bit widths.
+
+[The recorded original-input certificate draw](verification/RECORDED_ORIGINAL_CERTIFICATE_DRAW_20261212.md)
+uses the equivalent binary scalar gate and the stored ticket sampler.
+Lean proves equality with the original executable cut/no-cut result on
+every tape, preserves the unread suffix, and bounds the recorded work of
+the two included stages. Certificate generation and full structural
+machine costs remain open as efficiency obligations.

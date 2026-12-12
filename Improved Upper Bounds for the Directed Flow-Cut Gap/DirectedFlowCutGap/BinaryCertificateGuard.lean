@@ -167,12 +167,14 @@ private theorem marginal_paid {n s : ℕ} (w : Weights n) (factor : ℕ)
   rw [arithmetic] at compare
   exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add paid mulPaid) compare) 8
 
+def scalarBudget (n s B : ℕ) : ℕ := normalBudget s B + n*n*marginBudget s B
+
 theorem check_scalar_paid {n s : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
     (cut : Fin s → Finset (Edge n)) (mass : Fin s → Fraction) (B : ℕ)
     (positive : 1 ≤ B) (factorFits : factor.bits.length ≤ B)
     (edgesFit : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] B)
     (massesFit : ∀ i, StoredBounded (mass i) B) :
-    (check A w factor cut mass).2 ≤ normalBudget s B + n*n*marginBudget s B := by
+    (check A w factor cut mass).2 ≤ scalarBudget n s B := by
   let checked := (RetainedTapeInput.allPairs n).map (marginal w factor cut mass)
   have each (r : Bool × ℕ) (member : r ∈ checked) : r.2 ≤ marginBudget s B := by
     obtain ⟨e,_,rfl⟩ := List.mem_map.mp member
