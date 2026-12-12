@@ -15965,3 +15965,36 @@ This shows a limitation of the proposed split. The input already meets the facto
 · [`no_cycle`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L21)
 · [`parameters`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L28)
 · [`unique`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L37)
+
+### At most three records per key for dense full exclusion
+
+**Scope.** Let h ≥ 2 and n,p be positive. Start with p simple indexed paths on n vertices of mass M excluding full bridges through h+5. Suppose
+
+    M ≥ 100n(2h+5),    M ≥ 100p(2h+1),    M⁵ ≥ 300 · 200⁴ n³p³.
+
+Within both budgets there are simple paths excluding full bridges through the same cutoff, of mass between M/16 and M. Every degree lies between M/(4n) and 4M/n, and every length between M/(4p) and 4M/p. Distinct nonempty inputs allow distinct nonempty outputs. The factor in the fifth-power test falls from 23h² to 3 after strengthening the two lower bounds on the averages. This result for the cleaning step of Lemma 39 uses the full input mass. The general comparison to the half maximum and unrestricted cleaning at the original averages remain open.
+
+**Counting.** Set D = ⌊M/(100n)⌋ and L = ⌊M/(100p)⌋. Clip columns as in the earlier dense full argument. At each counted incidence (i,y), fix a return from y to an earlier point on i spanning at least L positions. The return uses at most h distinct other paths. Call their labels the reserve. A record consists of x → y on i, y → z on j and an external path c through z, with i,j,c distinct and outside the reserve. Require that i,j meet only at y, and j,c only at z. Use x and c as the key.
+
+* Among the L chosen starts beginning at the return landing and excluding y, discard the sole intersection with i of each reserve path that meets i only once. At least L−h choices remain. At each remaining x at most two reserve paths pass through x. Indeed each must now share a second point with i. Full exclusion through three allows at most one in each direction.
+* Among the D choices of j keep those for which all L chosen successors of y avoid the reserve paths. For any fixed reserve path, at most one choice can fail on it. Equal successors on two choices give a parallel comparison. Different ones are ordered on the reserve path, giving a competitor to the later successor. Thus at least D−h choices remain. For each z, among D external paths through z retain at least D−h on which every point earlier than z avoids all reserve paths. The same argument works with directions reversed.
+
+**The highest endpoint.** For any fixed key, choose a record whose z is latest on c. A strictly earlier endpoint on c lies in the prefix cleared of reserve paths. An equal endpoint is the chosen successor z, already cleared by the second-path selection. Since the other record’s second path contains that endpoint, it cannot itself be a reserve path. If a competing record also has its first label outside that reserve, the earlier ordered-endpoint argument forces equality of the second labels. Only the record with the latest endpoint needs a reserved return for this argument. A common second path forces the same middle vertex, since differing middle vertices would supply a three-bridge from x. The first label is then unique by parallel exclusion, and c meets the second path in only one point. Thus different records must have their first labels among at most two reserve paths through x. Moreover two records with the same first label coincide by applying the same argument to the later of those two. This gives at most three records per key, including ties.
+
+For B counted incidences we obtain B (L−h) (D−h) L (D−h) ≤ 3np. The hypotheses imply 200p(L−h) ≥ M and 200n(D−h) ≥ M, so 100B ≤ M. The earlier boundary erasure, width split and trimming proofs finish at the original averages.
+
+[`count`](OnlineReachabilityPreservers/SummitFiber.lean#L10)
+· [`select`](OnlineReachabilityPreservers/SummitStarts.lean#L12)
+· [`openings`](OnlineReachabilityPreservers/SummitStarts.lean#L48)
+· [`Entry`](OnlineReachabilityPreservers/SummitRecord.lean#L12)
+· [`Entry.same`](OnlineReachabilityPreservers/SummitRecord.lean#L23)
+· [`Entry.ordered`](OnlineReachabilityPreservers/SummitRecord.lean#L39)
+· [`avoid`](OnlineReachabilityPreservers/SummitExternal.lean#L13)
+· [`later`](OnlineReachabilityPreservers/SummitExternal.lean#L30)
+· [`earlier`](OnlineReachabilityPreservers/SummitExternal.lean#L54)
+· [`long_count`](OnlineReachabilityPreservers/SummitCount.lean#L17)
+· [`far_bound`](OnlineReachabilityPreservers/SummitScale.lean#L11)
+· [`room`](OnlineReachabilityPreservers/SummitScale.lean#L19)
+· [`charge`](OnlineReachabilityPreservers/SummitScale.lean#L29)
+· [`regularization_list_frozen_full_dense_uniform`](OnlineReachabilityPreservers/SummitFull.lean#L16)
+· [`regularization_list_frozen_full_dense_uniform_distinct`](OnlineReachabilityPreservers/SummitFull.lean#L59)
