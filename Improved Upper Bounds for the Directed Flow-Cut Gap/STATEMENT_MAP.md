@@ -2563,3 +2563,8 @@ corridor preparation and optimized support-search charge.
 [Charged optimized graph guard](verification/ADDRESSED_QUADRATIC_GRAPH_SEARCH_20261212.md)
 derives the exact original total from graph fields, discharges the scalar
 conditions and verifies the recorded cost of the full Boolean guard.
+
+
+[Charged literal optimized guard](verification/ADDRESSED_QUADRATIC_GUARD_WIRE_20261212.md)
+accounts for parsing and the optimized Boolean guard, with a conditional
+agreement theorem for the existing verified cut list.
