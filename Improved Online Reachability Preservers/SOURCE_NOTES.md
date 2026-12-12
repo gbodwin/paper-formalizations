@@ -10373,3 +10373,53 @@ The proof leaves open whether all half maxima admit such a witness.
 · [Literal input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L191)
 · [Indexed input](OnlineReachabilityPreservers/LiftedBoxPower.lean#L207)
 · [Exact half maximum](OnlineReachabilityPreservers/LiftedBoxPower.lean#L227)
+
+### Half cutoff six on whole intervals of path budgets
+
+Fix an integer t ≥ 1 and 4^t ≤ n ≤ 4^(t+1). Consider the 3t−2
+intervals [2^j, 2^(j+1)) for t+1 ≤ j ≤ 4t−2. Count an interval only
+when **every integer p in it** admits constant retention at the output
+averages for an exact half-six maximum. For either path convention
+separately, the number g of counted intervals satisfies 17t ≤ 88 + 9g.
+Thus the lower limit of the fraction of counted intervals is at least
+17/27. This counts intervals equally and gives no such fraction by
+number of individual budgets. The two conventions can count different
+intervals.
+
+The witness has at most n vertices and p paths. It retains between
+1/(18·768000·272) and 1 times the maximum mass and satisfies all four
+factor-four bounds at its own averages. In the literal version both the
+maximizer and the witness consist of distinct nonempty simple paths.
+The indexed version allows empty rows and repetitions.
+
+Here is the counting argument. If every q-row subset of a maximizer
+of mass M has at most 16M/17 mass, for p/4 ≤ q ≤ p, discard rows longer
+than 4M/p. At most q rows are discarded. The remaining M/17 or more
+lies beneath a cap giving at most eight relevant dyadic classes after
+the short-row cutoff. A single class retains at least M/272 and the
+existing row-mean theorem applies. Hence at a failing budget some
+q-row subset has more than 16M/17 mass. Restriction preserves arrival
+order and distinctness. Since (17/16)^10 < 2, the tenth power of the
+maximum grows by at most two at this step.
+
+Start at b = 2^t rows, where Lemma 27 bounds mass by 32n. In each
+counted interval take the left endpoint. Otherwise take any failing
+budget in that interval. Consecutive choices increase by a factor of at
+most four. At a counted interval the factor is at most two, so two
+subsets of the preceding size cover the rows. This bounds the increase
+in the tenth power by 2^10. For m intervals the last mass is at least
+b·2^m and its tenth power is at most 2^(m+9g)·(32n)^10. Substitution
+gives the claimed count. All budgets used satisfy the exact literal
+capacity bound. This partial result for Lemma 23 leaves arbitrary
+budgets and the original-average bounds open.
+
+[Input conventions](OnlineReachabilityPreservers/HalfSixBands.lean#L81)
+· [Witness](OnlineReachabilityPreservers/HalfSixBands.lean#L87)
+· [Quarter-budget test](OnlineReachabilityPreservers/HalfSixBands.lean#L13)
+· [Doubling](OnlineReachabilityPreservers/HalfSixBands.lean#L162)
+· [Slow growth](OnlineReachabilityPreservers/HalfSixBands.lean#L183)
+· [Whole interval](OnlineReachabilityPreservers/HalfSixBands.lean#L206)
+· [Counted indices](OnlineReachabilityPreservers/HalfSixBands.lean#L210)
+· [Successive choices](OnlineReachabilityPreservers/HalfSixBands.lean#L216)
+· [General count](OnlineReachabilityPreservers/HalfSixBands.lean#L255)
+· [Explicit fraction bound](OnlineReachabilityPreservers/HalfSixBands.lean#L284)
