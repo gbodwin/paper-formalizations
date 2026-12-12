@@ -2315,3 +2315,8 @@ framing with those parser charges and preserves the existing result.
 derive scalar widths and record and node counts from actual wire lengths.
 They bound the sum of recorded framing and checker fees for either outcome
 of a well-framed supplied certificate.
+
+[Recorded certificate assembly](verification/CERTIFICATE_ASSEMBLY_FEES_20261212.md)
+pays the declared factor decode, cut-mask and rational-field reads, and
+packet assembly. It composes these fees with the previous framing and
+checker bounds, and preserves the current outcome and unread suffix.

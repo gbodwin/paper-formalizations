@@ -621,4 +621,236 @@ theorem runTreeRecorded_source_paid {n : Nat} {A : Adjacency n} {w : Weights n}
   rw [feeEq] at checkBound
   exact Nat.add_le_add frameBound checkBound
 
+open PhysicalCoverAccess (Read)
+
+private theorem readBind_value {C R : Type} (first : Read C) (later : C → Read R) :
+    (Read.bind first later).1 = first.1.bind (fun c => (later c).1) :=
+  Read.bind_value first later
+
+private def scanRows {C R : Type} (decode : C → Read R) : List C → Read (List R)
+  | [] => (some [],1)
+  | row::rows =>
+    let reached := Read.bind (decode row) fun one =>
+      Read.bind (scanRows decode rows) fun rest =>
+        (pure (one::rest) : Read (List R))
+    (reached.1,reached.2+5)
+
+private theorem scanRows_value {C R : Type} (decode : C → Read R) (xs : List C) :
+    (scanRows decode xs).1 = xs.mapM (fun r => (decode r).1) := by
+  induction xs with
+  | nil => rfl
+  | cons row rows ih =>
+    simp only [scanRows,readBind_value,Read.pure_value,ih,List.mapM_cons]
+    rfl
+
+private theorem scanRows_paid {C R : Type} (decode : C → Read R) (xs : List C) (cap : Nat)
+    (paid : ∀ row ∈ xs, (decode row).2 ≤ cap) :
+    (scanRows decode xs).2 ≤ xs.length*(cap+5)+1 := by
+  induction xs with
+  | nil => simp [scanRows]
+  | cons row rows ih =>
+    have head := paid row List.mem_cons_self
+    have tail := ih (fun r h => paid r (List.mem_cons_of_mem _ h))
+    let next (r : R) : Read (List R) := Read.bind (scanRows decode rows) fun rest => pure (r::rest)
+    have total := Read.bind_bound head (k := next)
+      (fun _ _ => Read.bind_bound tail (later := 0) (fun _ _ => Nat.le_refl 0))
+    change (Read.bind (decode row) next).2 ≤ cap+(rows.length*(cap+5)+1+0) at total
+    change (Read.bind (decode row) next).2+5 ≤ _
+    simp only [List.length_cons,Nat.add_mul,Nat.one_mul]
+    omega
+
+private def paidFraction (row : Bits × Bits) : Read Fraction :=
+  BinaryRational.fromBits row.1 row.2
+
+private def paidMask (n : Nat) (row : Bits × Bits) : Read (Vector Bool n) :=
+  (readMatrixRow n row,12*(row.1.length+row.2.length+1)+n+6)
+
+private def assemblePaid {n : Nat} (factor : Bits) (masks masses prices : Table) (tree : Proof n) :
+    Read (Packet n) :=
+  let level := DirectNaturalView.decode factor
+  let decoded := Read.bind (scanRows (paidMask (n*n)) masks) fun cuts =>
+    Read.bind (scanRows paidFraction masses) fun weights =>
+      Read.bind (scanRows paidFraction prices) fun stored =>
+        if fits : stored.length = n*n ∧ cuts.length = weights.length then
+          (some ⟨level.1,cuts.zip weights,⟨stored.toArray,by simpa using fits.1⟩,tree⟩,0)
+        else (none,0)
+  (decoded.1,level.2+decoded.2+16*(masks.length+masses.length+prices.length+1))
+
+private theorem assemblePaid_value {n : Nat} (factor : Bits) (masks masses prices : Table) (tree : Proof n) :
+    (assemblePaid factor masks masses prices tree).1 = assemble (value factor) masks masses prices tree := by
+  simp only [assemblePaid,readBind_value,scanRows_value,paidMask,paidFraction,
+    DirectNaturalView.decode_eq,BinaryNaturalView.decode_value]
+  unfold assemble readFraction
+  cases cm : masks.mapM (readMatrixRow (n*n)) with
+  | none => simp
+  | some cuts =>
+    cases mm : masses.mapM (fun row => (BinaryRational.fromBits row.1 row.2).1) with
+    | none => simp
+    | some weights =>
+      cases pp : prices.mapM (fun row => (BinaryRational.fromBits row.1 row.2).1) with
+      | none => simp
+      | some stored =>
+        by_cases fits : stored.length = n*n ∧ cuts.length = weights.length <;>
+          simp [fits]
+
+def assemblySourceBudget (n span : Nat) : Nat :=
+  16*(span+1)^2 +
+    (span*(12*(2*span+1)+n*n+11)+1) +
+    2*(span*(32*(span+1)^2+5)+1) + 16*(3*span+1)
+
+private theorem assemblePaid_paid {n : Nat} (factor : Bits) (masks masses prices : Table) (tree : Proof n)
+    {span : Nat} (levelFits : factor.length ≤ span)
+    (maskFits : TableFits masks span) (massFits : TableFits masses span) (priceFits : TableFits prices span) :
+    (assemblePaid factor masks masses prices tree).2 ≤ assemblySourceBudget n span := by
+  let maskCap := 12*(2*span+1)+n*n+6
+  let fracCap := 32*(span+1)^2
+  have maskEach (row : Bits × Bits) (mem : row ∈ masks) : (paidMask (n*n) row).2 ≤ maskCap := by
+    obtain ⟨first,second⟩ := maskFits.field row mem
+    unfold paidMask maskCap
+    dsimp only
+    omega
+  have fracEach (row : Bits × Bits) (bound : row.2.length ≤ span) : (paidFraction row).2 ≤ fracCap := by
+    have h := BinaryRational.fromBits_charge row.1 row.2
+    unfold paidFraction fracCap
+    exact h.trans (by nlinarith)
+  have maskPaid := scanRows_paid (paidMask (n*n)) masks maskCap maskEach
+  have massPaid := scanRows_paid paidFraction masses fracCap (fun r h => fracEach r (massFits.field r h).2)
+  have pricePaid := scanRows_paid paidFraction prices fracCap (fun r h => fracEach r (priceFits.field r h).2)
+  have maskBound := maskPaid.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ maskFits.count) 1)
+  have massBound := massPaid.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ massFits.count) 1)
+  have priceBound := pricePaid.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ priceFits.count) 1)
+  have factorBound : (DirectNaturalView.decode factor).2 ≤ 16*(span+1)^2 := by
+    rw [DirectNaturalView.decode_eq]
+    exact (BinaryNaturalView.decode_paid factor).trans
+      (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right levelFits 1) _))
+  let decoded := Read.bind (scanRows (paidMask (n*n)) masks) fun cuts =>
+    Read.bind (scanRows paidFraction masses) fun weights =>
+      Read.bind (scanRows paidFraction prices) fun stored =>
+        if fits : stored.length = n*n ∧ cuts.length = weights.length then
+          (some (⟨(DirectNaturalView.decode factor).1,cuts.zip weights,⟨stored.toArray,by simpa using fits.1⟩,tree⟩ :
+            Packet n),0)
+        else (none,0)
+  have fields : decoded.2 ≤ (span*(maskCap+5)+1)+(span*(fracCap+5)+1)+(span*(fracCap+5)+1) := by
+    unfold decoded
+    calc
+      _ ≤ (span*(maskCap+5)+1)+((span*(fracCap+5)+1)+((span*(fracCap+5)+1)+0)) := by
+        apply Read.bind_bound maskBound
+        intro _ _
+        apply Read.bind_bound massBound
+        intro _ _
+        apply Read.bind_bound priceBound
+        intro _ _
+        split <;> rfl
+      _ = _ := by omega
+  have fee := Nat.add_le_add
+    (Nat.add_le_add factorBound fields)
+    (Nat.mul_le_mul_left 16 (Nat.add_le_add_right
+      (Nat.add_le_add (Nat.add_le_add maskFits.count massFits.count) priceFits.count) 1))
+  change (DirectNaturalView.decode factor).2+decoded.2+16*(masks.length+masses.length+prices.length+1) ≤ _
+  exact fee.trans_eq (by unfold assemblySourceBudget maskCap fracCap; ring)
+
+/-- Include construction of typed certificate records in the reported parsing fee. -/
+def parseAssemblyRecorded {n : Nat} (source : Bits) : Read (Packet n × Bits) :=
+  let tables := ChargedSourceTables.tables source
+  match tables.1 with
+  | some ((level,[]) :: masks,masses,prices,afterPrices) =>
+    let proof := RefutationTreeWire.parsePaid (n := n) afterPrices
+    let decoded := Read.bind proof fun (tree,suffix) =>
+      Read.bind (assemblePaid level masks masses prices tree) fun p =>
+        (pure (p,suffix) : Read (Packet n × Bits))
+    (decoded.1,tables.2+decoded.2)
+  | _ => (none,tables.2)
+
+theorem parseAssemblyRecorded_value {n : Nat} (source : Bits) :
+    (parseAssemblyRecorded (n := n) source).1 = (parseTreeRecorded (n := n) source).1 := by
+  cases found : (ChargedSourceTables.tables source).1 with
+  | none => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+  | some data =>
+    obtain ⟨first,masses,prices,afterPrices⟩ := data
+    cases first with
+    | nil => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+    | cons header masks =>
+      obtain ⟨level,padding⟩ := header
+      cases padding with
+      | cons bit bits => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+      | nil =>
+        simp only [parseAssemblyRecorded,parseTreeRecorded,found,readBind_value,assemblePaid_value,Read.pure_value]
+        rfl
+
+theorem parseAssemblyRecorded_paid {n : Nat} (source : Bits) :
+    (parseAssemblyRecorded (n := n) source).2 ≤
+      (parseTreeRecorded (n := n) source).2 + assemblySourceBudget n source.length := by
+  cases found : (ChargedSourceTables.tables source).1 with
+  | none => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+  | some data =>
+    obtain ⟨first,masses,prices,afterPrices⟩ := data
+    cases first with
+    | nil => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+    | cons header masks =>
+      obtain ⟨level,padding⟩ := header
+      cases padding with
+      | cons bit bits => simp [parseAssemblyRecorded,parseTreeRecorded,found]
+      | nil =>
+        obtain ⟨headerFits,massFits,priceFits⟩ := tables_fits found
+        have levelFits := (headerFits.field _ List.mem_cons_self).1
+        have maskFits : TableFits masks source.length :=
+          ⟨(Nat.le_succ _).trans headerFits.count,fun r h =>
+            headerFits.field r (List.mem_cons_of_mem _ h)⟩
+        let proof := RefutationTreeWire.parsePaid (n := n) afterPrices
+        let next : Proof n × Bits → Read (Packet n × Bits) := fun (tree,suffix) =>
+          Read.bind (assemblePaid level masks masses prices tree) fun p =>
+            (pure (p,suffix) : Read (Packet n × Bits))
+        have bound : (Read.bind proof next).2 ≤ proof.2+assemblySourceBudget n source.length := by
+          apply Read.bind_bound (le_rfl : proof.2 ≤ proof.2)
+          rintro ⟨tree,suffix⟩ _
+          have budget := assemblePaid_paid level masks masses prices tree levelFits maskFits massFits priceFits
+          exact (Read.bind_bound budget (later := 0) (fun _ _ => Nat.le_refl 0)).trans_eq (Nat.add_zero _)
+        simp only [parseAssemblyRecorded,parseTreeRecorded,found]
+        simpa only [proof,next,Nat.add_assoc] using Nat.add_le_add_left bound (ChargedSourceTables.tables source).2
+
+/-- Decode graph, table framing, predecessor tree, and packet fields, recording those stage fees. -/
+def runAssemblyRecorded (graphSource certificateSource : Bits) : Option Outcome × Nat :=
+  let graph := MeasuredRescaleWire.unpackPaid graphSource
+  match graph.1 with
+  | none => (none,graph.2)
+  | some ⟨n,A,w⟩ =>
+    let certificate := parseAssemblyRecorded (n := n) certificateSource
+    (certificate.1.map fun (p,suffix) => (p.factor,verify A w p,suffix),graph.2+certificate.2)
+
+theorem runAssemblyRecorded_value (graphSource certificateSource : Bits) :
+    (runAssemblyRecorded graphSource certificateSource).1 = (runTreeRecorded graphSource certificateSource).1 := by
+  cases found : (MeasuredRescaleWire.unpackPaid graphSource).1 with
+  | none => simp only [runAssemblyRecorded,runTreeRecorded,found]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    simp only [runAssemblyRecorded,runTreeRecorded,found,parseAssemblyRecorded_value]
+
+private theorem runAssemblyRecorded_outer_paid {n : Nat} {A : Adjacency n} {w : Weights n}
+    {graphSource certificateSource : Bits}
+    (decoded : MeasuredRescaleWire.unpack graphSource = some ⟨n,A,w⟩) :
+    (runAssemblyRecorded graphSource certificateSource).2 ≤ (runTreeRecorded graphSource certificateSource).2 +
+      assemblySourceBudget n certificateSource.length := by
+  have found := (MeasuredRescaleWire.unpackPaid_value graphSource).trans decoded
+  simp only [runAssemblyRecorded,runTreeRecorded,found,Nat.add_assoc]
+  exact Nat.add_le_add_left (parseAssemblyRecorded_paid (n := n) certificateSource) _
+
+theorem runAssemblyRecorded_source_paid {n : Nat} {A : Adjacency n} {w : Weights n}
+    {graphSource certificateSource suffix : Bits} {level fee frameFee : Nat} {accepted : Bool}
+    (decoded : MeasuredRescaleWire.unpack graphSource = some ⟨n,A,w⟩)
+    (outcome : runAssemblyRecorded graphSource certificateSource = (some (level,(accepted,fee),suffix),frameFee)) :
+    ∃ p : Packet n, parse certificateSource = some (p,suffix) ∧ p.factor = level ∧
+      n ≤ graphSource.length ∧ p.upper.length ≤ certificateSource.length ∧
+      frameFee+fee ≤ framingSourceBudget n graphSource.length certificateSource.length +
+        assemblySourceBudget n certificateSource.length +
+        checkSourceBudget n p.upper.length (graphSource.length+certificateSource.length+1)
+          certificateSource.length := by
+  have outer := runAssemblyRecorded_outer_paid (certificateSource := certificateSource) decoded
+  rw [outcome] at outer
+  have same := (runAssemblyRecorded_value graphSource certificateSource).symm.trans (congrArg Prod.fst outcome)
+  have original : runTreeRecorded graphSource certificateSource =
+      (some (level,(accepted,fee),suffix),(runTreeRecorded graphSource certificateSource).2) :=
+    Prod.ext same rfl
+  obtain ⟨p,parsed,levelEq,graphBound,rowsBound,paid⟩ := runTreeRecorded_source_paid decoded original
+  exact ⟨p,parsed,levelEq,graphBound,rowsBound,by omega⟩
+
 end DirectedFlowCutGap.LeastFactorCertificateWire
