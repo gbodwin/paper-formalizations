@@ -1,3 +1,4 @@
+import OnlineReachabilityPreservers.EightGroupCore
 import OnlineReachabilityPreservers.FullEightAssemble
 
 /-! Full cutoff eight at output averages with square-root logarithmic loss. -/
@@ -41,50 +42,26 @@ theorem regularization_list_output_average_full_eight_sqrt_log {n p : ℕ}
       omega
     exact ⟨v,hv.trans (min_le_left ..),q,hq.trans (min_le_left ..),out,nd,ok,
       mass.trans (Nat.mul_le_mul_right _ low),cap,caps⟩
-  let base := removeOppositeIntersections rows
-  have sub := removeOppositeIntersections_sublist rows
-  have nd (i) : (base i).Nodup := (sub i).nodup (ss i)
-  have ok : BridgeFree (Before base) 8 := removeOppositeIntersections_fullFree ss free
-  have half : (∑ i, (rows i).length) ≤ 2 * ∑ i, (base i).length :=
-    removeOppositeIntersections_mass ss free.halfFree (by decide)
-  have one : ∀ ⦃i j x y⦄, i ≠ j → x ∈ base i → x ∈ base j → y ∈ base i → y ∈ base j → x = y :=
-    fun {_ _ _ _} ne => removeOppositeIntersections_unique ss free.halfFree (by decide) ne
-  obtain ⟨kept,inside,mass,safe⟩ := exists_full_seven_triangle_cut (rows := base) nd (@one) (fun _ h => ok (by omega))
-  have simple (i) := (inside i).nodup (nd i)
-  have legal : BridgeFree (Before kept) 8 :=
-    localOrderAdmissible_of_sublist (paths := base) (kept := kept) (k := 8) (half := false) nd inside ok
-  have uniq {i j x y} (ne : i ≠ j) (a : x ∈ kept i) (b : x ∈ kept j)
-      (c : y ∈ kept i) (d : y ∈ kept j) : x = y :=
-    one ne ((inside i).subset a) ((inside j).subset b) ((inside i).subset c) ((inside j).subset d)
-  obtain ⟨core,part,share,f,ranked⟩ :=
-    exists_eight_ranked kept simple (@uniq) (fun _ h => legal (by omega)) safe
-  have triangle : NoDirectedComparisonTriangle core :=
-    safe.of_projection (copies := core) id id
-      (fun {i _ _} => listBefore_of_sublist (paths := kept) (cut := core) (simple i) (part i))
-  have final : BridgeFree (Before core) 8 :=
-    localOrderAdmissible_of_sublist (paths := kept) (kept := core) (k := 8) (half := false)
-      simple part legal
+  obtain ⟨core,f,repair⟩ := EightGroup.repair_exists rows ss free
   let K := ∑ i, (core i).length
-  have lower : M ≤ 31250*K :=
-    half.trans ((Nat.mul_le_mul_left 2 (mass.trans (Nat.mul_le_mul_left 25 share))).trans_eq
-      (by rw [← mul_assoc,← mul_assoc]; rfl))
-  have upper : K ≤ M := sum_le_sum fun i _ =>
-    ((part i).trans ((inside i).trans (sub i))).length_le
+  have lower : M ≤ 31250*K := repair.lower
+  have upper : K ≤ M := sum_le_sum fun i _ => (repair.sub i).length_le
+  have simple (i) := (repair.sub i).nodup (ss i)
+  have final : BridgeFree (Before core) 8 :=
+    localOrderAdmissible_of_sublist (paths := rows) (kept := core) (k := 8) (half := false)
+      ss repair.sub free
   have size : n/((M/31250)/p) < 2^(t*t) :=
     (Nat.lt_pow_succ_log_self (by decide : 1 < 2) _).trans_le
       (Nat.pow_le_pow_right (by decide) (Nat.lt_succ_sqrt _))
   have short (i) : (core i).length/(K/p) < 2^(t*t) := by
     have bounded : (core i).length ≤ n := by
-      simpa only [List.toFinset_card_of_nodup ((part i).nodup (simple i)),Fintype.card_fin]
+      simpa only [List.toFinset_card_of_nodup (simple i),Fintype.card_fin]
         using card_le_univ (core i).toFinset
     have pos : 0 < (M/31250)/p := Nat.div_pos (by omega) hp
     exact (Nat.div_le_div_right bounded).trans_lt
       ((Nat.div_le_div_left (Nat.div_le_div_right (show M/31250 ≤ K by omega)) pos).trans_lt size)
   obtain ⟨v,hv,q,hq,out,ndout,okout,gain,cap,caps⟩ :=
-    ranked.assemble (fun i => (part i).nodup (simple i))
-      (fun {i j _ _} ne a b c d => uniq ne ((part i).subset a) ((part j).subset b)
-        ((part i).subset c) ((part j).subset d))
-      triangle final hn hp (show n ≤ K by omega) (by omega) rfl ht short
+    repair.ranked.assemble simple repair.unique repair.safe final hn hp (show n ≤ K by omega) (by omega) rfl ht short
   exact ⟨v,hv,q,hq,out,ndout,okout,lower.trans
     ((Nat.mul_le_mul_left 31250 gain).trans_eq (by rw [← mul_assoc]; rfl)),cap.trans upper,caps⟩
 

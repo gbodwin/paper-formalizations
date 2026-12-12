@@ -13982,10 +13982,10 @@ the displayed bound.
 · [`landing_select`](OnlineReachabilityPreservers/FullEightCapacity.lean#L12)
 · [`fullEight_capacity_trim`](OnlineReachabilityPreservers/FullEightCapacity.lean#L54)
 · [`EightRanked.assemble`](OnlineReachabilityPreservers/FullEightAssemble.lean#L10)
-· [`fullEightSqrtLoss`](OnlineReachabilityPreservers/FullEightSqrt.lean#L11)
-· [`regularization_list_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L17)
-· [`localOrderExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L92)
-· [`localOrderDistinctExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L107)
+· [`fullEightSqrtLoss`](OnlineReachabilityPreservers/FullEightSqrt.lean#L12)
+· [`regularization_list_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L18)
+· [`localOrderExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L69)
+· [`localOrderDistinctExtremal_output_average_full_eight_sqrt_log`](OnlineReachabilityPreservers/FullEightSqrt.lean#L84)
 
 ### Full cutoff seven at the original averages with controlled intersections
 
@@ -14616,3 +14616,29 @@ These are sufficient tests for the original averages in the direction of Lemmas 
 · [`stripe_budget_iff`](OnlineReachabilityPreservers/StripeLiteral.lean#L12)
 · [`stripe_frozen_sixteenth_literal`](OnlineReachabilityPreservers/StripeLiteral.lean#L22)
 · [`stripe_frozen_full_literal`](OnlineReachabilityPreservers/StripeLiteral.lean#L39)
+
+### Full eight with interleaved pieces and disjoint nested returns
+
+Take simple full-eight-free rows of positive mass M. There is a repair by ordered sublists with mass K ≥ M/31250, pairwise intersections of size at most one, no directed comparison triangle and landing scores as in EightRanked. For K ≥ p set L = ⌊K/p⌋. Retain at least K/5 positions and give them tags within each row of length d. Use at most 2⌊d/L⌋+1 tags, at most L positions per tag. Equal tags must give scores in the same L-block. Whenever a selected position lies in the L-block of a selected score, the two tags must agree. Such a selection always exists. Positions with one tag can interleave with positions with other tags.
+
+On one repaired row P look for four selected positions u < s < t < v in row order. The outer pair u,v has one tag and the inner pair s,t another. Require a three-step return s → u and another v → t, each off P in the repair. Count a packing as disjoint only on the four marked incidences per pattern. The return witnesses may overlap. If some repair and grouping as above admit no packing of more than K/40 such patterns, then there is a full-eight-free output of mass between M/600000000 and M within both budgets, with the four factor-four caps at its **own averages**. Distinct nonempty input with M ≥ n and positive budgets admits distinct nonempty output at an additional factor of 18. The linear case M ≤ 31250 max(n,p) works independently of the test.
+
+Indeed, deleting all four positions of each pattern in a maximum packing leaves at least K/10 selected. A bridge sharing its river parent with an arc must have size eight and repeat it only on the middle arc. Both gaps are three steps long, going backwards on the common parent, so the four marked positions would have survived. With no such repeat, the earlier competing-walk argument forces a step on another piece between two scores of one piece, contrary to the tag conditions. The slots have capacity at most 3K, and the standard capacity trim applies.
+
+The test is sufficient. A large packing alone does not produce a bridge or refute the cleaning lemma. The unrestricted square-root-logarithmic bound still applies. Constant retention without the test, original averages in general and comparison to the half maximum in Lemma 39 remain open.
+
+[`EightNesting`](OnlineReachabilityPreservers/EightNested.lean#L34)
+· [`Bridge.eight_nesting`](OnlineReachabilityPreservers/EightNested.lean#L53)
+· [`EightRanked.split_unless_nested`](OnlineReachabilityPreservers/EightNested.lean#L132)
+· [`Tags`](OnlineReachabilityPreservers/EightTagged.lean#L12)
+· [`Grouped`](OnlineReachabilityPreservers/EightTagged.lean#L15)
+· [`group_exists`](OnlineReachabilityPreservers/EightTagged.lean#L22)
+· [`Nest`](OnlineReachabilityPreservers/EightTagged.lean#L42)
+· [`Nest.size`](OnlineReachabilityPreservers/EightTagged.lean#L49)
+· [`pack_or_erase`](OnlineReachabilityPreservers/EightTagged.lean#L57)
+· [`Grouped.output`](OnlineReachabilityPreservers/EightGroupOutput.lean#L13)
+· [`Repair`](OnlineReachabilityPreservers/EightGroupCore.lean#L10)
+· [`repair_exists`](OnlineReachabilityPreservers/EightGroupCore.lean#L17)
+· [`PersistentNesting`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L14)
+· [`indexed`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L22)
+· [`literal`](OnlineReachabilityPreservers/EightGroupCriterion.lean#L61)
