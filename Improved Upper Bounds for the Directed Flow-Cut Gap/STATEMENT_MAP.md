@@ -2492,3 +2492,8 @@ condition without a restriction on the number of arcs.
 [Positive support on a retained demand path](verification/POSITIVE_PATH_MASS_20261212.md)
 uses the positive reweighted arcs of one surviving path in the scalar
 condition for the original-budget uniform family.
+
+
+[Completeness of retained clipping thresholds](verification/CLIPPED_THRESHOLD_COMPLETENESS_20261212.md)
+shows that any valid rational threshold admits a witness among the
+retained weights under the unit-budget and positive-factor premises.
