@@ -18,10 +18,24 @@ private theorem rotate {i : I} {a b : List I} (nd : (i :: (a ++ b)).Nodup) :
   rw [← List.append_assoc,List.nodup_append_comm]
   exact nd
 
-private theorem Layer.extend (cut : Layer rows mid h) (prev : Reverses mid kept h t)
+/-- Limit the destinations of reverse routes. The bound is needed
+only when the row being reversed is itself allowed at every destination. -/
+def GuardLayer (rows kept : I → List V) (h : ℕ) (G : I → V → Prop) : Prop :=
+  ∀ ⦃i x y a⦄, Before kept i x y → Route kept y x a →
+    a.Nodup → i ∉ a → a.length ≤ h → (∀ v, G i v) →
+    ∃ b, Guarded rows G y x b ∧ b.Nodup ∧ b.length ≤ h+1 ∧
+      ∀ j ∈ b, j = i ∨ kept j = []
+
+def GuardReverses (rows kept : I → List V) (h t : ℕ) (G : I → V → Prop) : Prop :=
+  ∀ ⦃x y a b⦄, Route kept x y a → Route kept y x b → (a ++ b).Nodup →
+    (a ++ b).length ≤ h+1 → a.length ≤ t → (∀ i ∈ a, ∀ v, G i v) →
+    ∃ c, Guarded rows G y x c ∧ c.Nodup ∧ c.length ≤ a.length*(h+1) ∧
+      ∀ i ∈ b, i ∉ c
+
+theorem GuardLayer.extend {G : I → V → Prop} (cut : GuardLayer rows mid h G) (prev : GuardReverses mid kept h t G)
     (ss : ∀ i, (rows i).Nodup) (part : ∀ i, (mid i).Sublist (rows i))
-    (sub : ∀ i, (kept i).Sublist (mid i)) : Reverses rows kept h (t+1) := by
-  intro x y a b front back nd size len
+    (sub : ∀ i, (kept i).Sublist (mid i)) : GuardReverses rows kept h (t+1) G := by
+  intro x y a b front back nd size len good
   cases front with
   | nil => exact ⟨[],.nil _,by simp,by simp,by simp⟩
   | @cons i x z y a step tail =>
@@ -31,18 +45,21 @@ private theorem Layer.extend (cut : Layer rows mid h) (prev : Reverses mid kept 
     have around := (tail.append back).lift sm sub
     simp only [List.length_append,List.length_cons] at size len
     obtain ⟨first,rev,one,short,support⟩ :=
-      cut st around split.2 split.1 (by simp only [List.length_append]; omega)
+      cut st around split.2 split.1 (by simp only [List.length_append]; omega) (good i (by simp))
     obtain ⟨rest,r,two,bound,off⟩ :=
       prev tail (back.append (.single step)) (rotate nd)
         (by simp only [List.length_append,List.length_singleton]; omega) (by omega)
+        (fun j m => good j (List.mem_cons_of_mem _ m))
     have notDead {j} (m : j ∈ first) (live : ∃ u, u ∈ mid j) : j = i := by
       rcases support j m with eq|dead
       · exact eq
       obtain ⟨u,hu⟩ := live
       simp [dead] at hu
-    refine ⟨_,(r.lift ss part).append rev,List.nodup_append.mpr ⟨two,one,?_⟩,?_,?_⟩
+    have lifted : Guarded rows G y z rest :=
+      r.mono (fun {j _ _} e => listBefore_of_sublist (ss j) (part j) e) (fun _ _ => id)
+    refine ⟨_,lifted.append rev,List.nodup_append.mpr ⟨two,one,?_⟩,?_,?_⟩
     · rintro j hj k hk rfl
-      have eq := notDead hk (r.active hj)
+      have eq := notDead hk (r.route.active hj)
       exact off j (List.mem_append.mpr (.inr (List.mem_singleton.mpr eq))) hj
     · rw [List.length_append,List.length_cons,Nat.succ_mul]
       exact Nat.add_le_add bound short
@@ -51,6 +68,22 @@ private theorem Layer.extend (cut : Layer rows mid h) (prev : Reverses mid kept 
       · exact off j (List.mem_append.mpr (.inl hj)) old
       have eq := notDead new ((back.lift sm sub).active hj)
       exact split.1 (List.mem_append.mpr (.inr (eq ▸ hj)))
+
+private theorem Layer.extend (cut : Layer rows mid h) (prev : Reverses mid kept h t)
+    (ss : ∀ i, (rows i).Nodup) (part : ∀ i, (mid i).Sublist (rows i))
+    (sub : ∀ i, (kept i).Sublist (mid i)) : Reverses rows kept h (t+1) := by
+  let G : I → V → Prop := fun _ _ => True
+  have one : GuardLayer rows mid h G := by
+    intro i x y a xy trail nd off len _
+    obtain ⟨b,r,s,n,d⟩ := cut xy trail nd off len
+    exact ⟨b,r.unrestricted,s,n,d⟩
+  have many : GuardReverses mid kept h t G := by
+    intro x y a b f r nd bound len _
+    obtain ⟨c,u,s,n,d⟩ := prev f r nd bound len
+    exact ⟨c,u.unrestricted,s,n,d⟩
+  intro x y a b f r nd bound len
+  obtain ⟨c,u,s,n,d⟩ := one.extend many ss part sub f r nd bound len (fun _ _ _ => trivial)
+  exact ⟨c,u.route,s,n,d⟩
 
 theorem reverse_layers [Fintype I] [Fintype V] (rows : I → List V)
     (ss : ∀ i, (rows i).Nodup) (pos : 0 < h) (t : ℕ) :

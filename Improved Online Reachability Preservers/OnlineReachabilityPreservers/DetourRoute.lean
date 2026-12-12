@@ -46,10 +46,36 @@ theorem Route.segment (v : ℕ → V) (r : ℕ → I) (s l : ℕ)
     simpa only [Fin.val_succ,Nat.add_right_comm s 1 l, Nat.add_assoc,
       Nat.add_comm 1] using ih (s+1) (fun j hj h => step j (by omega) (by omega))
 
-private theorem trace (r : Route rows x y a) :
+/-- Every step satisfies a condition on its row and arrival vertex. -/
+inductive Guarded (rows : I → List V) (G : I → V → Prop) : V → V → List I → Prop
+  | nil (x : V) : Guarded rows G x x []
+  | cons {i x y z a} : (Before rows i x y ∧ G i y) → Guarded rows G y z a →
+      Guarded rows G x z (i::a)
+
+variable {G H : I → V → Prop}
+
+theorem Guarded.append (first : Guarded rows G x y a) (last : Guarded rows G y z b) :
+    Guarded rows G x z (a ++ b) := by
+  induction first with
+  | nil => exact last
+  | cons step _ ih => exact .cons step (ih last)
+
+theorem Guarded.route (r : Guarded rows G x y a) : Route rows x y a := by
+  induction r with
+  | nil => exact .nil _
+  | cons step _ ih => exact .cons step.1 ih
+
+theorem Guarded.mono {kept : I → List V} (r : Guarded kept G x y a)
+    (steps : ∀ ⦃i u v⦄, Before kept i u v → Before rows i u v)
+    (imp : ∀ i v, G i v → H i v) : Guarded rows H x y a := by
+  induction r with
+  | nil => exact .nil _
+  | cons step _ ih => exact .cons ⟨steps step.1,imp _ _ step.2⟩ ih
+
+private theorem trace (r : Guarded rows G x y a) :
     ∃ v : ℕ → V, v 0 = x ∧ v a.length = y ∧
-      (∀ j (h : j < a.length), Before rows a[j] (v j) (v (j+1))) ∧
-      ∀ j ≤ a.length, Route rows x (v j) (a.take j) ∧ Route rows (v j) y (a.drop j) := by
+      (∀ j (h : j < a.length), Before rows a[j] (v j) (v (j+1)) ∧ G a[j] (v (j+1))) ∧
+      ∀ j ≤ a.length, Guarded rows G x (v j) (a.take j) ∧ Guarded rows G (v j) y (a.drop j) := by
   induction r with
   | nil =>
     refine ⟨fun _ => _,rfl,rfl,by simp,fun _ _ => ?_⟩
@@ -59,19 +85,19 @@ private theorem trace (r : Route rows x y a) :
     obtain ⟨v,h0,he,along,split⟩ := ih
     refine ⟨fun j => Nat.casesOn j x v,rfl,he,?_,?_⟩
     · rintro (_|j) hj
-      · change Before rows i x (v 0); rwa [h0]
+      · change Before rows i x (v 0) ∧ G i (v 0); rwa [h0]
       · exact along j (by simpa using hj)
     · rintro (_|j) hj
       · exact ⟨.nil _,.cons step tail⟩
       obtain ⟨l,r⟩ := split j (by simpa using hj)
       exact ⟨.cons step l,r⟩
 
-/-- Erase vertex repetitions before invoking the full bridge exclusion. -/
-theorem Route.forbidden {P : I} {k : ℕ} (r : Route rows x y a)
-    (nd : a.Nodup) (off : P ∉ a) (forward : Before rows P x y)
-    (short : a.length+1 ≤ k) (free : BridgeFree (Before rows) k) : False := by
+/-- Erasing vertex repetitions preserves the guard on the final arrival. -/
+theorem Guarded.bridge {P : I} {k : ℕ} (r : Guarded rows G x y a)
+    (nd : a.Nodup) (off : P ∉ a) (forward : Before rows P x y) (short : a.length+1 ≤ k) :
+    ∃ d, d+2 ≤ k ∧ ∃ b : Bridge (Before rows) d, b.river = P ∧ G (b.arc (Fin.last d)) y := by
   classical
-  let good (l : ℕ) := ∃ b : List I, b.length = l ∧ b.Nodup ∧ P ∉ b ∧ Route rows x y b
+  let good (l : ℕ) := ∃ b : List I, b.length = l ∧ b.Nodup ∧ P ∉ b ∧ Guarded rows G x y b
   have ex : ∃ l, good l := ⟨_,a,rfl,nd,off,r⟩
   obtain ⟨b,len,one,avoid,path⟩ := Nat.find_spec ex
   have small : b.length+1 ≤ k := by
@@ -91,7 +117,7 @@ theorem Route.forbidden {P : I} {k : ℕ} (r : Route rows x y a)
     omega
   generalize eq : b.length = d at last small
   cases d with
-  | zero => exact listBefore_ne forward (start.symm.trans last)
+  | zero => exact (listBefore_ne forward (start.symm.trans last)).elim
   | succ d =>
     let label (j : Fin (d+1)) : Fin b.length := ⟨j.val,by omega⟩
     let bridge : Bridge (Before rows) d := {
@@ -107,8 +133,23 @@ theorem Route.forbidden {P : I} {k : ℕ} (r : Route rows x y a)
       distinctArcs := fun i j h => Fin.ext (congrArg (fun u : Fin b.length => u.val) (one.get_inj_iff.mp h))
       river_ne_arc := fun j e => avoid (e.symm ▸ List.get_mem b (label j))
       riverStep := by simpa only [Fin.val_zero,Fin.val_last,start,last] using forward
-      arcStep := fun j => along j.val (by omega)
+      arcStep := fun j => (along j.val (by omega)).1
     }
-    exact (free small).false bridge
+    refine ⟨d,small,bridge,rfl,?_⟩
+    have guard := (along d (by omega)).2
+    rw [last] at guard
+    exact guard
+
+theorem Route.unrestricted (r : Route rows x y a) : Guarded rows (fun _ _ => True) x y a := by
+  induction r with
+  | nil => exact .nil _
+  | cons step _ ih => exact .cons ⟨step,trivial⟩ ih
+
+/-- Erase vertex repetitions before invoking the full bridge exclusion. -/
+theorem Route.forbidden {P : I} {k : ℕ} (r : Route rows x y a)
+    (nd : a.Nodup) (off : P ∉ a) (forward : Before rows P x y)
+    (short : a.length+1 ≤ k) (free : BridgeFree (Before rows) k) : False := by
+  obtain ⟨_,small,b,_⟩ := r.unrestricted.bridge nd off forward short
+  exact (free small).false b
 
 end OnlineReachabilityPreservers.Detour

@@ -18924,14 +18924,14 @@ A route is a sequence of forward comparisons. Its row list records a path index 
 · [`Route.lift`](OnlineReachabilityPreservers/DetourRoute.lean#L22)
 · [`Route.active`](OnlineReachabilityPreservers/DetourRoute.lean#L30)
 · [`Route.segment`](OnlineReachabilityPreservers/DetourRoute.lean#L38)
-· [`Route.forbidden`](OnlineReachabilityPreservers/DetourRoute.lean#L70)
+· [`Route.forbidden`](OnlineReachabilityPreservers/DetourRoute.lean#L149)
 · [`Layer`](OnlineReachabilityPreservers/DetourLayer.lean#L13)
-· [`layer_exists`](OnlineReachabilityPreservers/DetourLayer.lean#L59)
+· [`layer_exists`](OnlineReachabilityPreservers/DetourLayer.lean#L98)
 · [`Reverses`](OnlineReachabilityPreservers/DetourReverse.lean#L10)
-· [`reverse_layers`](OnlineReachabilityPreservers/DetourReverse.lean#L55)
-· [`NoCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L75)
-· [`Reverses.noCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L79)
-· [`eliminate_cycles`](OnlineReachabilityPreservers/DetourReverse.lean#L88)
+· [`reverse_layers`](OnlineReachabilityPreservers/DetourReverse.lean#L88)
+· [`NoCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L108)
+· [`Reverses.noCycle`](OnlineReachabilityPreservers/DetourReverse.lean#L112)
+· [`eliminate_cycles`](OnlineReachabilityPreservers/DetourReverse.lean#L121)
 · [`NoCycle.unique`](OnlineReachabilityPreservers/DetourWalk.lean#L9)
 · [`NoCycle.noWalk`](OnlineReachabilityPreservers/DetourWalk.lean#L67)
 · [`rectangles`](OnlineReachabilityPreservers/DetourWalk.lean#L84)
@@ -18940,6 +18940,51 @@ A route is a sequence of forward comparisons. Its row list records a path index 
 · [`indexed`](OnlineReachabilityPreservers/DetourOutput.lean#L23)
 · [`literal`](OnlineReachabilityPreservers/DetourOutput.lean#L57)
 · [`packed_score_294_of_four_sevenths`](OnlineReachabilityPreservers/FullSevenForcedFrozen.lean#L9)
-· [`frozen_of_no_walk`](OnlineReachabilityPreservers/DetourFrozen.lean#L13)
-· [`frozen`](OnlineReachabilityPreservers/DetourFrozen.lean#L43)
-· [`frozen_literal`](OnlineReachabilityPreservers/DetourFrozen.lean#L59)
+· [`frozen_of_no_walk`](OnlineReachabilityPreservers/DetourFrozen.lean#L42)
+· [`frozen`](OnlineReachabilityPreservers/DetourFrozen.lean#L54)
+· [`frozen_literal`](OnlineReachabilityPreservers/DetourFrozen.lean#L70)
+
+### Reserving arrivals for half bridges
+
+For an integer h ≥ 2, take simple indexed paths of positive mass M satisfying half exclusion through **h(h+1)+1**. For any k ≤ h+4 there is a family within both budgets satisfying half exclusion through k and the four factor-four caps at its **output averages**. Its mass H satisfies
+
+    H ≤ M ≤ 392 ((4h)^2)^h H.
+
+In particular, cutoff 7 yields cutoff 6 with denominator 1,605,632. For distinct nonempty input paths, k ≥ 2, positive budgets and M ≥ n, we can require distinct nonempty output at a further factor of 18.
+
+* Reserve the rows of each chosen route as in the full argument. Starting after the last visit to its starting vertex, also reserve all vertices reached by its auxiliary steps. Each restriction costs at most a factor of 4h per layer.
+* Rotate a surviving short cycle on distinct rows to its latest row. Reverse the complementary route using successive layers. An arrival at the latest row’s terminal vertex cannot be an auxiliary step. It therefore comes from an earlier row. Erasing repeated vertices preserves this condition at every retained arrival, so the resulting bridge violates half exclusion.
+* Absence of directed comparison cycles through max(2,k−3) suffices for both width splits, even after restriction to a rectangle. Two distinct rows cannot share two vertices because parallel comparisons violate half exclusion and opposite ones give a two-cycle. Thus the first and last arc cannot have the same parent, and the parent of the river cannot occur one arc from either end. These exclusions shorten the return needed to contradict a reversed comparison in the convex pieces.
+
+At the **same cutoff** k ≤ h+4 with h ≥ 1, positive budgets and M ≥ max(n,p), assume half exclusion through k and ordered sublists of mass at least 4M/7 with no closed directed sequence of comparisons on at most h+1 pairwise distinct rows. Then H ≤ M ≤ 294 H with all four caps at the **original averages**. Distinct nonempty paths may stay distinct and nonempty for k ≥ 2. The removal estimate alone does not supply this share. The unrestricted original-average question in Lemma 23 and the comparison in Lemma 39 remain open here.
+
+[`Guarded`](OnlineReachabilityPreservers/DetourRoute.lean#L50)
+· [`Guarded.append`](OnlineReachabilityPreservers/DetourRoute.lean#L57)
+· [`Guarded.route`](OnlineReachabilityPreservers/DetourRoute.lean#L63)
+· [`Guarded.mono`](OnlineReachabilityPreservers/DetourRoute.lean#L68)
+· [`Guarded.bridge`](OnlineReachabilityPreservers/DetourRoute.lean#L96)
+· [`Route.unrestricted`](OnlineReachabilityPreservers/DetourRoute.lean#L143)
+· [`cut_incidence`](OnlineReachabilityPreservers/DetourLayer.lean#L19)
+· [`reserve`](OnlineReachabilityPreservers/DetourLayer.lean#L59)
+· [`GuardLayer`](OnlineReachabilityPreservers/DetourReverse.lean#L23)
+· [`GuardReverses`](OnlineReachabilityPreservers/DetourReverse.lean#L29)
+· [`GuardLayer.extend`](OnlineReachabilityPreservers/DetourReverse.lean#L35)
+· [`Route.reserve_vertices`](OnlineReachabilityPreservers/DetourTerminal.lean#L27)
+· [`terminal_layer`](OnlineReachabilityPreservers/DetourTerminal.lean#L36)
+· [`terminal_layers`](OnlineReachabilityPreservers/DetourTerminal.lean#L83)
+· [`latest`](OnlineReachabilityPreservers/DetourHalf.lean#L26)
+· [`noCycle_of_terminal`](OnlineReachabilityPreservers/DetourHalf.lean#L52)
+· [`eliminate_half_cycles`](OnlineReachabilityPreservers/DetourHalf.lean#L72)
+· [`Route.of_fin`](OnlineReachabilityPreservers/DetourCycles.lean#L10)
+· [`NoCycle.directed`](OnlineReachabilityPreservers/DetourCycles.lean#L19)
+· [`half_convex`](OnlineReachabilityPreservers/DetourConvex.lean#L9)
+· [`half_width`](OnlineReachabilityPreservers/DetourConvex.lean#L173)
+· [`frozen_of_safe_blocks`](OnlineReachabilityPreservers/DetourFrozen.lean#L13)
+· [`half_blocks`](OnlineReachabilityPreservers/DetourBlocks.lean#L11)
+· [`half_rectangles`](OnlineReachabilityPreservers/DetourBlocks.lean#L26)
+· [`half_cutoff_le`](OnlineReachabilityPreservers/DetourHalfOutput.lean#L10)
+· [`half_safe_core`](OnlineReachabilityPreservers/DetourHalfOutput.lean#L13)
+· [`half_indexed`](OnlineReachabilityPreservers/DetourHalfOutput.lean#L23)
+· [`half_literal`](OnlineReachabilityPreservers/DetourHalfOutput.lean#L57)
+· [`half_frozen`](OnlineReachabilityPreservers/DetourHalfFrozen.lean#L11)
+· [`half_frozen_literal`](OnlineReachabilityPreservers/DetourHalfFrozen.lean#L29)

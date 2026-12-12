@@ -10,12 +10,12 @@ local notation "Before" => SourceAudit.BeforeIn
 variable {n p h M : ℕ}
 
 /-- Here the reference mass need not be the mass of the retained rows. -/
-theorem frozen_of_no_walk (core : Fin p → List (Fin n)) (ss : ∀ i, (core i).Nodup)
-    (safe : NoShortOtherRowWalk core h)
+theorem frozen_of_safe_blocks {half : Bool} (core : Fin p → List (Fin n)) (ss : ∀ i, (core i).Nodup)
+    (legal : localOrderAdmissible half h (listRegularizedPaths core (4*M/n) (4*M/p)))
     (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
     (upper : (∑ i, (core i).length) ≤ M) (share : 4*M ≤ 7*∑ i, (core i).length) :
     ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
-      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) h ∧
+      (∀ i, (clean i).Nodup) ∧ localOrderAdmissible half h clean ∧
       M ≤ 294*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
       frozenListCaps n p M clean := by
   let D := 4*M/n
@@ -25,9 +25,8 @@ theorem frozen_of_no_walk (core : Fin p → List (Fin n)) (ss : ∀ i, (core i).
   have hd : 0 < D := (four_average_width hn dense).1
   have hl : 0 < L := (four_average_width hp long).1
   have width := (regularization_list_mass_caps core ss D L hd hl).2.1
-  have legal := listRegularizedPaths_fullFree_of_no_short_otherRowWalk core ss safe D L
   refine regularization_list_frozen_after_packing_standard_degree_copies_of_mass
-    (half := false) (k := h) core hn hp dense long upper (packed_score_294_of_four_sevenths upper share) ?_
+    (half := half) (k := h) core hn hp dense long upper (packed_score_294_of_four_sevenths upper share) ?_
   let sizes (i) := blockCount (copies i).toFinset L
   refine ⟨sizes,splitListPaths copies L,listRegularizedPaths_simple core ss D L,legal,width,
     splitListPaths_size copies nd L,splitListPaths_degree_eq copies nd L,?_⟩
@@ -39,6 +38,18 @@ theorem frozen_of_no_walk (core : Fin p → List (Fin n)) (ss : ∀ i, (core i).
   have low : (splitListPaths copies L j).length ≤ L/2 := (mem_filter.mp hj).2
   rw [fill j h] at low
   omega
+
+theorem frozen_of_no_walk (core : Fin p → List (Fin n)) (ss : ∀ i, (core i).Nodup)
+    (safe : NoShortOtherRowWalk core h)
+    (hn : 0 < n) (hp : 0 < p) (dense : n ≤ M) (long : p ≤ M)
+    (upper : (∑ i, (core i).length) ≤ M) (share : 4*M ≤ 7*∑ i, (core i).length) :
+    ∃ v ≤ n, ∃ q ≤ p, ∃ clean : Fin q → List (Fin v),
+      (∀ i, (clean i).Nodup) ∧ BridgeFree (Before clean) h ∧
+      M ≤ 294*(∑ i, (clean i).length) ∧ (∑ i, (clean i).length) ≤ M ∧
+      frozenListCaps n p M clean := by
+  exact frozen_of_safe_blocks (half := false) (h := h) core ss
+    (listRegularizedPaths_fullFree_of_no_short_otherRowWalk core ss safe _ _)
+    hn hp dense long upper share
 
 theorem frozen (rows core : Fin p → List (Fin n)) (ss : ∀ i, (rows i).Nodup)
     (pos : 0 < h) (free : BridgeFree (Before rows) (h+5))
