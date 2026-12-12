@@ -64,7 +64,7 @@ private theorem processed_originalWeight {n : Nat} (k : Nat) (A : Adjacency n) (
   · simp [processed, originalWeight, arc, weightQ, decodeCost, cost, BinaryRawRational.encode_eq]
   · simp [originalWeight, adjusted, arc]
 
-private theorem good_original {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
+theorem good_original {n k : Nat} (vertices : 0 < n) (precision : 0 < k)
     (A : Adjacency n) (w : Weights n) {X : Finset (Edge n)} (valid : Good A (processed k w) X) :
     Good A w X := by
   refine ⟨valid.1, fun s t demand => valid.2 s t ((demands_iff A (processed k w) (s, t)).mpr ?_)⟩
@@ -403,6 +403,38 @@ def factorTunedFamilyUsing {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n)
 
 def factorTunedFamily {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) : History (Edge n) :=
   factorTunedFamilyUsing k A w factor (RationalExactEdgeOracle.run A (processed k w))
+
+/-- A price bound alone controls occurrence counts. The empty cut supplies the
+real comparison for this count-only statement. Demand validity is separate. -/
+theorem factorTunedFamilyUsing_marginal {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
+    (A : Adjacency n) (w : Weights n)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
+    (correct : ∀ c : Edge n → ℚ≥0,
+      (∑ e ∈ oracle c,c e) ≤ (factor : ℚ≥0)*∑ e,c e*originalWeight A (processed k w) e) :
+    let cuts := (factorTunedFamilyUsing k A w factor oracle).cuts
+    cuts.length = RationalWeakFamily.factorRounds (n*k) (originalTotal A w) factor ∧
+      ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          8*(originalWeight A w e : ℝ)*factor := by
+  let a := originalWeight A (processed k w)
+  obtain ⟨le,total,floor⟩ := preparedWeights vertices precision A w
+  have length := RationalWeakFamily.runEdgeWithFactor_length (n*k) (originalTotal A w) factor a oracle
+  obtain ⟨_,marginal⟩ := RationalWeakFamily.runEdgeWithFactor_spec
+    (Nat.mul_pos vertices precision) positive (edge_card_le_scaled (n := n) precision) (originalTotal A w) a
+    (fun _ => True) oracle total floor (fun c => ⟨trivial,correct c⟩)
+    (fun c hc => by
+      refine ⟨∅,trivial,?_⟩
+      rw [Finset.sum_empty]
+      exact mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun e _ =>
+        mul_nonneg (hc e) (NNRat.cast_nonneg _)))
+  refine ⟨length,fun e => ?_⟩
+  change _ / ((RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor a oracle).cuts.length : ℝ) ≤ _
+  rw [length]
+  refine (marginal e).trans ?_
+  have bound : (a e : ℝ) ≤ 2*(originalWeight A w e : ℝ) := by exact_mod_cast le e
+  calc
+    _ ≤ 4*(2*(originalWeight A w e : ℝ))*factor := by gcongr
+    _ = _ := by ring
 
 theorem factorTunedFamilyUsing_spec {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
     (A : Adjacency n) (w : Weights n)

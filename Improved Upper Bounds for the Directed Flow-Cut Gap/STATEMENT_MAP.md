@@ -2617,3 +2617,9 @@ uses a cap on those bounded vectors.
 carry the parsed widths through the reweighting and the checked
 rounds. The reported oracle fee bound only needs the resulting
 range of reached query words.
+
+[Searching for a validated family without the universal factor](verification/CHECKED_FACTOR_SCAN_20261212.md)
+proves correctness on success from the reached proposal checks. The scan
+tries positive parameters in order and retains fees for rejected trials.
+The exhaustive version succeeds for positive dimension and reaches the
+original-factor guarantee when the clipped guard holds at that factor.

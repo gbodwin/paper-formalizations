@@ -125,12 +125,54 @@ private def history {n : ℕ} (A : Adjacency n) (w : Weights n) (N : ℕ) (W : �
   loop (fun e => max ((N : ℚ≥0)⁻¹) (a e)) factor (factorRate N factor)
     (oracle ∘ price) (fun c => check (price c)) (factorRounds N W factor)
 
-private theorem history_success {n : ℕ} (A : Adjacency n) (w : Weights n) (N : ℕ) (W : ℚ≥0)
+private theorem loop_valid {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+    (oracle : (E → ℚ≥0) → Finset E × ℕ) (check : (E → ℚ≥0) → Finset E → Bool)
+    (P : Finset E → Prop) (sound : ∀ c X, check c X = true → P X) (t : ℕ)
+    {out : History E} (ok : (loop w factor rate oracle check t).1 = some out) :
+    ∀ X ∈ out.cuts, P X := by
+  induction t generalizing out with
+  | zero =>
+    have same := (Option.some.inj ok).symm
+    simp [same]
+  | succ t ih =>
+    simp only [loop] at ok
+    cases prior : (loop w factor rate oracle check t).1 with
+    | none => simp [prior] at ok
+    | some seen =>
+      simp only [prior] at ok
+      split at ok
+      · rename_i accepted
+        have same := (Option.some.inj ok).symm
+        rw [same]
+        exact List.forall_mem_cons.mpr ⟨sound _ _ accepted,ih prior⟩
+      · cases ok
+
+private theorem loop_complete {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+    (oracle : (E → ℚ≥0) → Finset E × ℕ) (check : (E → ℚ≥0) → Finset E → Bool)
+    (passes : ∀ c, check c (oracle c).1 = true) (t : ℕ) :
+    ∃ out, (loop w factor rate oracle check t).1 = some out := by
+  induction t with
+  | zero => exact ⟨_,rfl⟩
+  | succ t ih =>
+    obtain ⟨out,prior⟩ := ih
+    simp only [loop,prior,passes,ite_true]
+    exact ⟨_,rfl⟩
+
+/-- Reached price checks suffice. For the count argument we assign the
+empty cut to every refused query. Validity is proved only for returned cuts. -/
+private theorem history_trace {n : ℕ} (A : Adjacency n) (w : Weights n) (N : ℕ) (W : ℚ≥0)
     (factor : ℕ) (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) {out : History (Edge n)}
     (h : (history A w N W factor oracle).1 = some out) :
     out = runEdgeWithFactor N W factor (originalWeight A w)
-      (selectTotal oracle (validate A w factor) (RationalExactEdgeOracle.run A w)) :=
-  loop_value _ _ _ _ _ (RationalExactEdgeOracle.run A w ∘ penalizedCosts (originalWeight A w) factor) _ h
+      (selectTotal oracle (validate A w factor) (fun _ => ∅)) ∧
+    ∀ X ∈ out.cuts, Good A w X := by
+  let price := penalizedCosts (originalWeight A w) factor
+  let effective := fun e => max ((N : ℚ≥0)⁻¹) (originalWeight A w e)
+  let check := fun c => validate A w factor (price c)
+  exact ⟨loop_value effective factor (factorRate N factor) (oracle ∘ price) check
+    (fun _ => ∅) (factorRounds N W factor) h,
+    loop_valid effective factor (factorRate N factor) (oracle ∘ price) check (Good A w)
+      (fun c X ok => ((validate_iff A w factor (price c) X).mp ok).1) _ h⟩
 
 def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
     (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) : Option (List (Finset (Edge n))) × ℕ :=
@@ -161,13 +203,13 @@ theorem cuts_paid_for_width {n : ℕ} (A : Adjacency n) (w : Weights n) (a multi
   let price := penalizedCosts weight b
   let effective := fun e => max ((N : ℚ≥0)⁻¹) (weight e)
   let check := validate B q b
-  let total := selectTotal oracle check (RationalExactEdgeOracle.run B q)
+  let total := selectTotal oracle check (fun _ => ∅)
   let T := factorRounds N (originalTotal B w) b
   change (loop effective b (factorRate N b) (oracle ∘ price) (fun c => check (price c)) T).2 ≤ T*cap
   apply loop_paid_reached
   intro i less out reached
   have same : out = run effective b (factorRate N b) (total ∘ price) i :=
-    loop_value _ _ _ _ _ (RationalExactEdgeOracle.run B q ∘ price) i reached
+    loop_value _ _ _ _ _ (fun _ => ∅) i reached
   change (oracle (price out.costs)).2 ≤ cap
   apply paid
   intro e
@@ -175,6 +217,60 @@ theorem cuts_paid_for_width {n : ℕ} (A : Adjacency n) (w : Weights n) (a multi
   rw [show Fintype.card (Edge n) = n*n by simp [Edge]] at digits
   rw [same]
   exact NNRatStoredBounds.mono digits (queryWidth_mono less.le)
+
+/-- Soundness uses just parameter ranges and successful execution. -/
+theorem cuts_sound_of_success {n a multiplier : ℕ} (vertices : 0 < n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (bounded : a ≤ n)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) {L : List (Finset (Edge n))}
+    (returned : (cuts A w a multiplier oracle).1 = some L) :
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  let B := corridorAdjacency A w a
+  let k := a*multiplier
+  let q := processed k w
+  let b := 5*a
+  let total := selectTotal oracle (validate B q b) (fun _ => ∅)
+  have precision : 0 < k := Nat.mul_pos aPos positive
+  have priced (c : Edge n → ℚ≥0) :
+      (∑ e ∈ total c,c e) ≤ (b : ℚ≥0)*∑ e,c e*originalWeight B q e := by
+    by_cases accepted : validate B q b c (oracle c).1 = true
+    · simp only [total,selectTotal,accepted,ite_true]
+      exact ((validate_iff B q b c _).mp accepted).2
+    · simp only [total,selectTotal,ite_eq_right accepted,Finset.sum_empty]
+      exact zero_le
+  obtain ⟨out,ran,value⟩ := Option.map_eq_some_iff.mp returned
+  obtain ⟨same,valid⟩ := history_trace B q (n*k) (originalTotal B w) b oracle ran
+  obtain ⟨length,marginal⟩ := RationalTunableEdgeFamily.factorTunedFamilyUsing_marginal
+    vertices precision (by dsimp only [b]; omega : 0 < b) B w total priced
+  change out = RationalTunableEdgeFamily.factorTunedFamilyUsing k B w b total at same
+  rw [← same] at length marginal
+  rw [← value]
+  exact RationalQuadraticCorridorFamily.cuts_spec_of_trace (multiplier := multiplier)
+    A w aPos bounded out.cuts length (fun X mem =>
+      RationalTunableEdgeFamily.good_original vertices precision B w (valid X mem)) marginal
+
+/-- Completeness uses the separate all-price contract. -/
+theorem cuts_complete {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ)
+    (passes : ∀ c, validate (corridorAdjacency A w a) (processed (a*multiplier) w)
+      (5*a) c (oracle c).1 = true) :
+    ∃ L, (cuts A w a multiplier oracle).1 = some L := by
+  let B := corridorAdjacency A w a
+  let k := a*multiplier
+  let q := processed k w
+  let weight := originalWeight B q
+  let b := 5*a
+  let price := penalizedCosts weight b
+  let effective := fun e => max (((n*k : ℕ) : ℚ≥0)⁻¹) (weight e)
+  obtain ⟨out,ran⟩ := loop_complete effective b (factorRate (n*k) b) (oracle ∘ price)
+    (fun c => validate B q b (price c)) (fun c => passes (price c))
+    (factorRounds (n*k) (originalTotal B w) b)
+  exact ⟨_,congrArg (Option.map (fun h : History (Edge n) =>
+    h.cuts.map (· ∪ RationalQuadraticCorridorFamily.paidArcs A w a))) ran⟩
 
 theorem cuts_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
@@ -188,28 +284,13 @@ theorem cuts_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < m
       (∀ X ∈ L, Good A w X) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
         40 * (a : ℝ) * (weights w e : ℝ) := by
-  let B := corridorAdjacency A w a
-  let q := processed (a*multiplier) w
-  let b := 5*a
-  let total := selectTotal oracle (validate B q b) (RationalExactEdgeOracle.run B q)
-  have certified := RationalQuadraticCorridorGuard.clippedGuard_factor_of_upper
-    vertices positive A w unit upper accepted
-  have typed : HasEdgeRoundingFactor (graph B) (weights q) ((b : ℚ≥0) : ℝ) := by
-    simpa only [NNRat.cast_natCast] using certified
-  have correct (c : Edge n → ℚ≥0) :
-      Good B q (total c) ∧ (∑ e ∈ total c,c e) ≤ (b : ℚ≥0)*∑ e,c e*originalWeight B q e := by
-    by_cases accepted : validate B q b c (oracle c).1 = true
-    · simp only [total,selectTotal,accepted,ite_true]
-      exact (validate_iff B q b c _).mp accepted
-    · simp only [total,selectTotal,ite_eq_right accepted]
-      exact RationalExactEdgeOracle.run_spec B q c (b : ℚ≥0) typed
-  obtain ⟨out,ran,value⟩ := Option.map_eq_some_iff.mp returned
-  have exact := history_success B q (n*(a*multiplier)) (originalTotal B w) b oracle ran
-  have same : L = RationalQuadraticCorridorFamily.cutsUsing A w a multiplier total := by
-    rw [← value,exact]
-    rfl
-  rw [same]
-  exact RationalQuadraticCorridorFamily.clipped_cuts_using_of_upper
-    vertices positive A w unit upper bounded accepted total correct
+  -- Preserve the certified entry point for existing callers.
+  let _ := accepted
+  have aPos : 0 < a := by
+    have enough : 1 ≤ totalEdgeWeight (graph A) (weights w) := by
+      rw [← RationalTunableEdgeFamily.originalTotal_value]
+      exact_mod_cast unit
+    exact (ExactFlowCutGap.efg_pos_of_big_budget vertices enough).trans_le upper
+  exact cuts_sound_of_success (by omega) positive A w aPos bounded oracle returned
 
 end DirectedFlowCutGap.RationalCheckedCorridorOracle

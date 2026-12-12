@@ -99,15 +99,17 @@ private theorem join_good {n a : ℕ} (A : Adjacency n) (w : Weights n) (X : Fin
     obtain ⟨e,onPath,inside⟩ := hit kept
     exact ⟨e,onPath,Finset.mem_union_left _ inside⟩
 
-theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+/-- Transfer a checked list on the corridor using only its length, validity
+and marginals. No comparison to the universal factor enters this step. -/
+theorem cuts_spec_of_trace {n a multiplier : ℕ}
     (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)
-    (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
-      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ))
-    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
-    (correct : ∀ c, Good (corridorAdjacency A w a) (processed (a * multiplier) w) (oracle c) ∧
-      (∑ e ∈ oracle c,c e) ≤ ((5*a : Nat) : ℚ≥0)*
-        ∑ e,c e*originalWeight (corridorAdjacency A w a) (processed (a * multiplier) w) e) :
-    let L := cutsUsing A w a multiplier oracle
+    (L : List (Finset (Edge n)))
+    (length : L.length = RationalWeakFamily.factorRounds (n*(a*multiplier))
+      (originalTotal (corridorAdjacency A w a) w) (5*a))
+    (valid : ∀ X ∈ L, Good (corridorAdjacency A w a) w X)
+    (marginal : ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+      8*(originalWeight (corridorAdjacency A w a) w e : ℝ)*((5*a : ℕ) : ℝ)) :
+    let L := L.map (fun X => X ∪ paidArcs A w a)
     0 < L.length ∧
       L.length ≤ 2*(n*multiplier)*
         (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
@@ -119,12 +121,8 @@ theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 
   let P := paidArcs A w a
   let k := a * multiplier
   let b := 5 * a
-  let L := (factorTunedFamilyUsing k B w b oracle).cuts
-  have nPos : 0 < n := by omega
-  have kPos : 0 < k := Nat.mul_pos aPos positive
   have bPos : 0 < b := by dsimp only [b]; omega
-  obtain ⟨length,valid,marginal⟩ := factorTunedFamilyUsing_spec nPos kPos bPos B w
-    certified oracle correct
+  change L.length = RationalWeakFamily.factorRounds (n*k) (originalTotal B w) b at length
   have present : 0 < L.length := by
     rw [length]
     unfold RationalWeakFamily.factorRounds
@@ -151,7 +149,7 @@ theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 
     rw [length]
     exact (RationalWeakFamily.factorRounds_le_of_floorScale bPos fits _).trans
       (Nat.add_le_add_right (Nat.mul_le_mul_left _ logs) 1)
-  dsimp only [cutsUsing, cutsOnUsing]
+  dsimp only
   simp only [List.length_map]
   refine ⟨present,short,?_,?_⟩
   · intro X member
@@ -178,10 +176,29 @@ theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 
         · rw [actualEdgeWeight_of_not_adj _ _ here]
           positivity
       refine (marginal e).trans ?_
-      dsimp only [b]
       push_cast
       have multiplied := mul_le_mul_of_nonneg_right bound (by positivity : (0 : ℝ) ≤ 40*(a : ℝ))
       nlinarith
+
+theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)
+    (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ))
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
+    (correct : ∀ c, Good (corridorAdjacency A w a) (processed (a * multiplier) w) (oracle c) ∧
+      (∑ e ∈ oracle c,c e) ≤ ((5*a : Nat) : ℚ≥0)*
+        ∑ e,c e*originalWeight (corridorAdjacency A w a) (processed (a * multiplier) w) e) :
+    let L := cutsUsing A w a multiplier oracle
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  obtain ⟨length,valid,marginal⟩ := factorTunedFamilyUsing_spec
+    (by omega : 0 < n) (Nat.mul_pos aPos positive) (by omega : 0 < 5*a)
+    (corridorAdjacency A w a) w certified oracle correct
+  exact cuts_spec_of_trace (multiplier := multiplier) A w aPos aLe _ length valid marginal
 
 theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)

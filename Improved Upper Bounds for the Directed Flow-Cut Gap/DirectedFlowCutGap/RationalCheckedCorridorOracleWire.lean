@@ -38,11 +38,13 @@ def run (source factor multiplier : Bits) (oracle : Oracle) : Option Outcome × 
       (result.1.map (fun cuts => ⟨n,cuts⟩),guard.2+parsed.2+result.2+5)
   else (none,guard.2+3)
 
-theorem run_sound {source factor multiplier : Bits} {oracle : Oracle} {out : Outcome}
+/-- Every returned family satisfies the original cut and marginal guarantee.
+Only the input dimension bounds the supplied factor in the horizon. -/
+theorem run_sound_of_success {source factor multiplier : Bits} {oracle : Oracle} {out : Outcome}
     (found : (run source factor multiplier oracle).1 = some out)
-    (upper : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
+    (bounded : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
       MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
-      efg n (totalEdgeWeight (graph A) (weights w)) ≤ value factor ∧ value factor ≤ n) :
+      value factor ≤ n) :
     ∃ (A : Adjacency out.1) (w : Weights out.1),
       MeasuredRescaleWire.unpack source = some ⟨out.1,(A,w)⟩ ∧
       let a := value factor
@@ -68,14 +70,30 @@ theorem run_sound {source factor multiplier : Bits} {oracle : Oracle} {out : Out
       change RationalOptimalPositiveSupport.check A w (value factor) (value multiplier) = true at checked
       have controls := checked
       rw [RationalOptimalPositiveSupport.check,Bool.and_eq_true,decide_eq_true_eq] at controls
-      obtain ⟨vertices,_,positive,_,unit⟩ := controls.1
-      have clipped := RationalOptimalPositiveSupport.guard_of_check A w _ _ checked
-      have ⟨lower,bounded⟩ := upper n A w parsedExact
+      obtain ⟨vertices,aPos,positive,_,_⟩ := controls.1
       simp only [run,reached,ite_true,parsed] at found
       obtain ⟨L,returned,rfl⟩ := Option.map_eq_some_iff.mp found
-      exact ⟨A,w,parsedExact,RationalCheckedCorridorOracle.cuts_sound vertices positive A w unit
-        lower bounded clipped _ returned⟩
+      exact ⟨A,w,parsedExact,RationalCheckedCorridorOracle.cuts_sound_of_success
+        (by omega) positive A w aPos (bounded n A w parsedExact) _ returned⟩
   · simp [run,reached] at found
+
+theorem run_sound {source factor multiplier : Bits} {oracle : Oracle} {out : Outcome}
+    (found : (run source factor multiplier oracle).1 = some out)
+    (upper : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
+      efg n (totalEdgeWeight (graph A) (weights w)) ≤ value factor ∧ value factor ≤ n) :
+    ∃ (A : Adjacency out.1) (w : Weights out.1),
+      MeasuredRescaleWire.unpack source = some ⟨out.1,(A,w)⟩ ∧
+      let a := value factor
+      let m := value multiplier
+      let L := out.2
+      0 < L.length ∧
+      L.length ≤ 2*(out.1*m)*
+        (⌈RationalWeakFamily.edgeMagnitude (out.1*(out.1*m)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) :=
+  run_sound_of_success found (fun n A w parsed => (upper n A w parsed).2)
 
 private def planned {n : ℕ} (A : Adjacency n) (w : Weights n) (a m : ℕ) : ℕ :=
   RationalWeakFamily.factorRounds (n*(a*m)) (originalTotal (corridorAdjacency A w a) w) (5*a)
