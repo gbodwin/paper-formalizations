@@ -626,6 +626,7 @@ import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
+import DirectedFlowCutGap.CompactExactCutLaw
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactUniformSupport
 import DirectedFlowCutGap.CompactWeakComponentFactor
@@ -1927,6 +1928,7 @@ import DirectedFlowCutGap.RationalTwoSideOracle
 import DirectedFlowCutGap.RationalUnitBudgetEdgeFamily
 import DirectedFlowCutGap.RationalUnitBudgetEdgeWire
 import DirectedFlowCutGap.RationalUniversalEdgeFactor
+import DirectedFlowCutGap.RationalUpperFactorCertificate
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon

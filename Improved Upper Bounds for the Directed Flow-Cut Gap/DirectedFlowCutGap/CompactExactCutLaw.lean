@@ -1,0 +1,176 @@
+import DirectedFlowCutGap.ShortUniformMarginal
+import DirectedFlowCutGap.RationalFourierMotzkin
+import DirectedFlowCutGap.RationalEdgeThresholds
+
+/-! Compress cut marginals without rounding probability masses. -/
+namespace DirectedFlowCutGap.CompactExactCutLaw
+
+open scoped BigOperators NNReal ENNReal
+
+def indicator {K E : Type*} [Zero K] [One K] [DecidableEq E] (X : Finset E) (e : E) : K :=
+  if e ∈ X then 1 else 0
+
+theorem compact {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
+    (p : PMF A) (outcome : A → Finset E) (good : Finset E → Prop)
+    (valid : ∀ a ∈ p.support, good (outcome a)) :
+    ∃ s, 0 < s ∧ s ≤ Fintype.card E+1 ∧
+      ∃ (cut : Fin s → Finset E) (mass : Fin s → ℝ),
+        (∀ i, good (cut i)) ∧ (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧
+        ∀ e, (∑ i, mass i * indicator (cut i) e) =
+          (p.toOuterMeasure {a | e ∈ outcome a}).toReal := by
+  classical
+  let S := Finset.univ.filter (· ∈ p.support)
+  let prob (a : A) := (p a).toReal
+  let z (a : A) : E → ℝ := indicator (outcome a)
+  have zero (a : A) (absent : a ∉ S) : prob a = 0 := by
+    have missing : a ∉ p.support := fun found => absent (Finset.mem_filter.mpr ⟨Finset.mem_univ a,found⟩)
+    rw [show prob a = (p a).toReal from rfl,(p.apply_eq_zero_iff _).mpr missing,ENNReal.toReal_zero]
+  have normal : ∑ a ∈ S, prob a = 1 := by
+    rw [Finset.sum_subset (Finset.subset_univ _) (fun a _ => zero a)]
+    have total : ∑ a, p a = 1 := (tsum_fintype (f := p)).symm.trans p.tsum_coe
+    simp only [prob,← ENNReal.toReal_sum (fun a _ => p.apply_ne_top a),total,ENNReal.toReal_one]
+  let mean : E → ℝ := ∑ a ∈ S, prob a • z a
+  have mixed : mean ∈ convexHull ℝ (indicator '' {X | good X}) :=
+    (convex_convexHull ℝ _).sum_mem (fun _ _ => ENNReal.toReal_nonneg) normal
+      (fun a member => subset_convexHull ℝ _ ⟨outcome a,valid a (Finset.mem_filter.mp member).2,rfl⟩)
+  obtain ⟨I,finite,vector,mixMass,hits,indep,positive,normalized,meanEq⟩ :=
+    eq_pos_convex_span_of_mem_convexHull mixed
+  choose cut admissible maps using (fun i => hits (Set.mem_range_self i))
+  let s := Fintype.card I
+  let idx := (Fintype.equivFin I).symm
+  have dimension : s ≤ Fintype.card E+1 := by
+    have subspace := Submodule.finrank_le (vectorSpan ℝ (Set.range vector))
+    rw [Module.finrank_fintype_fun_eq_card] at subspace
+    exact indep.card_le_finrank_succ.trans (Nat.add_le_add_right subspace 1)
+  have nonempty : 0 < s := by
+    by_contra! absent
+    have empty : IsEmpty I := Fintype.card_eq_zero_iff.mp (Nat.eq_zero_of_le_zero absent)
+    simp at normalized
+  refine ⟨s,nonempty,dimension,fun i => cut (idx i),fun i => mixMass (idx i),
+    fun i => admissible (idx i),fun i => (positive _).le,(Equiv.sum_comp idx mixMass).trans normalized,?_⟩
+  intro e
+  have localMean : (∑ i : Fin s, mixMass (idx i)*indicator (cut (idx i)) e) = mean e := by
+    rw [Equiv.sum_comp idx (fun i => mixMass i*indicator (cut i) e)]
+    have laws (i : I) : indicator (cut i) e = vector i e := congrFun (maps i) e
+    simpa only [laws,Finset.sum_apply,Pi.smul_apply,smul_eq_mul] using congrFun meanEq e
+  rw [localMean]
+  simp only [mean,Finset.sum_apply,Pi.smul_apply,smul_eq_mul]
+  rw [Finset.sum_subset (Finset.subset_univ _) (fun a _ absent => by rw [zero a absent,zero_mul]),
+    PMF.toOuterMeasure_apply_fintype,ENNReal.toReal_sum]
+  · apply Finset.sum_congr rfl
+    intro a _
+    by_cases picked : e ∈ outcome a <;> simp [prob,z,indicator,Set.indicator,picked]
+  · intro a _
+    by_cases picked : e ∈ outcome a <;> simp [Set.indicator,picked,p.apply_ne_top]
+
+open RationalFourierMotzkin (Row Satisfies solve)
+
+private def nonnegativeRow {s : ℕ} (i : Fin s) : Row s :=
+  ⟨fun j => if j = i then 1 else 0,0⟩
+
+private def normalRow (s : ℕ) (sign : ℚ) : Row s :=
+  ⟨fun _ => sign,-sign⟩
+
+private def capRow {s : ℕ} {E : Type} [DecidableEq E] (cut : Fin s → Finset E) (cap : E → ℚ) (e : E) :
+    Row s :=
+  ⟨fun i => -(indicator (cut i) e : ℚ),cap e⟩
+
+private noncomputable def rows {s : ℕ} {E : Type} [Fintype E] [DecidableEq E] (cut : Fin s → Finset E) (cap : E → ℚ) :
+    List (Row s) :=
+  (List.finRange s).map nonnegativeRow ++ [normalRow s 1,normalRow s (-1)] ++
+    (Finset.univ.toList.map (capRow cut cap))
+
+section
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {s : ℕ}
+variable {E : Type} [Fintype E] [DecidableEq E]
+
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+private theorem nonnegative_value (mass : Fin s → K) (i : Fin s) :
+    (nonnegativeRow i).eval mass = mass i := by
+  simp [Row.eval,nonnegativeRow,apply_ite,ite_mul]
+
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+private theorem normal_value (mass : Fin s → K) (sign : ℚ) :
+    (normalRow s sign).eval mass = (sign : K)*((∑ i, mass i)-1) := by
+  simp only [Row.eval,normalRow,Rat.cast_neg,← Finset.mul_sum]
+  ring
+
+omit [LinearOrder K] [IsStrictOrderedRing K] [Fintype E] in
+private theorem cap_value (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) (e : E) :
+    (capRow cut cap e).eval mass = (cap e : K) - ∑ i, mass i * indicator (cut i) e := by
+  have terms (i : Fin s) : ((-(indicator (cut i) e : ℚ)) : K)*mass i =
+      -(mass i*indicator (cut i) e) := by
+    unfold indicator
+    split <;> simp
+  simp only [Row.eval,capRow,Rat.cast_neg,terms,Finset.sum_neg_distrib,sub_eq_add_neg]
+
+private theorem rows_iff (cut : Fin s → Finset E) (cap : E → ℚ) (mass : Fin s → K) :
+    Satisfies (rows cut cap) mass ↔
+      (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧ (∀ e, (∑ i, mass i*indicator (cut i) e) ≤ (cap e : K)) := by
+  constructor
+  · intro feasible
+    refine ⟨fun i => ?_,?_,fun e => ?_⟩
+    · have h := feasible (nonnegativeRow i) (by simp [rows])
+      simpa only [nonnegative_value] using h
+    · have lower := feasible (normalRow s 1) (by simp [rows])
+      have upper := feasible (normalRow s (-1)) (by simp [rows])
+      simp [normal_value] at lower upper
+      exact le_antisymm (by linarith only [upper]) lower
+    · have h := feasible (capRow cut cap e) (by simp [rows])
+      simpa only [cap_value,sub_nonneg] using h
+  · rintro ⟨positive,normalized,caps⟩ row inside
+    simp only [rows,List.mem_append,List.mem_map,List.mem_cons,List.not_mem_nil,or_false] at inside
+    rcases inside with (⟨i,_,rfl⟩ | (rfl | rfl)) | ⟨e,_,rfl⟩
+    · simpa only [nonnegative_value] using positive i
+    · simp [normal_value,normalized]
+    · simp [normal_value,normalized]
+    · simpa only [cap_value,sub_nonneg] using caps e
+end
+
+theorem rational_compact {A E : Type} [Fintype A] [Fintype E] [DecidableEq E]
+    (p : PMF A) (outcome : A → Finset E) (good : Finset E → Prop)
+    (valid : ∀ a ∈ p.support, good (outcome a)) (cap : E → ℚ)
+    (within : ∀ e, (p.toOuterMeasure {a | e ∈ outcome a}).toReal ≤ (cap e : ℝ)) :
+    ∃ s, 0 < s ∧ s ≤ Fintype.card E+1 ∧
+      ∃ (cut : Fin s → Finset E) (mass : Fin s → ℚ),
+        (∀ i, good (cut i)) ∧ (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧
+        ∀ e, (∑ i, (if e ∈ cut i then mass i else 0)) ≤ cap e := by
+  obtain ⟨s,pos,size,cut,mass,goodCut,nonnegative,normalized,marginal⟩ := compact p outcome good valid
+  have realFeasible : Satisfies (rows cut cap) mass :=
+    (rows_iff cut cap mass).mpr ⟨nonnegative,normalized,fun e => (marginal e).trans_le (within e)⟩
+  have ready := RationalFourierMotzkin.solve_complete _ _ realFeasible
+  obtain ⟨solution,found⟩ := Option.isSome_iff_exists.mp ready
+  obtain ⟨nonnegativeQ,normalizedQ,caps⟩ :=
+    (rows_iff cut cap solution).mp (RationalFourierMotzkin.solve_sound _ _ found)
+  refine ⟨s,pos,size,cut,solution,goodCut,nonnegativeQ,normalizedQ,?_⟩
+  intro e
+  simpa [indicator,mul_ite] using caps e
+
+open BinaryFractionalWalkOracle (Adjacency graph decodeCost)
+open RationalEdgeThresholds (Weights weights cost)
+
+abbrev Edge (n : ℕ) := Fin n × Fin n
+
+def rationalWeight {n : ℕ} (w : Weights n) (e : Edge n) : ℚ :=
+  ((decodeCost (cost w) e).value : ℚ)
+
+theorem rationalWeight_eq {n : ℕ} (w : Weights n) (e : Edge n) :
+    (rationalWeight w e : ℝ) = (weights w e : ℝ) := rfl
+
+theorem edge_upper_witness {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
+    (rounded : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
+    ∃ s, 0 < s ∧ s ≤ n*n+1 ∧ ∃ (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ),
+      (∀ i, cut i ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) (cut i) (edgeThresholdDemands (graph A) (weights w))) ∧
+      (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧
+      ∀ e, (∑ i, if e ∈ cut i then mass i else 0) ≤ (factor : ℚ)*rationalWeight w e := by
+  obtain ⟨law,valid,caps⟩ := WeakDecomposition.edge_law_of_exact_factor (graph A) (weights w) _ rounded
+  have bounds (e : Edge n) :
+      (law.toOuterMeasure {X | e ∈ X}).toReal ≤ (((factor : ℚ)*rationalWeight w e : ℚ) : ℝ) := by
+    simpa only [Rat.cast_mul,Rat.cast_natCast,rationalWeight_eq] using caps e
+  simpa only [Fintype.card_prod,Fintype.card_fin] using
+    rational_compact law id
+      (fun X => X ⊆ graphEdges (graph A) ∧ IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w)))
+      valid (fun e => (factor : ℚ)*rationalWeight w e) bounds
+
+end DirectedFlowCutGap.CompactExactCutLaw

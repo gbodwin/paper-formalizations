@@ -2175,3 +2175,9 @@ recognized ordered rational directed cycle.
 proves that the exact least factor on every recognized ordered rational cycle
 has witnesses accepted by the checker. Its underlying infeasibility
 certificate theorem applies to any finite rational affine system.
+
+[General rational upper factor certificates](verification/GENERAL_UPPER_FACTOR_CERTIFICATE_20261212.md)
+give a supplied and checked rational distribution on at most `n²+1`
+original-demand cuts. All marginals retain the exact proposed upper
+factor. Lean proves soundness and certificate existence on any rational
+digraph.
