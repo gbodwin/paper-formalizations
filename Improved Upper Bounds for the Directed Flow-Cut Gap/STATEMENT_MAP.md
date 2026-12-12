@@ -2228,3 +2228,9 @@ meets the original demands on any literal tape. On a sufficiently long fair
 tape the cut and no-cut law agrees with the certified rational law at the
 computed factor and obeys the original-total marginal bound. The
 construction is exhaustive in general and realizes a nonuniform law.
+
+[Positive minimal supports and incremental search](verification/POSITIVE_UPPER_SUPPORT_20261212.md)
+retain the exact original-demand and marginal guarantees while checking
+only positive-arc minimal cuts in the upper certificate. The executable
+traverses support tuples depth first. The complete search remains
+exhaustive in general.
