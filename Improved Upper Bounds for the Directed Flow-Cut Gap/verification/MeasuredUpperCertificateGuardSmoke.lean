@@ -14,11 +14,18 @@ def main : IO Unit := do
   let check := MeasuredUpperCertificateGuard.check path w
   let accepted := check 1 cuts masses
   let arithmetic := BinaryCertificateGuard.check path w 1 cuts masses
-  unless accepted.1 && accepted.2 > arithmetic.2 &&
-      !(check 1 (fun _ => ∅) masses).1 &&
-      !(check 2 (fun i => insert (0,2) (cuts i)) masses).1 do
+  let wWithAbsentWeight : Weights 3 := #v[#v[zero,half,half],#v[zero,zero,half],#v[zero,zero,zero]]
+  let absentCuts := fun i => insert (0,2) (cuts i)
+  let D := RationalEdgeThresholds.demands path wWithAbsentWeight
+  let allCaps := (RetainedTapeInput.allPairs 3).all
+    (fun e => (BinaryCertificateGuard.marginal wWithAbsentWeight 2 absentCuts masses e).1)
+  let allDemands := (List.finRange 2).all
+    (fun i => (MeasuredDirectDemandClosure.packedChecks path D (DirectDemandWire.mask (absentCuts i))).1)
+  let absent := MeasuredUpperCertificateGuard.check path wWithAbsentWeight 2 absentCuts masses
+  unless accepted.1 && accepted.2 > arithmetic.2 && !(check 1 (fun _ => ∅) masses).1 &&
+      allCaps && allDemands && (BinaryCertificateGuard.normalize masses).1 && !absent.1 do
     throw (IO.userError "upper-certificate diagram failed demand or incidence verification")
-  IO.println "PASS measured certificate accepts the path cuts and rejects an uncut demand and an absent arc"
+  IO.println "PASS measured certificate rejects an absent arc even when mass normalization, marginal caps and residual demands all pass"
   let A : Adjacency 2 := #v[#v[false,true],#v[false,false]]
   let unit : Weights 2 := #v[#v[zero,one],#v[zero,zero]]
   let edge : Finset (Fin 2 × Fin 2) := {(0,1)}

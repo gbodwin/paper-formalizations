@@ -1,0 +1,369 @@
+import DirectedFlowCutGap.EdgeFactorRefutation
+import DirectedFlowCutGap.MeasuredUpperCertificateGuard
+
+/-! Verify a supplied predecessor refutation with binary price arithmetic and
+charged reachability. The cost bound is in the size of the supplied tree. -/
+namespace DirectedFlowCutGap.MeasuredFactorRefutation
+
+open scoped BigOperators
+open BinaryCertificateGuard (massValue)
+open BinaryFractionalWalkOracle (Adjacency graph)
+open BinaryRational (Fraction StoredBounded decode)
+open BinaryFractionalRows (sum)
+open RationalEdgeThresholds (Weights demands weights)
+open RationalExactEdgeOracle (Edge arcSet arcSet_value)
+open RationalEdgeDecomposition (Good)
+open EdgeFactorRefutation (Proof)
+open MeasuredDirectDemandClosure (packedChecks packedChecksBudget)
+open RationalClippedThresholdDistance (rows prepareRows demandsPrepared)
+
+private def natural (k : Nat) : Fraction := ⟨k.bits,[true],by decide⟩
+
+private theorem natural_value (k : Nat) : massValue (natural k) = k := by
+  have code : decode (natural k) = RawNonnegativeRational.Code.ofNat k := by
+    change { num := BinaryArithmetic.value k.bits, den := BinaryArithmetic.value [true], positive_den := _ } =
+      RawNonnegativeRational.Code.ofNat k
+    rw [BinaryArithmetic.value_bits]
+    rfl
+  simp [massValue,code]
+
+private theorem sum_value (xs : List Fraction) :
+    massValue (sum xs).1 = (xs.map massValue).sum := by
+  change FractionalCoverRawCore.rational (decode (sum xs).1) =
+    (xs.map (fun x => FractionalCoverRawCore.rational (decode x))).sum
+  simp only [BinaryFractionalRows.sum_decode,FractionalCoverRawCore.rational_sum,List.map_map,Function.comp_def]
+
+private theorem mul_value (a b : Fraction) :
+    massValue (BinaryRational.mul a b).1 = massValue a * massValue b := by
+  simp only [massValue,BinaryRational.mul_decode,FractionalCoverRawCore.rational_mul]
+
+private def ordered {n : Nat} (C : Finset (Edge n)) : List (Edge n) :=
+  (RetainedTapeInput.allPairs n).filter fun e => decide (e ∈ C)
+
+private theorem ordered_sum {n : Nat} (C : Finset (Edge n)) (f : Edge n → ℚ) :
+    ((ordered C).map f).sum = ∑ e ∈ C, f e := by
+  have set_eq : (ordered C).toFinset = C := by
+    ext e
+    simp [ordered,RetainedTapeInput.mem_allPairs]
+  have unique : (ordered C).Nodup := (RetainedTapeInput.allPairs_nodup n).filter _
+  rw [← List.sum_toFinset f unique,set_eq]
+
+private def priceCost {n : Nat} (p : Edge n → Fraction) (C : Finset (Edge n)) : Fraction × Nat :=
+  sum ((ordered C).map p)
+
+private theorem priceCost_value {n : Nat} (p : Edge n → Fraction) (C : Finset (Edge n)) :
+    massValue (priceCost p C).1 = EdgeFactorRefutation.cost (massValue ∘ p) C := by
+  rw [priceCost,sum_value,List.map_map,ordered_sum,EdgeFactorRefutation.cost]
+
+private def products {n : Nat} (A : Adjacency n) (w : Weights n) (p : Edge n → Fraction) :
+    List (Fraction × Nat) :=
+  (ordered (arcSet A)).map fun e => BinaryRational.mul (p e) w[e.1.val][e.2.val]
+
+private def priceBudget {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction) :
+    Fraction × Nat :=
+  let entries := products A w p
+  let total := sum (entries.map Prod.fst)
+  let result := BinaryRational.mul (natural k) total.1
+  (result.1,(entries.map Prod.snd).sum+total.2+result.2+4)
+
+private theorem priceBudget_value {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) :
+    massValue (priceBudget A w k p).1 = EdgeFactorRefutation.budget A w k (massValue ∘ p) := by
+  simp only [priceBudget,mul_value,natural_value,sum_value,products,List.map_map,
+    EdgeFactorRefutation.budget,ordered_sum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro e _
+  exact mul_value (p e) w[e.1.val][e.2.val]
+
+private def branch {n : Nat} (A : Adjacency n) (D : List (Edge n)) (p : Edge n → Fraction)
+    (limit : Fraction) : Finset (Edge n) → Finset (Edge n) → Proof n → Bool × Nat
+  | required, _, .expensive =>
+    let total := priceCost p required
+    let compare := BinaryRational.le total.1 limit
+    (!compare.1,total.2+compare.2+4)
+  | _, allowed, .impossible =>
+    let cut := packedChecks A D (DirectDemandWire.mask allowed)
+    (!cut.1,cut.2+4)
+  | required, allowed, .split arc included excluded =>
+    if arc ∈ allowed ∧ arc ∉ required then
+      let yes := branch A D p limit (insert arc required) allowed included
+      if yes.1 then
+        let no := branch A D p limit required (allowed.erase arc) excluded
+        (no.1,yes.2+no.2+4)
+      else (false,yes.2+4)
+    else (false,4)
+
+private theorem branch_value {n : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Edge n → Fraction) (limit : Fraction) (tree : Proof n)
+    (required allowed : Finset (Edge n)) (actual : allowed ⊆ graphEdges (graph A)) :
+    (branch A (demands A w) p limit required allowed tree).1 =
+      EdgeFactorRefutation.checkBranch A (demands A w) (massValue ∘ p) (massValue limit)
+        required allowed tree := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    have cmp : (BinaryRational.le (priceCost p required).1 limit).1 = true ↔
+        EdgeFactorRefutation.cost (massValue ∘ p) required ≤ massValue limit := by
+      rw [BinaryRational.le_decode,FractionalCoverRawCore.code_le_iff]
+      change massValue (priceCost p required).1 ≤ massValue limit ↔ _
+      rw [priceCost_value]
+    simp only [branch,EdgeFactorRefutation.checkBranch]
+    apply Bool.eq_iff_iff.mpr
+    rw [Bool.not_eq_true',← Bool.not_eq_true,cmp,decide_eq_true_eq]
+    exact not_le
+  | impossible =>
+    have same : (packedChecks A (demands A w) (DirectDemandWire.mask allowed)).1 =
+        RationalExactEdgeOracle.checkDemandCut A (demands A w) allowed := by
+      apply Bool.eq_iff_iff.mpr
+      rw [MeasuredDirectDemandClosure.packedChecks_value,MeasuredDirectDemandClosure.checks_value,
+        RationalExactEdgeOracle.checkDemandCut_original_iff]
+      exact ⟨fun hit => ⟨actual,hit⟩, And.right⟩
+    simp only [branch,EdgeFactorRefutation.checkBranch,same]
+  | split e included excluded left right =>
+    have yes := left (insert e required) allowed actual
+    have no := right required (allowed.erase e) ((Finset.erase_subset _ _).trans actual)
+    by_cases fresh : e ∈ allowed ∧ e ∉ required
+    · rw [branch,ite_eq_left fresh,EdgeFactorRefutation.checkBranch,decide_eq_true fresh,Bool.true_and,← yes,← no]
+      cases seen : (branch A (demands A w) p limit (insert e required) allowed included).1 <;> simp [seen]
+    · simp [branch,EdgeFactorRefutation.checkBranch,fresh]
+
+private theorem demands_value {n : Nat} (A : Adjacency n) (w : Weights n) :
+    (demandsPrepared (prepareRows A w).1).1 = demands A w :=
+  (RationalClippedThresholdDistance.demandsPrepared_value (rows A w)).trans
+    (RationalClippedThresholdDistance.thresholdDemands_eq A w)
+
+/-- The supplied binary prices are nonnegative by construction. -/
+def check {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction)
+    (tree : Proof n) : Bool × Nat :=
+  let table := prepareRows A w
+  let demand := demandsPrepared table.1
+  let limit := priceBudget A w k p
+  let evaluated := branch A demand.1 p limit.1 ∅ (arcSet A) tree
+  (evaluated.1,table.2+demand.2+limit.2+evaluated.2+4)
+
+theorem check_value {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) (tree : Proof n) :
+    (check A w k p tree).1 = EdgeFactorRefutation.check A w k (massValue ∘ p) tree := by
+  have nonnegative : ∀ e, 0 ≤ (massValue ∘ p) e := fun _ =>
+    FractionalCoverRawCore.rational_nonneg _
+  simp only [check,demands_value,EdgeFactorRefutation.check,decide_eq_true nonnegative,Bool.true_and]
+  rw [branch_value A w p _ tree ∅ (arcSet A) (le_of_eq (arcSet_value _)),priceBudget_value]
+
+theorem check_sound {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) (tree : Proof n) (accepted : (check A w k p tree).1 = true) :
+    ¬ HasEdgeRoundingFactor (graph A) (weights w) (k : ℝ) :=
+  EdgeFactorRefutation.check_sound A w k _ tree (check_value A w k p tree ▸ accepted)
+
+private theorem stored_mono {q : Fraction} {a b : Nat} (fit : StoredBounded q a) (le : a ≤ b) :
+    StoredBounded q b := ⟨fit.1.trans le,fit.2.trans le⟩
+
+private theorem ordered_length_le {n : Nat} (C : Finset (Edge n)) :
+    (ordered C).length ≤ n*n := by
+  have cap := List.length_filter_le (fun e : Edge n => decide (e ∈ C)) (RetainedTapeInput.allPairs n)
+  simpa only [ordered,show (RetainedTapeInput.allPairs n).length = n*n by simp [RetainedTapeInput.allPairs]] using cap
+
+private theorem sumBound_mono (B : Nat) {m n : Nat} (fit : m ≤ n) :
+    BinaryFractionalRows.sumBound m B ≤ BinaryFractionalRows.sumBound n B := by
+  unfold BinaryFractionalRows.sumBound
+  have width := Nat.add_le_add_right (Nat.mul_le_mul_right (B+1) (Nat.add_le_add_right fit 1)) 1
+  exact Nat.add_le_add_right (Nat.mul_le_mul fit (Nat.add_le_add_right
+    (Nat.mul_le_mul_left 2048 (Nat.pow_le_pow_left width 2)) 4)) 1
+
+private def subtotalWidth (n B : Nat) : Nat := n*n*(2*B+2)+1
+
+private def comparisonWidth (n B : Nat) : Nat := B+subtotalWidth n B+1
+
+private def priceBudgetFee (n B : Nat) : Nat :=
+  n*n*(2048*(B+1)^2) + BinaryFractionalRows.sumBound (n*n) (2*B+1) +
+    2048*(comparisonWidth n B+1)^2+4
+
+private theorem priceBudget_paid {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) (B : Nat) (positive : 1 ≤ B) (factorFits : k.bits.length ≤ B)
+    (weightFits : ∀ u v : Fin n, StoredBounded w[u.val][v.val] B)
+    (priceFits : ∀ e, StoredBounded (p e) B) :
+    StoredBounded (priceBudget A w k p).1 (comparisonWidth n B) ∧
+      (priceBudget A w k p).2 ≤ priceBudgetFee n B := by
+  let entries := products A w p
+  let xs := entries.map Prod.fst
+  have len : entries.length ≤ n*n := by
+    simpa only [entries,products,List.length_map] using ordered_length_le (arcSet A)
+  have xsLen : xs.length ≤ n*n := by simpa only [xs,List.length_map] using len
+  have entriesFit (a : Fraction) (member : a ∈ xs) : StoredBounded a (2*B+1) := by
+    obtain ⟨r,present,rfl⟩ := List.mem_map.mp member
+    obtain ⟨e,_,rfl⟩ := List.mem_map.mp present
+    simpa only [Nat.two_mul] using BinaryRational.mul_stored_bounded
+      (BinaryFractionalRows.stored_raw_bound (priceFits e))
+      (BinaryFractionalRows.stored_raw_bound (weightFits e.1 e.2))
+  have each (r : Fraction × Nat) (member : r ∈ entries) : r.2 ≤ 2048*(B+1)^2 := by
+    obtain ⟨e,_,rfl⟩ := List.mem_map.mp member
+    exact BinaryRational.mul_charge (priceFits e) (weightFits e.1 e.2)
+  have paidProducts := RawWeightedMasses.total_le_length_mul entries (2048*(B+1)^2) each
+  change (entries.map Prod.snd).sum ≤ entries.length*(2048*(B+1)^2) at paidProducts
+  have paidSum := (BinaryFractionalRows.sum_charge xs (2*B+1) entriesFit).trans
+    (sumBound_mono _ xsLen)
+  have sumFit : StoredBounded (sum xs).1 (subtotalWidth n B) := by
+    apply stored_mono (BinaryFractionalRows.sum_stored_bound xs (2*B+1)
+      (fun a h => BinaryFractionalRows.stored_raw_bound (entriesFit a h)))
+    unfold subtotalWidth
+    rw [show 2*B+1+1 = 2*B+2 by omega]
+    exact Nat.add_le_add_right (Nat.mul_le_mul_right _ xsLen) 1
+  have kFit : StoredBounded (natural k) B := ⟨factorFits,positive⟩
+  have widthFit := BinaryRational.mul_stored_bounded (BinaryFractionalRows.stored_raw_bound kFit)
+    (BinaryFractionalRows.stored_raw_bound sumFit)
+  have paidMul := BinaryRational.mul_charge
+    (stored_mono kFit (show B ≤ comparisonWidth n B by unfold comparisonWidth; omega))
+    (stored_mono sumFit (show subtotalWidth n B ≤ comparisonWidth n B by unfold comparisonWidth; omega))
+  refine ⟨widthFit,?_⟩
+  change (entries.map Prod.snd).sum+(sum xs).2+(BinaryRational.mul (natural k) (sum xs).1).2+4 ≤ _
+  exact Nat.add_le_add_right (Nat.add_le_add
+    (Nat.add_le_add (paidProducts.trans (Nat.mul_le_mul_right _ len)) paidSum) paidMul) 4
+
+private def branchFee (n B : Nat) : Nat :=
+  BinaryFractionalRows.sumBound (n*n) B + 2048*(comparisonWidth n B+1)^2 +
+    packedChecksBudget n (n*n) + 4
+
+def nodeCount {n : Nat} : Proof n → Nat
+  | .expensive | .impossible => 1
+  | .split _ included excluded => nodeCount included + nodeCount excluded + 1
+
+theorem nodeCount_le_depth {n : Nat} (tree : Proof n) :
+    nodeCount tree+1 ≤ 2^(tree.depth+1) := by
+  induction tree with
+  | expensive => rfl
+  | impossible => rfl
+  | split _ included excluded left right =>
+    let h := max included.depth excluded.depth + 1
+    have l := left.trans (Nat.pow_le_pow_right (by decide : 0 < 2)
+      (Nat.add_le_add_right (le_max_left included.depth excluded.depth) 1))
+    have r := right.trans (Nat.pow_le_pow_right (by decide : 0 < 2)
+      (Nat.add_le_add_right (le_max_right included.depth excluded.depth) 1))
+    change nodeCount included+nodeCount excluded+1+1 ≤ 2^(h+1)
+    rw [pow_succ]
+    change nodeCount included+1 ≤ 2^h at l
+    change nodeCount excluded+1 ≤ 2^h at r
+    omega
+
+theorem check_nodes_le {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (p : Edge n → Fraction) (tree : Proof n) (accepted : (check A w k p tree).1 = true) :
+    nodeCount tree+1 ≤ 2^((arcSet A).card+1) := by
+  have depth := EdgeFactorRefutation.check_depth A w k (massValue ∘ p) tree
+    (check_value A w k p tree ▸ accepted)
+  exact (nodeCount_le_depth tree).trans
+    (Nat.pow_le_pow_right (by decide) (Nat.add_le_add_right depth 1))
+
+private theorem branch_paid {n : Nat} (A : Adjacency n) (D : List (Edge n)) (p : Edge n → Fraction)
+    (limit : Fraction) (B : Nat) (tree : Proof n) (required allowed : Finset (Edge n))
+    (demandFit : D.length ≤ n*n) (priceFits : ∀ e, StoredBounded (p e) B)
+    (limitFit : StoredBounded limit (comparisonWidth n B)) :
+    (branch A D p limit required allowed tree).2 ≤ nodeCount tree*branchFee n B := by
+  induction tree generalizing required allowed with
+  | expensive =>
+    let xs := (ordered required).map p
+    have len : xs.length ≤ n*n := by
+      simpa only [xs,List.length_map] using ordered_length_le required
+    have fields (q : Fraction) (member : q ∈ xs) : StoredBounded q B := by
+      obtain ⟨e,_,rfl⟩ := List.mem_map.mp member
+      exact priceFits e
+    have cost := (BinaryFractionalRows.sum_charge xs B fields).trans (sumBound_mono _ len)
+    have sumFit : StoredBounded (sum xs).1 (comparisonWidth n B) := by
+      apply stored_mono (BinaryFractionalRows.sum_stored_bound xs B
+        (fun q h => BinaryFractionalRows.stored_raw_bound (fields q h)))
+      have below := Nat.mul_le_mul len (show B+1 ≤ 2*B+2 by omega)
+      unfold comparisonWidth subtotalWidth
+      omega
+    have compared := BinaryRational.le_charge sumFit limitFit
+    change (sum xs).2+(BinaryRational.le (sum xs).1 limit).2+4 ≤ 1*branchFee n B
+    unfold branchFee
+    omega
+  | impossible =>
+    have paid := (MeasuredDirectDemandClosure.packedChecks_paid A D (DirectDemandWire.mask allowed)).trans
+      (MeasuredDirectDemandClosure.packedChecksBudget_mono le_rfl demandFit)
+    unfold branch nodeCount branchFee
+    dsimp only
+    omega
+  | split e included excluded yes no =>
+    have yesBound := yes (insert e required) allowed
+    have noBound := no required (allowed.erase e)
+    have overhead : 4 ≤ branchFee n B := by unfold branchFee; omega
+    rw [branch,nodeCount,Nat.add_mul,Nat.add_mul,Nat.one_mul]
+    split
+    · dsimp only
+      split <;> dsimp only <;> omega
+    · dsimp only
+      omega
+
+def budget (n B nodes : Nat) : Nat :=
+  (n*CachedDistanceTable.columnWork n B+n+1) +
+    (n*n*(2048*(n*(B+2)+2)^2+7)+1) +
+    priceBudgetFee n B + nodes*branchFee n B + 4
+
+theorem check_paid {n : Nat} (A : Adjacency n) (w : Weights n) (k : Nat) (p : Edge n → Fraction)
+    (tree : Proof n) (B : Nat) (positive : 1 ≤ B) (factorFits : k.bits.length ≤ B)
+    (weightFits : ∀ u v : Fin n, StoredBounded w[u.val][v.val] B) (priceFits : ∀ e, StoredBounded (p e) B) :
+    (check A w k p tree).2 ≤ budget n B (nodeCount tree) := by
+  let D := (demandsPrepared (rows A w)).1
+  have table := RationalClippedThresholdDistance.prepareRows_paid A w weightFits
+  have pairs : (demandsPrepared (rows A w)).2 ≤ n*n*(2048*(n*(B+2)+2)^2+7)+1 := by
+    simpa only [Nat.add_assoc] using RationalClippedThresholdDistance.demandsPrepared_paid (rows A w)
+      (show 1 ≤ n*(B+2)+1 by omega) (RationalClippedThresholdDistance.preparedRows_width A w weightFits)
+  have limit := priceBudget_paid A w k p B positive factorFits weightFits priceFits
+  have branches := branch_paid A D p (priceBudget A w k p).1 B tree ∅ (arcSet A)
+    (RationalClippedThresholdDistance.demandsPrepared_length_le (rows A w)) priceFits limit.1
+  change (prepareRows A w).2+(demandsPrepared (rows A w)).2+(priceBudget A w k p).2+
+    (branch A D p (priceBudget A w k p).1 ∅ (arcSet A) tree).2+4 ≤ _
+  exact Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add table pairs) limit.2) branches) 4
+
+/-- Check both sides of a claimed least factor. Zero needs only the upper witness. -/
+def checkLeast {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (cut : Fin s → Finset (Edge n)) (masses : Fin s → Fraction) (p : Edge n → Fraction)
+    (tree : Proof n) : Bool × Nat :=
+  let upper := MeasuredUpperCertificateGuard.check A w k cut masses
+  if upper.1 then
+    if k = 0 then (true,upper.2+4)
+    else
+      let below := check A w (k-1) p tree
+      (below.1,upper.2+below.2+4)
+  else (false,upper.2+4)
+
+theorem checkLeast_value {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (cut : Fin s → Finset (Edge n)) (masses : Fin s → Fraction) (p : Edge n → Fraction)
+    (tree : Proof n) :
+    (checkLeast A w k cut masses p tree).1 = EdgeFactorRefutation.checkLeast A w k cut
+      (fun i => massValue (masses i)) (massValue ∘ p) tree := by
+  unfold checkLeast EdgeFactorRefutation.checkLeast
+  dsimp only
+  rw [← MeasuredUpperCertificateGuard.check_value]
+  split
+  · rename_i accepted
+    simp only [accepted,Bool.true_and]
+    split
+    · rfl
+    · exact check_value A w (k-1) p tree
+  · rename_i rejected
+    rw [Bool.eq_false_of_not_eq_true rejected]
+    rfl
+
+theorem checkLeast_sound {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (cut : Fin s → Finset (Edge n)) (masses : Fin s → Fraction) (p : Edge n → Fraction)
+    (tree : Proof n) (accepted : (checkLeast A w k cut masses p tree).1 = true) :
+    RationalInstanceEdgeFactor.least A w = k :=
+  EdgeFactorRefutation.checkLeast_sound A w k cut _ _ tree (checkLeast_value A w k cut masses p tree ▸ accepted)
+
+theorem checkLeast_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
+    (cut : Fin s → Finset (Edge n)) (masses : Fin s → Fraction) (p : Edge n → Fraction)
+    (tree : Proof n) (B : Nat) (positive : 1 ≤ B) (factorFits : k.bits.length ≤ B)
+    (predecessorFits : (k-1).bits.length ≤ B)
+    (weightFits : ∀ e : Edge n, StoredBounded w[e.1.val][e.2.val] B)
+    (massFit : ∀ i, StoredBounded (masses i) B) (priceFits : ∀ e, StoredBounded (p e) B) :
+    (checkLeast A w k cut masses p tree).2 ≤
+      BinaryCertificateGuard.scalarBudget n s B + MeasuredUpperCertificateGuard.structuralBudget n s B +
+        budget n B (nodeCount tree)+4 := by
+  have upper := MeasuredUpperCertificateGuard.check_total_paid A w k cut masses B positive factorFits weightFits massFit
+  have below := check_paid A w (k-1) p tree B positive predecessorFits (fun u v => weightFits (u,v)) priceFits
+  unfold checkLeast
+  dsimp only
+  split
+  · split <;> dsimp only <;> omega
+  · omega
+
+end DirectedFlowCutGap.MeasuredFactorRefutation

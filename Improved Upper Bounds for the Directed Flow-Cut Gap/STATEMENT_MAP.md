@@ -2287,3 +2287,8 @@ combine original-demand preparation, incidence reads and packed residual
 reachability with scalar caps and the literal sampler. The certificate
 check is equivalent to the rational checker, and Lean proves the same cut
 outcome and exact unread tape on the original-input entry.
+
+[Recorded least-factor verification](verification/MEASURED_FACTOR_REFUTATION_20261212.md)
+joins the stored upper certificate to a charged checker for its supplied
+predecessor tree. Lean verifies the exact instance factor on acceptance and
+bounds recorded work in the size of the explicit certificate.
