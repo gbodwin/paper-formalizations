@@ -18184,8 +18184,8 @@ the four factor-four bounds at its own averages. Its mass H satisfies
 At a feasible exact maximum of distinct nonempty simple paths the
 output can also be distinct and nonempty at a further cost of 18.
 This improves the order of the previous logarithmic loss as the ratio
-grows. It leaves constant retention, original averages and the
-comparison to the printed half maximum in Lemma 39 open.
+grows. The river bypass below removes the loss at output averages.
+Original averages and the printed half maximum in Lemma 39 remain open in general.
 
 For M ≤ 31250 max(n,p) use the linear construction. Otherwise prune
 opposite intersections and remove directed comparison triangles as at
@@ -18672,7 +18672,7 @@ there is an output at its own averages within both budgets with mass between M/(
 
 With pairwise intersections of size at most one, half-six-free inputs have only twelve-cell sets. Full-eight-free inputs with the same intersection bound and no directed comparison triangle have only sixteen-cell sets. In these cases the tests reduce to 2|E| ≤ M r¹¹ and 2|E| ≤ M r¹⁵ respectively. The half-six collection permits both splits including vertex copies, so the previous interval count for the paths-first argument need not agree with this count.
 
-**Scope check outside Lean.** Both counts can grow at least quadratically in the mass. On one row R put all wⱼ, then consecutive pairs xᵢ,yᵢ, then all uⱼ, with i,j ranging from 1 to d. Use fresh labels throughout except for indicated identifications. For half-six use the preceding transitive and cycle example. For full-eight add [xᵢ,zᵢ], [zᵢ,hᵢ], [yᵢ,hᵢ] and [uⱼ,aⱼ], [aⱼ,bⱼ], [bⱼ,wⱼ]. The latter comprises directed diamonds and directed four-cycles, with no directed triangle. As above, a competitor for any one comparison must stay in its gadget, where no full bridge exists. Keep only wⱼ,xᵢ,yᵢ,uⱼ on R and the auxiliary paths for i,j. Use a vertex width at least p and path width two. The two blocks of R permit yᵢ → uⱼ → aⱼ → bⱼ → wⱼ → xᵢ → zᵢ → hᵢ against [yᵢ,hᵢ]. For half-six the walk is yᵢ → uⱼ → aⱼ → wⱼ → xᵢ → zᵢ against [yᵢ,zᵢ], with [xᵢ,zᵢ] earlier. This gives at least d² sets from mass 16d or 12d. These are limitations of the count test. Uniform retention at half-six and full-eight and the comparison in Lemma 39 remain separate problems.
+**Scope check outside Lean.** Both counts can grow at least quadratically in the mass. On one row R put all wⱼ, then consecutive pairs xᵢ,yᵢ, then all uⱼ, with i,j ranging from 1 to d. Use fresh labels throughout except for indicated identifications. For half-six use the preceding transitive and cycle example. For full-eight add [xᵢ,zᵢ], [zᵢ,hᵢ], [yᵢ,hᵢ] and [uⱼ,aⱼ], [aⱼ,bⱼ], [bⱼ,wⱼ]. The latter comprises directed diamonds and directed four-cycles, with no directed triangle. As above, a competitor for any one comparison must stay in its gadget, where no full bridge exists. Keep only wⱼ,xᵢ,yᵢ,uⱼ on R and the auxiliary paths for i,j. Use a vertex width at least p and path width two. The two blocks of R permit yᵢ → uⱼ → aⱼ → bⱼ → wⱼ → xᵢ → zᵢ → hᵢ against [yᵢ,hᵢ]. For half-six the walk is yᵢ → uⱼ → aⱼ → wⱼ → xᵢ → zᵢ against [yᵢ,zᵢ], with [xᵢ,zᵢ] earlier. This gives at least d² sets from mass 16d or 12d. These are limitations of the count test. The river bypass below gives uniform retention at full-eight for output averages. Uniform retention at half-six and the comparison in Lemma 39 remain open.
 
 [`corner`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L13)
 · [`corner_mem`](OnlineReachabilityPreservers/SplitBridgeCells.lean#L19)
@@ -18884,7 +18884,7 @@ On one repaired row P look for four selected positions u < s < t < v in row orde
 
 Indeed, deleting all four positions of each pattern in a maximum packing leaves at least K/10 selected. A bridge sharing its river parent with an arc must have size eight and repeat it only on the middle arc. Both gaps are three steps long, going backwards on the common parent, so the four marked positions would have survived. With no such repeat, the earlier competing-walk argument forces a step on another piece between two scores of one piece, contrary to the tag conditions. The slots have capacity at most 3K, and the standard capacity trim applies.
 
-The test is sufficient. A large packing alone does not produce a bridge or refute the cleaning lemma. The unrestricted square-root-logarithmic bound still applies. Constant retention without the test, original averages in general and comparison to the half maximum in Lemma 39 remain open.
+The test is sufficient. A large packing alone does not produce a bridge or refute the cleaning lemma. The river bypass below gives constant retention without this test at output averages. Original averages and comparison to the half maximum in Lemma 39 remain open in general.
 
 [`EightNesting`](OnlineReachabilityPreservers/EightNested.lean#L34)
 · [`Bridge.eight_nesting`](OnlineReachabilityPreservers/EightNested.lean#L53)
@@ -19196,7 +19196,7 @@ Take simple indexed rows of total mass M ≥ max(n,p) for positive budgets. Supp
     B = 2A(2A)³ (1 + ⌊n³p³/M⁵⌋)
     F = 256A (1 + ⌊log₂(2BA)⌋).
 
-There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoff seven already has a separate unrestricted constant estimate. For higher cutoffs this leaves unrestricted constant retention open. The original-average question and Lemma 39's comparison to the half maximum are separate.
+There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoffs seven and eight have separate unrestricted constant estimates at output averages. Unrestricted constant retention remains open from cutoff nine. The original-average question and Lemma 39's comparison to the half maximum are separate.
 
 **Reversing one comparison.** Remove opposite intersections so two different rows meet at most once. Use the earlier reserved-return construction with radius h. It retains at least M/(8h) including the initial pruning. Suppose x → y on row i has a return from y to x of at most h steps on distinct other surviving rows. The reserved route from y lands no later than x on i and uses only inactive rows. It can continue on i to x or any later position u. If y → v is on another surviving row b, no route from u to v on at most three distinct surviving rows avoiding i,b can exist. Concatenation would give a competitor with at most h+4 steps avoiding b. Erasing repeated vertices would violate full exclusion through h+5. Call a comparison with this prohibition locked. Moving x inward preserves the prohibition.
 
@@ -19564,3 +19564,31 @@ The general weighted allowance strictly extends the earlier near-forest criterio
 · [`free`](OnlineReachabilityPreservers/GladeExample.lean#L15)
 · [`allowed`](OnlineReachabilityPreservers/GladeExample.lean#L23)
 · [`strict`](OnlineReachabilityPreservers/GladeStrict.lean#L31)
+
+### Constant retention at full cutoff eight
+
+For **every** simple indexed family of positive mass M excluding full bridges through eight, there is a simple full-eight-free family within both budgets, with mass H satisfying
+
+    H ≤ M ≤ 1081600 H.
+
+All four factor-four caps use the **output averages**. For a feasible maximum of distinct nonempty paths at positive budgets the output can be distinct and nonempty with a further factor of 18. This removes the square-root logarithmic loss above and needs no restriction on nested returns. It does not prove the starting-average version or the comparison with the half maximum in Lemma 39.
+
+For M ≤ 50 max(n,p) apply the linear construction. Otherwise first enforce unique intersections and remove directed comparison triangles, retaining K ≥ M/50 incidences. Divide each remaining row into consecutive blocks of width W = ⌊K/p⌋. Mark a position x on row P if three forward steps off P can take x to a strictly earlier block of P. If at least K/13 positions are unmarked keep just those. Otherwise choose one such return for each marked position. A row coloring keeps at least one twelfth of the marked positions and excludes the three chosen rows from the surviving rows. Thus either choice keeps at least K/13 positions.
+
+**Why a new eight-bridge is impossible.** A river and an arc from the same parent would force nested pairs, impossible for disjoint consecutive blocks. The projected competing walk therefore avoids the river parent. It has exactly seven steps and repeats a parent P at steps a and a+4, counting from zero. The second step lies entirely before the first on P. Their distinct blocks force the first step to end at a marked position. This rules out the unmarked choice.
+
+In the marked choice, write s → t for the river. Its reserved return from t lands strictly before s on the river parent, since both endpoints lie in one block. Continue along that parent to s. The two outside parts of the walk together have two steps, all off P. Following the suffix, the reserved return, the step to s and the prefix gives at most six steps off P from the end of the second P step to the start of the first. This competes with a forward comparison on P, contradicting the earlier walk exclusion through seven. The argument allows repeated vertices and rows in this bypass.
+
+The block slots have total capacity at most 2K, hence at most 26 times the selected mass. The capacity trim costs a factor 16 · 13 · (4 · 26) = 21632 relative to K. Including the preliminary factor 50 gives the stated bound.
+
+[`bypass`](OnlineReachabilityPreservers/RiverBypass.lean#L11)
+· [`no_bypass`](OnlineReachabilityPreservers/RiverBypass.lean#L30)
+· [`Crossing`](OnlineReachabilityPreservers/RiverRepeat.lean#L12)
+· [`Reserve`](OnlineReachabilityPreservers/RiverRepeat.lean#L15)
+· [`crossing_repeat`](OnlineReachabilityPreservers/RiverRepeat.lean#L20)
+· [`split`](OnlineReachabilityPreservers/RiverSplit.lean#L11)
+· [`select`](OnlineReachabilityPreservers/RiverChoice.lean#L10)
+· [`trim`](OnlineReachabilityPreservers/RiverTrim.lean#L11)
+· [`regularization_list_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L11)
+· [`localOrderExtremal_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L60)
+· [`localOrderDistinctExtremal_output_average_full_eight_constant`](OnlineReachabilityPreservers/RiverConstant.lean#L75)
