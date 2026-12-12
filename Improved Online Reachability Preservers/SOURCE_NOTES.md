@@ -10241,8 +10241,27 @@ A uniform bound on the concentration of mass in these levels remains open.
 [Position avoidance](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L69)
 · [Rank order](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L14)
 · [Coarse blocks](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L37)
-· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
-· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L140)
-· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L176)
-· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L200)
-· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L227)
+· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L142)
+· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L154)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L190)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L214)
+· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L241)
+
+### Half-six score intervals at different scales
+
+This is an additional sufficient condition for the half-six cleaning
+step of Lemma 23. The tree uses half-open intervals of block indices
+from incompatible endpoints on the same repaired row. For one layer
+the maximal disjoint chain ending by t defines monotone coordinates.
+Three new chain members across an interval force two disjoint children
+inside it, since only the first can straddle its left boundary.
+Layer selection costs at most H+1 including compatible endpoints.
+A uniform lower bound on the counted fraction remains open.
+
+[Two offsets](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
+· [Interval trees](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L13)
+· [Width bound](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L19)
+· [Adaptive coordinates](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L75)
+· [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)

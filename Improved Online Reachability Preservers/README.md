@@ -17191,8 +17191,35 @@ A uniform bound on the concentration of mass in these levels remains open.
 [Position avoidance](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L69)
 · [Rank order](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L14)
 · [Coarse blocks](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L37)
-· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
-· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L140)
-· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L176)
-· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L200)
-· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L227)
+· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L142)
+· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L154)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L190)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L214)
+· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L241)
+
+### Half-six score intervals at different scales
+
+Different gap sizes can be packed together. For each incompatible
+endpoint draw the interval (a,b] of fine score blocks. A tree of height
+zero consists of one such interval. At each branching choose two
+disjoint subintervals from the row, each supporting a tree one level
+shorter. Height h requires width at least 2^h. Even arbitrarily many
+nested intervals can have height zero if they all share a point.
+
+Count compatible endpoints and those unable to support height H.
+If they account for at least 1/r of the repaired mass in total, fixed
+H and r give constant retention at output averages. On one layer,
+replace a coordinate t by the maximum number of disjoint intervals of
+height at least h ending by t. Each interval supporting h but failing
+h+1 advances this coordinate by one or two. A third step would put
+two disjoint children inside it. This brings the two-offset proof into
+play without choosing a common physical scale.
+A uniform lower bound on the counted fraction remains open.
+
+[Two offsets](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
+· [Interval trees](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L13)
+· [Width bound](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L19)
+· [Adaptive coordinates](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L75)
+· [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)

@@ -88,25 +88,27 @@ noncomputable def rowScoreGapBand (rows : Fin p → List (Fin n)) (i : Fin p) (L
     let b := rowStartRank rows i (RowEarlyStart rows i x) / L
     a + w ≤ b ∧ b < a + 2*w
 
-/-- At a single positive scale there are only two possible offsets
-between the coarse blocks. Keep the larger class before cutting. -/
-theorem halfSixRowPacking_of_gap_band {rows : Fin p → List (Fin n)}
-    {i : Fin p} {L w r target : ℕ} (simple : (rows i).Nodup) (pos : 0 < L) (pw : 0 < w)
-    (large : target ≤ r * (rowScoreGapBand rows i L w).card) :
+/-- The two-offset argument works in any monotone coordinates on
+the fine score blocks. -/
+theorem halfSixRowPacking_of_two_offsets {rows : Fin p → List (Fin n)}
+    {i : Fin p} {L r target : ℕ} (simple : (rows i).Nodup) (pos : 0 < L)
+    (s : Finset (Fin n)) (subset : s ⊆ (rows i).toFinset) (large : target ≤ r * s.card)
+    (f : ℕ → ℕ) (incr : Monotone f)
+    (offsets : ∀ x ∈ s,
+      let a := rowStartRank rows i (RowArcStart rows i x) / L
+      let b := rowStartRank rows i (RowEarlyStart rows i x) / L
+      f b = f a + 1 ∨ f b = f a + 2) :
     HalfSixRowPacking rows i L 2 (5*(r*2*5)) target := by
-  let s := rowScoreGapBand rows i L w
-  let block (d : ℕ) := d/L/w
+  let block (d : ℕ) := f (d/L)
   let A (x : Fin n) := rowStartRank rows i (RowArcStart rows i x)
   let B (x : Fin n) := rowStartRank rows i (RowEarlyStart rows i x)
-  have mono : Monotone block := fun _ _ h => Nat.div_le_div_right (Nat.div_le_div_right h)
-  have offsets (x) (hx : x ∈ s) :
-      block (B x) = block (A x) + 1 ∨ block (B x) = block (A x) + 2 := by
-    have h := (mem_filter.mp hx).2
-    exact gap_quotient pw h.1 h.2
+  have mono : Monotone block := fun _ _ h => incr (Nat.div_le_div_right h)
+  have off (x) (hx : x ∈ s) :
+      block (B x) = block (A x) + 1 ∨ block (B x) = block (A x) + 2 := offsets x hx
   let part (k : ℕ) := s.filter fun x => block (B x) = block (A x) + k
   have cover : s ⊆ part 1 ∪ part 2 := by
     intro x hx
-    rcases offsets x hx with h | h
+    rcases off x hx with h | h
     · exact mem_union.mpr (.inl (mem_filter.mpr ⟨hx,h⟩))
     · exact mem_union.mpr (.inr (mem_filter.mpr ⟨hx,h⟩))
   have total := (card_le_card cover).trans (card_union_le _ _)
@@ -115,7 +117,7 @@ theorem halfSixRowPacking_of_gap_band {rows : Fin p → List (Fin n)}
     · exact ⟨1,h⟩
     · exact ⟨2,by omega⟩
   obtain ⟨k,keep⟩ := pick
-  have sub : part k ⊆ (rows i).toFinset := (filter_subset ..).trans (filter_subset ..)
+  have sub : part k ⊆ (rows i).toFinset := (filter_subset ..).trans subset
   have mass : target ≤ r*2*(part k).card := by
     rw [mul_assoc]
     exact large.trans (Nat.mul_le_mul_left _ keep)
@@ -126,14 +128,26 @@ theorem halfSixRowPacking_of_gap_band {rows : Fin p → List (Fin n)}
       intro y hy xy
       exact xy.2.2.asymm hy.1.2.2
     have bound := mono low
-    have h := offsets x (mem_filter.mp hx).1
+    have h := off x (mem_filter.mp hx).1
     change block ((rows i).idxOf x) ≠ block (A x)
     omega
   · intro x hx y hy h
     have left : block (B x) = block (A x) + k := (mem_filter.mp hx).2
     have right : block (B y) = block (A y) + k := (mem_filter.mp hy).2
-    have eq : block (B x) = block (B y) := congrArg (fun d : ℕ => d/w) h
+    have eq : block (B x) = block (B y) := congrArg (fun d : ℕ => f d) h
     exact Nat.add_right_cancel (left.symm.trans (eq.trans right))
+
+/-- At a single positive scale there are only two possible offsets
+between the coarse blocks. Keep the larger class before cutting. -/
+theorem halfSixRowPacking_of_gap_band {rows : Fin p → List (Fin n)}
+    {i : Fin p} {L w r target : ℕ} (simple : (rows i).Nodup) (pos : 0 < L) (pw : 0 < w)
+    (large : target ≤ r * (rowScoreGapBand rows i L w).card) :
+    HalfSixRowPacking rows i L 2 (5*(r*2*5)) target := by
+  refine halfSixRowPacking_of_two_offsets simple pos _ (filter_subset ..) large
+    (fun d => d/w) (fun _ _ h => Nat.div_le_div_right h) ?_
+  intro x hx
+  have h := (mem_filter.mp hx).2
+  exact gap_quotient pw h.1 h.2
 
 /-- Level zero contains the compatible endpoints. At positive levels,
 sort by the base-two order of the gap between the block indices. -/

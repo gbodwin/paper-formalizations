@@ -12968,8 +12968,28 @@ A uniform bound on the concentration of mass in these levels remains open.
 [Position avoidance](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L69)
 · [Rank order](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L14)
 · [Coarse blocks](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L37)
-· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
-· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L140)
-· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L176)
-· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L200)
-· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L227)
+· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L142)
+· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L154)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L190)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L214)
+· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L241)
+
+### Half-six score intervals at different scales
+
+For simple indexed half-six-free input of mass M ≥ max(n,p) with
+positive budgets use width ⌊M/p⌋. Assume a sublist repair of mass
+K ≥ (M+T)/10 with unique intersections and no shared departures,
+where T counts nonempty input rows. If at least K/r endpoints in total
+are compatible or fail to root height H, for positive integer r, the
+four output caps hold with loss factor 27,648,000,000,000·r²(H+1)².
+The local packing loss before common-length selection is at most
+50(H+1) on the counted mass.
+A uniform lower bound on the counted fraction remains open.
+
+[Two offsets](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
+· [Interval trees](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L13)
+· [Width bound](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L19)
+· [Adaptive coordinates](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L75)
+· [Counted endpoints](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L120)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L128)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreFork.lean#L179)
