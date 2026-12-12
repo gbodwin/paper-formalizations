@@ -2654,3 +2654,5 @@ m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.
 [The reached search bound](verification/MEASURED_SEARCH_BUDGET_20261212.md) gives P(L) + 2^h Q(L) for fixed polynomials and literal input length L. On active inputs h is one plus the largest reached corridor candidate count, and h ≤ L. The recorded bound is polynomial for logarithmic reached corridors. Unrestricted efficient search and complete physical time remain open.
 
 [Pruning the adaptive search](verification/POSITIVE_PRICE_PRUNING_20261212.md) removes zero-weight residual arcs before branching. Validation and all accepted cuts agree with full search even when refused suggestions differ. The charged sampler keeps the exact optional output and fair-tape marginal. Its tree allowance is still exponential in the remaining candidate count.
+
+[An input bound for the pruned draw](verification/POSITIVE_SEARCH_BOUND_20261212.md) gives P(L) + 2^(S+1) Q(L) where S counts actual arcs with original weight strictly between 0 and 1/40. Logarithmic S suffices for a polynomial recorded bound even on dense graphs. General bit time remains open.
