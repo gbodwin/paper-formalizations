@@ -18634,3 +18634,26 @@ counterexample to either cleaning statement.
 · [`nineCellRows`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L11)
 · [`nineCellRows_sharp`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L30)
 · [`sixTurnRows_no_mixed_sets`](OnlineReachabilityPreservers/HalfSixMixedAudit.lean#L49)
+
+### Half-six cleaning by sampling return intervals alone
+
+For simple indexed paths of mass M ≥ max(n,p) with positive budgets and no half-bridge through size six, delete opposite intersections as above. Let K ≥ M/2 be the remaining mass. Count distinct incidence unions of a transitive triangle and a directed triangle with the following alignment on one common row. For a cycle step from w to u, a transitive arc lies strictly inside (w,u), or the direct row of the transitive triangle starts before w and ends strictly between w and u (using the endpoints of its direct comparison). Write F for the count. For every integer r ≥ 1 with 2F ≤ r¹¹K we obtain at least M/(12288000r) at output averages, within both budgets. The distinct nonempty version keeps M/(221184000r).
+
+Split paths before controlling vertex degrees. Only this interval alignment needs to be excluded, so the terminal-only pairs in the preceding example contribute nothing. The two endpoint pairs on the common row are disjoint. Each other row of either triangle meets the common row at one of its own pair. Since two different rows meet at most once, the triangles share no incidence. Thus every forbidden union has exactly twelve cells. Sampling at rate 1/r and hitting surviving unions leaves mass H ≥ M/(4r). If H ≥ 2p, take p full blocks of length ⌊H/(2p)⌋, keeping at least H/4 before the degree bound. Otherwise the linear-mass construction suffices.
+
+This is conditional. For example, put d disjoint pairs xᵢ,yᵢ in that order in the middle of one row R, preceded by all d labels wⱼ and followed by all d labels uⱼ. Add [xᵢ,zᵢ] before [yᵢ,zᵢ] and add [uⱼ,aⱼ], [aⱼ,wⱼ], with fresh labels for each gadget. Distinct rows meet at most once. A detour between the endpoints of a comparison on R avoids R and hence stays in one gadget. For any other direct row, both endpoints are in its gadget and leaving that gadget and returning would use R twice. In the transitive gadget the last arc follows the direct row in arrival order. In the cyclic gadget there is no forward detour. Hence K = 12d and F ≥ d² even for half-free input. This scope example is informal. The general constant-retention statement remains open.
+
+[`interval_only_split`](OnlineReachabilityPreservers/HalfSixIntervalOnly.lean#L13)
+· [`interval_uniform`](OnlineReachabilityPreservers/HalfSixIntervalOnly.lean#L39)
+· [`interval_output`](OnlineReachabilityPreservers/HalfSixIntervalBound.lean#L9)
+· [`Anchored`](OnlineReachabilityPreservers/HalfSixIntervalAnchor.lean#L11)
+· [`Anchored.swap`](OnlineReachabilityPreservers/HalfSixIntervalAnchor.lean#L15)
+· [`Anchored.disjoint`](OnlineReachabilityPreservers/HalfSixIntervalAnchor.lean#L21)
+· [`anchor_first`](OnlineReachabilityPreservers/HalfSixIntervalAnchor.lean#L33)
+· [`anchors`](OnlineReachabilityPreservers/HalfSixIntervalAnchor.lean#L46)
+· [`intervalSets`](OnlineReachabilityPreservers/HalfSixIntervalSize.lean#L10)
+· [`intervalSets_subset`](OnlineReachabilityPreservers/HalfSixIntervalSize.lean#L16)
+· [`intervalSets_card`](OnlineReachabilityPreservers/HalfSixIntervalSize.lean#L28)
+· [`intervalSets_hit`](OnlineReachabilityPreservers/HalfSixIntervalHit.lean#L10)
+· [`regularization_list_output_average_half_six_of_interval_count`](OnlineReachabilityPreservers/HalfSixIntervalSample.lean#L9)
+· [`regularization_literal_output_average_half_six_of_interval_count`](OnlineReachabilityPreservers/HalfSixIntervalSample.lean#L45)
