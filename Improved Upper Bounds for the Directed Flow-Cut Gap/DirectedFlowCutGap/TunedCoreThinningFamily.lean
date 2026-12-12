@@ -190,7 +190,7 @@ theorem edge_uniform_of_retained_core {n : Nat} {W : ℝ≥0} (vertices : 2 ≤ 
     (coreThinningMultiplier_covers vertices W totalOne core.card)
 
 
-/-- A core with three quarters of the original weight retains enough
+/-- A core with three quarters of the supplied budget retains enough
 mass even if some of its arcs are below the reweighting floor. -/
 theorem edge_uniform_of_concentrated_weight {n : Nat} {W : ℝ≥0} (vertices : 2 ≤ n)
     (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)

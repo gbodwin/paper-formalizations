@@ -2347,3 +2347,8 @@ original budget. At the original factor and marginal allowance 72,
 the tuned horizon is controlled by the size of that core. A core of
 size at most the squared factor times budget gives multiplier at
 most seven.
+
+[Physical certificate mask reads](verification/PHYSICAL_CERTIFICATE_MASK_READS_20261212.md)
+verify the trie installation and addressed gather for a decoded mask,
+including its literal unread input and a polynomial bound on the
+subroutine's recorded operations.
