@@ -2577,3 +2577,9 @@ and preserves the full optimized support-search decision.
 [Shared addressed distance reads](verification/STORED_DISTANCE_READ_CACHE_20261212.md)
 preserve the exact distance table and ledger while sharing compiled reads.
 The full charged guard is exercised by the 41-arc unit-budget fixture.
+
+
+[Boolean reachability in the charged literal graph guard](verification/ADDRESSED_REFLEXIVE_GUARD_WIRE_20261212.md)
+preserves the complete optional decision on every source frame. The
+recorded guard budget uses separate addressed rows to compute Boolean
+light-graph closure.

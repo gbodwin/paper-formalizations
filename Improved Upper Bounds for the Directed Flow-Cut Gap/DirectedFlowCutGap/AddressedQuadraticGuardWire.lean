@@ -27,20 +27,41 @@ private theorem dimension_fit {source factor multiplier : Bits} {n : ℕ}
   ((Nat.size_le.mpr Nat.lt_two_pow_self).trans (MeasuredRescaleWire.unpack_fields parsed).1).trans
     (le_max_left _ _)
 
-def run (source factor multiplier : Bits) : Option Bool × ℕ :=
+private abbrev Guard :=
+  ∀ {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits),
+    (∀ s t : Fin n, StoredBounded w[s.val][t.val] width) → Bool × ℕ
+
+private def runWith (guard : Guard) (source factor multiplier : Bits) : Option Bool × ℕ :=
   let read := MeasuredRescaleWire.unpackPaid source
   match parsed : read.1 with
   | none => (none,read.2+3)
   | some ⟨_n,(A,w)⟩ =>
       let exact := (MeasuredRescaleWire.unpackPaid_value source).symm.trans parsed
-      let checked := AddressedQuadraticGraphSearch.run A w factor multiplier
+      let checked := guard A w factor multiplier
         (width := width source factor multiplier) (weights_fit exact)
       (some checked.1,read.2+checked.2+4)
+
+def run (source factor multiplier : Bits) : Option Bool × ℕ :=
+  runWith AddressedQuadraticGraphSearch.run source factor multiplier
+
+def runReflexive (source factor multiplier : Bits) : Option Bool × ℕ :=
+  runWith AddressedQuadraticGraphSearch.runReflexive source factor multiplier
+
+theorem runReflexive_value (source factor multiplier : Bits) :
+    (runReflexive source factor multiplier).1 = (run source factor multiplier).1 := by
+  unfold runReflexive run runWith
+  dsimp only
+  split
+  · rfl
+  · rename_i n A w parsed
+    have known := (MeasuredRescaleWire.unpackPaid_value source).symm.trans parsed
+    exact congrArg some (AddressedQuadraticGraphSearch.runReflexive_value A w factor multiplier
+      (width := width source factor multiplier) (weights_fit known) (dimension_fit known))
 
 theorem run_refines (source factor multiplier : Bits) :
     (run source factor multiplier).1 = (MeasuredRescaleWire.unpack source).map
       (fun ⟨_,(A,w)⟩ => RationalOptimalPositiveSupport.check A w (value factor) (value multiplier)) := by
-  unfold run
+  unfold run runWith
   dsimp only
   split
   · rename_i refused
@@ -84,39 +105,60 @@ theorem accepted_family_agrees {source factor multiplier : Bits}
     rw [show computed = value factor from (exactFactor n A w parsed).symm,ite_eq_left checked]
   exact ⟨family,returned,RationalOptimalPositiveSupport.run_agrees returned⟩
 
-def budget (source factor multiplier : Bits) : ℕ :=
+private def budgetWith (guardBudget : ℕ → ℕ → ℕ → ℕ) (source factor multiplier : Bits) : ℕ :=
   let parsed := MeasuredRescaleWire.unpack source
   let preparation := MeasuredRescaleWire.unpackBudget (parsed.map Sigma.fst |>.getD 0) source.length
   let check := (parsed.map fun ⟨n,(A,_)⟩ =>
-    AddressedQuadraticGraphSearch.budget n (arcSet A).card (width source factor multiplier)).getD 0
+    guardBudget n (arcSet A).card (width source factor multiplier)).getD 0
   preparation+check+4
 
-theorem run_paid (source factor multiplier : Bits) :
-    (run source factor multiplier).2 ≤ budget source factor multiplier := by
+def budget (source factor multiplier : Bits) : ℕ :=
+  budgetWith AddressedQuadraticGraphSearch.budget source factor multiplier
+
+def reflexiveBudget (source factor multiplier : Bits) : ℕ :=
+  budgetWith AddressedQuadraticGraphSearch.reflexiveBudget source factor multiplier
+
+private theorem runWith_paid (guard : Guard) (guardBudget : ℕ → ℕ → ℕ → ℕ)
+    (guard_paid : ∀ {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+      (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width),
+      n.size ≤ width → factor.length ≤ width → multiplier.length ≤ width →
+      (guard A w factor multiplier fits).2 ≤ guardBudget n (arcSet A).card width)
+    (source factor multiplier : Bits) :
+    (runWith guard source factor multiplier).2 ≤ budgetWith guardBudget source factor multiplier := by
   have readPaid := MeasuredRescaleWire.unpackPaid_paid source
-  unfold run
+  unfold runWith
   dsimp only
   split
   · rename_i refused
     rw [refused] at readPaid
     have known := (MeasuredRescaleWire.unpackPaid_value source).symm.trans refused
-    have cap : budget source factor multiplier = MeasuredRescaleWire.unpackBudget 0 source.length+4 := by
-      simp [budget,known]
+    have cap : budgetWith guardBudget source factor multiplier = MeasuredRescaleWire.unpackBudget 0 source.length+4 := by
+      simp [budgetWith,known]
     rw [cap]
     simp only [Option.map_none,Option.getD_none] at readPaid
     omega
   · rename_i n A w parsed
     rw [parsed] at readPaid
     have known := (MeasuredRescaleWire.unpackPaid_value source).symm.trans parsed
-    have cap : budget source factor multiplier = MeasuredRescaleWire.unpackBudget n source.length+
-        AddressedQuadraticGraphSearch.budget n (arcSet A).card (width source factor multiplier)+4 := by
-      simp [budget,known]
+    have cap : budgetWith guardBudget source factor multiplier = MeasuredRescaleWire.unpackBudget n source.length+
+        guardBudget n (arcSet A).card (width source factor multiplier)+4 := by
+      simp [budgetWith,known]
     rw [cap]
     simp only [Option.map_some,Option.getD_some] at readPaid
-    have guardPaid := AddressedQuadraticGraphSearch.run_paid A w factor multiplier
+    have guardPaid := guard_paid A w factor multiplier
       (width := width source factor multiplier) (weights_fit known) (dimension_fit known)
       ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
     dsimp only
     omega
+
+theorem run_paid (source factor multiplier : Bits) :
+    (run source factor multiplier).2 ≤ budget source factor multiplier :=
+  runWith_paid AddressedQuadraticGraphSearch.run AddressedQuadraticGraphSearch.budget
+    AddressedQuadraticGraphSearch.run_paid source factor multiplier
+
+theorem runReflexive_paid (source factor multiplier : Bits) :
+    (runReflexive source factor multiplier).2 ≤ reflexiveBudget source factor multiplier :=
+  runWith_paid AddressedQuadraticGraphSearch.runReflexive AddressedQuadraticGraphSearch.reflexiveBudget
+    AddressedQuadraticGraphSearch.runReflexive_paid source factor multiplier
 
 end DirectedFlowCutGap.AddressedQuadraticGuardWire

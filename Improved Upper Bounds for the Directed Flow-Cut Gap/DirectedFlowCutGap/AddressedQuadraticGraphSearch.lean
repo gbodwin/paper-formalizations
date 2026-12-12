@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.AddressedQuadraticCorridor
+import DirectedFlowCutGap.AddressedReflexiveCorridor
 import DirectedFlowCutGap.CheckedQuotaMass
 import DirectedFlowCutGap.DirectNaturalView
 
@@ -54,18 +54,48 @@ private theorem threshold_value (total : Fraction) (factor multiplier : Bits) :
   · rename_i refused
     simp [show ¬ 1 ≤ (decode total).value from fun h => refused (unit.mpr h)]
 
-def run {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
-    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) : Bool × ℕ :=
+private abbrev Search (n : ℕ) :=
+  Adjacency n → Weights n → Bits → Fraction → Bits → Bits → Bool × ℕ
+
+private def runWith {n width : ℕ} (search : Search n) (A : Adjacency n) (w : Weights n)
+    (factor multiplier : Bits) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) : Bool × ℕ :=
   let vertices := DirectNaturalView.encode n
   let basic := controls vertices.1 factor multiplier
   if basic.1 then
     let total := CheckedQuotaMass.run A w (fun e => fits e.1 e.2)
     let allowed := threshold total.1 factor multiplier
     if allowed.1 then
-      let found := AddressedQuadraticCorridor.search A w vertices.1 total.1 factor multiplier
+      let found := search A w vertices.1 total.1 factor multiplier
       (found.1,vertices.2+basic.2+total.2+allowed.2+found.2+6)
     else (false,vertices.2+basic.2+total.2+allowed.2+5)
   else (false,vertices.2+basic.2+4)
+
+def run {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) : Bool × ℕ :=
+  runWith AddressedQuadraticCorridor.search A w factor multiplier fits
+
+def runReflexive {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) : Bool × ℕ :=
+  runWith AddressedReflexiveCorridor.searchRows A w factor multiplier fits
+
+theorem runReflexive_value {n width : ℕ} (A : Adjacency n) (w : Weights n)
+    (factor multiplier : Bits) (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width)
+    (dimension : n.size ≤ width) :
+    (runReflexive A w factor multiplier fits).1 = (run A w factor multiplier fits).1 := by
+  let vertices := DirectNaturalView.encode n
+  let total := CheckedQuotaMass.run A w (fun e => fits e.1 e.2)
+  have same := AddressedReflexiveCorridor.searchRows_refines A w vertices.1 total.1 factor multiplier
+    dimension fits
+  change (if (controls vertices.1 factor multiplier).1 then
+    if (threshold total.1 factor multiplier).1 then (_,_) else (false,_) else (false,_) : Bool × ℕ).1 =
+    (if (controls vertices.1 factor multiplier).1 then
+    if (threshold total.1 factor multiplier).1 then (_,_) else (false,_) else (false,_) : Bool × ℕ).1
+  by_cases basic : (controls vertices.1 factor multiplier).1 = true
+  · by_cases allowed : (threshold total.1 factor multiplier).1 = true
+    · simp only [ite_eq_left basic,ite_eq_left allowed]
+      exact same
+    · simp only [ite_eq_left basic,ite_eq_right allowed]
+  · simp only [ite_eq_right basic]
 
 theorem run_refines {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
     (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) (dimension : n.size ≤ width) :
@@ -154,19 +184,32 @@ private theorem threshold_paid {width : ℕ} (total : Fraction) (factor multipli
 
 private def checkWidth (n width : ℕ) : ℕ := max width (n*n*(width+1)+1)
 
-def budget (n arcs width : ℕ) : ℕ :=
+private def budgetWith (searchBudget : ℕ → ℕ → ℕ) (n arcs width : ℕ) : ℕ :=
   16*(width+1)^2 + controlsBudget width + CheckedQuotaMass.budget n arcs width +
-    thresholdBudget (checkWidth n width) + AddressedQuadraticCorridor.searchBudget n (checkWidth n width)+6
+    thresholdBudget (checkWidth n width) + searchBudget n (checkWidth n width)+6
 
-theorem run_paid {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+def budget (n arcs width : ℕ) : ℕ :=
+  budgetWith AddressedQuadraticCorridor.searchBudget n arcs width
+
+def reflexiveBudget (n arcs width : ℕ) : ℕ :=
+  budgetWith AddressedReflexiveCorridor.searchRowsBudget n arcs width
+
+private theorem runWith_paid {n width : ℕ} (search : Search n) (searchBudget : ℕ → ℕ → ℕ)
+    (search_paid : ∀ {searchWidth : ℕ} (A : Adjacency n) (w : Weights n)
+      (vertices : Bits) (total : Fraction) (factor multiplier : Bits),
+      n.size ≤ searchWidth → vertices.length ≤ searchWidth →
+      (∀ s t : Fin n, StoredBounded w[s.val][t.val] searchWidth) → StoredBounded total searchWidth →
+      factor.length ≤ searchWidth → multiplier.length ≤ searchWidth →
+      (search A w vertices total factor multiplier).2 ≤ searchBudget n searchWidth)
+    (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
     (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) (dimension : n.size ≤ width)
     (factorFit : factor.length ≤ width) (multiplierFit : multiplier.length ≤ width) :
-    (run A w factor multiplier fits).2 ≤ budget n (arcSet A).card width := by
+    (runWith search A w factor multiplier fits).2 ≤ budgetWith searchBudget n (arcSet A).card width := by
   let vertices := DirectNaturalView.encode n
   let total := CheckedQuotaMass.run A w (fun e => fits e.1 e.2)
   let basic := controls vertices.1 factor multiplier
   let allowed := threshold total.1 factor multiplier
-  let found := AddressedQuadraticCorridor.search A w vertices.1 total.1 factor multiplier
+  let found := search A w vertices.1 total.1 factor multiplier
   let B := checkWidth n width
   have wider : width ≤ B := le_max_left _ _
   have unit : 1 ≤ B := (Nat.le_add_left 1 _).trans (le_max_right _ _)
@@ -185,8 +228,8 @@ theorem run_paid {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multi
     controls_paid vertices.1 factor multiplier verticesFit factorFit multiplierFit
   have allowedPaid : allowed.2 ≤ thresholdBudget B :=
     threshold_paid total.1 factor multiplier unit totalFit (factorFit.trans wider) (multiplierFit.trans wider)
-  have searchPaid : found.2 ≤ AddressedQuadraticCorridor.searchBudget n B :=
-    AddressedQuadraticCorridor.search_paid A w vertices.1 total.1 factor multiplier
+  have searchPaid : found.2 ≤ searchBudget n B :=
+    search_paid A w vertices.1 total.1 factor multiplier
       (dimension.trans wider) (verticesFit.trans wider)
       (fun s t => BinaryFractionalWalkBounds.stored_mono (fits s t) wider) totalFit
       (factorFit.trans wider) (multiplierFit.trans wider)
@@ -195,10 +238,24 @@ theorem run_paid {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multi
       else (false,vertices.2+basic.2+total.2+allowed.2+5)
     else (false,vertices.2+basic.2+4)).2 ≤ _
   change _ ≤ 16*(width+1)^2 + controlsBudget width + CheckedQuotaMass.budget n (arcSet A).card width +
-    thresholdBudget B + AddressedQuadraticCorridor.searchBudget n B+6
+    thresholdBudget B + searchBudget n B+6
   split
   · split <;> dsimp only <;> omega
   · dsimp only
     omega
+
+theorem run_paid {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) (dimension : n.size ≤ width)
+    (factorFit : factor.length ≤ width) (multiplierFit : multiplier.length ≤ width) :
+    (run A w factor multiplier fits).2 ≤ budget n (arcSet A).card width :=
+  runWith_paid AddressedQuadraticCorridor.search AddressedQuadraticCorridor.searchBudget
+    AddressedQuadraticCorridor.search_paid A w factor multiplier fits dimension factorFit multiplierFit
+
+theorem runReflexive_paid {n width : ℕ} (A : Adjacency n) (w : Weights n) (factor multiplier : Bits)
+    (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) (dimension : n.size ≤ width)
+    (factorFit : factor.length ≤ width) (multiplierFit : multiplier.length ≤ width) :
+    (runReflexive A w factor multiplier fits).2 ≤ reflexiveBudget n (arcSet A).card width :=
+  runWith_paid AddressedReflexiveCorridor.searchRows AddressedReflexiveCorridor.searchRowsBudget
+    AddressedReflexiveCorridor.searchRows_paid A w factor multiplier fits dimension factorFit multiplierFit
 
 end DirectedFlowCutGap.AddressedQuadraticGraphSearch

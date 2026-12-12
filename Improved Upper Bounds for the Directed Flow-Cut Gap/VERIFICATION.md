@@ -1,4 +1,54 @@
-# Verification gates for the pending 193-component candidate
+# Verification of the integrated Directed Flow-Cut Gap library
+
+The [statement map](STATEMENT_MAP.md) links the paper's statements to the
+current Lean interfaces and describes the premises of each executable
+entry. The [corrections](CORRECTIONS.md) record changes to the printed
+arguments. The [companion](https://directed-flow-cut-gap.greg-bodwin.chatgpt.site)
+links the exact published commit to its kernel, axiom, native and hosted
+evidence.
+
+## Reproduce the checks on an exact checkout
+
+The repository pins Lean and mathlib in `lean-toolchain` and
+`lake-manifest.json`. From the repository root, run:
+
+```sh
+lake exe cache get
+lake build DirectedFlowCutGap
+bash scripts/CheckFlowLibrary.sh
+```
+
+The library script checks the import index, audits project declarations
+against `propext`, `Classical.choice` and `Quot.sound`, runs the core
+executable checks and requires stock `leanchecker` to replay every module
+listed by the aggregate and the aggregate itself. The
+[library workflow](../.github/workflows/flow-library-verification.yml)
+also runs the specialized regression and proof-interface checks. The
+[preserved-reference workflow](../.github/workflows/lean.yml) checks
+the recovered source closure and its reference gates. Match GitHub
+Actions results to the exact checkout using
+`gh run list --commit "$(git rev-parse HEAD)"`.
+
+A layered local receipt binds fresh replays and reused verified objects
+to the exact source and import inventory. A fresh whole-library replay
+checks the full compiled inventory in one stock checker run. Native
+receipts exercise the listed inputs and verify their recorded results.
+Hosted completion requires the corresponding workflows to report
+success at the exact commit.
+
+## Scope still open
+
+Complete deterministic addressed-machine bit time, efficient general
+exact-factor and certificate generation, and the vertex-near-linear
+uniform edge-family horizon at the original budget factor on
+unrestricted dense graphs remain open. The weak-decomposition
+construction's randomized polynomial-time interpretation uses the
+paper's premise of a randomized polynomial-time cut oracle at the stated
+factor.
+
+---
+
+## Historical verification gates for the 193-component candidate
 
 Lean: 4.34.0. Mathlib: 5ed2965256430c3649e86755f9576b54eca72435.
 Only propext, Classical.choice and Quot.sound are allowed axioms.
