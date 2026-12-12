@@ -10516,11 +10516,11 @@ inputs here use their own mass, so the half-to-full comparison in the
 printed Lemma 39 is separate.
 
 [`exists_output_caps_from_weak_incidence_means`](OnlineReachabilityPreservers/DensityRectanglePathCleaning.lean#L126)
-· [`LogBlockDensity`](OnlineReachabilityPreservers/SingleLogProjection.lean#L149)
-· [`exists_log_density_block`](OnlineReachabilityPreservers/SingleLogProjection.lean#L225)
-· [`regularization_list_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L10)
-· [`localOrderExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L62)
-· [`localOrderDistinctExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L78)
+· [`LogBlockDensity`](OnlineReachabilityPreservers/SingleLogProjection.lean#L156)
+· [`exists_log_density_block`](OnlineReachabilityPreservers/SingleLogProjection.lean#L279)
+· [`regularization_list_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L59)
+· [`localOrderExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L84)
+· [`localOrderDistinctExtremal_output_average_single_log`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L100)
 
 ### A single cleaned family for a rectangle of exact budgets
 
@@ -11816,3 +11816,48 @@ These necessary conditions for failure leave the unrestricted double-logarithmic
 · [`later_landing`](OnlineReachabilityPreservers/MixedBlockInput.lean#L21)
 · [`safe_after_cover`](OnlineReachabilityPreservers/MixedBlockInput.lean#L33)
 · [`of_double_cover`](OnlineReachabilityPreservers/MixedBlockInput.lean#L52)
+
+### A rate-sensitive bound at every cutoff from four onwards
+
+Fix positive budgets n,p. Take simple indexed paths of mass M > 0 under either half or full exclusion through any k ≥ 4. The benchmark uses the same exclusion as the output. There is an output within both budgets satisfying the four factor-four caps at its **own averages**, of mass H ≤ M with
+
+    M ≤ max(⌈16K⌉, 25600 · 2048 · (1 + ⌊log₂(32t²)⌋)) · H,
+    t = 1 + ⌈8K R(n,p) / M⌉.
+
+K ≥ 1 is a uniform constant for the selected estimate. Distinct nonempty paths can remain distinct and nonempty for M ≥ n, with an additional factor 18. For a fixed bound on R/M the loss is constant, independent of k. The same conclusions apply to the corresponding maxima with the usual feasibility condition for distinct paths.
+
+* **Full exclusion.** Put b = 1/√2. The nonlinear sum R is n^(3/4) p^(1/2) + n^(2−2b) p^b from Theorem 43.
+* **Half exclusion.** Take a root α of onlineCubic in (0.700,0.701). For a nonnegative η(n) tending to zero the sum R is n^((2+α)/(3+α)+η(n)) p^(2/(3+α)) + n^(2−2α+η(n)) p^α from Theorem 38 with a common slack for smaller rectangles. Take the largest slack over integer vertex counts u from √n to n. For u² ≤ n, Lemma 27 already bounds the mass by 32(n+p).
+
+**Why the logarithm changes.** Each power in R is at least 1/2. If 8K(n+p) ≤ M, any incidence subset using at most p/t² rows or n/t² vertices has mass at most M/4. Restrict to those occupied coordinates and apply the appropriate estimate. Each nonlinear term shrinks by at least t. For smaller M use the linear construction.
+
+In either mode, even at other cutoffs, write C for any integer satisfying this quarter-mass condition with p/C and n/C, interpreted by cross multiplication. Discard the two tails above C times their respective occupied means. At least half survives and each fiber is bounded by 2C times the new mean. The recursive step improving both means preserves that bound. When one low side accounts for at least a quarter, restrict to it. On the other side keep degrees at least half the restricted mean. The largest remaining degree is at most 16C times the smallest, so at most 1 + ⌊log₂(32C)⌋ dyadic levels are needed. The cubic selection and extraction then give the bound.
+
+This comparison does not imply constant retention for arbitrary rate ratios, caps at the original averages, or the printed half-to-full comparison of Lemma 39.
+
+[`BandLimit`](OnlineReachabilityPreservers/ProjectionBandRange.lean#L23)
+· [`BandLimit.restrict`](OnlineReachabilityPreservers/ProjectionBandRange.lean#L26)
+· [`BandLimit.window`](OnlineReachabilityPreservers/ProjectionBandRange.lean#L40)
+· [`BandDensity`](OnlineReachabilityPreservers/SingleLogProjection.lean#L159)
+· [`exists_band_density_block`](OnlineReachabilityPreservers/SingleLogProjection.lean#L232)
+· [`regularization_list_output_average_of_density_block`](OnlineReachabilityPreservers/SingleLogCleaning.lean#L8)
+· [`stripe_tail`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L56)
+· [`weak_of_stripe`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L92)
+· [`IncidenceSpread`](OnlineReachabilityPreservers/SpreadCleaning.lean#L10)
+· [`spreadLoss`](OnlineReachabilityPreservers/SpreadCleaning.lean#L15)
+· [`regularization_of_spread`](OnlineReachabilityPreservers/SpreadCleaning.lean#L23)
+· [`Powers`](OnlineReachabilityPreservers/SpreadRate.lean#L9)
+· [`Powers.cross`](OnlineReachabilityPreservers/SpreadRate.lean#L19)
+· [`Powers.shrink`](OnlineReachabilityPreservers/SpreadRate.lean#L50)
+· [`Bound`](OnlineReachabilityPreservers/SpreadRate.lean#L58)
+· [`Bound.spread`](OnlineReachabilityPreservers/SpreadRate.lean#L63)
+· [`fullPowers`](OnlineReachabilityPreservers/SpreadRateBounds.lean#L10)
+· [`full_bound`](OnlineReachabilityPreservers/SpreadRateBounds.lean#L17)
+· [`slack_window`](OnlineReachabilityPreservers/SpreadRateBounds.lean#L33)
+· [`halfPowers`](OnlineReachabilityPreservers/SpreadRateBounds.lean#L48)
+· [`half_bound`](OnlineReachabilityPreservers/SpreadRateBounds.lean#L70)
+· [`loss`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L10)
+· [`scale`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L12)
+· [`Bound.clean`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L15)
+· [`Bound.indexed`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L53)
+· [`Bound.literal`](OnlineReachabilityPreservers/SpreadRateCleaning.lean#L67)

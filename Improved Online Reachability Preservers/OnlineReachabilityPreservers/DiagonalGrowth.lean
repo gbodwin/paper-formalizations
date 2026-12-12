@@ -53,7 +53,7 @@ theorem scaled_rectangle_mass_bound {M a b : ℕ} (pa : 0 < a) (pb : 0 < b)
 variable {E A B : Type*} [DecidableEq A] [DecidableEq B]
 variable {S : Finset E} {f : E → A} {g : E → B} {C : ℕ}
 
-private theorem stripe_tail
+theorem stripe_tail
     (small : ∀ R ⊆ S, C*(R.image f).card ≤ (S.image f).card → 4*R.card ≤ S.card) :
     ∃ R ⊆ S, 4*R.card ≤ S.card ∧
       ∀ x ∈ S, x ∉ R → (S.image f).card * projectionFiberCard S f (f x) ≤ C*S.card := by
@@ -89,7 +89,7 @@ private theorem stripe_tail
     exact weigh.trans (Nat.mul_le_mul_left _ (card_le_card sub))
   · simp [not_nonempty_iff_eq_empty.mp hit]
 
-private theorem weak_of_stripe {R T : Finset E} {C : ℕ}
+theorem weak_of_stripe {R T : Finset E} {C : ℕ}
     (inside : T ⊆ S) (mass : S.card ≤ 2*T.card)
     (apart : ∀ x ∈ T, x ∉ R)
     (tail : ∀ x ∈ S, x ∉ R → (S.image f).card * projectionFiberCard S f (f x) ≤ C*S.card) :

@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.PowerProjection
+import OnlineReachabilityPreservers.ProjectionBandRange
 
 /-! Extracting a weakly uniform incidence block with high means on both sides. -/
 set_option autoImplicit false
@@ -37,14 +37,17 @@ private theorem lower_fiber_sum (a C : ℕ)
       rw [sum_card_fiberwise_eq_card_filter]
       exact Nat.mul_le_mul_left _ (card_filter_le _ _)
 
-/-- Choose a single dyadic class of the second coordinate. -/
-private theorem second_class (g : E → B) (active : S.Nonempty) :
-    ∃ T ⊆ S, S.card ≤ 2*(Nat.log 2 S.card+1)*T.card ∧
+/- Choose a single dyadic class of the second coordinate. -/
+variable {D : ℕ}
+
+private theorem second_class (g : E → B) (active : S.Nonempty)
+    (cap : BandLimit U g D) (inside : S ⊆ U) (many : U.card ≤ 4*S.card) :
+    ∃ T ⊆ S, S.card ≤ 2*(Nat.log 2 D+1)*T.card ∧
       S.card*(T.image g).card ≤ 2*T.card*(S.image g).card ∧
       ProjectionWeakUniform T g 2 := by
   classical
   let N := (S.image g).card
-  let L := Nat.log 2 S.card+1
+  let L := Nat.log 2 D+1
   let d (x : E) := projectionFiberCard S g (g x)
   let R := S.filter fun x => 2*N*d x < S.card
   let H := S \ R
@@ -60,17 +63,21 @@ private theorem second_class (g : E → B) (active : S.Nonempty) :
       _ ≤ S.card*N := Nat.mul_le_mul_left _ (card_le_card (image_mono g rs))
   let band (x : E) := Nat.log 2 (d x)
   let group (j : ℕ) := H.filter fun x => band x=j
-  have index (x : E) (_ : x ∈ H) : band x ∈ range L :=
-    mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (card_filter_le _ _)))
-  obtain ⟨j,_,best⟩ := exists_max_image (range L) (fun j => (group j).card)
-    (nonempty_range_iff.mpr (Nat.succ_ne_zero _))
+  have high (x) (hx : x ∈ H) : S.card ≤ 2*N*d x :=
+    le_of_not_gt fun lt => (mem_sdiff.mp hx).2 (mem_filter.mpr ⟨hs hx,lt⟩)
+  obtain ⟨a,index⟩ := cap.window inside many high (card_pos.mp
+    (by have := card_pos.mpr active; omega)) active
+  let window := Icc a (a+Nat.log 2 D)
+  obtain ⟨j,_,best⟩ := exists_max_image window (fun j => (group j).card)
+    (nonempty_Icc.mpr (Nat.le_add_right ..))
   let T := group j
   have sub : T ⊆ S := (filter_subset _ _).trans hs
   have mass : S.card ≤ 2*L*T.card := by
     have le : H.card ≤ L*T.card := calc
-      H.card = ∑ i ∈ range L, (group i).card := card_eq_sum_card_fiberwise index
-      _ ≤ ∑ _i ∈ range L, T.card := sum_le_sum best
-      _ = _ := by rw [sum_const,card_range,smul_eq_mul]
+      H.card = ∑ i ∈ window, (group i).card := card_eq_sum_card_fiberwise
+        (s := H) (t := window) (f := band) index
+      _ ≤ ∑ _i ∈ window, T.card := sum_le_sum best
+      _ = _ := by simp [window,Nat.card_Icc,L]; left; omega
     rw [mul_assoc]
     omega
   have same {x y : E} (hx : x ∈ T) (eq : g x = g y) (hy : y ∈ S) : y ∈ T := by
@@ -149,28 +156,31 @@ private theorem cubic_density {M m u a b p n B : ℕ}
 def LogBlockDensity (S T : Finset E) (f : E → A) : Prop :=
   S.card*(T.image f).card ≤ (1024*(Nat.log 2 S.card+1))*T.card*(S.image f).card
 
+def BandDensity (D : ℕ) (S T : Finset E) (f : E → A) : Prop :=
+  S.card*(T.image f).card ≤ (1024*(Nat.log 2 D+1))*T.card*(S.image f).card
+
 private theorem transfer_density {V : Finset E}
     (vu : V ⊆ U) (keep : U.card ≤ 2*V.card)
-    (floor : S.card ≤ 8*(Nat.log 2 S.card+1)*T.card)
+    (floor : S.card ≤ 8*(Nat.log 2 D+1)*T.card)
     (h : E → A)
-      (base : T.card*(U.image h).card ≤ 64*U.card*(S.image h).card) : LogBlockDensity S V h := by
-    unfold LogBlockDensity
+      (base : T.card*(U.image h).card ≤ 64*U.card*(S.image h).card) : BandDensity D S V h := by
+    unfold BandDensity
     calc
-      _ ≤ (8*(Nat.log 2 S.card+1)*T.card)*(U.image h).card :=
+      _ ≤ (8*(Nat.log 2 D+1)*T.card)*(U.image h).card :=
         Nat.mul_le_mul floor (card_le_card (image_mono h vu))
-      _ = 8*(Nat.log 2 S.card+1)*(T.card*(U.image h).card) := by ring
-      _ ≤ 8*(Nat.log 2 S.card+1)*(64*(2*V.card)*(S.image h).card) :=
+      _ = 8*(Nat.log 2 D+1)*(T.card*(U.image h).card) := by ring
+      _ ≤ 8*(Nat.log 2 D+1)*(64*(2*V.card)*(S.image h).card) :=
         Nat.mul_le_mul_left _ (base.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ keep)))
       _ = _ := by ring
 
 private theorem one_bounded_axis (f : E → A) (g : E → B) (active : S.Nonempty)
-    {R : Finset E} (inside : R ⊆ S) (many : S.card ≤ 4*R.card)
+    (cap : BandLimit S g D) {R : Finset E} (inside : R ⊆ S) (many : S.card ≤ 4*R.card)
     (low : ∀ x ∈ R, (S.image f).card * projectionFiberCard S f (f x) ≤ 8*S.card) :
     ∃ V ⊆ S, V.Nonempty ∧ ProjectionWeakUniform V f 64 ∧ ProjectionWeakUniform V g 64 ∧
-      LogBlockDensity S V f ∧ LogBlockDensity S V g := by
+      BandDensity D S V f ∧ BandDensity D S V g := by
   have sp := card_pos.mpr active
   have rp : R.Nonempty := card_pos.mp (by omega)
-  obtain ⟨T,tr,heavy,band,weak⟩ := second_class g rp
+  obtain ⟨T,tr,heavy,band,weak⟩ := second_class g rp cap inside many
   have tp : T.Nonempty := card_pos.mp (Nat.pos_of_mul_pos_left ((card_pos.mpr rp).trans_le heavy))
   obtain ⟨U,ut,hit,score,uf,ug⟩ := exists_cubic_projection_optimum tp f g
   have us := ut.trans (tr.trans inside)
@@ -188,28 +198,25 @@ private theorem one_bounded_axis (f : E → A) (g : E → B) (active : S.Nonempt
     (card_pos.mpr (active.image f)) (card_pos.mpr (tp.image g)) fcap gcap band'
     (score.trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (card_le_card (image_mono f ts)))))
   obtain ⟨V,vu,keep,vf,vg⟩ := two_power_tail_trim (d := 2) (by decide) uf ug
-  have floor : S.card ≤ 8*(Nat.log 2 S.card+1)*T.card := calc
-    _ ≤ 4*(2*(Nat.log 2 R.card+1)*T.card) := many.trans (Nat.mul_le_mul_left _ heavy)
-    _ = 8*(Nat.log 2 R.card+1)*T.card := by ring
-    _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _
-      (Nat.succ_le_succ (Nat.log_mono_right (card_le_card inside))))
+  have floor : S.card ≤ 8*(Nat.log 2 D+1)*T.card := calc
+    _ ≤ 4*(2*(Nat.log 2 D+1)*T.card) := many.trans (Nat.mul_le_mul_left _ heavy)
+    _ = 8*(Nat.log 2 D+1)*T.card := by ring
   exact ⟨V,vu.trans us,card_pos.mp (by have := card_pos.mpr hit; omega),
     fun y => (vf y).trans (Nat.mul_le_mul_right _ (by decide)),
     fun y => (vg y).trans (Nat.mul_le_mul_right _ (by decide)),transfer_density vu keep floor f both.1,
     transfer_density vu keep floor g both.2⟩
 
-private theorem density_trans (sub : T ⊆ S) (active : T.Nonempty)
+private theorem density_trans (active : T.Nonempty)
     (scale : S.card*(T.image f).card ≤ T.card*(S.image f).card)
-    (dens : LogBlockDensity T U f) : LogBlockDensity S U f := by
-  unfold LogBlockDensity at *
+    (dens : BandDensity D T U f) : BandDensity D S U f := by
+  unfold BandDensity at *
   apply Nat.le_of_mul_le_mul_right _ (card_pos.mpr active)
   calc
     _ = S.card*(T.card*(U.image f).card) := by ring
-    _ ≤ S.card*(1024*(Nat.log 2 T.card+1)*U.card*(T.image f).card) := Nat.mul_le_mul_left _ dens
-    _ = 1024*(Nat.log 2 T.card+1)*U.card*(S.card*(T.image f).card) := by ring
-    _ ≤ 1024*(Nat.log 2 S.card+1)*U.card*(T.card*(S.image f).card) :=
-      Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _
-        (Nat.succ_le_succ (Nat.log_mono_right (card_le_card sub))))) scale
+    _ ≤ S.card*(1024*(Nat.log 2 D+1)*U.card*(T.image f).card) := Nat.mul_le_mul_left _ dens
+    _ = 1024*(Nat.log 2 D+1)*U.card*(S.card*(T.image f).card) := by ring
+    _ ≤ 1024*(Nat.log 2 D+1)*U.card*(T.card*(S.image f).card) :=
+      Nat.mul_le_mul_left _ scale
     _ = _ := by ring
 
 private theorem high_support (active : S.Nonempty)
@@ -222,19 +229,20 @@ private theorem high_support (active : S.Nonempty)
 /-- A single logarithm suffices in both means. If neither low side
 carries a quarter, the remaining incidence set improves both means.
 Otherwise use the one-axis construction in the appropriate orientation. -/
-theorem exists_log_density_block (f : E → A) (g : E → B) (active : S.Nonempty) :
+theorem exists_band_density_block (f : E → A) (g : E → B) (active : S.Nonempty)
+    (first : BandLimit S f D) (second : BandLimit S g D) :
     ∃ V ⊆ S, V.Nonempty ∧ ProjectionWeakUniform V f 64 ∧ ProjectionWeakUniform V g 64 ∧
-      LogBlockDensity S V f ∧ LogBlockDensity S V g := by
+      BandDensity D S V f ∧ BandDensity D S V g := by
   classical
   induction S using Finset.strongInductionOn with
   | _ S ih =>
     let L := S.filter fun x => (S.image f).card * projectionFiberCard S f (f x) ≤ 8*S.card
     let R := S.filter fun x => (S.image g).card * projectionFiberCard S g (g x) ≤ 8*S.card
     by_cases left : S.card ≤ 4*L.card
-    · exact one_bounded_axis f g active (filter_subset _ _) left (fun _ h => (mem_filter.mp h).2)
+    · exact one_bounded_axis f g active second (filter_subset _ _) left (fun _ h => (mem_filter.mp h).2)
     by_cases right : S.card ≤ 4*R.card
     · obtain ⟨V,sub,hit,wg,wf,dg,df⟩ :=
-        one_bounded_axis g f active (filter_subset _ _) right (fun _ h => (mem_filter.mp h).2)
+        one_bounded_axis g f active first (filter_subset _ _) right (fun _ h => (mem_filter.mp h).2)
       exact ⟨V,sub,hit,wf,wg,df,dg⟩
     let H := S \ (L ∪ R)
     have sub : H ⊆ S := sdiff_subset
@@ -256,12 +264,21 @@ theorem exists_log_density_block (f : E → A) (g : E → B) (active : S.Nonempt
       rw [eq] at hf
       have := card_pos.mpr (active.image f)
       omega
-    obtain ⟨V,inside,vp,wf,wg,df,dg⟩ := ih H strict hit
     have scale (a b : ℕ) (small : 8*a ≤ b) : S.card*a ≤ H.card*b := calc
       _ ≤ 2*H.card*a := Nat.mul_le_mul_right _ mass
       _ = H.card*(2*a) := by ring
       _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
-    exact ⟨V,inside.trans sub,vp,wf,wg,density_trans sub hit (scale _ _ hf) df,
-      density_trans sub hit (scale _ _ hg) dg⟩
+    obtain ⟨V,inside,vp,wf,wg,df,dg⟩ := ih H strict hit
+      (first.restrict sub hit (scale _ _ hf)) (second.restrict sub hit (scale _ _ hg))
+    exact ⟨V,inside.trans sub,vp,wf,wg,density_trans hit (scale _ _ hf) df,
+      density_trans hit (scale _ _ hg) dg⟩
+
+/-- A single logarithm suffices in both means. If neither low side
+carries a quarter, the remaining incidence set improves both means.
+Otherwise use the one-axis construction in the appropriate orientation. -/
+theorem exists_log_density_block (f : E → A) (g : E → B) (active : S.Nonempty) :
+    ∃ V ⊆ S, V.Nonempty ∧ ProjectionWeakUniform V f 64 ∧ ProjectionWeakUniform V g 64 ∧
+      LogBlockDensity S V f ∧ LogBlockDensity S V g := by
+  exact exists_band_density_block (D := S.card) f g active (.inl le_rfl) (.inl le_rfl)
 
 end OnlineReachabilityPreservers
