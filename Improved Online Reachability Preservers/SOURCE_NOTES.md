@@ -12196,3 +12196,59 @@ Opposite pruning and the two extension cuts retain at least M/3200. Every surviv
 · [`diamond_trim`](OnlineReachabilityPreservers/DiamondTrim.lean#L11)
 · [`regularization_list_output_average_half_six_diamond`](OnlineReachabilityPreservers/DiamondSix.lean#L11)
 · [`regularization_literal_output_average_half_six_diamond`](OnlineReachabilityPreservers/DiamondSix.lean#L57)
+
+### Full exclusion through any fixed cutoff at least seven
+
+Take simple indexed rows of total mass M ≥ max(n,p) for positive budgets. Suppose they exclude full bridges through k = h+5, h ≥ 2. Define
+
+    A = 128h
+    B = 2A(2A)³ (1 + ⌊n³p³/M⁵⌋)
+    F = 256A (1 + ⌊log₂(2BA)⌋).
+
+There is a full-k-free output within both budgets with H ≤ M ≤ F H and all four factor-four caps at its own averages. For distinct nonempty input rows M ≥ n suffices, and one can require distinct nonempty outputs with loss 18F. For fixed k this gives constant retention when n³p³/M⁵ is bounded, in particular for M ≥ n^(6/5) when n = p. This is a sufficient density range. It gives no such lower bound on the extremum. Full cutoff seven already has a separate unrestricted constant estimate. For higher cutoffs this leaves unrestricted constant retention open. The original-average question and Lemma 39's comparison to the half maximum are separate.
+
+**Reversing one comparison.** Remove opposite intersections so two different rows meet at most once. Use the earlier reserved-return construction with radius h. It retains at least M/(8h) including the initial pruning. Suppose x → y on row i has a return from y to x of at most h steps on distinct other surviving rows. The reserved route from y lands no later than x on i and uses only inactive rows. It can continue on i to x or any later position u. If y → v is on another surviving row b, no route from u to v on at most three distinct surviving rows avoiding i,b can exist. Concatenation would give a competitor with at most h+4 steps avoiding b. Erasing repeated vertices would violate full exclusion through h+5. Call a comparison with this prohibition locked. Moving x inward preserves the prohibition.
+
+**One external row determines the endpoint.** Consider two-step routes x → y → z on i,j with i ≠ j and the first comparison locked. Record x and any row c through z distinct from i,j. Suppose x → w → v on a,b has the same record and also qualifies. Interchange the routes if necessary so z = v or z precedes v on c.
+
+* Suppose j ≠ b. If i ≠ a, follow the first route and continue to v if needed. Crosswise coincidences i = b or j = a would violate unique intersections. This contradicts the prohibition at x → w. If i = a and w is at or after y, start the suffix at y. Equality gives a direct competitor to w → v. For w after y the prohibition at x → w applies since y follows x. For w before y, take w → y and then the suffix, again a direct competitor.
+* Hence j = b, so the intersection with c forces z = v. Different middle vertices would lie together on j and force i ≠ a. Order them as y before w. The prohibition at x → y rules out x → w on a since y → w is on j. Therefore the middle vertices agree and the first row is unique too.
+
+**Counting and cutting.** Use the linear construction if M ≤ A max(n,p). Otherwise take D = ⌊M/(An)⌋, L = ⌊M/(Ap)⌋ and W = B⌊M/p⌋. After reservation, delete whole columns of degree below D+2 at cost at most n(D+1). A remaining column has at least D+2 rows. In this clipped family a row is eligible at y if at least L positions follow y. Set aside row tails of length L and the eligible occurrences of vertices with at most D eligible rows. This costs at most pL+nD.
+
+For each remaining terminal incidence (i,y) with a locked incoming span at least W, there are W choices of start, D choices of another eligible row through y, L choices of its endpoint and D choices of an external row through that endpoint. The record above is injective on these choices. Thus the number N of such incidences satisfies N W D L D ≤ np. In particular A N ≤ M by the choice of scale. Discard them. Keep a heavier parity of the width-W blocks. Any reversed comparison supported by a return of at most h steps on distinct other parents would have span less than W and matching block parity, so could not cross blocks. The full split test applies.
+
+The marked blocks retain at least 2M/A incidences. At most 2p slots are used. Choose at most p of them in order retaining mass K ≥ M/A. Since pW ≤ BM, the length range needed for the capped dyadic selection satisfies 2pW/K ≤ 2BA. Trim a selected length class and apply full vertex cleaning or the linear construction. These operations account for the factor F.
+
+
+[`Locked`](OnlineReachabilityPreservers/ForkReserve.lean#L10)
+· [`Locked.inward`](OnlineReachabilityPreservers/ForkReserve.lean#L15)
+· [`Protected`](OnlineReachabilityPreservers/ForkReserve.lean#L24)
+· [`protect`](OnlineReachabilityPreservers/ForkReserve.lean#L28)
+· [`Linear`](OnlineReachabilityPreservers/ForkMeet.lean#L11)
+· [`meet_ordered`](OnlineReachabilityPreservers/ForkMeet.lean#L14)
+· [`meet`](OnlineReachabilityPreservers/ForkMeet.lean#L42)
+· [`incident`](OnlineReachabilityPreservers/ForkCount.lean#L10)
+· [`Rich`](OnlineReachabilityPreservers/ForkCount.lean#L13)
+· [`Rich.external`](OnlineReachabilityPreservers/ForkCount.lean#L16)
+· [`count`](OnlineReachabilityPreservers/ForkCount.lean#L37)
+· [`Locked.starts`](OnlineReachabilityPreservers/ForkWide.lean#L10)
+· [`farEnds`](OnlineReachabilityPreservers/ForkWide.lean#L24)
+· [`farEnds_count`](OnlineReachabilityPreservers/ForkWide.lean#L29)
+· [`loss`](OnlineReachabilityPreservers/ForkLoss.lean#L11)
+· [`Protected.sublist`](OnlineReachabilityPreservers/ForkClip.lean#L11)
+· [`clip`](OnlineReachabilityPreservers/ForkClip.lean#L21)
+· [`guard`](OnlineReachabilityPreservers/ForkGuard.lean#L13)
+· [`uniform`](OnlineReachabilityPreservers/ForkUniform.lean#L12)
+· [`factor`](OnlineReachabilityPreservers/ForkScale.lean#L9)
+· [`factor_two`](OnlineReachabilityPreservers/ForkScale.lean#L11)
+· [`twice`](OnlineReachabilityPreservers/ForkScale.lean#L16)
+· [`scale`](OnlineReachabilityPreservers/ForkScale.lean#L24)
+· [`core`](OnlineReachabilityPreservers/ForkCore.lean#L11)
+· [`select`](OnlineReachabilityPreservers/ForkCore.lean#L35)
+· [`trim`](OnlineReachabilityPreservers/ForkTrim.lean#L11)
+· [`lossFactor`](OnlineReachabilityPreservers/ForkCaps.lean#L10)
+· [`caps`](OnlineReachabilityPreservers/ForkCaps.lean#L12)
+· [`fullLoss`](OnlineReachabilityPreservers/ForkFull.lean#L13)
+· [`regularization_list_output_average_full_fork`](OnlineReachabilityPreservers/ForkFull.lean#L15)
+· [`regularization_literal_output_average_full_fork`](OnlineReachabilityPreservers/ForkFull.lean#L58)
