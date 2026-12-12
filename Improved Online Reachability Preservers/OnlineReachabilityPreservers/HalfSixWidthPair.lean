@@ -97,21 +97,17 @@ private theorem scale_index {d : ℕ} (ht : 0 < t) (size : d/L < 2^(t*t)) :
 /-- Per row, either take a short unsplit option, or account for the
 whole length by one coarse and one fine class. The fine overhead
 is charged only a 1/t share of the original length. -/
-theorem halfSix_width_pair (simple : (rows i).Nodup)
+theorem halfSix_width_pair_local (simple : (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 6)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
     (safe : ∀ P z B, ¬ SharedDeparture rows P z B)
-    (pos : 0 < L) (ht : 0 < t) (size : n/L < 2^(t*t)) :
+    (pos : 0 < L) (ht : 0 < t) (size : (rows i).length/L < 2^(t*t)) :
     ∃ u : Fin t ⊕ Fin t, ∃ C F : ℕ,
       (rows i).length ≤ 2*C + t*F ∧
       ChargedRowPack rows i (halfSixWidth L u) C (4*((rows i).length+L)) ∧
       ChargedRowPack rows i L F (2*((rows i).length/t)) := by
   let d := (rows i).length
-  have len : d ≤ n := by
-    unfold d
-    rw [← List.toFinset_card_of_nodup simple]
-    simpa using card_le_univ (rows i).toFinset
-  obtain ⟨u,hu,limit,active⟩ := scale_index ht ((Nat.div_le_div_right len).trans_lt size)
+  obtain ⟨u,hu,limit,active⟩ := scale_index ht size
   by_cases zero : u = 0
   · subst u
     obtain ⟨w,pck⟩ := short_pack d rfl pos ht (by simpa using limit)
@@ -157,5 +153,25 @@ theorem halfSix_width_pair (simple : (rows i).Nodup)
         (Nat.pow_le_pow_right (by decide) (by omega))
       exact fine_charge ht gt large (halfSix_sparse_gap simple pos (by positivity) _
         (rowScoreClass_succ_subset free unique safe i L j))
+
+/-- Per row, either take a short unsplit option, or account for the
+whole length by one coarse and one fine class. The fine overhead
+is charged only a 1/t share of the original length. -/
+theorem halfSix_width_pair (simple : (rows i).Nodup)
+    (free : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (safe : ∀ P z B, ¬ SharedDeparture rows P z B)
+    (pos : 0 < L) (ht : 0 < t) (size : n/L < 2^(t*t)) :
+    ∃ u : Fin t ⊕ Fin t, ∃ C F : ℕ,
+      (rows i).length ≤ 2*C + t*F ∧
+      ChargedRowPack rows i (halfSixWidth L u) C (4*((rows i).length+L)) ∧
+      ChargedRowPack rows i L F (2*((rows i).length/t)) := by
+  let d := (rows i).length
+  have len : d ≤ n := by
+    unfold d
+    rw [← List.toFinset_card_of_nodup simple]
+    simpa using card_le_univ (rows i).toFinset
+  exact halfSix_width_pair_local simple free unique safe pos ht
+    ((Nat.div_le_div_right len).trans_lt size)
 
 end OnlineReachabilityPreservers

@@ -37,13 +37,13 @@ private theorem charged_choice (u : Fin p → Fin t ⊕ Fin t) (C D : Fin p → 
 
 /-- The overhead is now bounded relative to the target mass at the
 chosen width. This avoids sampling across a growing range of lengths. -/
-theorem halfSix_charged_selection (rows : Fin p → List (Fin n))
+theorem halfSix_charged_selection_local (rows : Fin p → List (Fin n))
     (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 6)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
     (safe : ∀ P z B, ¬ SharedDeparture rows P z B)
     (hp : 0 < p) (long : p ≤ M)
     (lower : M ≤ 10*∑ i, (rows i).length) (upper : (∑ i, (rows i).length) ≤ M)
-    (ht : 0 < t) (size : n/(M/p) < 2^(t*t)) :
+    (ht : 0 < t) (size : ∀ i, (rows i).length/(M/p) < 2^(t*t)) :
     ∃ W ≥ M/p, ∃ m c : Fin p → ℕ,
       M ≤ 320*t*(∑ i, m i) ∧ (∑ i, c i) ≤ 640*(∑ i, m i) ∧
       ∀ i, ChargedRowPack rows i W (m i) (c i) := by
@@ -51,7 +51,7 @@ theorem halfSix_charged_selection (rows : Fin p → List (Fin n))
   let d (i : Fin p) := (rows i).length
   have pos : 0 < L := Nat.div_pos long hp
   choose u C F cover coarse fine using fun i =>
-    halfSix_width_pair (simple i) free unique safe pos ht size
+    halfSix_width_pair_local (simple i) free unique safe pos ht (size i)
   have enough := sum_le_sum (s := univ) fun i _ => cover i
   rw [sum_add_distrib,← mul_sum,← mul_sum] at enough
   by_cases good : (∑ i, (rows i).length) ≤ 2*(t*∑ i, F i)
@@ -78,5 +78,24 @@ theorem halfSix_charged_selection (rows : Fin p → List (Fin n))
     simpa only [↓reduceIte] using coarse i
   simp only [e,↓reduceIte]
   exact ChargedRowPack.empty ..
+
+/-- The overhead is now bounded relative to the target mass at the
+chosen width. This avoids sampling across a growing range of lengths. -/
+theorem halfSix_charged_selection (rows : Fin p → List (Fin n))
+    (simple : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 6)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j → y ∈ rows i → y ∈ rows j → x = y)
+    (safe : ∀ P z B, ¬ SharedDeparture rows P z B)
+    (hp : 0 < p) (long : p ≤ M)
+    (lower : M ≤ 10*∑ i, (rows i).length) (upper : (∑ i, (rows i).length) ≤ M)
+    (ht : 0 < t) (size : n/(M/p) < 2^(t*t)) :
+    ∃ W ≥ M/p, ∃ m c : Fin p → ℕ,
+      M ≤ 320*t*(∑ i, m i) ∧ (∑ i, c i) ≤ 640*(∑ i, m i) ∧
+      ∀ i, ChargedRowPack rows i W (m i) (c i) := by
+  refine halfSix_charged_selection_local rows simple free unique safe hp long lower upper ht ?_
+  intro i
+  have len : (rows i).length ≤ n := by
+    rw [← List.toFinset_card_of_nodup (simple i)]
+    simpa using card_le_univ (rows i).toFinset
+  exact (Nat.div_le_div_right len).trans_lt size
 
 end OnlineReachabilityPreservers

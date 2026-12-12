@@ -11005,10 +11005,72 @@ theorem supplies the remaining factor 768000.
 · [`ChargedRowPack.empty`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L21)
 · [`halfSixWidth`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L46)
 · [`halfSixWidth_ge`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L50)
-· [`halfSix_width_pair`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L100)
-· [`halfSix_charged_selection`](OnlineReachabilityPreservers/HalfSixWidthSelection.lean#L40)
+· [`halfSix_width_pair`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L160)
+· [`halfSix_charged_selection`](OnlineReachabilityPreservers/HalfSixWidthSelection.lean#L84)
 · [`halfSix_capacity_trim`](OnlineReachabilityPreservers/HalfSixCapacityTrim.lean#L47)
 · [`halfSixSqrtLoss`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L13)
-· [`regularization_list_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L19)
-· [`localOrderExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L110)
-· [`localOrderDistinctExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L125)
+· [`regularization_list_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L114)
+· [`localOrderExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L128)
+· [`localOrderDistinctExtremal_output_average_half_six_sqrt_log`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L143)
+
+### One half-six witness for every row subset and cap
+
+For positive budgets n and p and M ≥ max(n,p), choose the largest
+mass K ≤ M of any simple indexed half-six-free family within budget satisfying
+all four bounds at its **output averages**. The linear construction
+ensures K ≥ max(n,p). Write
+
+\[
+ F(j)=768000\cdot16000\cdot4\cdot32100
+ (1+\lfloor\sqrt{j}\rfloor).
+\]
+
+Take any simple indexed half-six-free competitor on at most n vertices
+and at most p rows. For any subset of b of its rows and any integer
+length cap D, let A be the sum of the b lengths truncated to D,
+further capped at M. The same witness satisfies
+
+\[
+ A \le K F\left(\left\lfloor\log_2
+   \left\lfloor D/\lfloor A/b\rfloor\right\rfloor\right\rfloor\right).
+\]
+
+Division by zero and the logarithm of zero return zero here, as in Lean.
+Restrict in arrival order and take prefixes. If necessary erase more
+incidences to get exactly A. In the square-root argument only the
+actual maximum row length needs bounding by D. Applying it to this
+restriction proves the comparison by maximality of K.
+
+When bD ≤ BA the bound simplifies to A ≤ K F(⌊log₂(2B)⌋).
+For instance, consider a competitor of mass at most M. Select the
+b longest rows and cap at the length of the u-th longest, where
+1 ≤ u ≤ b ≤ Bu. This pays for the entire mass of ranks u+1 through b
+plus u copies of the cap. The arrival order stays fixed.
+
+For a competitor of mass M and positive B, if every set of fewer than p/B rows
+carries at most M/2, cap at ⌊BM/p⌋. At least M/2 survives. Thus
+M ≤ 2K F(⌊log₂(4B)⌋). For M > 64 max(n,p) the cubic estimate on
+each subset gives this spread with
+\(B=1+\lfloor\sqrt{262144(np)^2/M^3}\rfloor\).
+The linear baseline handles the remaining range.
+
+When p ≤ n² a distinct nonempty output of mass H ≤ M can replace
+the indexed witness with 18H in place of K. At a feasible exact
+literal maximum M this yields the simultaneous comparisons and
+the cubic bound with the same output. These are approximations to
+Lemma 23. The general constant and original-average claims stay open.
+
+[`halfSix_width_pair_local`](OnlineReachabilityPreservers/HalfSixWidthPair.lean#L100)
+· [`halfSix_charged_selection_local`](OnlineReachabilityPreservers/HalfSixWidthSelection.lean#L40)
+· [`regularization_list_output_average_half_six_sqrt_log_capped`](OnlineReachabilityPreservers/HalfSixSqrt.lean#L19)
+· [`HalfSixProfile`](OnlineReachabilityPreservers/HalfSixProfile.lean#L13)
+· [`halfSix_universal_profile`](OnlineReachabilityPreservers/HalfSixProfile.lean#L55)
+· [`halfSix_distinct_profile`](OnlineReachabilityPreservers/HalfSixProfile.lean#L88)
+· [`halfSixLevelLoss`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L12)
+· [`halfSixLevelLoss_mono`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L14)
+· [`HalfSixProfile.subset`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L22)
+· [`HalfSixProfile.occupancy`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L56)
+· [`HalfSixProfile.rank_window`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L76)
+· [`HalfSixProfile.spread`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L102)
+· [`HalfSixProfile.cubic`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L144)
+· [`halfSix_literal_maximum_profile`](OnlineReachabilityPreservers/HalfSixProfileBounds.lean#L173)
