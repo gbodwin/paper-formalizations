@@ -2588,3 +2588,8 @@ light-graph closure.
 [Source-length polynomial for the recorded literal guard](verification/ADDRESSED_QUADRATIC_GUARD_SOURCE_POLYNOMIAL_20261212.md)
 bounds the reached model fees on every input by a fixed polynomial
 in the combined graph-frame, factor and multiplier lengths.
+
+
+[Clipped corridor rounding at a supplied upper factor](verification/CLIPPED_CORRIDOR_SUPPLIED_UPPER_FACTOR_20261212.md)
+retains the verified cut-list horizon and marginal 40a times the original
+edge weight on acceptance under efg(n, W) ≤ a ≤ n.

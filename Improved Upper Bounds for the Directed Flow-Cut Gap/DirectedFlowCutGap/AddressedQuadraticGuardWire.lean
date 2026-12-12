@@ -6,10 +6,11 @@ with a supplied binary factor and multiplier. -/
 namespace DirectedFlowCutGap.AddressedQuadraticGuardWire
 
 open BinaryArithmetic (Bits value)
-open BinaryFractionalWalkOracle (Adjacency)
+open BinaryFractionalWalkOracle (Adjacency graph)
 open BinaryRational (StoredBounded)
-open RationalEdgeThresholds (Weights)
+open RationalEdgeThresholds (Weights weights)
 open RationalExactEdgeOracle (arcSet)
+open ExactFlowCutGap (efg)
 
 def width (source factor multiplier : Bits) : ℕ :=
   max source.length (max factor.length multiplier.length)
@@ -104,6 +105,34 @@ theorem accepted_family_agrees {source factor multiplier : Bits}
         RationalQuadraticCorridorWire.Outcome) else none) = some family
     rw [show computed = value factor from (exactFactor n A w parsed).symm,ite_eq_left checked]
   exact ⟨family,returned,RationalOptimalPositiveSupport.run_agrees returned⟩
+
+theorem accepted_family_of_upper {source factor multiplier : Bits}
+    (accepted : (runReflexive source factor multiplier).1 = some true)
+    (upper : ∀ (n : ℕ) (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ →
+      efg n (totalEdgeWeight (graph A) (weights w)) ≤ value factor ∧ value factor ≤ n) :
+    ∃ (n : ℕ) (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ ∧
+      let a := value factor
+      let m := value multiplier
+      let L := RationalQuadraticCorridorFamily.cuts A w a m
+      RationalQuadraticCorridorFamily.runClipped A w a m = some L ∧
+      0 < L.length ∧
+      L.length ≤ 2*(n*m)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*m)) (RationalEdgeDecomposition.originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, RationalEdgeDecomposition.Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  rw [runReflexive_value,run_refines] at accepted
+  obtain ⟨⟨n,A,w⟩,parsed,checked⟩ := Option.map_eq_some_iff.mp accepted
+  change RationalOptimalPositiveSupport.check A w (value factor) (value multiplier) = true at checked
+  have checks := checked
+  rw [RationalOptimalPositiveSupport.check,Bool.and_eq_true,decide_eq_true_eq] at checks
+  obtain ⟨vertices,aPos,mPos,_,unit⟩ := checks.1
+  have clipped := RationalOptimalPositiveSupport.guard_of_check A w _ _ checked
+  have ⟨lower,bounded⟩ := upper n A w parsed
+  exact ⟨n,A,w,parsed,RationalQuadraticCorridorFamily.runClipped_accepts_at_factor aPos mPos A w unit clipped,
+    RationalQuadraticCorridorFamily.clipped_cuts_spec_of_upper vertices mPos A w unit lower bounded clipped⟩
 
 private def budgetWith (guardBudget : ℕ → ℕ → ℕ → ℕ) (source factor multiplier : Bits) : ℕ :=
   let parsed := MeasuredRescaleWire.unpack source

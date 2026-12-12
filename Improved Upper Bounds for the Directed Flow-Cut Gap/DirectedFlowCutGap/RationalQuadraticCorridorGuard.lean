@@ -146,9 +146,9 @@ private theorem cast_min (x y : ℚ≥0) :
     have realOther : (y : ℝ≥0) ≤ (x : ℝ≥0) := by exact_mod_cast other
     rw [min_eq_right other, min_eq_right realOther]
 
-theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+theorem clippedGuard_factor_of_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
-    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (upper : efg n (totalEdgeWeight (graph A) (weights w)) ≤ a)
     (accepted : clippedGuard A w a multiplier = true) :
     HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
       (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ) := by
@@ -156,29 +156,25 @@ theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
   let v := weights w
   let W := totalEdgeWeight G v
   let K := keptArcs A w a
-  let R := edgeDeletedGraph G (heavyEdges G v (40 * (efg n W : ℝ)))
+  let R := edgeDeletedGraph G (heavyEdges G v (40 * (a : ℝ)))
   let H := restrictEdges R K
   let q := budgetReweight (a * multiplier) v
   let qr := weightQ (processed (a * multiplier) w)
   have corridorGraph : graph (corridorAdjacency A w a) = H := by
     rw [corridorAdjacency_graph, lightAdjacency_graph]
-    simp only [H, R, G, v, W, K, ← factor]
   have edges : graphEdges H = K := by
     unfold H
-    rw [← show graph (lightAdjacency A w a) = R by
-      rw [lightAdjacency_graph]
-      simp only [R, G, v, W, ← factor]]
+    rw [← show graph (lightAdjacency A w a) = R by rw [lightAdjacency_graph]]
     exact kept_graphEdges A w
   have castedWeight (e : Edge n) : (qr e : ℝ≥0) = q e :=
     congrFun (processed_value (a * multiplier) w) e
   have original : (originalTotal A w : ℝ≥0) = W := originalTotal_value A w
-  have factorW : a = efg n W := factor
   have hasBudget : 1 ≤ W := by
     rw [← original]
     exact_mod_cast unit
-  have light (e : Edge n) (present : e ∈ graphEdges H) : 40 * (efg n W : ℝ) * (v e : ℝ) < 1 := by
+  have light (e : Edge n) (present : e ∈ graphEdges H) : 40 * (a : ℝ) * (v e : ℝ) < 1 := by
     have arc := (mem_graphEdges H e).mp present
-    change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G v (40 * (efg n W : ℝ))) ∧ _ at arc
+    change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G v (40 * (a : ℝ))) ∧ _ at arc
     exact lt_of_not_ge fun h => arc.1.2 ((mem_heavyEdges G v _ e).mpr
       ⟨(mem_graphEdges G e).mpr arc.1.1,h⟩)
   rw [clippedGuard_eq_direct] at accepted
@@ -193,9 +189,8 @@ theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
         (threshold : ℝ) ≤ 2 * (a : ℝ) *
           (∑ e ∈ graphEdges H, (q e : ℝ) * min (threshold : ℝ) (q e : ℝ))) :
       HasEdgeRoundingFactor H q ((5 * a : Nat) : ℝ) := by
-    have certified := edge_factor_of_light_clipped_quadratic_mass (threshold := threshold)
-      vertices positive H v hasBudget light (by simpa only [← factorW, q] using affordable)
-    simpa only [← factorW, q] using certified
+    exact edge_factor_of_light_clipped_quadratic_mass_of_upper (threshold := threshold)
+      vertices positive H v hasBudget upper light affordable
   have cert : HasEdgeRoundingFactor H q ((5 * a : Nat) : ℝ) := by
     rcases compare with below | ⟨t, _, comparison⟩
     · apply atThreshold 0
@@ -220,6 +215,14 @@ theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
   rw [← corridorGraph] at cert
   rw [processed_value]
   exact cert
+
+theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : clippedGuard A w a multiplier = true) :
+    HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ) :=
+  clippedGuard_factor_of_upper vertices positive A w unit factor.ge accepted
 
 theorem guard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)

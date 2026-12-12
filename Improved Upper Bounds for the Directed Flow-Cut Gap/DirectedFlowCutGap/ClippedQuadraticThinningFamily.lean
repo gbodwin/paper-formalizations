@@ -7,22 +7,21 @@ namespace DirectedFlowCutGap.ExactFlowCutGap
 
 open scoped BigOperators NNReal
 
-theorem edge_factor_of_light_clipped_quadratic_mass {n multiplier : Nat} {W threshold : ℝ≥0}
+theorem edge_factor_of_light_clipped_quadratic_mass_of_upper {n a multiplier : Nat} {W threshold : ℝ≥0}
     (vertices : 2 ≤ n) (positive : 0 < multiplier) (H : Digraph (Fin n))
     (w : Fin n × Fin n → ℝ≥0) (one : 1 ≤ W)
-    (light : ∀ e ∈ graphEdges H, 40 * (efg n W : ℝ) * (w e : ℝ) < 1)
-    (affordable : let a := efg n W
-      let q := budgetReweight (a * multiplier) w
+    (upper : efg n W ≤ a)
+    (light : ∀ e ∈ graphEdges H, 40 * (a : ℝ) * (w e : ℝ) < 1)
+    (affordable : let q := budgetReweight (a * multiplier) w
       let U := totalEdgeWeight H q
       W < U → (U : ℝ) - (W : ℝ) + (threshold : ℝ) ≤
         2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (threshold : ℝ) (q e : ℝ))) :
-    HasEdgeRoundingFactor H (budgetReweight (efg n W * multiplier) w) ((5 * efg n W : Nat) : ℝ) := by
-  let a := efg n W
+    HasEdgeRoundingFactor H (budgetReweight (a * multiplier) w) ((5 * a : Nat) : ℝ) := by
   let q := budgetReweight (a * multiplier) w
   let rate := 2 * (a : ℝ)
   let fraction (e : Fin n × Fin n) := rate * min (threshold : ℝ) (q e : ℝ)
   have nPos : 0 < n := by omega
-  have aPos : 0 < a := efg_pos_of_big_budget vertices one
+  have aPos : 0 < a := (efg_pos_of_big_budget vertices one).trans_le upper
   have ratePos : 0 < rate := mul_pos (by norm_num) (Nat.cast_pos.mpr aPos)
   have fractionBound (e : Fin n × Fin n) : fraction e ≤ rate * (q e : ℝ) :=
     mul_le_mul_of_nonneg_left (min_le_right ..) ratePos.le
@@ -31,7 +30,7 @@ theorem edge_factor_of_light_clipped_quadratic_mass {n multiplier : Nat} {W thre
     refine ⟨mul_nonneg ratePos.le (le_min (NNReal.coe_nonneg _) (NNReal.coe_nonneg _)), ?_⟩
     have small := light_budgetReweight_share (Nat.mul_pos aPos positive) w (light e present)
     exact (fractionBound e).trans (small.trans (by norm_num))
-  have raw : HasEdgeRoundingFactor H q ((a : ℝ) + 2 * rate) := by
+  have raw : HasEdgeRoundingFactor H q ((efg n W : ℝ) + 2 * rate) := by
     apply graph_rounding_of_affordable_thinning nPos H q W ratePos (graphEdges H) (fun _ h => h)
     intro exceeds c
     have quotaPos : 0 < (totalEdgeWeight H q : ℝ) - (W : ℝ) :=
@@ -52,9 +51,25 @@ theorem edge_factor_of_light_clipped_quadratic_mass {n multiplier : Nat} {W thre
     intro e _
     unfold fraction
     ring
-  convert raw using 1
-  push_cast
-  dsimp only [rate]
-  ring
+  have scale : (efg n W : ℝ) + 2 * rate ≤ ((5 * a : Nat) : ℝ) := by
+    have casted : (efg n W : ℝ) ≤ (a : ℝ) := by exact_mod_cast upper
+    push_cast
+    dsimp only [rate]
+    linarith
+  refine ⟨by positivity, fun c => ?_⟩
+  obtain ⟨X,actual,valid,paid⟩ := raw.round c
+  exact ⟨X,actual,valid,paid.trans (mul_le_mul_of_nonneg_right scale (NNReal.coe_nonneg _))⟩
+
+theorem edge_factor_of_light_clipped_quadratic_mass {n multiplier : Nat} {W threshold : ℝ≥0}
+    (vertices : 2 ≤ n) (positive : 0 < multiplier) (H : Digraph (Fin n))
+    (w : Fin n × Fin n → ℝ≥0) (one : 1 ≤ W)
+    (light : ∀ e ∈ graphEdges H, 40 * (efg n W : ℝ) * (w e : ℝ) < 1)
+    (affordable : let a := efg n W
+      let q := budgetReweight (a * multiplier) w
+      let U := totalEdgeWeight H q
+      W < U → (U : ℝ) - (W : ℝ) + (threshold : ℝ) ≤
+        2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ) * min (threshold : ℝ) (q e : ℝ))) :
+    HasEdgeRoundingFactor H (budgetReweight (efg n W * multiplier) w) ((5 * efg n W : Nat) : ℝ) :=
+  edge_factor_of_light_clipped_quadratic_mass_of_upper vertices positive H w one le_rfl light affordable
 
 end DirectedFlowCutGap.ExactFlowCutGap

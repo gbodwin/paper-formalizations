@@ -91,9 +91,8 @@ private theorem join_good {n a : ℕ} (A : Adjacency n) (w : Weights n) (X : Fin
     obtain ⟨e,onPath,inside⟩ := hit kept
     exact ⟨e,onPath,Finset.mem_union_left _ inside⟩
 
-theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
-    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
-    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)
     (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
       (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ)) :
     let L := cuts A w a multiplier
@@ -110,11 +109,6 @@ theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
   let b := 5 * a
   let L := (factorTunedFamily k B w b).cuts
   have nPos : 0 < n := by omega
-  have aPos : 0 < a := by
-    rw [factor]
-    apply efg_pos_of_big_budget vertices
-    rw [← originalTotal_value]
-    exact_mod_cast unit
   have kPos : 0 < k := Nat.mul_pos aPos positive
   have bPos : 0 < b := by dsimp only [b]; omega
   obtain ⟨length,valid,marginal⟩ := factorTunedFamily_spec nPos kPos bPos B w
@@ -126,9 +120,6 @@ theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
   have total : originalTotal B w ≤ originalTotal A w := by
     rw [← NNRat.cast_le (K := ℝ≥0),originalTotal_value,originalTotal_value]
     exact Finset.sum_le_sum_of_subset (corridor_le A w)
-  have aLe : a ≤ n := by
-    rw [factor]
-    exact (efg_le_path_length _ _).trans (Nat.sub_le ..)
   have fits : n*k ≤ (n*multiplier)*b := by
     dsimp only [k,b]
     rw [mul_comm a multiplier,Nat.mul_assoc]
@@ -180,6 +171,28 @@ theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positiv
       have multiplied := mul_le_mul_of_nonneg_right bound (by positivity : (0 : ℝ) ≤ 40*(a : ℝ))
       nlinarith
 
+theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ)) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  have aPos : 0 < a := by
+    rw [factor]
+    apply efg_pos_of_big_budget vertices
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have aLe : a ≤ n := by
+    rw [factor]
+    exact (efg_le_path_length _ _).trans (Nat.sub_le ..)
+  exact cuts_spec_of_factor_upper vertices positive A w aPos aLe certified
+
 theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
@@ -208,6 +221,24 @@ theorem clipped_cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive 
   cuts_spec_of_factor vertices positive A w unit factor
     (clippedGuard_factor vertices positive A w unit factor accepted)
 
+theorem clipped_cuts_spec_of_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (upper : efg n (totalEdgeWeight (graph A) (weights w)) ≤ a) (bounded : a ≤ n)
+    (accepted : clippedGuard A w a multiplier = true) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  have W : 1 ≤ totalEdgeWeight (graph A) (weights w) := by
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have aPos : 0 < a := (efg_pos_of_big_budget vertices W).trans_le upper
+  exact cuts_spec_of_factor_upper vertices positive A w aPos bounded
+    (clippedGuard_factor_of_upper vertices positive A w unit upper accepted)
+
 theorem run_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
@@ -234,6 +265,15 @@ theorem run_returns {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : 
     · cases returned
   · cases returned
 
+theorem runClipped_accepts_at_factor {n a multiplier : ℕ}
+    (aPos : 0 < a) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (accepted : clippedGuard A w a multiplier = true) :
+    runClipped A w a multiplier = some (cuts A w a multiplier) := by
+  have test := accepted
+  unfold RationalQuadraticCorridorGuard.clippedGuard at test
+  simp [runClipped,runUsing,aPos,positive,unit,test,cuts]
+
 theorem runClipped_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
@@ -244,9 +284,7 @@ theorem runClipped_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive
     apply efg_pos_of_big_budget vertices
     rw [← originalTotal_value]
     exact_mod_cast unit
-  have test := accepted
-  unfold RationalQuadraticCorridorGuard.clippedGuard at test
-  simp [runClipped,runUsing,aPos,positive,unit,test,cuts]
+  exact runClipped_accepts_at_factor aPos positive A w unit accepted
 
 theorem runClipped_returns {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
     {L : List (Finset (Edge n))} (returned : runClipped A w a multiplier = some L) :
