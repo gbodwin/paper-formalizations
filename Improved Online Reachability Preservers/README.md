@@ -17879,3 +17879,50 @@ and cancelling gives 2ʲ ≤ 2^(270+54g) r³³ as claimed.
 · [`denseFrozenScales`](OnlineReachabilityPreservers/DenseScoreBands.lean#L20)
 · [`dense_frozen_score_bound`](OnlineReachabilityPreservers/DenseScoreBands.lean#L103)
 · [`dense_frozen_many_scales`](OnlineReachabilityPreservers/DenseScoreBands.lean#L179)
+
+### Half cutoff six with a sublogarithmic loss
+
+Let M > 0 be the mass of any simple indexed half-six-free family on
+n labels with p rows. For M ≥ max(n,p), put L = ⌊M/p⌋ and
+
+\[
+ t=1+\lfloor\sqrt{\lfloor\log_2\lfloor n/L\rfloor\rfloor}\rfloor,
+ \qquad r=1500t,\qquad
+ F=768000\cdot12r\cdot2(1+\lfloor\log_2(144r)\rfloor).
+\]
+
+Within the original budgets there is a half-six-free output of mass K
+with M ≤ FK and K ≤ M. All four factor-four bounds hold at the
+**output averages**. Below max(n,p), the linear construction already
+suffices. The theorem uses natural division and logarithm, both total
+in Lean. At an exact feasible distinct nonempty maximum, a distinct
+nonempty witness has loss at most 18F. This improves the inverse-density
+single-logarithm bound asymptotically, with large constants. Neither constant
+retention nor the four bounds at the original averages follow here.
+
+First repair opposite intersections and shared departures, retaining
+at least M/10. Set W = L·2^(tu) for u from 0 to t−1. Each repaired
+row of length d can choose u so d/L < 2^(tu+t) and either u=0
+or W ≤ d. Consider the score level of each occupied endpoint at widths W and L. If
+the coarse level exceeds one, the two scores differ by at least
+2^(tu) in units of fine blocks. The fine level then lies in
+[tu+1,tu+t]. Thus two coarse classes and t fine classes cover the
+row. Summing, the best common width with an independent level
+choice per active row captures at least 1/(3t) of the repaired mass.
+At widths above L only rows of length at least W contribute.
+
+Pack each chosen class, retaining at least a fiftieth. The total
+number of slots times W is at most 6M, since a row uses at most
+2(1+⌊d/W⌋) slots when active and zero otherwise. The slots number
+at most 12p. Take a subset of at most p in order, retaining at least
+1/12 of their mass. With A its mass and q its size, 2qW/A ≤ 144r.
+A dyadic class above half the new mean therefore loses at most
+2(1+⌊log₂(144r)⌋). Apply the controlled-row theorem to finish.
+
+[`halfSix_fine_or_coarse_level`](OnlineReachabilityPreservers/HalfSixScaleChoice.lean#L24)
+· [`halfSix_choose_width`](OnlineReachabilityPreservers/HalfSixScaleChoice.lean#L103)
+· [`halfSix_sample_at_width`](OnlineReachabilityPreservers/HalfSixScaleSample.lean#L12)
+· [`halfSixRootLoss`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L38)
+· [`regularization_list_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L45)
+· [`localOrderExtremal_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L142)
+· [`localOrderDistinctExtremal_output_average_half_six_root_log`](OnlineReachabilityPreservers/HalfSixRootLog.lean#L157)
