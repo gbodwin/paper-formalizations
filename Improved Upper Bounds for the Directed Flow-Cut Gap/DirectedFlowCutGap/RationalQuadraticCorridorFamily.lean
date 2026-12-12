@@ -35,14 +35,23 @@ private def cutsOn {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : �
 def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : List (Finset (Edge n)) :=
   cutsOn A w a multiplier (keptArcs A w a)
 
-def run {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Option (List (Finset (Edge n))) :=
+private def runUsing {n : ℕ}
+    (test : Finset (Edge n) → (Edge n → ℚ≥0) → ℚ≥0 → ℕ → Bool) (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Option (List (Finset (Edge n))) :=
   let W := originalTotal A w
   if 0 < a ∧ 0 < multiplier ∧ 1 ≤ W then
     let K := keptArcs A w a
-    if quadraticTest K (weightQ (processed (a * multiplier) w)) W a
+    if test K (weightQ (processed (a * multiplier) w)) W a
     then some (cutsOn A w a multiplier K)
     else none
   else none
+
+def run {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) :
+    Option (List (Finset (Edge n))) :=
+  runUsing quadraticTest A w a multiplier
+
+def runClipped {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) :
+    Option (List (Finset (Edge n))) :=
+  runUsing clippedQuadraticTest A w a multiplier
 
 private theorem corridor_le {n a : ℕ} (A : Adjacency n) (w : Weights n) :
     graphEdges (graph (corridorAdjacency A w a)) ⊆ graphEdges (graph A) := by
@@ -82,10 +91,11 @@ private theorem join_good {n a : ℕ} (A : Adjacency n) (w : Weights n) (X : Fin
     obtain ⟨e,onPath,inside⟩ := hit kept
     exact ⟨e,onPath,Finset.mem_union_left _ inside⟩
 
-theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
-    (accepted : guard A w a multiplier = true) :
+    (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ)) :
     let L := cuts A w a multiplier
     0 < L.length ∧
       L.length ≤ 2*(n*multiplier)*
@@ -108,7 +118,7 @@ theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < mu
   have kPos : 0 < k := Nat.mul_pos aPos positive
   have bPos : 0 < b := by dsimp only [b]; omega
   obtain ⟨length,valid,marginal⟩ := factorTunedFamily_spec nPos kPos bPos B w
-    (guard_factor vertices positive A w unit factor accepted)
+    certified
   have present : 0 < L.length := by
     rw [length]
     unfold RationalWeakFamily.factorRounds
@@ -170,6 +180,34 @@ theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < mu
       have multiplied := mul_le_mul_of_nonneg_right bound (by positivity : (0 : ℝ) ≤ 40*(a : ℝ))
       nlinarith
 
+theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : guard A w a multiplier = true) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) :=
+  cuts_spec_of_factor vertices positive A w unit factor
+    (guard_factor vertices positive A w unit factor accepted)
+
+theorem clipped_cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : clippedGuard A w a multiplier = true) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) :=
+  cuts_spec_of_factor vertices positive A w unit factor
+    (clippedGuard_factor vertices positive A w unit factor accepted)
+
 theorem run_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
@@ -182,12 +220,38 @@ theorem run_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < 
     exact_mod_cast unit
   have test := accepted
   unfold RationalQuadraticCorridorGuard.guard at test
-  simp [run,aPos,positive,unit,test,cuts]
+  simp [run,runUsing,aPos,positive,unit,test,cuts]
 
 theorem run_returns {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
     {L : List (Finset (Edge n))} (returned : run A w a multiplier = some L) :
     guard A w a multiplier = true ∧ L = cuts A w a multiplier := by
-  unfold run at returned
+  unfold run runUsing at returned
+  dsimp only at returned
+  split at returned
+  · split at returned
+    · rename_i admitted
+      exact ⟨admitted,(Option.some.inj returned).symm⟩
+    · cases returned
+  · cases returned
+
+theorem runClipped_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : clippedGuard A w a multiplier = true) :
+    runClipped A w a multiplier = some (cuts A w a multiplier) := by
+  have aPos : 0 < a := by
+    rw [factor]
+    apply efg_pos_of_big_budget vertices
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have test := accepted
+  unfold RationalQuadraticCorridorGuard.clippedGuard at test
+  simp [runClipped,runUsing,aPos,positive,unit,test,cuts]
+
+theorem runClipped_returns {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    {L : List (Finset (Edge n))} (returned : runClipped A w a multiplier = some L) :
+    clippedGuard A w a multiplier = true ∧ L = cuts A w a multiplier := by
+  unfold runClipped runUsing at returned
   dsimp only at returned
   split at returned
   · split at returned

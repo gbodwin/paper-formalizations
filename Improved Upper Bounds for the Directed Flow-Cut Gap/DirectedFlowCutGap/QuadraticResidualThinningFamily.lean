@@ -18,7 +18,7 @@ private theorem reweight_le_twice {n k : Nat} (positive : 0 < k)
     rw [budgetScale, div_le_iff₀ kPos, two_mul]
     exact add_le_add_right kOne _
 
-private theorem light_share {n k a : Nat} (positive : 0 < k)
+theorem light_budgetReweight_share {n k a : Nat} (positive : 0 < k)
     (w : Fin n × Fin n → ℝ≥0) {e : Fin n × Fin n}
     (light : 40 * (a : ℝ) * (w e : ℝ) < 1) :
     2 * (a : ℝ) * (budgetReweight k w e : ℝ) ≤ 1 / 10 := by
@@ -48,7 +48,7 @@ theorem edge_factor_of_light_quadratic_mass {n multiplier : Nat} {W : ℝ≥0}
       CappedQuotaThinning.share (2 * (a : ℝ)) (q e : ℝ) =
         2 * (a : ℝ) * (q e : ℝ) := by
     unfold CappedQuotaThinning.share
-    exact min_eq_right ((light_share (Nat.mul_pos positiveFactor positive) w (light e present)).trans (by norm_num))
+    exact min_eq_right ((light_budgetReweight_share (Nat.mul_pos positiveFactor positive) w (light e present)).trans (by norm_num))
   refine edge_factor_of_capped_thinning vertices H w one
     (cap := 2 * (a : ℝ) * (heaviest : ℝ)) (by positivity) ?_ ?_
   · dsimp only

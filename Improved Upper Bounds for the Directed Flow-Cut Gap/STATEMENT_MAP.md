@@ -2471,3 +2471,9 @@ its quadratic weight condition at a supplied exact factor.
 computes the exact original factor, verifies the retained rational
 condition, constructs the finite cut family and draws from its
 literal fair-tape distribution when the guard admits the input.
+
+
+[Clipped quadratic corridor](verification/CLIPPED_QUADRATIC_CORRIDOR_20261212.md)
+extends the rational original-budget guard to a retained clipping
+threshold. The graph wire returns the verified cut list on acceptance,
+and a threshold optimality lemma characterizes an upper-tail crossing.

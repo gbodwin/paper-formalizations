@@ -10,11 +10,13 @@ variable {ι : Type}
 
 noncomputable def share (rate weight : ℝ) : ℝ := min 1 (rate * weight)
 
-theorem exists_deletion (items : Finset ι) (weight cost : ι → ℝ) {rate quota cap : ℝ}
+theorem exists_deletion_with_shares (items : Finset ι) (weight cost fraction : ι → ℝ) {rate quota cap : ℝ}
     (ratePos : 0 < rate) (quotaPos : 0 < quota) (capNonneg : 0 ≤ cap)
     (weights : ∀ i ∈ items, 0 ≤ weight i) (prices : ∀ i ∈ items, 0 ≤ cost i)
-    (caps : ∀ i ∈ items, share rate (weight i) ≤ cap)
-    (mass : quota + cap / rate ≤ ∑ i ∈ items, weight i * share rate (weight i)) :
+    (fractions : ∀ i ∈ items, 0 ≤ fraction i ∧ fraction i ≤ 1)
+    (rateBound : ∀ i ∈ items, fraction i ≤ rate * weight i)
+    (caps : ∀ i ∈ items, fraction i ≤ cap)
+    (mass : quota + cap / rate ≤ ∑ i ∈ items, weight i * fraction i) :
     ∃ deleted ⊆ items, quota ≤ ∑ i ∈ deleted, weight i ∧
       ∑ i ∈ deleted, cost i ≤ 2 * rate * (∑ i ∈ items, cost i * weight i) := by
   classical
@@ -62,7 +64,7 @@ theorem exists_deletion (items : Finset ι) (weight cost : ι → ℝ) {rate quo
           (omittedSub hi))) (mul_pos pr wp)
       rw [Finset.sum_eq_zero zeroWeight]
       exact inv_nonneg.mpr ratePos.le
-  have omittedQuota : (∑ i ∈ omitted, weight i * share rate (weight i)) ≤ cap / rate := by
+  have omittedQuota : (∑ i ∈ omitted, weight i * fraction i) ≤ cap / rate := by
     calc
       _ ≤ ∑ i ∈ omitted, cap * weight i := by
         apply Finset.sum_le_sum
@@ -71,23 +73,23 @@ theorem exists_deletion (items : Finset ι) (weight cost : ι → ℝ) {rate quo
           (weights i (omittedSub hi))
       _ = cap * (∑ i ∈ omitted, weight i) := (Finset.mul_sum ..).symm
       _ ≤ _ := by rw [div_eq_mul_inv]; exact mul_le_mul_of_nonneg_left omittedMass capNonneg
-  have cheapQuota : quota ≤ ∑ i ∈ cheap, weight i * share rate (weight i) := by
-    have split := Finset.sum_sdiff (f := fun i => weight i * share rate (weight i)) cheapSub
+  have cheapQuota : quota ≤ ∑ i ∈ cheap, weight i * fraction i := by
+    have split := Finset.sum_sdiff (f := fun i => weight i * fraction i) cheapSub
     linarith
   obtain ⟨deleted, ds, removed, price⟩ :=
-    FractionalQuotaRounding.round cheap weight cost (fun i => share rate (weight i)) quota
+    FractionalQuotaRounding.round cheap weight cost fraction quota
       (rate * objective) quotaPos (fun i hi => (cheapPrice i hi).1)
       (fun i hi => prices i (cheapSub hi))
-      (fun i hi => ⟨le_min (by norm_num) (mul_nonneg ratePos.le (cheapPrice i hi).1.le), min_le_left ..⟩)
+      (fun i hi => fractions i (cheapSub hi))
       (fun i hi => (cheapPrice i hi).2) cheapQuota
-  have fractionPrice : (∑ i ∈ cheap, cost i * share rate (weight i)) ≤ rate * objective := by
+  have fractionPrice : (∑ i ∈ cheap, cost i * fraction i) ≤ rate * objective := by
     calc
       _ ≤ ∑ i ∈ cheap, rate * (cost i * weight i) := by
         apply Finset.sum_le_sum
         intro i hi
         calc
           _ ≤ cost i * (rate * weight i) :=
-            mul_le_mul_of_nonneg_left (min_le_right ..) (prices i (cheapSub hi))
+            mul_le_mul_of_nonneg_left (rateBound i (cheapSub hi)) (prices i (cheapSub hi))
           _ = _ := by ring
       _ ≤ _ := by
         rw [← Finset.mul_sum]
@@ -95,5 +97,19 @@ theorem exists_deletion (items : Finset ι) (weight cost : ι → ℝ) {rate quo
           (Finset.sum_le_sum_of_subset_of_nonneg cheapSub
             (fun i hi _ => mul_nonneg (prices i hi) (weights i hi))) ratePos.le
   exact ⟨deleted, ds.trans cheapSub, removed, by linarith⟩
+
+theorem exists_deletion (items : Finset ι) (weight cost : ι → ℝ) {rate quota cap : ℝ}
+    (ratePos : 0 < rate) (quotaPos : 0 < quota) (capNonneg : 0 ≤ cap)
+    (weights : ∀ i ∈ items, 0 ≤ weight i) (prices : ∀ i ∈ items, 0 ≤ cost i)
+    (caps : ∀ i ∈ items, share rate (weight i) ≤ cap)
+    (mass : quota + cap / rate ≤ ∑ i ∈ items, weight i * share rate (weight i)) :
+    ∃ deleted ⊆ items, quota ≤ ∑ i ∈ deleted, weight i ∧
+      ∑ i ∈ deleted, cost i ≤ 2 * rate * (∑ i ∈ items, cost i * weight i) := by
+  refine exists_deletion_with_shares items weight cost (fun i => share rate (weight i))
+    ratePos quotaPos capNonneg weights prices ?_ ?_ caps mass
+  · intro i hi
+    exact ⟨le_min (by norm_num) (mul_nonneg ratePos.le (weights i hi)), min_le_left ..⟩
+  · intro i hi
+    exact min_le_right ..
 
 end DirectedFlowCutGap.CappedQuotaThinning

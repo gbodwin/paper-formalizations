@@ -1,4 +1,4 @@
-import DirectedFlowCutGap.QuadraticResidualThinningFamily
+import DirectedFlowCutGap.ClippedQuadraticThinningFamily
 import DirectedFlowCutGap.RationalDemandPathCorridor
 import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalTunableEdgeFamily
@@ -91,18 +91,58 @@ The soundness theorem assumes the supplied factor is exact at the original budge
 def guard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Bool :=
   quadraticTest (keptArcs A w a) (weightQ (processed (a * multiplier) w)) (originalTotal A w) a
 
-private theorem cast_sup {ι : Type} (K : Finset ι) (q : ι → ℚ≥0) :
-    ((K.sup q : ℚ≥0) : ℝ≥0) = K.sup fun e => (q e : ℝ≥0) := by
-  classical
-  induction K using Finset.induction_on with
-  | empty => simp
-  | insert e K fresh ih =>
-    simp only [Finset.sup_insert, NNRat.cast_max, ih]
+/-- Try the weights of retained arcs as clipping thresholds. -/
+def clippedQuadraticTest {ι : Type} [DecidableEq ι] (K : Finset ι) (q : ι → ℚ≥0)
+    (W : ℚ≥0) (a : ℕ) : Bool :=
+  let U := ∑ e ∈ K, q e
+  decide (U ≤ W ∨ ∃ t ∈ K, U + q t ≤ W + 2 * (a : ℚ≥0) *
+    (∑ e ∈ K, q e * min (q t) (q e)))
 
-theorem guard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+def clippedGuard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Bool :=
+  clippedQuadraticTest (keptArcs A w a) (weightQ (processed (a * multiplier) w))
+    (originalTotal A w) a
+
+theorem clippedQuadraticTest_of_quadraticTest {ι : Type} [DecidableEq ι] (K : Finset ι)
+    (q : ι → ℚ≥0) (W : ℚ≥0) (a : ℕ) (accepted : quadraticTest K q W a = true) :
+    clippedQuadraticTest K q W a = true := by
+  have narrow : (∑ e ∈ K, q e) ≤ W ∨
+      (∑ e ∈ K, q e) + K.sup q ≤ W + 2 * (a : ℚ≥0) * (∑ e ∈ K, (q e)^2) :=
+    of_decide_eq_true accepted
+  unfold clippedQuadraticTest
+  apply decide_eq_true
+  rcases narrow with below | bounded
+  · exact Or.inl below
+  · by_cases empty : K = ∅
+    · simp [empty]
+    · obtain ⟨t, present, heaviest⟩ := Finset.exists_mem_eq_sup K (Finset.nonempty_iff_ne_empty.mpr empty) q
+      apply Or.inr
+      refine ⟨t, present, ?_⟩
+      have equality : (∑ e ∈ K, q e * min (q t) (q e)) = ∑ e ∈ K, (q e)^2 := by
+        apply Finset.sum_congr rfl
+        intro e member
+        have le : q e ≤ K.sup q := Finset.le_sup member
+        rw [heaviest] at le
+        rw [min_eq_right le, pow_two]
+      rw [equality, ← heaviest]
+      exact bounded
+
+theorem clippedGuard_of_guard {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (accepted : guard A w a multiplier = true) : clippedGuard A w a multiplier = true :=
+  clippedQuadraticTest_of_quadraticTest _ _ _ _ accepted
+
+private theorem cast_min (x y : ℚ≥0) :
+    ((min x y : ℚ≥0) : ℝ≥0) = min (x : ℝ≥0) (y : ℝ≥0) := by
+  by_cases ordered : x ≤ y
+  · have realOrdered : (x : ℝ≥0) ≤ (y : ℝ≥0) := by exact_mod_cast ordered
+    rw [min_eq_left ordered, min_eq_left realOrdered]
+  · have other := le_of_not_ge ordered
+    have realOther : (y : ℝ≥0) ≤ (x : ℝ≥0) := by exact_mod_cast other
+    rw [min_eq_right other, min_eq_right realOther]
+
+theorem clippedGuard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
-    (accepted : guard A w a multiplier = true) :
+    (accepted : clippedGuard A w a multiplier = true) :
     HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
       (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ) := by
   let G := graph A
@@ -134,34 +174,52 @@ theorem guard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 <
     change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G v (40 * (efg n W : ℝ))) ∧ _ at arc
     exact lt_of_not_ge fun h => arc.1.2 ((mem_heavyEdges G v _ e).mpr
       ⟨(mem_graphEdges G e).mpr arc.1.1,h⟩)
-  have affordable (exceeds : W < totalEdgeWeight H q) :
-      (totalEdgeWeight H q : ℝ) - (W : ℝ) + (((graphEdges H).sup q : ℝ≥0) : ℝ) ≤
-        2 * (a : ℝ) * (∑ e ∈ graphEdges H, (q e : ℝ)^2) := by
-    have compare : (∑ e ∈ K, qr e) ≤ originalTotal A w ∨
-        (∑ e ∈ K, qr e) + K.sup qr ≤ originalTotal A w + 2 * (a : ℚ≥0) * (∑ e ∈ K, (qr e)^2) :=
-      of_decide_eq_true accepted
-    have castTotal : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) = totalEdgeWeight H q := by
-      simp only [totalEdgeWeight, edges, NNRat.cast_sum, castedWeight]
-    have castMax : ((K.sup qr : ℚ≥0) : ℝ≥0) = (graphEdges H).sup q := by
-      simp only [cast_sup, edges, castedWeight]
-    have castSquare : ((∑ e ∈ K, (qr e)^2 : ℚ≥0) : ℝ≥0) = ∑ e ∈ graphEdges H, (q e)^2 := by
-      simp only [edges, NNRat.cast_sum, NNRat.cast_pow, castedWeight]
-    rcases compare with below | quadratic
-    · have belowR : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) ≤ (originalTotal A w : ℝ≥0) := by exact_mod_cast below
+  have compare : (∑ e ∈ K, qr e) ≤ originalTotal A w ∨ ∃ t ∈ K,
+      (∑ e ∈ K, qr e) + qr t ≤ originalTotal A w + 2 * (a : ℚ≥0) *
+        (∑ e ∈ K, qr e * min (qr t) (qr e)) :=
+    of_decide_eq_true accepted
+  have castTotal : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) = totalEdgeWeight H q := by
+    simp only [totalEdgeWeight, edges, NNRat.cast_sum, castedWeight]
+  have atThreshold (threshold : ℝ≥0)
+      (affordable : W < totalEdgeWeight H q → (totalEdgeWeight H q : ℝ) - (W : ℝ) +
+        (threshold : ℝ) ≤ 2 * (a : ℝ) *
+          (∑ e ∈ graphEdges H, (q e : ℝ) * min (threshold : ℝ) (q e : ℝ))) :
+      HasEdgeRoundingFactor H q ((5 * a : Nat) : ℝ) := by
+    have certified := edge_factor_of_light_clipped_quadratic_mass (threshold := threshold)
+      vertices positive H v hasBudget light (by simpa only [← factorW, q] using affordable)
+    simpa only [← factorW, q] using certified
+  have cert : HasEdgeRoundingFactor H q ((5 * a : Nat) : ℝ) := by
+    rcases compare with below | ⟨t, _, comparison⟩
+    · apply atThreshold 0
+      intro exceeds
+      have belowR : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) ≤ (originalTotal A w : ℝ≥0) := by
+        exact_mod_cast below
       rw [castTotal, original] at belowR
       exact (not_le_of_gt exceeds belowR).elim
-    · have quadraticR : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) + ((K.sup qr : ℚ≥0) : ℝ≥0) ≤
-          (originalTotal A w : ℝ≥0) + 2 * (a : ℝ≥0) * ((∑ e ∈ K, (qr e)^2 : ℚ≥0) : ℝ≥0) := by
-        exact_mod_cast quadratic
-      rw [castTotal, castMax, castSquare, original] at quadraticR
-      have exactR := NNReal.coe_le_coe.mpr quadraticR
+    · apply atThreshold (q t)
+      intro _
+      have castMass : ((∑ e ∈ K, qr e * min (qr t) (qr e) : ℚ≥0) : ℝ≥0) =
+          ∑ e ∈ graphEdges H, q e * min (q t) (q e) := by
+        simp only [edges, NNRat.cast_sum, NNRat.cast_mul, cast_min, castedWeight]
+      have comparisonR : ((∑ e ∈ K, qr e : ℚ≥0) : ℝ≥0) + (qr t : ℝ≥0) ≤
+          (originalTotal A w : ℝ≥0) + 2 * (a : ℝ≥0) *
+            ((∑ e ∈ K, qr e * min (qr t) (qr e) : ℚ≥0) : ℝ≥0) := by
+        exact_mod_cast comparison
+      rw [castTotal, castedWeight, original, castMass] at comparisonR
+      have exactR := NNReal.coe_le_coe.mpr comparisonR
       push_cast at exactR
       linarith
-  have cert := edge_factor_of_light_quadratic_mass
-    vertices positive H v hasBudget light (by simpa only [← factorW, q] using affordable)
-  rw [← corridorGraph, ← factorW] at cert
+  rw [← corridorGraph] at cert
   rw [processed_value]
   exact cert
+
+theorem guard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : guard A w a multiplier = true) :
+    HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ) :=
+  clippedGuard_factor vertices positive A w unit factor (clippedGuard_of_guard A w a multiplier accepted)
 
 theorem guard_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)

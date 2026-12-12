@@ -19,14 +19,58 @@ private abbrev Edge (n : ℕ) := Fin n × Fin n
 
 abbrev Outcome := Σ n : ℕ, ℕ × List (Finset (Edge n))
 
-def run (source : Bits) (multiplier : ℕ) : Option Outcome := do
+private def runUsing (clipped : Bool) (source : Bits) (multiplier : ℕ) : Option Outcome := do
   let ⟨n,(A,w)⟩ ← MeasuredRescaleWire.unpack source
   let W := originalTotal A w
   if 2 ≤ n ∧ 0 < multiplier ∧ 1 ≤ W then
     let a := RationalUniversalEdgeFactor.compute n W
-    let L ← RationalQuadraticCorridorFamily.run A w a multiplier
+    let candidate := if clipped then RationalQuadraticCorridorFamily.runClipped A w a multiplier
+      else RationalQuadraticCorridorFamily.run A w a multiplier
+    let L ← candidate
     pure ⟨n,(a,L)⟩
   else none
+
+def run (source : Bits) (multiplier : ℕ) : Option Outcome :=
+  runUsing false source multiplier
+
+def runClipped (source : Bits) (multiplier : ℕ) : Option Outcome :=
+  runUsing true source multiplier
+
+private theorem runUsing_sound {clipped : Bool} {source : Bits} {multiplier n a : ℕ} {L : List (Finset (Edge n))}
+    (returned : runUsing clipped source multiplier = some ⟨n,(a,L)⟩) :
+    ∃ (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ ∧
+      2 ≤ n ∧ 0 < multiplier ∧ 1 ≤ originalTotal A w ∧
+      a = efg n (totalEdgeWeight (graph A) (weights w)) ∧
+      0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  unfold runUsing at returned
+  obtain ⟨⟨m,⟨A,w⟩⟩, parsed, branch⟩ := Option.bind_eq_some_iff.mp returned
+  dsimp only at branch
+  split at branch
+  · rename_i input
+    obtain ⟨xs, output, identity⟩ := Option.bind_eq_some_iff.mp branch
+    have parts := Option.some.inj identity
+    cases parts
+    have exactFactor : RationalUniversalEdgeFactor.compute n (originalTotal A w) =
+        efg n (totalEdgeWeight (graph A) (weights w)) := by
+      rw [RationalUniversalEdgeFactor.compute_eq,originalTotal_value]
+    cases clipped
+    · simp only [Bool.false_eq_true, ite_false] at output
+      obtain ⟨guarded,rfl⟩ := RationalQuadraticCorridorFamily.run_returns A w
+        (RationalUniversalEdgeFactor.compute n (originalTotal A w)) multiplier output
+      exact ⟨A,w,parsed,input.1,input.2.1,input.2.2,exactFactor,
+        RationalQuadraticCorridorFamily.cuts_spec input.1 input.2.1 A w input.2.2 exactFactor guarded⟩
+    · simp only [ite_true] at output
+      obtain ⟨guarded,rfl⟩ := RationalQuadraticCorridorFamily.runClipped_returns A w
+        (RationalUniversalEdgeFactor.compute n (originalTotal A w)) multiplier output
+      exact ⟨A,w,parsed,input.1,input.2.1,input.2.2,exactFactor,
+        RationalQuadraticCorridorFamily.clipped_cuts_spec input.1 input.2.1 A w input.2.2 exactFactor guarded⟩
+  · cases branch
 
 theorem run_sound {source : Bits} {multiplier n a : ℕ} {L : List (Finset (Edge n))}
     (returned : run source multiplier = some ⟨n,(a,L)⟩) :
@@ -39,23 +83,22 @@ theorem run_sound {source : Bits} {multiplier n a : ℕ} {L : List (Finset (Edge
         (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
       (∀ X ∈ L, Good A w X) ∧
       ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
-        40 * (a : ℝ) * (weights w e : ℝ) := by
-  unfold run at returned
-  obtain ⟨⟨m,⟨A,w⟩⟩, parsed, branch⟩ := Option.bind_eq_some_iff.mp returned
-  dsimp only at branch
-  split at branch
-  · rename_i input
-    obtain ⟨xs, output, identity⟩ := Option.bind_eq_some_iff.mp branch
-    have parts := Option.some.inj identity
-    cases parts
-    have exactFactor : RationalUniversalEdgeFactor.compute n (originalTotal A w) =
-        efg n (totalEdgeWeight (graph A) (weights w)) := by
-      rw [RationalUniversalEdgeFactor.compute_eq,originalTotal_value]
-    obtain ⟨guarded,rfl⟩ := RationalQuadraticCorridorFamily.run_returns A w
-      (RationalUniversalEdgeFactor.compute n (originalTotal A w)) multiplier output
-    exact ⟨A,w,parsed,input.1,input.2.1,input.2.2,exactFactor,
-      RationalQuadraticCorridorFamily.cuts_spec input.1 input.2.1 A w input.2.2 exactFactor guarded⟩
-  · cases branch
+        40 * (a : ℝ) * (weights w e : ℝ) :=
+  runUsing_sound returned
+
+theorem runClipped_sound {source : Bits} {multiplier n a : ℕ} {L : List (Finset (Edge n))}
+    (returned : runClipped source multiplier = some ⟨n,(a,L)⟩) :
+    ∃ (A : Adjacency n) (w : Weights n),
+      MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩ ∧
+      2 ≤ n ∧ 0 < multiplier ∧ 1 ≤ originalTotal A w ∧
+      a = efg n (totalEdgeWeight (graph A) (weights w)) ∧
+      0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) :=
+  runUsing_sound returned
 
 theorem run_of_accept {source : Bits} {n multiplier : ℕ} {A : Adjacency n} {w : Weights n}
     (parsed : MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩)
@@ -67,8 +110,21 @@ theorem run_of_accept {source : Bits} {n multiplier : ℕ} {A : Adjacency n} {w 
   have exactFactor : RationalUniversalEdgeFactor.compute n (originalTotal A w) =
       efg n (totalEdgeWeight (graph A) (weights w)) := by
     rw [RationalUniversalEdgeFactor.compute_eq,originalTotal_value]
-  simp [run,parsed,vertices,positive,unit,
+  simp [run,runUsing,parsed,vertices,positive,unit,
     RationalQuadraticCorridorFamily.run_accepts vertices positive A w unit exactFactor accepted]
+
+theorem runClipped_of_accept {source : Bits} {n multiplier : ℕ} {A : Adjacency n} {w : Weights n}
+    (parsed : MeasuredRescaleWire.unpack source = some ⟨n,(A,w)⟩)
+    (vertices : 2 ≤ n) (positive : 0 < multiplier) (unit : 1 ≤ originalTotal A w)
+    (accepted : RationalQuadraticCorridorGuard.clippedGuard A w
+      (RationalUniversalEdgeFactor.compute n (originalTotal A w)) multiplier = true) :
+    let a := RationalUniversalEdgeFactor.compute n (originalTotal A w)
+    runClipped source multiplier = some ⟨n,(a,RationalQuadraticCorridorFamily.cuts A w a multiplier)⟩ := by
+  have exactFactor : RationalUniversalEdgeFactor.compute n (originalTotal A w) =
+      efg n (totalEdgeWeight (graph A) (weights w)) := by
+    rw [RationalUniversalEdgeFactor.compute_eq,originalTotal_value]
+  simp [runClipped,runUsing,parsed,vertices,positive,unit,
+    RationalQuadraticCorridorFamily.runClipped_accepts vertices positive A w unit exactFactor accepted]
 
 abbrev Selected (n : ℕ) :=
   (Option (Finset (Edge n)) × ℕ) × EncodedSolverBits.Tape
