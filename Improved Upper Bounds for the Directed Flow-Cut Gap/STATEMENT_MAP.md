@@ -2658,3 +2658,5 @@ m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.
 [An input bound for the pruned draw](verification/POSITIVE_SEARCH_BOUND_20261212.md) gives P(L) + 2^(S+1) Q(L) where S counts actual arcs with original weight strictly between 0 and 1/40. Logarithmic S suffices for a polynomial recorded bound even on dense graphs. General bit time remains open.
 
 The active pruned scan shares one tail-recursive frame-length counter. Its result provides both the stored field bound and the recorded length charge. [Proof and fixture scope](verification/POSITIVE_PRICE_PRUNING_20261212.md).
+
+[Preparing the pruned search graph](verification/ROW_PREPARED_SEARCH_20261212.md) measures the original threshold flags, light graph, reflexive closure and Boolean products once per reached trial. The new draw keeps the exact optional result and adds a source-polynomial preparation fee. Its general search allowance remains exponential.
