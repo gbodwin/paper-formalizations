@@ -19478,3 +19478,44 @@ Clipping uses threshold D+h+2 and the terminal count requires D+2h+1 later paths
 · [`purge`](OnlineReachabilityPreservers/TwinPurge.lean#L31)
 · [`regularization_list_frozen_half_quartic_quadratic`](OnlineReachabilityPreservers/TwinHalf.lean#L11)
 · [`regularization_list_frozen_half_quartic_quadratic_distinct`](OnlineReachabilityPreservers/TwinHalf.lean#L28)
+
+### Original averages from forests of reversible comparisons
+
+For h ≥ 1 call a comparison x → y on path i reversible if y can reach x in at most h comparisons on distinct paths other than i. Ignore the directions of these pairs separately on each path. Assume that deleting at most M/49 incidences from the system makes the reversible pairs on each path a forest, where reversibility is recomputed after the deletion. Lean uses a rooted certificate with increasing rank and at most one parent per vertex, covering every such pair in either orientation. For example, if every terminal on a path has at most one reversible predecessor there, the path order itself gives the certificate with no deletion.
+
+Take p simple indexed paths on n vertices, n and p positive, with input mass M ≥ max(n,p). At half cutoff h+4 or full cutoff h+5 this test gives a simple system within both budgets, with the same exclusion, mass between M/294 and M, and all four factor-four bounds at the original means M/n and M/p. For distinct nonempty paths it suffices to assume M ≥ n and the outputs can be distinct and nonempty. These sufficient conditions for Lemmas 23 and 39 do not assume a fourth- or fifth-power density bound. The forest condition is an extra hypothesis. The full result uses the full input mass.
+
+**A common order across paths.** Draw a uniform permutation of the vertices. Work within a single path. Among vertices with children in its remaining forest, take one of greatest rank. Its children are leaves. If it has two or more children, process two of them. All forest edges touching those two meet at their parent. If it has just one, process that leaf together with its parent. The only other possible incident edge is the one from the grandparent. In both cases at most two edges are involved, with a common center. The directions required by the path order can always be met by some ordering of the three vertices, which occurs with probability 1/6. One edge alone succeeds with probability 1/2. On failure, deleting the center suffices. Recurse without the two processed vertices, allowing the center to be charged more than once.
+
+Thus the expected deletion cost is at most 5/6 per two vertices. One common permutation leaves at least 7/12 of the mass across all paths. On any short directed cycle on distinct paths, every step would be reversible by rotating the cycle. It would therefore strictly increase the same permutation rank at every step, which is impossible. Since (48/49)(7/12) = 4/7, the resulting system meets the earlier fitting threshold even after the preliminary deletion.
+
+[`good`](OnlineReachabilityPreservers/GroveOrder.lean#L10)
+· [`swap_left`](OnlineReachabilityPreservers/GroveOrder.lean#L13)
+· [`swap_right`](OnlineReachabilityPreservers/GroveOrder.lean#L19)
+· [`six`](OnlineReachabilityPreservers/GroveOrder.lean#L25)
+· [`Cheap`](OnlineReachabilityPreservers/GrovePrices.lean#L9)
+· [`three`](OnlineReachabilityPreservers/GrovePrices.lean#L13)
+· [`two`](OnlineReachabilityPreservers/GrovePrices.lean#L20)
+· [`price`](OnlineReachabilityPreservers/GrovePrices.lean#L37)
+· [`Back`](OnlineReachabilityPreservers/GroveRotate.lean#L10)
+· [`UniqueStart`](OnlineReachabilityPreservers/GroveRotate.lean#L13)
+· [`no_cycle`](OnlineReachabilityPreservers/GroveRotate.lean#L33)
+· [`Rise`](OnlineReachabilityPreservers/GroveSigns.lean#L9)
+· [`relaxed`](OnlineReachabilityPreservers/GroveSigns.lean#L12)
+· [`fork`](OnlineReachabilityPreservers/GroveSigns.lean#L21)
+· [`chain`](OnlineReachabilityPreservers/GroveSigns.lean#L30)
+· [`pair`](OnlineReachabilityPreservers/GroveSigns.lean#L39)
+· [`Step`](OnlineReachabilityPreservers/GroveStep.lean#L10)
+· [`step`](OnlineReachabilityPreservers/GroveStep.lean#L15)
+· [`erase`](OnlineReachabilityPreservers/GroveErase.lean#L9)
+· [`average`](OnlineReachabilityPreservers/GroveAverage.lean#L9)
+· [`Forest`](OnlineReachabilityPreservers/GroveForest.lean#L14)
+· [`UniqueStart.forest`](OnlineReachabilityPreservers/GroveForest.lean#L20)
+· [`prune`](OnlineReachabilityPreservers/GroveForest.lean#L23)
+· [`Near`](OnlineReachabilityPreservers/GroveNear.lean#L9)
+· [`Forest.near`](OnlineReachabilityPreservers/GroveNear.lean#L13)
+· [`core`](OnlineReachabilityPreservers/GroveNear.lean#L16)
+· [`regularization_list_frozen_half_near_forest`](OnlineReachabilityPreservers/GroveFrozen.lean#L11)
+· [`regularization_list_frozen_half_near_forest_distinct`](OnlineReachabilityPreservers/GroveFrozen.lean#L23)
+· [`regularization_list_frozen_full_near_forest`](OnlineReachabilityPreservers/GroveFrozen.lean#L37)
+· [`regularization_list_frozen_full_near_forest_distinct`](OnlineReachabilityPreservers/GroveFrozen.lean#L49)
