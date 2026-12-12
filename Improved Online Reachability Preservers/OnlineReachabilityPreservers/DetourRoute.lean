@@ -92,10 +92,12 @@ private theorem trace (r : Guarded rows G x y a) :
       obtain ⟨l,r⟩ := split j (by simpa using hj)
       exact ⟨.cons step l,r⟩
 
-/-- Erasing vertex repetitions preserves the guard on the final arrival. -/
-theorem Guarded.bridge {P : I} {k : ℕ} (r : Guarded rows G x y a)
+/-- Erasing vertex repetitions preserves the guard at every arrival. -/
+theorem Guarded.exact_bridge {P : I} {k : ℕ} (r : Guarded rows G x y a)
     (nd : a.Nodup) (off : P ∉ a) (forward : Before rows P x y) (short : a.length+1 ≤ k) :
-    ∃ d, d+2 ≤ k ∧ ∃ b : Bridge (Before rows) d, b.river = P ∧ G (b.arc (Fin.last d)) y := by
+    ∃ d, d+2 ≤ k ∧ ∃ b : Bridge (Before rows) d, b.river = P ∧
+      b.vertex 0 = x ∧ b.vertex (Fin.last (d+1)) = y ∧
+      ∀ j, G (b.arc j) (b.vertex j.succ) := by
   classical
   let good (l : ℕ) := ∃ b : List I, b.length = l ∧ b.Nodup ∧ P ∉ b ∧ Guarded rows G x y b
   have ex : ∃ l, good l := ⟨_,a,rfl,nd,off,r⟩
@@ -135,10 +137,16 @@ theorem Guarded.bridge {P : I} {k : ℕ} (r : Guarded rows G x y a)
       riverStep := by simpa only [Fin.val_zero,Fin.val_last,start,last] using forward
       arcStep := fun j => (along j.val (by omega)).1
     }
-    refine ⟨d,small,bridge,rfl,?_⟩
-    have guard := (along d (by omega)).2
-    rw [last] at guard
-    exact guard
+    exact ⟨d,small,bridge,rfl,start,last,fun j => (along j.val (by omega)).2⟩
+
+/-- Erasing vertex repetitions preserves the guard on the final arrival. -/
+theorem Guarded.bridge {P : I} {k : ℕ} (r : Guarded rows G x y a)
+    (nd : a.Nodup) (off : P ∉ a) (forward : Before rows P x y) (short : a.length+1 ≤ k) :
+    ∃ d, d+2 ≤ k ∧ ∃ b : Bridge (Before rows) d, b.river = P ∧ G (b.arc (Fin.last d)) y := by
+  obtain ⟨d,small,bridge,river,_,last,guard⟩ := r.exact_bridge nd off forward short
+  refine ⟨d,small,bridge,river,?_⟩
+  rw [← last]
+  exact guard (Fin.last d)
 
 theorem Route.unrestricted (r : Route rows x y a) : Guarded rows (fun _ _ => True) x y a := by
   induction r with

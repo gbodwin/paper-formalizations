@@ -18924,7 +18924,7 @@ A route is a sequence of forward comparisons. Its row list records a path index 
 · [`Route.lift`](OnlineReachabilityPreservers/DetourRoute.lean#L22)
 · [`Route.active`](OnlineReachabilityPreservers/DetourRoute.lean#L30)
 · [`Route.segment`](OnlineReachabilityPreservers/DetourRoute.lean#L38)
-· [`Route.forbidden`](OnlineReachabilityPreservers/DetourRoute.lean#L149)
+· [`Route.forbidden`](OnlineReachabilityPreservers/DetourRoute.lean#L157)
 · [`Layer`](OnlineReachabilityPreservers/DetourLayer.lean#L13)
 · [`layer_exists`](OnlineReachabilityPreservers/DetourLayer.lean#L98)
 · [`Reverses`](OnlineReachabilityPreservers/DetourReverse.lean#L10)
@@ -18962,8 +18962,8 @@ At the **same cutoff** k ≤ h+4 with h ≥ 1, positive budgets and M ≥ max(n,
 · [`Guarded.append`](OnlineReachabilityPreservers/DetourRoute.lean#L57)
 · [`Guarded.route`](OnlineReachabilityPreservers/DetourRoute.lean#L63)
 · [`Guarded.mono`](OnlineReachabilityPreservers/DetourRoute.lean#L68)
-· [`Guarded.bridge`](OnlineReachabilityPreservers/DetourRoute.lean#L96)
-· [`Route.unrestricted`](OnlineReachabilityPreservers/DetourRoute.lean#L143)
+· [`Guarded.bridge`](OnlineReachabilityPreservers/DetourRoute.lean#L143)
+· [`Route.unrestricted`](OnlineReachabilityPreservers/DetourRoute.lean#L151)
 · [`cut_incidence`](OnlineReachabilityPreservers/DetourLayer.lean#L19)
 · [`reserve`](OnlineReachabilityPreservers/DetourLayer.lean#L59)
 · [`GuardLayer`](OnlineReachabilityPreservers/DetourReverse.lean#L23)
@@ -18988,3 +18988,43 @@ At the **same cutoff** k ≤ h+4 with h ≥ 1, positive budgets and M ≥ max(n,
 · [`half_literal`](OnlineReachabilityPreservers/DetourHalfOutput.lean#L57)
 · [`half_frozen`](OnlineReachabilityPreservers/DetourHalfFrozen.lean#L11)
 · [`half_frozen_literal`](OnlineReachabilityPreservers/DetourHalfFrozen.lean#L29)
+
+### A two-level packing test at half cutoff six
+
+Let the input have simple indexed rows, positive mass M and half exclusion through six. Fix any integer r ≥ 0. Consider directed triangles on distinct rows. Write the latest row as P, with comparison x → y. Look only at size-seven bridges with river P, endpoints x and y in that order, and final arc on one of the other two triangle rows. Mark the triangle if r+1 such bridges can be chosen so that no row outside the triangle occurs in two of them.
+
+Suppose at most ⌊M/12⌋ marked triangles can be packed disjointly on their six incidences each. The attached bridges of different triangles may overlap arbitrarily. There is a half-six-free output within both budgets, meeting the four factor-four caps at its **own averages**, with mass H satisfying
+
+    H ≤ M ≤ 3,211,264 (5r+1)^4 H.
+
+If the input is distinct and nonempty, both budgets are positive and M ≥ n, distinct nonempty output costs an additional factor of 18. The packing condition concerns the original rows. It permits arbitrarily many bridges unrelated to a triangle.
+
+**Why the two counts suffice.** Remove the six incidences of each triangle in a maximal disjoint packing, losing at most half the mass. Any surviving triangle with r+1 matching bridges would lift to another marked triangle disjoint from the packing. For each surviving triangle greedily pack its bridges on rows outside the triangle. Each uses at most five outside rows since the final arc stays on the triangle. At most 5r outside rows therefore meet every matching bridge at that triangle. These rows may depend on the entire triangle.
+
+**General form.** Take positive integers h,t and k ≤ h+4, with half exclusion through k. In any closed sequence of comparisons on distinct rows (intermediate vertices may repeat), rotate to its latest row P and write a for the complementary route of length m ≤ h. Require fewer than t rows outside this cycle meeting every bridge of size strictly above k and at most m(h+1)+1 with that river, those ordered endpoints and final row in a. Under this hypothesis the output-average denominator is 392(4ht)^(2h), with the same additional factor of 18 for distinct nonempty paths when k ≥ 2 and the budget conditions above hold.
+
+At each incidence, repeatedly choose the earliest landing reachable in at most h steps on distinct other rows, excluding previously chosen rows. Reserve the rows and arrival vertices of up to t choices, at most ht of each. After two sampling cuts, a surviving return remains available at every choice. Each forbidden outside row can spoil only one choice. Reverse the complementary route in h layers using the chosen cycle's forbidden set throughout. Shortening preserves the endpoints, avoidance on every arc and arrival on a complementary row. The resulting bridge violates either half exclusion or the chosen cover.
+
+**Limit of the test (argument outside Lean).** No fixed r makes this condition automatic on all simple inputs. Put g = r+1 and m = 2g+1. Use g internally disjoint directed chains of five steps from x to w, with a separate two-vertex row for each step. Add m triples of rows [w,yᵢ,zᵢ], [zᵢ,x], [x,yᵢ], with all [x,yᵢ] rows last. All other labels are private to their chain or triple. A chain row has no competing path, since its internal endpoint has no alternative incoming or outgoing step in the required direction. The only way out of zᵢ uses [zᵢ,x], and the only way into zᵢ uses [w,yᵢ,zᵢ]. For river w → yᵢ the other arrival uses a later row. For river x → yᵢ the alternative via w takes at least six steps. Thus the input excludes half bridges through six. Each triple is marked via the g chains followed by w → yᵢ, and the m triples share no incidences. The mass is 10g+7m = 24g+7, giving ⌊M/12⌋ = 2g < m.
+
+This example concerns a sufficient test on the input. It leaves open applying the test after pruning or on maximizers. Unrestricted constant retention, the original-average requirement in Lemma 23, and the comparison of maxima in Lemma 39 remain open in general.
+
+[`Guarded.exact_bridge`](OnlineReachabilityPreservers/DetourRoute.lean#L96)
+· [`Guarded.restrict_rows`](OnlineReachabilityPreservers/FanReserve.lean#L11)
+· [`reserve_many`](OnlineReachabilityPreservers/FanReserve.lean#L22)
+· [`fan_layer`](OnlineReachabilityPreservers/FanLayer.lean#L11)
+· [`fan_layers`](OnlineReachabilityPreservers/FanLayer.lean#L63)
+· [`CycleCover`](OnlineReachabilityPreservers/FanCycle.lean#L14)
+· [`fan_no_cycle`](OnlineReachabilityPreservers/FanCycle.lean#L22)
+· [`fan_core`](OnlineReachabilityPreservers/FanCycle.lean#L46)
+· [`fan_indexed`](OnlineReachabilityPreservers/FanOutput.lean#L10)
+· [`fan_literal`](OnlineReachabilityPreservers/FanOutput.lean#L45)
+· [`TrianglePackingBound`](OnlineReachabilityPreservers/FanPacking.lean#L12)
+· [`greedy_rows`](OnlineReachabilityPreservers/FanPacking.lean#L20)
+· [`TrianglePackingBound.cover`](OnlineReachabilityPreservers/FanPacking.lean#L51)
+· [`LoadedTriangle`](OnlineReachabilityPreservers/FanTriangles.lean#L11)
+· [`FewLoaded`](OnlineReachabilityPreservers/FanTriangles.lean#L19)
+· [`FewLoaded.erase`](OnlineReachabilityPreservers/FanTriangles.lean#L23)
+· [`sixCost`](OnlineReachabilityPreservers/FanSix.lean#L10)
+· [`six_indexed`](OnlineReachabilityPreservers/FanSix.lean#L12)
+· [`six_literal`](OnlineReachabilityPreservers/FanSix.lean#L38)
