@@ -78,3 +78,4 @@ import LightEFTSpanners.CorrectedBinaryGuarantee
 import LightEFTSpanners.CorrectedMeasuredAlgorithms
 import LightEFTSpanners.CorrectedPolynomialComposition
 import LightEFTSpanners.CorrectedCompactSeed
+import LightEFTSpanners.CorrectedLaminarReduction
