@@ -15650,3 +15650,38 @@ Both outputs stay within the original budgets and keep half exclusion through si
 · [`pointwise`](OnlineReachabilityPreservers/FountainMatching.lean#L33)
 · [`light`](OnlineReachabilityPreservers/FountainMatching.lean#L53)
 · [`half_six_relay_budget_unbounded_with_small_matching`](OnlineReachabilityPreservers/FountainContrast.lean#L10)
+
+### A sharper cutoff-three comparison for Lemma 39
+
+For positive budgets put a = max(n,p) and b = min(n,p). Let H be the exact half-three maximum for distinct nonempty simple paths whenever that class is feasible. A single full-three-free family of distinct nonempty simple paths fits both budgets and satisfies all four caps at its **output averages**. Its mass T satisfies T ≤ H and both of the following bounds.
+
+    H ≤ 39,739,392 min(a^(17/270), b^(17/165)) T
+    H ≤  4,967,424 min(a^(1/15), b^(1/9)) T
+
+The exponents decrease from 1/15 and 1/9 to 17/270 and 17/165, at the cost of a larger absolute constant. Lean states the four inequalities using integer powers. The new exponents also apply to any indexed half-three input compared with the indexed full-three maximum M, with constant 5632. These comparisons still lose a power of a budget. The constant-factor comparison and the starting-average requirement with the printed half benchmark remain open in general.
+
+**Exchanging budgets.** Start with any indexed family excluding full bridges through seven. Prune opposite intersections at cost two, then directed comparison triangles at cost 25. In the surviving rows two vertices determine at most one row. Three rows cannot meet pairwise in three different vertices. Indeed the three comparisons would form either a directed cycle or a full three-bridge. Both incidence properties survive exchanging rows and vertices. List the surviving row indices at each vertex to get full exclusion through three with the two budgets exchanged and at least one fiftieth of the mass.
+
+**Two additional constructions.** In every positive digit dimension h the lifted box now gives
+
+    b^(2h+2) a^(h(h+2)) ≤ (256M)^((h+1)(h+2)).
+
+Otherwise the construction at reference mass 512M on b vertices and a paths gives a full family of mass at least 64M. Even after the exchange if needed, it beats M. With z = 512M, dimension eight gives a⁴⁰ b⁹ ≤ z⁴⁵. The Hermitian construction and its transpose at a prime q just above the eighth root of a give a¹⁰ ≤ z⁸ or a³ b⁸ ≤ z⁸. Here q⁸ ≤ 256a, and cutting the other side into strips of size b costs at most ⌊q⁷/b⌋+1.
+
+**Combining the bounds.** Also b⁴ ≤ z³ and either a⁶ ≤ z⁵ or a² b⁵ ≤ z⁵ by the balanced and quadratic constructions. In the latter case multiply five copies of the dimension-eight bound and 63 copies of the quadratic bound and take square roots to get a¹⁶³ b¹⁸⁰ ≤ z²⁷⁰. Two and fifteen copies give a¹¹⁰ b⁹³ ≤ z¹⁶⁵. In the former case combine a⁶ ≤ z⁵ with the balanced and Hermitian bounds. Applying the half-three cubic or linear estimate proves the indexed comparison. Restrict a full maximizer to exactly min(H,M) incidences before cleaning at cost 18 · 392. This gives the same literal witness for the two pairs of exponents.
+
+[`prime_above_root`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L15)
+· [`full_three_cap_mass`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L164)
+· [`no_triangle`](OnlineReachabilityPreservers/WeaveTranspose.lean#L13)
+· [`dual`](OnlineReachabilityPreservers/WeaveTranspose.lean#L34)
+· [`transpose`](OnlineReachabilityPreservers/WeaveTranspose.lean#L52)
+· [`Ceiling`](OnlineReachabilityPreservers/WeavePower.lean#L13)
+· [`Ceiling.smaller`](OnlineReachabilityPreservers/WeavePower.lean#L17)
+· [`Ceiling.both`](OnlineReachabilityPreservers/WeavePower.lean#L23)
+· [`power`](OnlineReachabilityPreservers/WeavePower.lean#L35)
+· [`eighth`](OnlineReachabilityPreservers/WeavePower.lean#L49)
+· [`hermitian`](OnlineReachabilityPreservers/WeaveHermitian.lean#L31)
+· [`trade`](OnlineReachabilityPreservers/WeaveTrade.lean#L8)
+· [`powers`](OnlineReachabilityPreservers/WeaveIndex.lean#L11)
+· [`indexed`](OnlineReachabilityPreservers/WeaveIndex.lean#L38)
+· [`literal_half_three_maximum_four_bounds`](OnlineReachabilityPreservers/WeaveLiteral.lean#L23)

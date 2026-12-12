@@ -12,7 +12,7 @@ open Finset
 local notation "Before" => SourceAudit.BeforeIn
 variable {n p M : ℕ}
 
-private theorem prime_above_root {r b : ℕ} (pr : 0 < r) (pb : 0 < b) :
+theorem prime_above_root {r b : ℕ} (pr : 0 < r) (pb : 0 < b) :
     ∃ q : ℕ, Nat.Prime q ∧ b ≤ q^r ∧ q^r ≤ 2^r*b := by
   let t := Nat.nthRoot r b
   have pt : 0 < t := (Nat.le_nthRoot_iff pr.ne').mpr (by rw [one_pow]; exact pb : 1^r ≤ b)
@@ -161,7 +161,7 @@ theorem full_three_controls_half_three (hn : 0 < n) (hp : 0 < p)
       _ ≤ 11^9*(min n p*(64*M)^9) := Nat.mul_le_mul_left _ trade.2
       _ = _ := by ring
 
-private theorem full_three_cap_mass {L : ℕ} (full : Fin p → List (Fin n))
+theorem full_three_cap_mass {L : ℕ} (full : Fin p → List (Fin n))
     (ss : ∀ i, (full i).Nodup) (free : BridgeFree (Before full) 3)
     (fit : L ≤ ∑ i, (full i).length) :
     ∃ out : Fin p → List (Fin n), (∀ i, (out i).Nodup) ∧
