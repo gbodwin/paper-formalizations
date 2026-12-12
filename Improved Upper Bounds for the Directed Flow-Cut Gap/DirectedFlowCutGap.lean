@@ -303,6 +303,7 @@ import DirectedFlowCutGap.AutomaticBinaryScan
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
 import DirectedFlowCutGap.AutomaticCheckedDraw
 import DirectedFlowCutGap.AutomaticCheckedFamily
+import DirectedFlowCutGap.AutomaticDistanceDiscount
 import DirectedFlowCutGap.AutomaticMeteredLabels
 import DirectedFlowCutGap.AutomaticSortedGuarantees
 import DirectedFlowCutGap.AutomaticSortedLabels
@@ -759,6 +760,9 @@ import DirectedFlowCutGap.DirectDemandFirstEdge
 import DirectedFlowCutGap.DirectDemandFirstPackedEdge
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.DirectNaturalView
+import DirectedFlowCutGap.DiscountAuxiliaryGraph
+import DirectedFlowCutGap.DiscountDistanceHeight
+import DirectedFlowCutGap.DiscountHeightMaximum
 import DirectedFlowCutGap.DispatchBitCountersAmortized
 import DirectedFlowCutGap.DispatchCore
 import DirectedFlowCutGap.DispatchHeapBound

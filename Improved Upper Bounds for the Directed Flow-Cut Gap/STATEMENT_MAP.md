@@ -2670,3 +2670,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Vertex discounts](verification/VERTEX_DISCOUNTS_20261212.md) preserve all original threshold demands. When the adjusted total fits the original budget, the vertex-near-linear uniform family has marginal at most 8 efg(n,W) w(e). The uniform discount test weakly improves ordinary capped doubling and has an exact rational decision procedure. The unrestricted mass condition remains open.
 
 [Directional allowances](verification/POTENTIAL_DISCOUNTS_20261212.md) use endpoint potentials to certify the same original-budget near-linear family. A rational check accepts a denser-weight example that fails the uniform discount. The theorem is conditional on the potential inequalities and total adjusted mass.
+
+[Automatic directional search](verification/DISTANCE_DISCOUNTS_20261212.md) tests the flat discount, then tries each root of one auxiliary distance table. Each rooted height satisfies the local and endpoint inequalities and is pointwise greatest in the unit interval for that root. The original-factor near-linear conclusion requires a successful adjusted-mass check.
