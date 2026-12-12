@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.RationalCorridorOracleFees
+import DirectedFlowCutGap.RationalClippedQueryWidths
 
 /-! Validate the proposed cut at each reached price. Refusal retains the
 reached oracle fee. Successful histories meet the priced-cut contract. -/
@@ -13,6 +14,8 @@ open RationalExactEdgeOracle (Edge checkDemandCut)
 open RationalTunableEdgeFamily (processed)
 open RationalQuadraticCorridorGuard (corridorAdjacency clippedGuard)
 open ExactFlowCutGap (efg)
+open NNRatStoredBounds (Bounded)
+open RationalClippedQueryWidths (queryWidth query_bounded queryWidth_mono)
 
 def validate {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ) :
     (Edge n → ℚ≥0) → Finset (Edge n) → Bool :=
@@ -91,6 +94,29 @@ private theorem loop_paid {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor
       · rw [ite_eq_right allowed]
         exact Nat.add_le_add ih (paid prior.costs)
 
+private theorem loop_paid_reached {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+    (oracle : (E → ℚ≥0) → Finset E × ℕ) (check : (E → ℚ≥0) → Finset E → Bool)
+    {cap : ℕ} (t : ℕ)
+    (paid : ∀ i < t, ∀ out, (loop w factor rate oracle check i).1 = some out → (oracle out.costs).2 ≤ cap) :
+    (loop w factor rate oracle check t).2 ≤ t*cap := by
+  induction t with
+  | zero => simp [loop]
+  | succ t ih =>
+    have priorPaid := ih (fun i small out run => paid i (small.trans t.lt_succ_self) out run)
+    rw [Nat.succ_mul]
+    simp only [loop]
+    cases previous : (loop w factor rate oracle check t).1 with
+    | none =>
+      exact priorPaid.trans (Nat.le_add_right _ _)
+    | some prior =>
+      have next := paid t t.lt_succ_self prior previous
+      dsimp only
+      by_cases allowed : check prior.costs (oracle prior.costs).1 = true
+      · rw [ite_eq_left allowed]
+        exact Nat.add_le_add priorPaid next
+      · rw [ite_eq_right allowed]
+        exact Nat.add_le_add priorPaid next
+
 private def history {n : ℕ} (A : Adjacency n) (w : Weights n) (N : ℕ) (W : ℚ≥0)
     (factor : ℕ) (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) : Option (History (Edge n)) × ℕ :=
   let a := originalWeight A w
@@ -118,6 +144,37 @@ theorem cuts_paid {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : �
     (cuts A w a multiplier oracle).2 ≤ factorRounds (n*(a*multiplier))
       (originalTotal (corridorAdjacency A w a) w) (5*a)*cap :=
   loop_paid _ _ _ _ _ (fun _ => paid _) _
+
+theorem cuts_paid_for_width {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) {cap stored : ℕ}
+    (fits : ∀ e, Bounded (originalWeight (corridorAdjacency A w a) (processed (a*multiplier) w) e) stored)
+    (paid : ∀ c, (∀ e, Bounded (c e) (queryWidth (n*n) (n*(a*multiplier)) (5*a) stored
+      (factorRounds (n*(a*multiplier)) (originalTotal (corridorAdjacency A w a) w) (5*a)))) →
+        (oracle c).2 ≤ cap) :
+    (cuts A w a multiplier oracle).2 ≤ factorRounds (n*(a*multiplier))
+      (originalTotal (corridorAdjacency A w a) w) (5*a)*cap := by
+  let B := corridorAdjacency A w a
+  let q := processed (a*multiplier) w
+  let N := n*(a*multiplier)
+  let b := 5*a
+  let weight := originalWeight B q
+  let price := penalizedCosts weight b
+  let effective := fun e => max ((N : ℚ≥0)⁻¹) (weight e)
+  let check := validate B q b
+  let total := selectTotal oracle check (RationalExactEdgeOracle.run B q)
+  let T := factorRounds N (originalTotal B w) b
+  change (loop effective b (factorRate N b) (oracle ∘ price) (fun c => check (price c)) T).2 ≤ T*cap
+  apply loop_paid_reached
+  intro i less out reached
+  have same : out = run effective b (factorRate N b) (total ∘ price) i :=
+    loop_value _ _ _ _ _ (RationalExactEdgeOracle.run B q ∘ price) i reached
+  change (oracle (price out.costs)).2 ≤ cap
+  apply paid
+  intro e
+  have digits := query_bounded N b stored i weight fits total e
+  rw [show Fintype.card (Edge n) = n*n by simp [Edge]] at digits
+  rw [same]
+  exact NNRatStoredBounds.mono digits (queryWidth_mono less.le)
 
 theorem cuts_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)

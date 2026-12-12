@@ -2605,3 +2605,9 @@ the supplied choices and bounds the total oracle fees.
 composes the literal guard with validation of every reached proposal.
 Accepted families satisfy the original-demand guarantee under the
 supplied upper bound, and the recorded fee includes reached refusals.
+
+
+[Widths of the reached priced-cut queries](verification/CHECKED_CORRIDOR_QUERY_WIDTH_20261212.md)
+bounds the rational oracle input fields before pricing, including
+the penalty on zero-weight coordinates. The recorded fee proof
+uses a cap on those bounded vectors.
