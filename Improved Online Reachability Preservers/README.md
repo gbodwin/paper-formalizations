@@ -17804,3 +17804,40 @@ whole rectangle, and the same halving argument counts the indices.
 · [`full_frozen_many_bands`](OnlineReachabilityPreservers/FixedVertexBands.lean#L150)
 · [`full_frozen_box_count`](OnlineReachabilityPreservers/FixedVertexBands.lean#L158)
 · [`full_frozen_many_boxes`](OnlineReachabilityPreservers/FixedVertexBands.lean#L173)
+
+### Original averages across rectangles for both exclusion rules
+
+Fix k ≥ 3 and either half or full exclusion. For integers r ≥ 512
+and w ≥ 129 with w² ≥ 2⁹⁰r¹¹ there are n,p between r and w⁶ such that
+every integer pair
+
+\[
+ 257n/256 \le N \le 129n/128,\qquad p \le P \le 129p/128
+\]
+
+admits an exact literal maximum H ≥ rw⁶. A distinct nonempty output
+within those budgets has mass between H/8 and H. Its degree and
+length bounds use the original H/N and H/P. The two modes can select
+different rectangles and compare with their own maxima. This leaves
+the half benchmark for a full output in Lemma 39 open.
+
+Take a dense score record at (n,p) with mass M. The cubic estimate
+and M ≥ 256p give n² ≥ 16384p. The new vertices can therefore
+accommodate P−p additional rows in a disjoint family. In particular
+the new literal maximum H is at least M.
+
+Consider an incidence subset of mass T > H/4 supported on a values
+of one coordinate with budget B, either N or P. Trim each coordinate
+to the old budget. Keep the heaviest vertex labels, then the heaviest
+rows among the retained incidences. The retained fraction
+is at least (128/129)², enough to stay above the linear threshold.
+The old score inequality implies
+128²³ T¹⁰ B³ ≤ 129²³ H¹⁰ a³. The twenty powers come from trimming
+and the other three from scaling B. Weighted arithmetic and geometric
+means give 200TB ≤ 49HB + 780Ha. Thus clipping at ⌊4H/B⌋ costs at
+most H/4 on each side. The half-mass clipping theorem then applies.
+
+[`near_record_clipping`](OnlineReachabilityPreservers/DenseScoreBox.lean#L126)
+· [`LiteralFrozenAt`](OnlineReachabilityPreservers/DenseScoreBox.lean#L159)
+· [`near_literal_record`](OnlineReachabilityPreservers/DenseScoreBox.lean#L187)
+· [`literal_frozen_large_rectangles`](OnlineReachabilityPreservers/DenseScoreBox.lean#L219)
