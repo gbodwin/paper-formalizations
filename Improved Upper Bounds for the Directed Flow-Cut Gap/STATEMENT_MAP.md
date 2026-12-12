@@ -2508,3 +2508,8 @@ corridor and the existing graph-only cut-list wire.
 checks the path premise by minimum integer distance with zero or one
 charge per reweighted arc and connects successful inputs to the
 canonical clipped cut list.
+
+
+[Automatic support span](verification/AUTOMATIC_POSITIVE_SUPPORT_20261212.md)
+computes the exact maximal admissible span and proves that its
+single check covers all admissible supplied spans.
