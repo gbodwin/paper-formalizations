@@ -2378,3 +2378,8 @@ the entire input route retains the decision, suffix and polynomial modeled bound
 [Physical predecessor masks](verification/PHYSICAL_REFUTATION_MASKS_20261212.md)
 reuses addressed stores for the required and allowed masks, charges reached
 edits and preserves the full literal verifier decision and unread suffix.
+
+
+[Addressed original graph lengths](verification/ADDRESSED_CERTIFICATE_WEIGHTS_20261212.md)
+reuses the same addressed cache in both certificate phases and preserves
+the literal verifier result and suffix with a source-length fee polynomial.

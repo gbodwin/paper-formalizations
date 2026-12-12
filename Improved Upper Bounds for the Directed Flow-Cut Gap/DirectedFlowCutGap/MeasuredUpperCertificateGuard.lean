@@ -227,12 +227,16 @@ private theorem packedCut_eq {n : Nat} (A : Adjacency n) (D : List (Edge n)) (ad
     packedCut A D addressed mask = withFee (cutCheck A D (toCut mask)) (toAdj addressed mask).2 := by
   simp [packedCut,withFee,cutCheck,toAdj_value]
 
-private def computeMargin {n : Nat} (w : Weights n) (factor : Nat) (e : Edge n)
+private def computeMarginAt (weight : Fraction) (factor : Nat)
     (entries : List (Fraction × Nat)) : Bool × Nat :=
   let total := BinaryFractionalRows.sum (entries.map Prod.fst)
-  let cap := BinaryRational.mul ⟨factor.bits,[true],by decide⟩ w[e.1.val][e.2.val]
+  let cap := BinaryRational.mul ⟨factor.bits,[true],by decide⟩ weight
   let cmp := BinaryRational.le total.1 cap.1
   (cmp.1,total.2+cap.2+cmp.2+8+(entries.map Prod.snd).sum)
+
+private def computeMargin {n : Nat} (w : Weights n) (factor : Nat) (e : Edge n)
+    (entries : List (Fraction × Nat)) : Bool × Nat :=
+  computeMarginAt w[e.1.val][e.2.val] factor entries
 
 private def packedMargin {n s : Nat} (w : Weights n) (factor : Nat)
     (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
@@ -245,7 +249,7 @@ private theorem packedMargin_eq {n s : Nat} (w : Weights n) (factor : Nat)
     (addressed : Bool) (masks : Fin s → Mask n) (mass : Fin s → Fraction) (e : Edge n) :
     packedMargin w factor addressed masks mass e =
       withFee (marginal w factor (fun i => toCut (masks i)) mass e) (readFee addressed e*s) := by
-  simp only [packedMargin,computeMargin,withFee,List.map_ofFn,Function.comp_def]
+  simp only [packedMargin,computeMargin,computeMarginAt,withFee,List.map_ofFn,Function.comp_def]
   have same : (List.ofFn fun i => if (read addressed (masks i) e).1 then mass i else BinaryRational.zero) =
       (List.ofFn fun i => if e ∈ toCut (masks i) then mass i else BinaryRational.zero) := by
     congr 1
@@ -400,12 +404,15 @@ private theorem physicalCut_refines {n s : Nat} (A : Adjacency n) (D : List (Edg
   exact ⟨rfl,Nat.add_le_add_left paid _⟩
 
 
-private def physicalMargin {n s : Nat} (w : Weights n) (factor : Nat)
-    (ready : Vector CachedMask s) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
-  let entries := List.ofFn fun i =>
+private def physicalEntries {n s : Nat}
+    (ready : Vector CachedMask s) (mass : Fin s → Fraction) (e : Edge n) : List (Fraction × Nat) :=
+  List.ofFn fun i =>
     let selected := readSupport ready i e
     (if selected.1 then mass i else BinaryRational.zero,selected.2)
-  computeMargin w factor e entries
+
+private def physicalMargin {n s : Nat} (w : Weights n) (factor : Nat)
+    (ready : Vector CachedMask s) (mass : Fin s → Fraction) (e : Edge n) : Bool × Nat :=
+  computeMargin w factor e (physicalEntries ready mass e)
 
 set_option maxHeartbeats 800000 in
 private theorem physicalMargin_refines {n s : Nat} (w : Weights n) (factor : Nat)
@@ -433,7 +440,7 @@ private theorem physicalMargin_refines {n s : Nat} (w : Weights n) (factor : Nat
   have paid := List.sum_le_length_nsmul fees _ paidEach
   simp only [fees,List.length_ofFn,nsmul_eq_mul] at paid
   have equal : result = withFee previous fees.sum := by
-    simp only [result,physicalMargin,computeMargin,List.map_ofFn,Function.comp_def]
+    simp only [result,physicalMargin,physicalEntries,computeMargin,computeMarginAt,List.map_ofFn,Function.comp_def]
     rw [show (List.ofFn fun i => if (readSupport (prepareSupports masks source).1 i e).1
       then mass i else BinaryRational.zero) = _ from same]
     rfl
@@ -457,17 +464,58 @@ private theorem scan_refines {α : Type*} (indices : List α) (new old : α → 
       have later := ih.2
       omega
 
-/-- Install the entire upper support once and use physical reads for incidence and marginal checks. -/
-def checkPhysical {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
-    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits) : Bool × Nat :=
+private def checkPhysicalUsingMargin {n s : Nat} (A : Adjacency n) (w : Weights n)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (margin : Vector CachedMask s → Edge n → Bool × Nat) : Bool × Nat :=
   let ready := prepareSupports masks source
   let table := prepareRows A w
   let pairs := demandsPrepared table.1
   let checked := (List.finRange s).map (physicalCut A pairs.1 ready.1)
   let init := normalize mass
-  let paid := (RetainedTapeInput.allPairs n).map (physicalMargin w factor ready.1 mass)
+  let paid := (RetainedTapeInput.allPairs n).map (margin ready.1)
   (decide (s ≤ n*n+1) && checked.all Prod.fst && (init.1 && paid.all Prod.fst),
     ready.2+table.2+pairs.2+(checked.map Prod.snd).sum+(init.2+(paid.map Prod.snd).sum)+4)
+
+/-- Install the entire upper support once and use physical reads for incidence and marginal checks. -/
+def checkPhysical {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits) : Bool × Nat :=
+  checkPhysicalUsingMargin A w masks mass source (fun ready => physicalMargin w factor ready mass)
+
+private def physicalMarginWithWeight {n s : Nat} (factor : Nat) (ready : Vector CachedMask s)
+    (mass : Fin s → Fraction) (read : Edge n → Fraction × Nat) (e : Edge n) : Bool × Nat :=
+  let observed := read e
+  withFee (computeMarginAt observed.1 factor (physicalEntries ready mass e)) observed.2
+
+/-- Use the original weight cache for the cap of each upper marginal. -/
+def checkPhysicalWeights {n s : Nat} (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (read : Edge n → Fraction × Nat) : Bool × Nat :=
+  checkPhysicalUsingMargin A w masks mass source (fun ready => physicalMarginWithWeight factor ready mass read)
+
+theorem checkPhysicalWeights_refines {n s cap : Nat}
+    (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (masks : Fin s → Mask n) (mass : Fin s → Fraction) (source : BinaryArithmetic.Bits)
+    (read : Edge n → Fraction × Nat)
+    (same : ∀ e, (read e).1 = w[e.1.val][e.2.val]) (paid : ∀ e, (read e).2 ≤ cap) :
+    (checkPhysicalWeights A w factor masks mass source read).1 =
+      (checkPhysical A w factor masks mass source).1 ∧
+    (checkPhysicalWeights A w factor masks mass source read).2 ≤
+      (checkPhysical A w factor masks mass source).2 + n*n*cap := by
+  let ready := (prepareSupports masks source).1
+  let indices := RetainedTapeInput.allPairs n
+  have scans := scan_refines indices (physicalMarginWithWeight factor ready mass read)
+    (physicalMargin w factor ready mass) cap (fun e => by
+      simp only [physicalMarginWithWeight, same e, withFee, physicalMargin, computeMargin]
+      exact ⟨True.intro, Nat.add_le_add_left (paid e) _⟩)
+  have length : indices.length = n*n := by simp [indices,RetainedTapeInput.allPairs]
+  rw [length] at scans
+  unfold checkPhysicalWeights checkPhysical checkPhysicalUsingMargin
+  dsimp only
+  constructor
+  · rw [scans.1]
+  · have budget := scans.2
+    dsimp only [ready,indices] at budget
+    omega
 
 def physicalUpperBudget (n s : Nat) : Nat :=
   PhysicalCertificateMaskReads.supportPrepareBudget n s +
@@ -491,7 +539,7 @@ theorem checkPhysical_refines {n s : Nat} (A : Adjacency n) (w : Weights n) (fac
     (s*(lookupBudget n 1+4)) (fun e => physicalMargin_refines w factor masks mass e source)
   have setup := PhysicalCertificateMaskReads.prepareSupports_paid masks source
   have pairs : xs.length = n*n := by simp [xs,RetainedTapeInput.allPairs]
-  unfold checkPhysical check arithmetic physicalUpperBudget
+  unfold checkPhysical checkPhysicalUsingMargin check arithmetic physicalUpperBudget
   dsimp only
   simp only [List.ofFn_eq_map]
   change (decide (s ≤ n*n+1) && ((List.finRange s).map (physicalCut A D ready.1)).all Prod.fst &&

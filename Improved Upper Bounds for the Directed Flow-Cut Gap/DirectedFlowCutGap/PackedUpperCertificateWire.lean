@@ -1,3 +1,4 @@
+import DirectedFlowCutGap.AddressedCertificateWeights
 import DirectedFlowCutGap.AddressedRefutationPrices
 import DirectedFlowCutGap.LeastCertificatePolynomialBound
 
@@ -611,6 +612,143 @@ theorem runPhysicalTree_polynomial (graph certificate : Bits) :
         have paid := (verifyPhysicalTree_refines A w p suffix).2
         rw [MeasuredFactorRefutation.physicalMaskCost_nat] at extra
         simp only [runPhysicalTree,runPhysicalPrices,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
+        omega
+  exact comparison.trans (Nat.add_le_add_right base _)
+
+private def physicalWeightedPredecessor {n : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (suffix : Bits) (weight : RationalExactEdgeOracle.Edge n → BinaryRational.Fraction × Nat) :
+    Bool × Nat :=
+  let ready := AddressedRefutationPrices.prepare p.prices suffix
+  let checked := MeasuredFactorRefutation.checkPhysicalWeights A w (p.factor-1)
+    (AddressedRefutationPrices.observe ready) weight p.tree suffix
+  (checked.1,ready.operations+checked.2+4)
+
+def verifyPhysicalWeights {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (graph suffix : Bits) : Bool × Nat :=
+  let ready := AddressedCertificateWeights.prepare w graph
+  let weights := AddressedCertificateWeights.materialize (n := n) ready
+  let read := AddressedRefutationPrices.observe ready
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalWeights A weights.1 p.factor
+    (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read
+  let checked := finish upper p.factor fun _ => physicalWeightedPredecessor A weights.1 p suffix read
+  (checked.1,ready.operations+weights.2+checked.2+4)
+
+set_option maxHeartbeats 1000000 in
+theorem verifyPhysicalWeights_refines {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (graph suffix : Bits)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width) :
+    (verifyPhysicalWeights A w p graph suffix).1 = (verifyPhysicalTree A w p suffix).1 ∧
+    (verifyPhysicalWeights A w p graph suffix).2 ≤
+      (verifyPhysicalTree A w p suffix).2+AddressedCertificateWeights.budget n width := by
+  let ready := AddressedCertificateWeights.prepare w graph
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let cap := AddressedRefutationPrices.lookupBudget n width
+  let extra := n*n*cap
+  let old := checkPhysical A w p.factor (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix
+  let newer := MeasuredUpperCertificateGuard.checkPhysicalWeights A w p.factor
+    (fun i => (p.upper.get i).1) (fun i => (p.upper.get i).2) suffix read
+  let lower := fun _ : Unit => physicalWeightedPredecessor A w p suffix read
+  let previous := fun _ : Unit => physicalPredecessorMasks A w p suffix
+  have same (e) : (read e).1 = w[e.1.val][e.2.val] :=
+    (AddressedCertificateWeights.observe_spec w graph e fits).1
+  have paid (e) : (read e).2 ≤ cap := (AddressedCertificateWeights.observe_spec w graph e fits).2
+  obtain ⟨matrix, matrixFee⟩ := AddressedCertificateWeights.materialize_spec w graph fits
+  have install := AddressedCertificateWeights.prepare_paid w graph fits
+  have upper : newer.1 = old.1 ∧ newer.2 ≤ old.2+extra :=
+    MeasuredUpperCertificateGuard.checkPhysicalWeights_refines A w p.factor _ _ suffix read same paid
+  have lowerRef : (lower ()).1 = (previous ()).1 ∧ (lower ()).2 ≤ (previous ()).2+extra := by
+    obtain ⟨value, bound⟩ := MeasuredFactorRefutation.checkPhysicalWeights_refines A w (p.factor-1)
+      (AddressedRefutationPrices.observe (AddressedRefutationPrices.prepare p.prices suffix))
+      read p.tree suffix same paid
+    constructor
+    · exact value
+    · simp only [lower,physicalWeightedPredecessor,previous,physicalPredecessorMasks,extra]
+      change _ ≤ _ + n*n*cap at bound
+      omega
+  have finishU := finish_refines (k := p.factor) lower upper.1 upper.2
+  have finishL := finish_lower (upper := old) (k := p.factor) lowerRef.1 lowerRef.2
+  constructor
+  · unfold verifyPhysicalWeights verifyPhysicalTree
+    dsimp only
+    rw [matrix]
+    exact finishU.1.trans finishL.1
+  · unfold verifyPhysicalWeights verifyPhysicalTree
+    dsimp only
+    rw [matrix]
+    change ready.operations+(AddressedCertificateWeights.materialize (n := n) ready).2+
+        (finish newer p.factor lower).2+4 ≤
+      (finish old p.factor previous).2+AddressedCertificateWeights.budget n width
+    have a := finishU.2
+    have b := finishL.2
+    unfold AddressedCertificateWeights.budget
+    dsimp only
+    change ready.operations ≤ _ at install
+    change (AddressedCertificateWeights.materialize (n := n) ready).2 ≤ _ at matrixFee
+    change (finish newer p.factor lower).2 ≤ (finish old p.factor lower).2+n*n*cap at a
+    change (finish old p.factor lower).2 ≤ (finish old p.factor previous).2+n*n*cap at b
+    dsimp only [cap] at a b
+    omega
+
+theorem verifyPhysicalWeights_sound {n width : Nat} (A : Adjacency n) (w : Weights n)
+    (p : Packet n) (graph suffix : Bits)
+    (fits : ∀ s t : Fin n, BinaryRational.StoredBounded w[s.val][t.val] width)
+    (accepted : (verifyPhysicalWeights A w p graph suffix).1 = true) :
+    RationalInstanceEdgeFactor.least A w = p.factor :=
+  verifyPhysicalTree_sound A w p suffix ((verifyPhysicalWeights_refines A w p graph suffix fits).1 ▸ accepted)
+
+def runPhysicalWeights (graph certificate : Bits) : Option Outcome × Nat :=
+  let decoded := MeasuredRescaleWire.unpackPaid graph
+  match decoded.1 with
+  | none => (none,decoded.2)
+  | some ⟨n,A,w⟩ =>
+    let parsed := parseAssemblyRecorded (n := n) certificate
+    (parsed.1.map fun (p,suffix) => (p.factor,verifyPhysicalWeights A w p graph suffix,suffix),decoded.2+parsed.2)
+
+theorem runPhysicalWeights_refines (graph certificate : Bits) :
+    observed (runPhysicalWeights graph certificate) = observed (runPhysicalTree graph certificate) := by
+  cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+  | none => simp [runPhysicalWeights,runPhysicalTree,observed,decoded]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+    | none => simp [runPhysicalWeights,runPhysicalTree,observed,decoded,parsed]
+    | some pair =>
+      obtain ⟨p,suffix⟩ := pair
+      have original : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+        (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+      have bounded := (MeasuredRescaleWire.unpack_fields original).2
+      simp [runPhysicalWeights,runPhysicalTree,observed,decoded,parsed,
+        (verifyPhysicalWeights_refines A w p graph suffix bounded).1]
+
+noncomputable def physicalWeightPolynomial : Polynomial Nat := AddressedCertificateWeights.budget X X
+
+theorem runPhysicalWeights_polynomial (graph certificate : Bits) :
+    recordedFee (runPhysicalWeights graph certificate) ≤
+      (budgetPolynomial + maskPolynomial + refutationMaskPolynomial + physicalUpperPolynomial +
+        physicalPricePolynomial + physicalMaskPolynomial + physicalWeightPolynomial).eval
+          (graph.length+certificate.length+1) := by
+  rw [Polynomial.eval_add]
+  simp only [physicalWeightPolynomial,AddressedCertificateWeights.budget_eval,Polynomial.eval_X]
+  have base := runPhysicalTree_polynomial graph certificate
+  have comparison : recordedFee (runPhysicalWeights graph certificate) ≤
+      recordedFee (runPhysicalTree graph certificate) +
+        AddressedCertificateWeights.budget (graph.length+certificate.length+1) (graph.length+certificate.length+1) := by
+    cases decoded : (MeasuredRescaleWire.unpackPaid graph).1 with
+    | none => simp [runPhysicalWeights,runPhysicalTree,decoded,recordedFee]
+    | some data =>
+      obtain ⟨n,A,w⟩ := data
+      cases parsed : (parseAssemblyRecorded (n := n) certificate).1 with
+      | none => simp [runPhysicalWeights,runPhysicalTree,decoded,parsed,recordedFee]
+      | some pair =>
+        obtain ⟨p,suffix⟩ := pair
+        have origin : MeasuredRescaleWire.unpack graph = some ⟨n,A,w⟩ :=
+          (MeasuredRescaleWire.unpackPaid_value graph).symm.trans decoded
+        obtain ⟨size,bounded⟩ := MeasuredRescaleWire.unpack_fields origin
+        have extra := AddressedCertificateWeights.budget_mono
+          (cap := graph.length+certificate.length+1) (limit := graph.length+certificate.length+1)
+          (width := graph.length) (n := n) (by omega) (by omega)
+        have paid := (verifyPhysicalWeights_refines A w p graph suffix bounded).2
+        simp only [runPhysicalWeights,runPhysicalTree,decoded,parsed,recordedFee,Option.map_some,Option.getD_some]
         omega
   exact comparison.trans (Nat.add_le_add_right base _)
 
