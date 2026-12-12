@@ -865,6 +865,7 @@ import DirectedFlowCutGap.FiniteHarmonicThreshold
 import DirectedFlowCutGap.FiniteMWTrace
 import DirectedFlowCutGap.FinitePermutationSampler
 import DirectedFlowCutGap.FiniteSurvival
+import DirectedFlowCutGap.FlatCertificateGraphWire
 import DirectedFlowCutGap.FlattenDemandMaskProgram
 import DirectedFlowCutGap.FlexibleAdaptiveRounding
 import DirectedFlowCutGap.FlexibleCandidateSchedule

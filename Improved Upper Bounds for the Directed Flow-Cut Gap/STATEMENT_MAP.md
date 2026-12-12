@@ -2388,3 +2388,8 @@ the literal verifier result and suffix with a source-length fee polynomial.
 [Shared addressed distances](verification/ADDRESSED_CERTIFICATE_DISTANCES_20261212.md)
 uses actual addressed length reads in reached weighted distance extensions and
 shares the verified threshold demands between the two certificate phases.
+
+
+[Direct graph weight installation](verification/FLAT_CERTIFICATE_GRAPH_20261212.md)
+uses the decoder's original flat rational fields and preserves the entire
+shared-distance verifier outcome with no increase in recorded fees.

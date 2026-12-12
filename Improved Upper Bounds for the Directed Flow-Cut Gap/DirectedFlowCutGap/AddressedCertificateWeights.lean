@@ -19,6 +19,16 @@ private def flatten {n : Nat} (w : Weights n) : Vector BinaryRational.Fraction (
 def prepare {n : Nat} (w : Weights n) (source : Bits) : Prepared :=
   AddressedRefutationPrices.prepare (flatten w) source
 
+theorem prepare_flat {n : Nat} (w : Weights n) (source : Bits) :
+    prepare w source = AddressedRefutationPrices.prepare (n := n) w.flatten source := by
+  unfold prepare
+  congr 1
+  apply Vector.ext
+  intro i hi
+  rw [Vector.getElem_flatten]
+  simp only [flatten,Vector.getElem_ofFn]
+  rfl
+
 private theorem flatten_fits {n width : Nat} (w : Weights n)
     (fits : ∀ s t : Fin n, StoredBounded w[s.val][t.val] width) (i : Fin (n*n)) :
     StoredBounded (flatten w)[i.val] width := by

@@ -801,16 +801,19 @@ private theorem verifyOnDemands_refines {n : Nat} (A : Adjacency n) (w : Weights
     · exact ⟨rfl,by omega⟩
   · exact ⟨rfl,by omega⟩
 
-/-- Compute the binary distance table once, using the addressed graph lengths
-at reached relaxations. Both certificate phases share the resulting demands. -/
-def verifyPhysicalDistances {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
-    (graph suffix : Bits) : Bool × Nat :=
-  let ready := AddressedCertificateWeights.prepare w graph
+/-- Both certificate phases share the threshold demands computed from the
+addressed graph lengths. -/
+def verifyPhysicalDistancesUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
   let read := AddressedRefutationPrices.observe (n := n) ready
   let table := AddressedCertificateDistances.table A read
   let demands := demandsPrepared table.1
   let checked := verifyOnDemands A demands.1 p suffix read
   (checked.1,ready.operations+table.2+demands.2+checked.2+4)
+
+def verifyPhysicalDistances {n : Nat} (A : Adjacency n) (w : Weights n) (p : Packet n)
+    (graph suffix : Bits) : Bool × Nat :=
+  verifyPhysicalDistancesUsing A (AddressedCertificateWeights.prepare w graph) p suffix
 
 def physicalDistanceCost {R : Type*} [Semiring R] (n width : R) : R :=
   AddressedCertificateDistances.readBudget n (AddressedRefutationPrices.lookupBudget n width)
@@ -859,7 +862,7 @@ theorem verifyPhysicalDistances_refines {n width : Nat} (A : Adjacency n) (w : W
   obtain ⟨rowsSame, rowsPaid⟩ := AddressedCertificateDistances.table_refines A w read same fee
   have weights := (AddressedCertificateWeights.materialize_spec w graph fits).1
   have checked := verifyOnDemands_refines A w p suffix read
-  unfold verifyPhysicalDistances verifyPhysicalWeights
+  unfold verifyPhysicalDistances verifyPhysicalDistancesUsing verifyPhysicalWeights
   dsimp only
   change (AddressedCertificateDistances.table A _).1 = _ at rowsSame
   dsimp only [read,ready] at rowsSame weights
