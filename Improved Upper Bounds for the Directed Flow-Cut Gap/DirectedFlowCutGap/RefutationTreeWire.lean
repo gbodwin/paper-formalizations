@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.MeasuredFactorRefutation
 import DirectedFlowCutGap.EncodedVertexInput
+import DirectedFlowCutGap.ChargedSourceTables
 
 /-! Prefix wire for predecessor refutation trees with canonical split labels. -/
 namespace DirectedFlowCutGap.RefutationTreeWire
@@ -223,5 +224,243 @@ theorem verify_paid {n s : Nat} (A : Adjacency n) (w : Weights n) (k : Nat)
     exact Nat.add_le_add_right
       (Nat.add_le_add_left (Nat.mul_le_mul_right _ bound) _) _
   omega
+
+open PhysicalCoverAccess (Read)
+open ChargedSourceTables (word word_value)
+open BinaryArithmetic (trim trim_spec normal_bits compare_spec)
+
+private def equalWord : Bits → Bits → Bool × Nat
+  | [], [] => (true,2)
+  | [], _::_ | _::_, [] => (false,2)
+  | a::as, b::bs =>
+    if a = b then
+      let later := equalWord as bs
+      (later.1,later.2+4)
+    else (false,4)
+
+private theorem equalWord_spec (xs ys : Bits) :
+    ((equalWord xs ys).1 = true ↔ xs = ys) ∧ (equalWord xs ys).2 ≤ 4*xs.length+2 := by
+  induction xs generalizing ys with
+  | nil => cases ys <;> simp [equalWord]
+  | cons a as ih =>
+    cases ys with
+    | nil => simp [equalWord]
+    | cons b bs =>
+      have next := ih bs
+      by_cases h : a = b
+      · simp only [equalWord,List.cons.injEq,h,true_and,ite_true,List.length_cons]
+        exact ⟨next.1,by omega⟩
+      · simp [equalWord,h]
+        omega
+
+private theorem word_paid (source : Bits) :
+    (word source).2 + 2*((word source).1.map (fun r => r.2.length)).getD 0 ≤ 2*source.length+2 := by
+  induction source using word.induct with
+  | case1 tail => simp [word]; omega
+  | case2 b tail ih =>
+    cases found : (word tail).1 with
+    | none => simp only [word,found,Option.map_none,Option.getD_none,List.length_cons] at *; omega
+    | some fields =>
+      obtain ⟨bits,rest⟩ := fields
+      simp only [word,found,Option.map_some,Option.getD_some,List.length_cons] at *
+      omega
+  | case3 source noTag noData =>
+    cases source with
+    | nil => decide
+    | cons b rest =>
+      cases b with
+      | false => exact (noTag rest rfl).elim
+      | true =>
+        cases rest with
+        | nil => decide
+        | cons b tail => exact (noData b tail rfl).elim
+
+private theorem word_exact {source bits rest : Bits} (found : (word source).1 = some (bits,rest)) :
+    source.length = 2*bits.length+1+rest.length := by
+  rw [word_value] at found
+  rw [readWord_shape found,List.length_append,SelfDelimitedWordProgram.encode_length]
+
+private def paidLabel (n : Nat) (source : Bits) : Read (Fin n × Bits) :=
+  let reached := word source
+  match reached.1 with
+  | none => (none,reached.2)
+  | some (bits,rest) =>
+    let canonical := trim bits
+    let equal := equalWord bits canonical.1
+    let bound := BinaryArithmetic.compare bits n.bits
+    let steps := reached.2+canonical.2+equal.2+bound.steps+6
+    if ok : bound.less = true then
+      let fits : value bits < n := by simpa only [value_bits] using (compare_spec bits n.bits).1.mp ok
+      (if equal.1 then some (⟨value bits,fits⟩,rest) else none,steps)
+    else (none,steps)
+
+private theorem paidLabel_value (n : Nat) (source : Bits) :
+    (paidLabel n source).1 = readLabel n source := by
+  rw [readLabel,← word_value]
+  cases found : (word source).1 with
+  | none => simp [paidLabel,found]
+  | some result =>
+    obtain ⟨bits,rest⟩ := result
+    have bound : (BinaryArithmetic.compare bits n.bits).less = true ↔ value bits < n := by
+      simpa only [value_bits] using (compare_spec bits n.bits).1
+    have normal : (trim bits).1 = (value bits).bits := by
+      rw [← (trim_spec bits).2.1]
+      exact (normal_bits (trim_spec bits).1).symm
+    have equal : (equalWord bits (trim bits).1).1 = true ↔ bits = (value bits).bits := by
+      rw [(equalWord_spec bits (trim bits).1).1,normal]
+    simp only [paidLabel,found,bound,equal]
+    split <;> simp [*]
+
+def parserRate (n : Nat) : Nat := 96*(n.bits.length+1)
+
+private def unreadLength {A : Type} (r : Read (A × Bits)) : Nat :=
+  (r.1.map fun a => a.2.length).getD 0
+
+private theorem paidLabel_budget (n : Nat) (source : Bits) :
+    (paidLabel n source).2 + parserRate n * unreadLength (paidLabel n source) ≤
+      parserRate n * source.length + 2 := by
+  have rate : 2 ≤ parserRate n := by unfold parserRate; omega
+  have wp := word_paid source
+  cases found : (word source).1 with
+  | none =>
+    simp only [paidLabel,found,unreadLength,Option.map_none,Option.getD_none,Nat.mul_zero,Nat.add_zero] at *
+    exact wp.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ rate) _)
+  | some result =>
+    obtain ⟨bits,rest⟩ := result
+    have size := word_exact found
+    have trimPaid := (trim_spec bits).2.2.2
+    have samePaid := (equalWord_spec bits (trim bits).1).2
+    have comparePaid := (compare_spec bits n.bits).2.2
+    have tailWord : (word source).2 ≤ 2*(2*bits.length+1)+2 := by
+      simp only [found,Option.map_some,Option.getD_some] at wp
+      omega
+    have compareCap : (BinaryArithmetic.compare bits n.bits).steps ≤ 16*(bits.length+n.bits.length+1) := by
+      exact comparePaid.trans (Nat.mul_le_mul_left _
+        (Nat.add_le_add_right (max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)) _))
+    have scalar :
+        (word source).2+(trim bits).2+(equalWord bits (trim bits).1).2+(BinaryArithmetic.compare bits n.bits).steps+6
+          ≤ parserRate n*(2*bits.length+1) := by
+      unfold parserRate
+      nlinarith
+    have tailFits : unreadLength (paidLabel n source) ≤ rest.length := by
+      simp only [paidLabel,found,unreadLength]
+      split
+      · split <;> simp
+      · simp
+    have sameFee : (paidLabel n source).2 =
+        (word source).2+(trim bits).2+(equalWord bits (trim bits).1).2+(BinaryArithmetic.compare bits n.bits).steps+6 := by
+      simp only [paidLabel,found]
+      split <;> rfl
+    have total := Nat.add_le_add (sameFee ▸ scalar) (Nat.mul_le_mul_left (parserRate n) tailFits)
+    refine total.trans ?_
+    rw [size,Nat.mul_add (parserRate n) (2*bits.length+1) rest.length]
+    exact Nat.le_add_right _ _
+
+private def paidFuel {n : Nat} : Nat → Bits → Read (Proof n × Bits)
+  | 0, _ => (none,2)
+  | _+1, false :: false :: rest => (some (.expensive,rest),4)
+  | _+1, false :: true :: rest => (some (.impossible,rest),4)
+  | fuel+1, true :: source =>
+    let resumed := Read.bind (paidLabel n source) fun (s,afterS) =>
+      Read.bind (paidLabel n afterS) fun (t,afterT) =>
+        Read.bind (paidFuel fuel afterT) fun (yes,afterYes) =>
+          Read.bind (paidFuel fuel afterYes) fun (no,rest) =>
+            (pure (.split (s,t) yes no,rest) : Read (Proof n × Bits))
+    (resumed.1,resumed.2+5)
+  | _+1, _ => (none,2)
+
+private theorem bind_value {A B : Type} (r : Read A) (k : A → Read B) :
+    (Read.bind r k).1 = r.1.bind (fun a => (k a).1) :=
+  Read.bind_value r k
+
+private theorem paidFuel_value {n : Nat} (fuel : Nat) (source : Bits) :
+    (paidFuel (n := n) fuel source).1 = parseFuel fuel source := by
+  induction fuel generalizing source with
+  | zero => rfl
+  | succ fuel ih =>
+    cases source with
+    | nil => rfl
+    | cons tag input =>
+      cases tag with
+      | false => cases input with
+        | nil => rfl
+        | cons leaf tail => cases leaf <;> rfl
+      | true =>
+        simp only [paidFuel,parseFuel,bind_value,paidLabel_value,Read.pure_value,ih]
+        rfl
+
+private theorem bind_suffix_budget {A B : Type} {K firstExtra nextExtra : Nat} {source : Bits}
+    (first : Read (A × Bits)) (next : A × Bits → Read (B × Bits))
+    (firstPaid : first.2+K*unreadLength first ≤ K*source.length+firstExtra)
+    (nextPaid : ∀ a, first.1 = some a →
+      (next a).2+K*unreadLength (next a) ≤ K*a.2.length+nextExtra) :
+    (Read.bind first next).2+K*unreadLength (Read.bind first next) ≤ K*source.length+firstExtra+nextExtra := by
+  unfold Read.bind
+  cases found : first.1 with
+  | none =>
+    simp only [unreadLength,found,Option.map_none,Option.getD_none,Nat.mul_zero,Nat.add_zero] at firstPaid ⊢
+    exact firstPaid.trans (Nat.le_add_right _ _)
+  | some pair =>
+    have paid := nextPaid pair found
+    simp only [unreadLength,found,Option.map_some,Option.getD_some] at firstPaid
+    change first.2+(next pair).2+K*unreadLength (next pair) ≤ _
+    omega
+
+private theorem paidFuel_budget {n : Nat} (fuel : Nat) (source : Bits) :
+    (paidFuel (n := n) fuel source).2+parserRate n*unreadLength (paidFuel (n := n) fuel source) ≤
+      parserRate n*source.length+2 := by
+  have rate : 96 ≤ parserRate n := by unfold parserRate; omega
+  induction fuel generalizing source with
+  | zero => simp [paidFuel,unreadLength]
+  | succ fuel ih =>
+    cases source with
+    | nil => simp [paidFuel,unreadLength]
+    | cons tag input =>
+      cases tag with
+      | false =>
+        cases input with
+        | nil => simp [paidFuel,unreadLength]
+        | cons leaf tail =>
+          cases leaf <;> simp only [paidFuel,unreadLength,Option.map_some,Option.getD_some,List.length_cons] <;>
+            rw [show tail.length+1+1 = tail.length+2 by omega,Nat.mul_add] <;> omega
+      | true =>
+        let reader := Read.bind (paidLabel n input) fun (s,afterS) =>
+          Read.bind (paidLabel n afterS) fun (t,afterT) =>
+            Read.bind (paidFuel fuel afterT) fun (yes,afterYes) =>
+              Read.bind (paidFuel fuel afterYes) fun (no,rest) =>
+                (pure (.split (s,t) yes no,rest) : Read (Proof n × Bits))
+        have reached : reader.2+parserRate n*unreadLength reader ≤ parserRate n*input.length+8 := by
+          unfold reader
+          apply bind_suffix_budget (nextExtra := 6) _ _ (paidLabel_budget n input)
+          rintro ⟨s,afterS⟩ _
+          apply bind_suffix_budget (nextExtra := 4) _ _ (paidLabel_budget n afterS)
+          rintro ⟨t,afterT⟩ _
+          apply bind_suffix_budget (nextExtra := 2) _ _ (ih afterT)
+          rintro ⟨yes,afterYes⟩ _
+          apply bind_suffix_budget (nextExtra := 0) _ _ (ih afterYes)
+          rintro ⟨no,rest⟩ _
+          simp [unreadLength]
+        change reader.2+5+parserRate n*unreadLength reader ≤ parserRate n*(input.length+1)+2
+        rw [Nat.mul_succ]
+        omega
+
+/-- Read the tree with recorded word scans and bounded label comparisons. -/
+def parsePaid {n : Nat} (source : Bits) : Read (Proof n × Bits) :=
+  paidFuel source.length source
+
+theorem parsePaid_value {n : Nat} (source : Bits) :
+    (parsePaid (n := n) source).1 = parse source :=
+  paidFuel_value _ _
+
+theorem parsePaid_budget {n : Nat} (source : Bits) :
+    (parsePaid (n := n) source).2 ≤ parserRate n*source.length+2 :=
+  (Nat.le_add_right _ _).trans (paidFuel_budget _ _)
+
+theorem parsePaid_suffix_budget {n : Nat} {source rest : Bits} {tree : Proof n}
+    (found : (parsePaid source).1 = some (tree,rest)) :
+    (parsePaid (n := n) source).2+parserRate n*rest.length ≤ parserRate n*source.length+2 := by
+  have paid := paidFuel_budget (n := n) source.length source
+  change (parsePaid (n := n) source).2+parserRate n*unreadLength (parsePaid (n := n) source) ≤ _ at paid
+  simpa only [unreadLength,found,Option.map_some,Option.getD_some] using paid
 
 end DirectedFlowCutGap.RefutationTreeWire

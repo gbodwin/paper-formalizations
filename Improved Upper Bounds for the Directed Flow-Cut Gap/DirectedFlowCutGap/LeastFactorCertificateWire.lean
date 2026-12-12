@@ -341,4 +341,86 @@ theorem generateSource_complete {source : Bits} {n : Nat} {A : Adjacency n} {w :
     rw [run_value,MeasuredRescaleWire.unpack_encode] at verified
     exact verified
 
+/-- Parse the certificate, recording both table framing and tree decoding work. -/
+def parseTreeRecorded {n : Nat} (source : Bits) : Option (Packet n × Bits) × Nat :=
+  let tables := ChargedSourceTables.tables source
+  match tables.1 with
+  | some ((level,[]) :: masks,masses,prices,afterPrices) =>
+    let proof := RefutationTreeWire.parsePaid (n := n) afterPrices
+    let packet := do
+      let (tree,suffix) ← proof.1
+      let p ← assemble (value level) masks masses prices tree
+      pure (p,suffix)
+    (packet,tables.2+proof.2)
+  | _ => (none,tables.2)
+
+theorem parseTreeRecorded_value {n : Nat} (source : Bits) :
+    (parseTreeRecorded (n := n) source).1 = parse source := by
+  cases found : (ChargedSourceTables.tables source).1 with
+  | none => simp [parseTreeRecorded,parse,parseRecorded,found]
+  | some data =>
+    obtain ⟨first,masses,prices,afterPrices⟩ := data
+    cases first with
+    | nil => simp [parseTreeRecorded,parse,parseRecorded,found]
+    | cons header masks =>
+      obtain ⟨level,padding⟩ := header
+      cases padding <;>
+        simp [parseTreeRecorded,parse,parseRecorded,found,RefutationTreeWire.parsePaid_value]
+
+theorem parseTreeRecorded_paid {n : Nat} (source : Bits) :
+    (parseTreeRecorded (n := n) source).2 ≤
+      35*source.length+34 + (RefutationTreeWire.parserRate n*source.length+2) := by
+  have tablesPaid := ChargedSourceTables.tables_paid source
+  cases found : (ChargedSourceTables.tables source).1 with
+  | none =>
+    simp only [parseTreeRecorded,found]
+    exact tablesPaid.trans (Nat.le_add_right _ _)
+  | some data =>
+    obtain ⟨first,masses,prices,afterPrices⟩ := data
+    cases first with
+    | nil =>
+      simp only [parseTreeRecorded,found]
+      exact tablesPaid.trans (Nat.le_add_right _ _)
+    | cons header masks =>
+      obtain ⟨level,padding⟩ := header
+      cases padding with
+      | cons bit tail =>
+        simp only [parseTreeRecorded,found]
+        exact tablesPaid.trans (Nat.le_add_right _ _)
+      | nil =>
+        have rest : afterPrices.length ≤ source.length := by
+          rw [ChargedSourceTables.tables_wire found,List.length_append]
+          exact Nat.le_add_left _ _
+        have tree := (RefutationTreeWire.parsePaid_budget (n := n) afterPrices).trans
+          (Nat.add_le_add_right (Nat.mul_le_mul_left _ rest) _)
+        simp only [parseTreeRecorded,found]
+        exact Nat.add_le_add tablesPaid tree
+
+/-- The outer fee covers graph decoding, certificate table framing and tree parsing.
+The returned inner fee is the certificate checker charge. -/
+def runTreeRecorded (graphSource certificateSource : Bits) : Option Outcome × Nat :=
+  let graph := MeasuredRescaleWire.unpackPaid graphSource
+  match graph.1 with
+  | none => (none,graph.2)
+  | some ⟨n,A,w⟩ =>
+    let certificate := parseTreeRecorded (n := n) certificateSource
+    (certificate.1.map fun (p,suffix) => (p.factor,verify A w p,suffix),graph.2+certificate.2)
+
+theorem runTreeRecorded_value (graphSource certificateSource : Bits) :
+    (runTreeRecorded graphSource certificateSource).1 = run graphSource certificateSource := by
+  cases found : (MeasuredRescaleWire.unpackPaid graphSource).1 with
+  | none => simp [runTreeRecorded,run,runRecorded,found]
+  | some data =>
+    obtain ⟨n,A,w⟩ := data
+    simp only [runTreeRecorded,run,runRecorded,found,parseTreeRecorded_value,parse]
+
+theorem runTreeRecorded_paid {graphSource certificateSource : Bits} {n : Nat}
+    {A : Adjacency n} {w : Weights n}
+    (decoded : MeasuredRescaleWire.unpack graphSource = some ⟨n,A,w⟩) :
+    (runTreeRecorded graphSource certificateSource).2 ≤ (MeasuredRescaleWire.unpackPaid graphSource).2 +
+      (35*certificateSource.length+34 + (RefutationTreeWire.parserRate n*certificateSource.length+2)) := by
+  have found := (MeasuredRescaleWire.unpackPaid_value graphSource).trans decoded
+  simp only [runTreeRecorded,found]
+  exact Nat.add_le_add_left (parseTreeRecorded_paid (n := n) certificateSource) _
+
 end DirectedFlowCutGap.LeastFactorCertificateWire

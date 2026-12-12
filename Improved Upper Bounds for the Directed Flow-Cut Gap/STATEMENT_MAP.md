@@ -2305,3 +2305,8 @@ zero factor, the wire carries a placeholder tree. The binary verifier
 certifies the least factor, retains the unread suffix, and records framing
 and verification costs in their stated models. General certificate synthesis
 still uses exhaustive search.
+
+[Recorded predecessor-tree parsing](verification/PAID_REFUTATION_TREE_PARSER_20261212.md)
+bounds reached syntax reads and binary label comparisons, including on
+malformed inputs. The measured certificate entry combines graph and table
+framing with those parser charges and preserves the existing result.
