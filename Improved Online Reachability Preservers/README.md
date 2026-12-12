@@ -19519,3 +19519,48 @@ Thus the expected deletion cost is at most 5/6 per two vertices. One common perm
 · [`regularization_list_frozen_half_near_forest_distinct`](OnlineReachabilityPreservers/GroveFrozen.lean#L23)
 · [`regularization_list_frozen_full_near_forest`](OnlineReachabilityPreservers/GroveFrozen.lean#L37)
 · [`regularization_list_frozen_full_near_forest_distinct`](OnlineReachabilityPreservers/GroveFrozen.lean#L49)
+
+### Original-average cleaning with a global count of reversible pairs
+
+For positive h mark x before y on row i if y returns to x in at most h steps on distinct other rows. Count each (i,x,y) once. For simple indexed paths with positive n,p and total incidence mass M ≥ max(n,p), the condition **49 E ≤ 51 M** on this total count E suffices for original-average cleaning at half cutoff h+4 or full cutoff h+5, assuming the corresponding exclusion. The output has the same exclusion, at most n vertices and p rows, mass between M/294 and M and factor-four caps relative to M/n and M/p. For distinct nonempty input rows M ≥ p follows automatically.
+
+More generally delete R incidences first and recompute the marked pairs. On each row with e pairs on s vertices, a distinct starts and b distinct ends, assign weight w = min(3s+7e, 24 min(a,b)). It suffices that 168R + 7∑w ≤ 72M. Choose a single random vertex order. In each row process the first remaining vertex in path order. A star with two outgoing pairs costs at most 16 units in expectation (24 units per deletion). With a single outgoing pair also process its neighbor, charging at most 20 for two incident pairs. Larger stars cost at most 24. This pays for making all surviving marked pairs increase in the common order. Rotating a short cycle on distinct rows would then give a strict increase around the cycle. Averaging retains at least 4M/7 before the existing splitting argument.
+
+The general weighted allowance strictly extends the earlier near-forest criterion. This implication uses the preliminary deletions and need not test the count on the unmodified input. The two rows [0,1,2] and [2,1,0] exclude all full bridges and meet the count test for every positive h. The earlier allowance permits no deletion here and the marked triangle cannot be a rooted forest. This separates two sufficient conditions. It leaves unrestricted higher cutoffs open.
+
+[`Pays`](OnlineReachabilityPreservers/GladeCost.lean#L9)
+· [`Pays.join`](OnlineReachabilityPreservers/GladeCost.lean#L15)
+· [`empty`](OnlineReachabilityPreservers/GladeCost.lean#L31)
+· [`center`](OnlineReachabilityPreservers/GladeCost.lean#L34)
+· [`event`](OnlineReachabilityPreservers/GladeCost.lean#L40)
+· [`single`](OnlineReachabilityPreservers/GladeLocal.lean#L10)
+· [`source`](OnlineReachabilityPreservers/GladeLocal.lean#L25)
+· [`double`](OnlineReachabilityPreservers/GladeLocal.lean#L42)
+· [`Pays.raise`](OnlineReachabilityPreservers/GladeStar.lean#L10)
+· [`root`](OnlineReachabilityPreservers/GladeStar.lean#L14)
+· [`leaf`](OnlineReachabilityPreservers/GladeStar.lean#L33)
+· [`strip`](OnlineReachabilityPreservers/GladeStrip.lean#L10)
+· [`bound`](OnlineReachabilityPreservers/GladeStrip.lean#L57)
+· [`support`](OnlineReachabilityPreservers/GladeEndpoint.lean#L10)
+· [`weight`](OnlineReachabilityPreservers/GladeEndpoint.lean#L12)
+· [`cover`](OnlineReachabilityPreservers/GladeEndpoint.lean#L16)
+· [`score`](OnlineReachabilityPreservers/GladeEndpoint.lean#L22)
+· [`average`](OnlineReachabilityPreservers/GladeEndpoint.lean#L37)
+· [`pairs`](OnlineReachabilityPreservers/GladePairs.lean#L11)
+· [`mem_pairs`](OnlineReachabilityPreservers/GladePairs.lean#L14)
+· [`support_bound`](OnlineReachabilityPreservers/GladePairs.lean#L19)
+· [`forest_bound`](OnlineReachabilityPreservers/GladePairs.lean#L29)
+· [`Budget`](OnlineReachabilityPreservers/GladeBudget.lean#L9)
+· [`total`](OnlineReachabilityPreservers/GladeBudget.lean#L14)
+· [`of_count`](OnlineReachabilityPreservers/GladeBudget.lean#L21)
+· [`of_near`](OnlineReachabilityPreservers/GladeBudget.lean#L27)
+· [`prune`](OnlineReachabilityPreservers/GladeCore.lean#L9)
+· [`core`](OnlineReachabilityPreservers/GladeCore.lean#L33)
+· [`regularization_list_frozen_half_return_budget`](OnlineReachabilityPreservers/GladeFrozen.lean#L11)
+· [`regularization_list_frozen_half_return_budget_distinct`](OnlineReachabilityPreservers/GladeFrozen.lean#L23)
+· [`regularization_list_frozen_full_return_budget`](OnlineReachabilityPreservers/GladeFrozen.lean#L37)
+· [`regularization_list_frozen_full_return_budget_distinct`](OnlineReachabilityPreservers/GladeFrozen.lean#L49)
+· [`rows`](OnlineReachabilityPreservers/GladeExample.lean#L9)
+· [`free`](OnlineReachabilityPreservers/GladeExample.lean#L15)
+· [`allowed`](OnlineReachabilityPreservers/GladeExample.lean#L23)
+· [`strict`](OnlineReachabilityPreservers/GladeStrict.lean#L31)
