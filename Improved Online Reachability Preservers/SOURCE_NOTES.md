@@ -12147,3 +12147,52 @@ These are conditional results. Shorter supports are possible in the definition. 
 · [`Covered.uniform`](OnlineReachabilityPreservers/PeelUniform.lean#L34)
 · [`Covered.twelve`](OnlineReachabilityPreservers/PeelUniform.lean#L48)
 · [`Covered.sixteen`](OnlineReachabilityPreservers/PeelUniform.lean#L52)
+
+### Half-six cleaning by counting two-step routes
+
+For simple indexed rows with half exclusion through six and M ≥ max(n,p) for positive budgets, set
+
+    B = 20000 · 2 · 40000² · (1 + ⌊n³p²/M⁴⌋)
+    F = 25600 · 768000 · 16000 · (1 + ⌊√⌊log₂(51200B)⌋⌋) · 4 · 32100.
+
+Lean gives a half-six-free output within both budgets, with all four factor-four caps at its **own averages** and H ≤ M ≤ F H. For distinct nonempty inputs M ≥ n suffices, and requiring a distinct nonempty output costs an extra factor of 18. There is no extra pattern or packing hypothesis. For bounded n³p²/M⁴ this gives constant retention. The earlier cubic criterion uses n²p²/M³, larger by M/n. At n = p the sufficient mass threshold drops from order n^(4/3) to n^(5/4). These thresholds describe when estimates give constant loss. They assert no lower bound on the extremal mass. The constants here are large. The unrestricted constant and original-average versions of Lemma 23 remain open at half six.
+
+**Why the middle is unique.** Prune opposite intersections, so two rows meet at most once. Call a comparison x → y strong if for every choice of at most four forbidden rows and four forbidden vertices there is a return y → u → v closing strictly before x on its row, with two distinct external rows avoiding the forbidden rows and both u and v avoiding the forbidden vertices. Its reverse can be realized by y → u → v → x, with the last step on the original row and the two auxiliary rows and vertices avoiding prescribed sets of size four. Moving x inward preserves the property.
+
+Consider two-step routes x → y → z and x → w → z, each using distinct rows and a strong first step. Suppose y ≠ w. With four distinct rows, choose the route with later second row. Reverse its first comparison and append the other route. The five steps compete with that later second row and finish earlier, a forbidden half-six bridge. The reverse avoids all original rows and vertices on its auxiliary choices. A complementary check works when a route's first row follows its own second row and the second comparison is strong.
+
+If the first rows coincide, order y before w on that row after interchanging the routes if necessary. The comparison y → w inherits the reversal from x → w. If the second rows coincide, order y before w on the common second row. In both cases there is a transitive triangle on three distinct rows with reversible first step. Its direct row must precede its last row by half-three exclusion. Reversing the first step and appending the direct row then violates half-five exclusion. Crosswise coincidences violate unique intersections. Thus x,z determine y, and the two rows follow from unique intersections.
+
+**Counting and splitting.** For M > 20000 max(n,p), put D = ⌊M/(20000n)⌋, L = ⌊M/(20000p)⌋ and W = B⌊M/p⌋. A row is eligible at y if it has at least L positions after y. Set aside the last L positions of each row and the eligible occurrences of each y with at most D eligible rows. Any remaining incidence (i,y) with a strong incoming comparison spanning at least W positions in index difference has W possible starts, D other eligible rows and L choices of endpoint per such row. Route uniqueness bounds the number N of these incidences by N W D L ≤ n². The chosen scale gives 20000N ≤ M. Together the three charges cost at most 3M/20000.
+
+Opposite pruning and the two extension cuts retain at least M/3200. Every surviving directed triangle has strong comparisons in the pruned family. Exclude the charged incidences and keep a heavier parity of width-W blocks there. At least M/12800 remains. Any surviving triangle comparison has index difference less than W, and its endpoint blocks have the same parity, so its two endpoints have the same block number. This rules out every crossed return. There are at most 2p blocks including empty slots. Select at most p of them in order retaining at least half the marked mass, then apply the capped square-root logarithm estimate to the selected rows. In the small-mass case the linear construction suffices.
+
+
+[`diamond_reverse`](OnlineReachabilityPreservers/DiamondReverse.lean#L17)
+· [`no_forward_triangle`](OnlineReachabilityPreservers/DiamondTriangle.lean#L11)
+· [`diamond_first`](OnlineReachabilityPreservers/DiamondFirst.lean#L11)
+· [`diamond_last`](OnlineReachabilityPreservers/DiamondLast.lean#L11)
+· [`StrongStep`](OnlineReachabilityPreservers/DiamondUnique.lean#L12)
+· [`strong_middle`](OnlineReachabilityPreservers/DiamondUnique.lean#L15)
+· [`diamond_count`](OnlineReachabilityPreservers/DiamondCount.lean#L11)
+· [`StrongStep.inward`](OnlineReachabilityPreservers/DiamondPred.lean#L10)
+· [`interval_embedding`](OnlineReachabilityPreservers/DiamondPred.lean#L19)
+· [`StrongStep.starts`](OnlineReachabilityPreservers/DiamondPred.lean#L28)
+· [`wideRows`](OnlineReachabilityPreservers/DiamondWide.lean#L11)
+· [`wide_next`](OnlineReachabilityPreservers/DiamondWide.lean#L14)
+· [`farEnds`](OnlineReachabilityPreservers/DiamondWide.lean#L39)
+· [`farEnds_count`](OnlineReachabilityPreservers/DiamondWide.lean#L44)
+· [`diamond_loss`](OnlineReachabilityPreservers/DiamondLoss.lean#L11)
+· [`parity_close`](OnlineReachabilityPreservers/DiamondParity.lean#L10)
+· [`pick_parity`](OnlineReachabilityPreservers/DiamondParity.lean#L17)
+· [`diamond_guard`](OnlineReachabilityPreservers/DiamondGuard.lean#L10)
+· [`diamond_select`](OnlineReachabilityPreservers/DiamondSelect.lean#L10)
+· [`diamondFactor`](OnlineReachabilityPreservers/DiamondScale.lean#L7)
+· [`diamondFactor_pos`](OnlineReachabilityPreservers/DiamondScale.lean#L9)
+· [`diamond_scale`](OnlineReachabilityPreservers/DiamondScale.lean#L21)
+· [`half_selection`](OnlineReachabilityPreservers/DiamondHalf.lean#L9)
+· [`diamondRootLoss`](OnlineReachabilityPreservers/DiamondHalf.lean#L31)
+· [`diamond_ratio`](OnlineReachabilityPreservers/DiamondHalf.lean#L33)
+· [`diamond_trim`](OnlineReachabilityPreservers/DiamondTrim.lean#L11)
+· [`regularization_list_output_average_half_six_diamond`](OnlineReachabilityPreservers/DiamondSix.lean#L11)
+· [`regularization_literal_output_average_half_six_diamond`](OnlineReachabilityPreservers/DiamondSix.lean#L57)
