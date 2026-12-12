@@ -20177,3 +20177,50 @@ The unused layer has S labels and 4p ≤ S². A disjoint family on spare labels 
 · [`comparison`](OnlineReachabilityPreservers/CurveConstruction.lean#L38)
 · [`localOrderDistinctExtremal_frozen_full_three_quadratic_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L15)
 · [`localOrderDistinctExtremal_frozen_full_three_hermitian_range`](OnlineReachabilityPreservers/CurveFullThree.lean#L36)
+
+### Short returns on both sides of a repeated path
+
+This restriction concerns the full-bridge input used in the cleaning argument for Lemma 39. Start with finite indexed simple paths of mass M excluding full bridges through k. Choose any positive integer h. There are ordered sublists of mass at least M/(4h)² with the following property, which survives every further sublist restriction.
+
+Take a comparison a → b on a row R, a route A from a to u and a route B from z to b. Both u and z belong to another row P. The labels R, A, P, B must all be distinct. Suppose |A| + |B| + 2h + 2 ≤ k, where route lengths count comparisons. Look on P at the following two sets.
+
+* Collect the landings s of routes from u to s with at most h steps on distinct rows other than P.
+* Collect the starts t of routes from t to z subject to the same rule.
+
+Every t strictly precedes every s on P. Each set contains an endpoint of the empty route, so there is a separating rank c with index(z) < c ≤ index(u). The routes to s and from t may use the same rows as each other or as the exterior, even R.
+
+**Proof.** At each incidence reserve a route to the earliest attainable landing. A row sampling cut retains at least one part in 4h, making its reserved rows inactive. On these sublists reserve routes from the latest possible starts, with ranks measured on the original rows. A second cut has the same cost. The incoming reserves use rows active after the first cut and inactive after the second. Hence the two reserves are disjoint and avoid every final active row. If s were at or before t, the reserved landing would be at or before the reserved start. Join them by at most one comparison on P. Adding A and B now gives a competitor to R within the cutoff, contradicting full exclusion. Taking the minimum landing rank gives c.
+
+**Limit at cutoff sixteen.** With h = 5, the loss is 400 and up to four exterior steps in total across A and B are allowed. The restriction alone does not make splitting safe. Consider the rows (0,1,2,3) and (4,5,6,7) and add a two-vertex row for each consecutive step along the chains
+
+    0 → 8 → 6,    5 → 9 → 2,    7 → 10 → 11 → 12 → 4,    3 → 13 → 14 → 15 → 1.
+
+These 14 distinct nonempty simple paths have mass 32, degree two everywhere, pairwise intersections of size at most one, no directed comparison cycle on at most four distinct rows, full exclusion at every size and the radius-five separation property at cutoff sixteen. Lean checks the finite searches in the kernel. The floor of the mean length is two. Splitting both four-vertex paths at their midpoints makes 0 → 1 the river of a bridge of size sixteen with competing chain
+
+    0 → 8 → 6 → 7 → 10 → 11 → 12 → 4 → 5 → 9 → 2 → 3 → 13 → 14 → 15 → 1.
+
+This shows a limitation of the proposed split. The input already meets the factor-four degree and length bounds. The example does not refute cleaning or establish a gap between the half and full maxima.
+
+[`Route.join_on_row`](OnlineReachabilityPreservers/ReturnCorridor.lean#L13)
+· [`reserve_order`](OnlineReachabilityPreservers/ReturnCorridor.lean#L25)
+· [`Directed`](OnlineReachabilityPreservers/ReturnCorridorCut.lean#L12)
+· [`sample`](OnlineReachabilityPreservers/ReturnCorridorCut.lean#L16)
+· [`labels`](OnlineReachabilityPreservers/ReturnCorridorLabels.lean#L21)
+· [`Separated`](OnlineReachabilityPreservers/ReturnCorridorSeparation.lean#L14)
+· [`separate`](OnlineReachabilityPreservers/ReturnCorridorSeparation.lean#L23)
+· [`Separated.sublist`](OnlineReachabilityPreservers/ReturnCorridorGap.lean#L12)
+· [`Separated.boundary`](OnlineReachabilityPreservers/ReturnCorridorGap.lean#L26)
+· [`sixteen`](OnlineReachabilityPreservers/ReturnCorridorGap.lean#L53)
+· [`V`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L8)
+· [`I`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L9)
+· [`rows`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L13)
+· [`pieces`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L17)
+· [`split`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L25)
+· [`bridge`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L31)
+· [`allowed`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L40)
+· [`free`](OnlineReachabilityPreservers/ReturnCorridorExample.lean#L45)
+· [`Route.search`](OnlineReachabilityPreservers/ReturnCorridorSearch.lean#L12)
+· [`separated`](OnlineReachabilityPreservers/ReturnCorridorLimit.lean#L38)
+· [`no_cycle`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L21)
+· [`parameters`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L28)
+· [`unique`](OnlineReachabilityPreservers/ReturnCorridorParameters.lean#L37)
