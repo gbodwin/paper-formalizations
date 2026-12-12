@@ -1,0 +1,7 @@
+# Certificates and uniform families on constraining arcs
+
+At a valid rational-instance integer factor k, the exact rational upper witness can be compressed in the coordinates of positive-weight arcs whose cap k times their weight is below one. The other positive arcs automatically satisfy their caps because the witness is normalized. Zero-weight arcs remain excluded from the cuts. The executable exact upper-witness builder searches supports of size at most one plus this constraining count, keeping all original demands and all original marginal caps.
+
+The distinct uniform-family theorem uses positive nonloop arcs whose cap at twice a valid factor is below one. Lean proves a uniform list of size at most one plus that count at the doubled marginal factor. The rational executable searches at a supplied valid factor or computes the least instance factor first. If no arc constrains the doubled cap it returns the eligible set as its sole cut. A vertex-sized constraining count suffices for a vertex-sized uniform list. The result makes no unrestricted bound on that count.
+
+The executable tests check one rational support cut on a complete three-vertex unit graph, a two-cut support on the half-weight path, the singleton uniform fast path on the unit edge, and a short uniform family on a path with one constraining arc. General computation is still exhaustive and full machine bit time remains open.

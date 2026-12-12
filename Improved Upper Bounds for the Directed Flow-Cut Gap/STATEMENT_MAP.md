@@ -2253,3 +2253,10 @@ Lean proves equality with the original executable cut/no-cut result on
 every tape, preserves the unread suffix, and bounds the recorded work of
 the two included stages. Certificate generation and full structural
 machine costs remain open as efficiency obligations.
+
+[Constrained marginal supports](verification/CONSTRAINING_SUPPORT_20261212.md)
+bound an exact rational certificate by the number of constraining positive
+arcs plus one. The separate uniform search uses doubled caps at a supplied
+valid factor or the computed least instance factor. A vertex-sized
+constraining count suffices for a vertex-sized uniform list. General
+computation and the unrestricted dense uniform horizon remain open.

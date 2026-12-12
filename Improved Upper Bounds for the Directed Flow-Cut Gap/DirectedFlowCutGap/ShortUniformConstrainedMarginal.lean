@@ -6,9 +6,14 @@ namespace DirectedFlowCutGap.ShortUniformConstrainedMarginal
 
 open scoped NNReal ENNReal
 open ShortUniformMarginal (compact_law positiveNonloopArcs)
-open ExactFlowCutGap (efg edge_law)
+open ExactFlowCutGap (efg)
 
 noncomputable section
+
+def constrainedArcsAt {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0)
+    (factor : ℝ) : Finset (Fin n × Fin n) := by
+  classical
+  exact (positiveNonloopArcs G w).filter fun e => 2*factor*(w e : ℝ) < 1
 
 def constrainedArcs {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
     Finset (Fin n × Fin n) := by
@@ -18,20 +23,19 @@ def constrainedArcs {n : Nat} (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ�
 
 /-- The horizon counts positive nonloop arcs whose marginal bound can
 restrict a probability. All output cuts still meet the original demands. -/
-theorem edge_uniform_at_original_constrained_arc_count {n : Nat}
-    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
-    let W := totalEdgeWeight G w
-    ∃ L : List (Finset (Fin n × Fin n)), 0 < L.length ∧ L.length ≤ (constrainedArcs G w).card+1 ∧
+theorem edge_uniform_at_constrained_arc_count {n : Nat}
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) (α : ℝ)
+    (valid : HasEdgeRoundingFactor G w α) :
+    ∃ L : List (Finset (Fin n × Fin n)), 0 < L.length ∧ L.length ≤ (constrainedArcsAt G w α).card+1 ∧
       (∀ X ∈ L, X ⊆ positiveNonloopArcs G w ∧ IsIntegralEdgeCut G X (edgeThresholdDemands G w)) ∧
-      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*(efg n W : ℝ)*(w e : ℝ) := by
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*α*(w e : ℝ) := by
   classical
-  let α := efg n (totalEdgeWeight G w)
   let S := positiveNonloopArcs G w
-  let C := constrainedArcs G w
+  let C := constrainedArcsAt G w α
   let project (X : Finset (Fin n × Fin n)) : Finset C := Finset.univ.filter fun e : C => e.val ∈ X
   let validCut (X : Finset (Fin n × Fin n)) := X ⊆ S ∧ IsIntegralEdgeCut G X (edgeThresholdDemands G w)
   let good (Y : Finset C) := ∃ X, validCut X ∧ project X = Y
-  obtain ⟨p,supported,law⟩ := edge_law G w
+  obtain ⟨p,supported,law⟩ := WeakDecomposition.edge_law_of_exact_factor G w α valid
   have supportedWeight (X : Finset (Fin n × Fin n)) (support : X ∈ p.support)
       (e : Fin n × Fin n) (picked : e ∈ X) : 0 < w e := by
     have point : 0 < (p X).toReal := ENNReal.toReal_pos ((p.mem_support_iff X).mp support) (p.apply_ne_top X)
@@ -102,7 +106,15 @@ theorem edge_uniform_at_original_constrained_arc_count {n : Nat}
           obtain ⟨Y,member,rfl⟩ := List.mem_map.mp occurs
           exact present ((lift_spec (admissible Y member)).1.1 (of_decide_eq_true picked))
         rw [zero,Nat.cast_zero,zero_div]
-        positivity
+        exact mul_nonneg (mul_nonneg (by norm_num) valid.nonneg) (by positivity)
+
+theorem edge_uniform_at_original_constrained_arc_count {n : Nat}
+    (G : Digraph (Fin n)) (w : Fin n × Fin n → ℝ≥0) :
+    let W := totalEdgeWeight G w
+    ∃ L : List (Finset (Fin n × Fin n)), 0 < L.length ∧ L.length ≤ (constrainedArcs G w).card+1 ∧
+      (∀ X ∈ L, X ⊆ positiveNonloopArcs G w ∧ IsIntegralEdgeCut G X (edgeThresholdDemands G w)) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ)/(L.length : ℝ) ≤ 2*(efg n W : ℝ)*(w e : ℝ) := by
+  exact edge_uniform_at_constrained_arc_count G w _ (ExactFlowCutGap.efg_bound n _ G w rfl)
 
 end
 end DirectedFlowCutGap.ShortUniformConstrainedMarginal

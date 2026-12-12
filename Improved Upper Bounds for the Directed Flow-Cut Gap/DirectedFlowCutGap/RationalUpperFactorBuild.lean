@@ -1,6 +1,7 @@
 import DirectedFlowCutGap.CompactExactCutLaw
 import DirectedFlowCutGap.RationalUpperFactorCertificate
 import DirectedFlowCutGap.RationalInstanceEdgeFactor
+import DirectedFlowCutGap.ConstrainedRationalSupport
 
 /-! Exhaustive executable construction of a compact rational upper-factor witness. -/
 namespace DirectedFlowCutGap.RationalUpperFactorBuild
@@ -10,6 +11,7 @@ open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights demands)
 open RationalExactEdgeOracle (arcSet arcSet_value candidates checkDemandCut)
 open CompactExactCutLaw (Edge rationalWeight solveMasses)
+open ConstrainedRationalSupport (constrainingArcs positiveArcs)
 
 structure Witness (n : ℕ) where
   size : ℕ
@@ -174,20 +176,20 @@ private theorem minimal_certified_support {n s : ℕ} (A : Adjacency n) (w : Wei
     · have zero : mass i = 0 := le_antisymm (le_of_not_gt positive) (nonneg i)
       simp [zero]
 
-/-- Try only supports no larger than the actual-arc bound, using the exact rational mass solver. -/
+/-- Try only supports no larger than the number of positive arcs with constraining caps plus one. -/
 def build {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ) : Option (Witness n) :=
   let cuts := RationalInstanceEdgeFactor.supportedMinimalCutsLocal A w
-  (List.range ((arcSet A).card+2)).findSome? fun s => searchSupports cuts s (attempt A w k)
+  (List.range ((constrainingArcs A w k).card+2)).findSome? fun s => searchSupports cuts s (attempt A w k)
 
 private theorem build_eq_search {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ) :
     build A w k =
-      (List.range ((arcSet A).card+2)).findSome? fun s =>
+      (List.range ((constrainingArcs A w k).card+2)).findSome? fun s =>
         (supportLists (RationalInstanceEdgeFactor.supportedMinimalCutsLocal A w) s).findSome? (attempt A w k) := by
   simp only [build,searchSupports_eq]
 
-theorem build_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ)
+theorem build_constrained_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ)
     {witness : Witness n} (found : build A w k = some witness) :
-    witness.size ≤ (arcSet A).card+1 ∧ witness.check A w k = true := by
+    witness.size ≤ (constrainingArcs A w k).card+1 ∧ witness.check A w k = true := by
   rw [build_eq_search] at found
   obtain ⟨s,finite,member⟩ := List.exists_of_findSome?_eq_some found
   obtain ⟨cut,_,outcome⟩ := List.exists_of_findSome?_eq_some member
@@ -195,6 +197,14 @@ theorem build_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ)
   refine ⟨?_,checks⟩
   rw [size]
   exact Nat.le_of_lt_succ (List.mem_range.mp finite)
+
+theorem build_spec {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ)
+    {witness : Witness n} (found : build A w k = some witness) :
+    witness.size ≤ (arcSet A).card+1 ∧ witness.check A w k = true := by
+  have exactResult := build_constrained_spec A w k found
+  have cardinal : (constrainingArcs A w k).card ≤ (arcSet A).card :=
+    Finset.card_le_card ((Finset.filter_subset _ (positiveArcs A w)).trans (Finset.filter_subset _ (arcSet A)))
+  exact ⟨exactResult.1.trans (Nat.add_le_add_right cardinal 1),exactResult.2⟩
 
 theorem build_minimal_support {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ)
     {witness : Witness n} (found : build A w k = some witness) (i : Fin witness.size) :
@@ -210,10 +220,10 @@ theorem build_none_iff {n : ℕ} (A : Adjacency n) (w : Weights n) (k : ℕ) :
     build A w k = none ↔ ¬ HasEdgeRoundingFactor (graph A) (weights w) (k : ℝ) := by
   constructor
   · intro missing valid
-    obtain ⟨s,count,cut,mass,certified⟩ :=
-      RationalUpperFactorCertificate.exists_sparse_certificate A w k valid
-    have finite : s ∈ List.range ((arcSet A).card+2) := by
-      rw [List.mem_range,arcSet_value]
+    obtain ⟨s,count,cut,mass,_,certified⟩ :=
+      ConstrainedRationalSupport.exists_constrained_certificate A w k valid
+    have finite : s ∈ List.range ((constrainingArcs A w k).card+2) := by
+      rw [List.mem_range]
       omega
     obtain ⟨reduced,casesCut,certifiedReduced⟩ := minimal_certified_support A w k cut mass certified
     have support := supportLists_complete _ _ reduced casesCut
