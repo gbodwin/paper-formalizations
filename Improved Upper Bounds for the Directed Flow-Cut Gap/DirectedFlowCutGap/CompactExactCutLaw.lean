@@ -157,6 +157,66 @@ def rationalWeight {n : ℕ} (w : Weights n) (e : Edge n) : ℚ :=
 theorem rationalWeight_eq {n : ℕ} (w : Weights n) (e : Edge n) :
     (rationalWeight w e : ℝ) = (weights w e : ℝ) := rfl
 
+private def restrict {E : Type*} [DecidableEq E] (S X : Finset E) : Finset S :=
+  Finset.univ.filter fun e => e.val ∈ X
+
+private def lift {E : Type*} (S : Finset E) (X : Finset S) : Finset E :=
+  X.map ⟨Subtype.val,Subtype.val_injective⟩
+
+private theorem lift_subset {E : Type*} (S : Finset E) (X : Finset S) : lift S X ⊆ S := by
+  intro e member
+  obtain ⟨x,_,rfl⟩ := Finset.mem_map.mp member
+  exact x.property
+
+private theorem lift_mem {E : Type*} (S : Finset E) (X : Finset S) (e : S) :
+    e.val ∈ lift S X ↔ e ∈ X := by
+  exact Finset.mem_map' ⟨Subtype.val,Subtype.val_injective⟩
+
+private theorem lift_restrict {E : Type*} [DecidableEq E] {S X : Finset E} (inside : X ⊆ S) :
+    lift S (restrict S X) = X := by
+  ext e
+  by_cases actual : e ∈ S
+  · let a : S := ⟨e,actual⟩
+    change a.val ∈ lift S (restrict S X) ↔ a.val ∈ X
+    rw [lift_mem]
+    simp [restrict]
+  · exact ⟨fun h => (actual (lift_subset S _ h)).elim,fun h => (actual (inside h)).elim⟩
+
+theorem edge_sparse_upper_witness {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
+    (rounded : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
+    ∃ s, 0 < s ∧ s ≤ (graphEdges (graph A)).card+1 ∧
+      ∃ (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ),
+      (∀ i, cut i ⊆ graphEdges (graph A) ∧
+        IsIntegralEdgeCut (graph A) (cut i) (edgeThresholdDemands (graph A) (weights w))) ∧
+      (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧
+      ∀ e, (∑ i, if e ∈ cut i then mass i else 0) ≤ (factor : ℚ)*rationalWeight w e := by
+  classical
+  let S := graphEdges (graph A)
+  let demand := edgeThresholdDemands (graph A) (weights w)
+  obtain ⟨law,valid,caps⟩ := WeakDecomposition.edge_law_of_exact_factor (graph A) (weights w) _ rounded
+  let good (C : Finset S) := IsIntegralEdgeCut (graph A) (lift S C) demand
+  have admissible (X : Finset (Edge n)) (member : X ∈ law.support) : good (restrict S X) := by
+    unfold good
+    rw [lift_restrict (valid X member).1]
+    exact (valid X member).2
+  have bounds (e : S) :
+      (law.toOuterMeasure {X | e ∈ restrict S X}).toReal ≤ (((factor : ℚ)*rationalWeight w e.val : ℚ) : ℝ) := by
+    have same : {X | e ∈ restrict S X} = {X | e.val ∈ X} := by ext X; simp [restrict]
+    rw [same]
+    simpa only [Rat.cast_mul,Rat.cast_natCast,rationalWeight_eq] using caps e.val
+  obtain ⟨s,pos,size,cut,mass,goodCut,nonnegative,normalized,margin⟩ :=
+    rational_compact law (restrict S) good admissible (fun e => (factor : ℚ)*rationalWeight w e.val) bounds
+  refine ⟨s,pos,by simpa using size,fun i => lift S (cut i),mass,
+    fun i => ⟨lift_subset S _,goodCut i⟩,nonnegative,normalized,?_⟩
+  intro e
+  by_cases actual : e ∈ S
+  · let a : S := ⟨e,actual⟩
+    change (∑ i, if a.val ∈ lift S (cut i) then mass i else 0) ≤ (factor : ℚ)*rationalWeight w a.val
+    simpa only [lift_mem] using margin a
+  · have absent (i : Fin s) : e ∉ lift S (cut i) := fun h => actual (lift_subset S _ h)
+    simp only [absent,ite_false,Finset.sum_const_zero]
+    exact mul_nonneg (Nat.cast_nonneg _) (NNRat.coe_nonneg _)
+
 theorem edge_upper_witness {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
     (rounded : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
     ∃ s, 0 < s ∧ s ≤ n*n+1 ∧ ∃ (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ),
@@ -164,13 +224,9 @@ theorem edge_upper_witness {n : ℕ} (A : Adjacency n) (w : Weights n) (factor :
         IsIntegralEdgeCut (graph A) (cut i) (edgeThresholdDemands (graph A) (weights w))) ∧
       (∀ i, 0 ≤ mass i) ∧ (∑ i, mass i) = 1 ∧
       ∀ e, (∑ i, if e ∈ cut i then mass i else 0) ≤ (factor : ℚ)*rationalWeight w e := by
-  obtain ⟨law,valid,caps⟩ := WeakDecomposition.edge_law_of_exact_factor (graph A) (weights w) _ rounded
-  have bounds (e : Edge n) :
-      (law.toOuterMeasure {X | e ∈ X}).toReal ≤ (((factor : ℚ)*rationalWeight w e : ℚ) : ℝ) := by
-    simpa only [Rat.cast_mul,Rat.cast_natCast,rationalWeight_eq] using caps e
-  simpa only [Fintype.card_prod,Fintype.card_fin] using
-    rational_compact law id
-      (fun X => X ⊆ graphEdges (graph A) ∧ IsIntegralEdgeCut (graph A) X (edgeThresholdDemands (graph A) (weights w)))
-      valid (fun e => (factor : ℚ)*rationalWeight w e) bounds
+  obtain ⟨s,pos,size,cut,mass,available⟩ := edge_sparse_upper_witness A w factor rounded
+  have bound : (graphEdges (graph A)).card ≤ n*n :=
+    (Finset.card_le_univ _).trans_eq (by simp [Fintype.card_prod])
+  exact ⟨s,pos,size.trans (Nat.add_le_add_right bound 1),cut,mass,available⟩
 
 end DirectedFlowCutGap.CompactExactCutLaw

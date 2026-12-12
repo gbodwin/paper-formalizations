@@ -2181,3 +2181,8 @@ give a supplied and checked rational distribution on at most `n²+1`
 original-demand cuts. All marginals retain the exact proposed upper
 factor. Lean proves soundness and certificate existence on any rational
 digraph.
+
+[Bounded draw from a compact rational witness](verification/COMPACT_WEIGHTED_UPPER_DRAW_20261212.md)
+uses at most one more cut than the number of actual arcs in a supplied
+certificate. The accepted-ticket law gives the exact witness marginals
+on success, and finite failure and random bits have explicit bounds.

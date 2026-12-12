@@ -459,6 +459,7 @@ import DirectedFlowCutGap.BoundedBitRejection
 import DirectedFlowCutGap.BoundedDrawPrograms
 import DirectedFlowCutGap.BoundedSampling
 import DirectedFlowCutGap.BoundedWalkLabels
+import DirectedFlowCutGap.BoundedWeightedCutDraw
 import DirectedFlowCutGap.BudgetOrderedPrefixProgram
 import DirectedFlowCutGap.BudgetProfileShortcuts
 import DirectedFlowCutGap.CacheAdvanceProgram
@@ -1929,6 +1930,7 @@ import DirectedFlowCutGap.RationalUnitBudgetEdgeFamily
 import DirectedFlowCutGap.RationalUnitBudgetEdgeWire
 import DirectedFlowCutGap.RationalUniversalEdgeFactor
 import DirectedFlowCutGap.RationalUpperFactorCertificate
+import DirectedFlowCutGap.RationalUpperFactorDraw
 import DirectedFlowCutGap.RationalVertexSparsityCode
 import DirectedFlowCutGap.RationalWeakFamily
 import DirectedFlowCutGap.RationalWeakHorizon

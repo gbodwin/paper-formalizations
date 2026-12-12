@@ -92,17 +92,26 @@ theorem check_sound {n s : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
   obtain ⟨i,affordable⟩ := choose
   exact ⟨cut i,(valid i).1,(valid i).2,affordable⟩
 
+theorem exists_sparse_certificate {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
+    (certified : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
+    ∃ s, s ≤ (graphEdges (graph A)).card+1 ∧
+      ∃ (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ), check A w factor cut mass = true := by
+  obtain ⟨s,_,size,cut,mass,valid,positive,normalized,caps⟩ :=
+    CompactExactCutLaw.edge_sparse_upper_witness A w factor certified
+  refine ⟨s,size,cut,mass,?_⟩
+  have completeCount : (graphEdges (graph A)).card ≤ n*n :=
+    (Finset.card_le_univ _).trans_eq (by simp [Fintype.card_prod])
+  unfold check
+  apply decide_eq_true
+  refine ⟨size.trans (Nat.add_le_add_right completeCount 1),fun i => ?_,positive,normalized,caps⟩
+  apply (RationalExactEdgeOracle.checkDemandCut_original_iff A w (cut i)).mpr
+  exact ⟨(valid i).1,fun u v listed => (valid i).2 u v ((RationalEdgeThresholds.demands_iff A w (u,v)).mp listed)⟩
+
 theorem exists_certificate {n : ℕ} (A : Adjacency n) (w : Weights n) (factor : ℕ)
     (certified : HasEdgeRoundingFactor (graph A) (weights w) (factor : ℝ)) :
     ∃ (s : ℕ) (cut : Fin s → Finset (Edge n)) (mass : Fin s → ℚ),
       check A w factor cut mass = true := by
-  obtain ⟨s,_,size,cut,mass,valid,positive,normalized,caps⟩ :=
-    CompactExactCutLaw.edge_upper_witness A w factor certified
-  refine ⟨s,cut,mass,?_⟩
-  unfold check
-  apply decide_eq_true
-  refine ⟨size,fun i => ?_,positive,normalized,caps⟩
-  apply (RationalExactEdgeOracle.checkDemandCut_original_iff A w (cut i)).mpr
-  exact ⟨(valid i).1,fun u v listed => (valid i).2 u v ((RationalEdgeThresholds.demands_iff A w (u,v)).mp listed)⟩
+  obtain ⟨s,_,cut,mass,accepted⟩ := exists_sparse_certificate A w factor certified
+  exact ⟨s,cut,mass,accepted⟩
 
 end DirectedFlowCutGap.RationalUpperFactorCertificate
