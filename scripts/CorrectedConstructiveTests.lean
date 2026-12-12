@@ -1,4 +1,4 @@
-import LightEFTSpanners.CorrectedEndToEndRuntime
+import LightEFTSpanners.CorrectedBitSourceRuntime
 
 open LightEFTSpanners Raw Binary
 
@@ -39,3 +39,14 @@ def thinSeven : List (Row 7) := [⟨83,0,1,7/9⟩]
 #guard (SeedMatrix.Meter.machine 7 thinSeven 4).1.1 == keys thinSeven
 #guard onZeros (Binary.algorithmTwo thinSeven 2 1 0 (1/3)) == some [83]
 #guard onZeros (Binary.algorithmThree thinSeven 2 1 0 (1/3) (1/4)) == some [83]
+
+def wordBits : Fair.Bits 3 := fun i => if i = 1 then 0 else 1
+#guard ((Fair.asWord 3).value wordBits).val == 5
+#guard ((Fair.asWord 0).value (fun _ => 0)).val == 0
+#guard ((Fair.toss 3 3).ok ((Fair.asWord 3).value wordBits))
+#guard !((Fair.toss 3 3).ok ((Fair.asWord 3).value (fun _ => 1)))
+#guard !(validate (tiny ++ tiny))
+#guard (safeJob (producers 3) (tiny++tiny) 4 2 1 1 0 (1/3) 0).isNone
+
+#print axioms LightEFTSpanners.Raw.Binary.end_to_end
+#print axioms LightEFTSpanners.Raw.Binary.end_to_end_bits

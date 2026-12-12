@@ -488,3 +488,18 @@ empty and nonempty sparse examples. The nonempty examples outside
 saturation take the small-seed shortcut. The high-degree polynomial
 general solver is intended for the asymptotic claim and has not been
 benchmarked on a full dense graph.
+
+### Individual fair bits
+
+CorrectedIndependentBits defines a uniform Fin 2 bit at every
+(position, host, repetition, unordered key, bit offset). The
+binary place-value map is bijective, including for empty words.
+Fair.bits_event proves exact equality of probabilities for every
+event on the word tape. CorrectedBitSourceRuntime proves
+Job.addressCount_eq and Job.bitFailure_eq. In particular, for each
+job the bad event is exactly the absence of an accepted output with
+the stated properties. The theorem Raw.Binary.end_to_end_bits uses
+the same polynomial and includes every bit of every allocated word.
+Job.wordView specifies how to read the bits in place as little-endian
+words. The sum in Job.wordValue describes the value already stored
+in a word, and is not a separately charged conversion program.

@@ -113,3 +113,5 @@ import LightEFTSpanners.CorrectedPolynomialSeed
 import LightEFTSpanners.CorrectedEndToEndRuntime
 import LightEFTSpanners.CorrectedSmallSeed
 import LightEFTSpanners.CorrectedSeedExecutionBounds
+import LightEFTSpanners.CorrectedIndependentBits
+import LightEFTSpanners.CorrectedBitSourceRuntime
