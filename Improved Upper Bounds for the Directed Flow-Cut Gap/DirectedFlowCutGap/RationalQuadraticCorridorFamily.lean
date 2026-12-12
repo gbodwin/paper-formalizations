@@ -1,0 +1,199 @@
+import DirectedFlowCutGap.RationalQuadraticCorridorGuard
+
+/-! Construct a rational cut list after the quadratic corridor guard accepts.
+The finite pricing implementation is the existing exhaustive oracle. -/
+namespace DirectedFlowCutGap.RationalQuadraticCorridorFamily
+
+open scoped NNReal NNRat
+open BinaryFractionalWalkOracle (Adjacency graph)
+open RationalEdgeThresholds (Weights weights demands_iff)
+open RationalEdgeDecomposition (Good originalTotal originalWeight originalWeight_eq weightQ)
+open RationalQuadraticCorridorGuard
+open RationalTunableEdgeFamily (factorTunedFamily factorTunedFamily_spec originalTotal_value processed)
+open ExactFlowCutGap
+
+private abbrev Edge (n : ℕ) := Fin n × Fin n
+
+def paidArcs {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) : Finset (Edge n) :=
+  Finset.univ.filter fun e => A[e.1.val][e.2.val] &&
+    decide (1 ≤ 40 * (a : ℚ≥0) * weightQ w e)
+
+theorem paidArcs_value {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) :
+    paidArcs A w a = heavyEdges (graph A) (weights w) (40 * (a : ℝ)) := by
+  ext e
+  simp only [paidArcs,Finset.mem_filter,Finset.mem_univ,true_and,Bool.and_eq_true,
+    decide_eq_true_eq,mem_heavyEdges,mem_graphEdges]
+  change _ ∧ _ ↔ A[e.1.val][e.2.val] = true ∧
+    1 ≤ 40 * (a : ℝ) * ((weightQ w e : ℝ≥0) : ℝ)
+  norm_cast
+
+private def cutsOn {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (K : Finset (Edge n)) : List (Finset (Edge n)) :=
+  let P := paidArcs A w a
+  (factorTunedFamily (a * multiplier) (adjacencyFromArcs K) w (5 * a)).cuts.map fun X => X ∪ P
+
+def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : List (Finset (Edge n)) :=
+  cutsOn A w a multiplier (keptArcs A w a)
+
+def run {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : Option (List (Finset (Edge n))) :=
+  let W := originalTotal A w
+  if 0 < a ∧ 0 < multiplier ∧ 1 ≤ W then
+    let K := keptArcs A w a
+    if quadraticTest K (weightQ (processed (a * multiplier) w)) W a
+    then some (cutsOn A w a multiplier K)
+    else none
+  else none
+
+private theorem corridor_le {n a : ℕ} (A : Adjacency n) (w : Weights n) :
+    graphEdges (graph (corridorAdjacency A w a)) ⊆ graphEdges (graph A) := by
+  rw [corridorAdjacency_graph,lightAdjacency_graph]
+  intro e present
+  exact (mem_graphEdges _ _).mpr ((mem_graphEdges _ _).mp present).1.1
+
+private theorem join_good {n a : ℕ} (A : Adjacency n) (w : Weights n) (X : Finset (Edge n))
+    (valid : Good (corridorAdjacency A w a) w X) : Good A w (X ∪ paidArcs A w a) := by
+  classical
+  rw [paidArcs_value]
+  let G := graph A
+  let v := weights w
+  let P := heavyEdges G v (40 * (a : ℝ))
+  let B := corridorAdjacency A w a
+  let R := edgeDeletedGraph G P
+  let K := keptArcs A w a
+  have graphEq : graph B = restrictEdges R K := by
+    rw [corridorAdjacency_graph,lightAdjacency_graph]
+  have subsetP : P ⊆ graphEdges G := fun e present => ((mem_heavyEdges G v _ e).mp present).1
+  refine ⟨Finset.union_subset (valid.1.trans (corridor_le A w)) subsetP, ?_⟩
+  intro s t demand path
+  have original := (demands_iff A w (s,t)).mp demand
+  by_cases hit : ∃ e ∈ path.edges, e ∈ P
+  · obtain ⟨e,onPath,paid⟩ := hit
+    exact ⟨e,onPath,Finset.mem_union_right _ paid⟩
+  · have avoids : path.EdgeAvoids P := fun e onPath paid => hit ⟨e,onPath,paid⟩
+    let remaining := path.liftEdgeAvoiding P avoids
+    let kept := remaining.restrictTo K (residual_paths_in_corridor A w original remaining)
+    have far : (s,t) ∈ edgeThresholdDemands (graph B) v := by
+      apply (coe_le_edgeDistance_iff _ _ _ _ 1).mpr
+      rw [graphEq]
+      intro q
+      exact (coe_le_edgeDistance_iff G v s t 1).mp original q.forgetRestriction.forgetEdgeDeletion
+    have hit := valid.2 s t ((demands_iff B w (s,t)).mpr far)
+    rw [graphEq] at hit
+    obtain ⟨e,onPath,inside⟩ := hit kept
+    exact ⟨e,onPath,Finset.mem_union_left _ inside⟩
+
+theorem cuts_spec {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : guard A w a multiplier = true) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  classical
+  let B := corridorAdjacency A w a
+  let P := paidArcs A w a
+  let k := a * multiplier
+  let b := 5 * a
+  let L := (factorTunedFamily k B w b).cuts
+  have nPos : 0 < n := by omega
+  have aPos : 0 < a := by
+    rw [factor]
+    apply efg_pos_of_big_budget vertices
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have kPos : 0 < k := Nat.mul_pos aPos positive
+  have bPos : 0 < b := by dsimp only [b]; omega
+  obtain ⟨length,valid,marginal⟩ := factorTunedFamily_spec nPos kPos bPos B w
+    (guard_factor vertices positive A w unit factor accepted)
+  have present : 0 < L.length := by
+    rw [length]
+    unfold RationalWeakFamily.factorRounds
+    omega
+  have total : originalTotal B w ≤ originalTotal A w := by
+    rw [← NNRat.cast_le (K := ℝ≥0),originalTotal_value,originalTotal_value]
+    exact Finset.sum_le_sum_of_subset (corridor_le A w)
+  have aLe : a ≤ n := by
+    rw [factor]
+    exact (efg_le_path_length _ _).trans (Nat.sub_le ..)
+  have fits : n*k ≤ (n*multiplier)*b := by
+    dsimp only [k,b]
+    rw [mul_comm a multiplier,Nat.mul_assoc]
+    gcongr
+    omega
+  have cap : n*k ≤ n*(n*multiplier) := by
+    dsimp only [k]
+    gcongr
+  have logs : (⌈RationalWeakFamily.edgeMagnitude (n*k) (originalTotal B w)⌉₊).size ≤
+      (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size := by
+    apply Nat.size_le_size
+    apply Nat.ceil_le_ceil
+    unfold RationalWeakFamily.edgeMagnitude
+    gcongr
+  have short : L.length ≤ 2*(n*multiplier)*
+      (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 := by
+    rw [length]
+    exact (RationalWeakFamily.factorRounds_le_of_floorScale bPos fits _).trans
+      (Nat.add_le_add_right (Nat.mul_le_mul_left _ logs) 1)
+  dsimp only [cuts, cutsOn]
+  simp only [List.length_map]
+  refine ⟨present,short,?_,?_⟩
+  · intro X member
+    obtain ⟨cut,inside,rfl⟩ := List.mem_map.mp member
+    exact join_good A w cut (valid cut inside)
+  · intro e
+    change ((L.map fun X => X ∪ P).countP (fun X => decide (e ∈ X)) : ℝ) /
+      (L.length : ℝ) ≤ 40 * (a : ℝ) * (weights w e : ℝ)
+    by_cases selected : e ∈ P
+    · have paid := ((mem_heavyEdges (graph A) (weights w) _ e).mp
+        (show e ∈ heavyEdges (graph A) (weights w) (40 * (a : ℝ)) from
+          paidArcs_value A w a ▸ selected)).2
+      have lengthPos : (0 : ℝ) < (L.length : ℝ) := Nat.cast_pos.mpr present
+      simp only [List.countP_map,Function.comp_def,Finset.mem_union,selected,or_true,
+        decide_true,List.countP_true]
+      rw [div_self lengthPos.ne']
+      exact paid
+    · simp only [List.countP_map,Function.comp_def,Finset.mem_union,selected,or_false]
+      have bound : (originalWeight B w e : ℝ) ≤ (weights w e : ℝ) := by
+        change ((originalWeight B w e : ℝ≥0) : ℝ) ≤ _
+        rw [originalWeight_eq]
+        by_cases here : (graph B).Adj e.1 e.2
+        · rw [actualEdgeWeight_of_adj _ _ here]
+        · rw [actualEdgeWeight_of_not_adj _ _ here]
+          positivity
+      refine (marginal e).trans ?_
+      dsimp only [b]
+      push_cast
+      have multiplied := mul_le_mul_of_nonneg_right bound (by positivity : (0 : ℝ) ≤ 40*(a : ℝ))
+      nlinarith
+
+theorem run_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : guard A w a multiplier = true) :
+    run A w a multiplier = some (cuts A w a multiplier) := by
+  have aPos : 0 < a := by
+    rw [factor]
+    apply efg_pos_of_big_budget vertices
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have test := accepted
+  unfold RationalQuadraticCorridorGuard.guard at test
+  simp [run,aPos,positive,unit,test,cuts]
+
+theorem run_returns {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    {L : List (Finset (Edge n))} (returned : run A w a multiplier = some L) :
+    guard A w a multiplier = true ∧ L = cuts A w a multiplier := by
+  unfold run at returned
+  dsimp only at returned
+  split at returned
+  · split at returned
+    · rename_i admitted
+      exact ⟨admitted,(Option.some.inj returned).symm⟩
+    · cases returned
+  · cases returned
+
+end DirectedFlowCutGap.RationalQuadraticCorridorFamily

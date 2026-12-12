@@ -1,5 +1,6 @@
 import DirectedFlowCutGap.QuadraticResidualThinningFamily
 import DirectedFlowCutGap.RationalDemandPathCorridor
+import DirectedFlowCutGap.RationalClippedThresholdDistance
 import DirectedFlowCutGap.RationalTunableEdgeFamily
 
 /-! A computable walk corridor and rational quadratic guard certify the
@@ -8,7 +9,7 @@ namespace DirectedFlowCutGap.RationalQuadraticCorridorGuard
 
 open scoped BigOperators NNReal NNRat
 open BinaryFractionalWalkOracle (Adjacency graph)
-open RationalEdgeThresholds (Weights weights demands demands_iff)
+open RationalEdgeThresholds (Weights weights demands_iff)
 open RationalEdgeDecomposition (weightQ originalTotal)
 open RationalTunableEdgeFamily (processed processed_value originalTotal_value)
 open ExactFlowCutGap
@@ -39,7 +40,8 @@ theorem lightAdjacency_graph {n : ℕ} (A : Adjacency n) (w : Weights n) (a : �
     exact ⟨edge, lt_of_not_ge (fun h => light ⟨edge,h⟩)⟩
 
 def keptArcs {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) : Finset (Edge n) :=
-  RationalDemandPathCorridor.corridor (lightAdjacency A w a) (demands A w)
+  RationalDemandPathCorridor.corridor (lightAdjacency A w a)
+    (RationalClippedThresholdDistance.thresholdDemands A w)
 
 private theorem kept_actual {n a : ℕ} {A : Adjacency n} {w : Weights n} {e : Edge n}
     (present : e ∈ keptArcs A w a) : (graph (lightAdjacency A w a)).Adj e.1 e.2 := by
@@ -52,6 +54,32 @@ private theorem kept_graphEdges {n a : ℕ} (A : Adjacency n) (w : Weights n) :
   ext e
   rw [mem_graphEdges]
   exact ⟨And.right, fun present => ⟨kept_actual present,present⟩⟩
+
+def adjacencyFromArcs {n : ℕ} (K : Finset (Edge n)) : Adjacency n :=
+  Vector.ofFn fun s => Vector.ofFn fun t => decide ((s,t) ∈ K)
+
+def corridorAdjacency {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) : Adjacency n :=
+  adjacencyFromArcs (keptArcs A w a)
+
+theorem corridorAdjacency_graph {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) :
+    graph (corridorAdjacency A w a) =
+      restrictEdges (graph (lightAdjacency A w a)) (keptArcs A w a) := by
+  ext s t
+  change (corridorAdjacency A w a)[s.val][t.val] = true ↔
+    (graph (lightAdjacency A w a)).Adj s t ∧ (s,t) ∈ keptArcs A w a
+  simp only [corridorAdjacency, adjacencyFromArcs, Vector.getElem_ofFn, Fin.eta, decide_eq_true_eq]
+  exact ⟨fun member => ⟨kept_actual member,member⟩, And.right⟩
+
+theorem residual_paths_in_corridor {n a : ℕ} (A : Adjacency n) (w : Weights n)
+    {s t : Fin n} (demand : (s,t) ∈ edgeThresholdDemands (graph A) (weights w)) :
+    ∀ p : SimplePath (edgeDeletedGraph (graph A)
+      (heavyEdges (graph A) (weights w) (40 * (a : ℝ)))) s t, p.edges ⊆ keptArcs A w a := by
+  rw [← lightAdjacency_graph]
+  intro p
+  have listed : (s,t) ∈ RationalClippedThresholdDistance.thresholdDemands A w := by
+    rw [RationalClippedThresholdDistance.thresholdDemands_eq]
+    exact (demands_iff A w (s,t)).mpr demand
+  exact RationalDemandPathCorridor.corridor_covers _ _ listed p
 
 /-- Evaluate the budget and quadratic comparisons using nonnegative rationals. -/
 def quadraticTest {ι : Type} (K : Finset ι) (q : ι → ℚ≥0) (W : ℚ≥0) (a : ℕ) : Bool :=
@@ -71,38 +99,28 @@ private theorem cast_sup {ι : Type} (K : Finset ι) (q : ι → ℚ≥0) :
   | insert e K fresh ih =>
     simp only [Finset.sup_insert, NNRat.cast_max, ih]
 
-theorem guard_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+theorem guard_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
     (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
     (accepted : guard A w a multiplier = true) :
-    let G := graph A
-    let W := totalEdgeWeight G (weights w)
-    let T := factorScaledEdgeHorizon n multiplier W
-    ∃ X : Fin T → Finset (Edge n),
-      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G (weights w))) ∧
-      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
-        40 * (a : ℝ) * (weights w e : ℝ) := by
+    HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ) := by
   let G := graph A
   let v := weights w
   let W := totalEdgeWeight G v
-  let B := lightAdjacency A w a
   let K := keptArcs A w a
   let R := edgeDeletedGraph G (heavyEdges G v (40 * (efg n W : ℝ)))
   let H := restrictEdges R K
   let q := budgetReweight (a * multiplier) v
   let qr := weightQ (processed (a * multiplier) w)
-  have residual : graph B = R := by
-    rw [lightAdjacency_graph]
-    simp only [R, G, v, W, ← factor]
-  have cover (s t : Fin n) (demand : (s,t) ∈ edgeThresholdDemands G v)
-      : ∀ p : SimplePath R s t, p.edges ⊆ K := by
-    rw [← residual]
-    intro p
-    exact RationalDemandPathCorridor.corridor_covers B (demands A w)
-      ((demands_iff A w (s,t)).mpr demand) p
+  have corridorGraph : graph (corridorAdjacency A w a) = H := by
+    rw [corridorAdjacency_graph, lightAdjacency_graph]
+    simp only [H, R, G, v, W, K, ← factor]
   have edges : graphEdges H = K := by
     unfold H
-    rw [← residual]
+    rw [← show graph (lightAdjacency A w a) = R by
+      rw [lightAdjacency_graph]
+      simp only [R, G, v, W, ← factor]]
     exact kept_graphEdges A w
   have castedWeight (e : Edge n) : (qr e : ℝ≥0) = q e :=
     congrFun (processed_value (a * multiplier) w) e
@@ -111,8 +129,6 @@ theorem guard_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < 
   have hasBudget : 1 ≤ W := by
     rw [← original]
     exact_mod_cast unit
-  have weightBound : totalEdgeWeight H v ≤ W :=
-    Finset.sum_le_sum_of_subset fun e he => (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp he).1.1
   have light (e : Edge n) (present : e ∈ graphEdges H) : 40 * (efg n W : ℝ) * (v e : ℝ) < 1 := by
     have arc := (mem_graphEdges H e).mp present
     change (G.Adj e.1 e.2 ∧ e ∉ heavyEdges G v (40 * (efg n W : ℝ))) ∧ _ at arc
@@ -141,10 +157,60 @@ theorem guard_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < 
       have exactR := NNReal.coe_le_coe.mpr quadraticR
       push_cast at exactR
       linarith
-  obtain ⟨Y, valid, marginal⟩ := edge_uniform_of_light_quadratic_mass
-    vertices positive H v hasBudget weightBound light (by simpa only [← factorW, q] using affordable)
+  have cert := edge_factor_of_light_quadratic_mass
+    vertices positive H v hasBudget light (by simpa only [← factorW, q] using affordable)
+  rw [← corridorGraph, ← factorW] at cert
+  rw [processed_value]
+  exact cert
+
+theorem guard_sound {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (factor : a = efg n (totalEdgeWeight (graph A) (weights w)))
+    (accepted : guard A w a multiplier = true) :
+    let G := graph A
+    let W := totalEdgeWeight G (weights w)
+    let T := factorScaledEdgeHorizon n multiplier W
+    ∃ X : Fin T → Finset (Edge n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G (weights w))) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  let G := graph A
+  let v := weights w
+  let W := totalEdgeWeight G v
+  let K := keptArcs A w a
+  let R := edgeDeletedGraph G (heavyEdges G v (40 * (efg n W : ℝ)))
+  let H := restrictEdges R K
+  have factorW : a = efg n W := factor
+  have original : (originalTotal A w : ℝ≥0) = W := originalTotal_value A w
+  have hasBudget : 1 ≤ W := by
+    rw [← original]
+    exact_mod_cast unit
+  have graphEq : graph (corridorAdjacency A w a) = H := by
+    rw [corridorAdjacency_graph, lightAdjacency_graph]
+    simp only [H, R, G, v, W, K, ← factor]
+  have cover (s t : Fin n) (demand : (s,t) ∈ edgeThresholdDemands G v) :
+      ∀ p : SimplePath R s t, p.edges ⊆ K := by
+    change ∀ p : SimplePath (edgeDeletedGraph G
+      (heavyEdges G v (40 * (efg n W : ℝ)))) s t, p.edges ⊆ K
+    rw [← factorW]
+    exact @residual_paths_in_corridor n a A w s t demand
+  have weightBound : totalEdgeWeight H v ≤ W :=
+    Finset.sum_le_sum_of_subset fun e he => (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp he).1.1
+  have nPos : 0 < n := by omega
+  have aPos : 0 < efg n W := efg_pos_of_big_budget vertices hasBudget
+  have aLe : efg n W ≤ n := (efg_le_path_length n W).trans (Nat.sub_le ..)
+  have cert := guard_factor vertices positive A w unit factor accepted
+  rw [graphEq, processed_value, factorW] at cert
+  obtain ⟨Y,valid,marginal⟩ := edge_uniform_of_certified_factor_scale_atMost
+    nPos positive aPos aLe (by omega : efg n W ≤ 5 * efg n W) H v weightBound cert
+  have widened (e : Edge n) : ((Finset.univ.filter fun i => e ∈ Y i).card : ℝ) /
+      (factorScaledEdgeHorizon n multiplier W : ℝ) ≤ 40 * (efg n W : ℝ) * (v e : ℝ) := by
+    refine (marginal e).trans ?_
+    push_cast
+    change 8 * (5 * (efg n W : ℝ)) * (v e : ℝ) ≤ 40 * (efg n W : ℝ) * (v e : ℝ)
+    nlinarith
   have result := lift_tuned_demand_family_on G v
-    (factorScaledEdgeHorizon_pos n multiplier W) K cover Y valid marginal
+    (factorScaledEdgeHorizon_pos n multiplier W) K cover Y valid widened
   rw [← factorW] at result
   exact result
 

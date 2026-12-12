@@ -2465,3 +2465,9 @@ to certify the original-budget uniform family.
 [Rational corridor guard](verification/RATIONAL_QUADRATIC_CORRIDOR_20261212.md)
 computes a safe residual corridor from the original demands and checks
 its quadratic weight condition at a supplied exact factor.
+
+
+[Literal rational quadratic draw](verification/RATIONAL_QUADRATIC_WIRE_20261212.md)
+computes the exact original factor, verifies the retained rational
+condition, constructs the finite cut family and draws from its
+literal fair-tape distribution when the guard admits the input.
