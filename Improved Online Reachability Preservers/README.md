@@ -20013,3 +20013,41 @@ Indeed, if more than half the pruned mass survives, that is more than M/4, so ev
 · [`late_bound`](OnlineReachabilityPreservers/RavelLate.lean#L18)
 · [`regularization_list_output_average_half_six_of_late`](OnlineReachabilityPreservers/RavelLate.lean#L41)
 · [`regularization_literal_output_average_half_six_of_late`](OnlineReachabilityPreservers/RavelLate.lean#L85)
+
+### Half-six cleaning with different exceptions at every occurrence
+
+As above, assume positive budgets n,p and simple indexed paths with half exclusion through six, with M ≥ max(n,p) total occurrences. A matching uses distinct first landings and distinct destination blocks in the two-return test. The results below give **output-average** bounds with both budgets and the same exclusion. As before, the loss for distinct nonempty outputs from distinct nonempty inputs has an additional factor of 18.
+
+**Local test.** Start with any sublists, keeping the same p slots. Let L be their total length divided by p, rounded down. Assign each occurrence a class from a finite set, for example its row, its vertex or the occurrence itself. Suppose at least M/C occurrences each have a choice of at most h other classes whose deletion leaves matching number at most D there. Here C,h are positive integers and D is a nonnegative integer. For each occurrence keep its own class, recompute on its own remaining sublists, and use the fixed width L, even when positions have changed. Different occurrences can use different deletions.
+
+The output mass H satisfies H ≤ M ≤ sharedLoss(4Ch,D) H. Keep the passing occurrences and sample their classes by a common cut. Each retained occurrence sees all of its chosen exceptions absent. At least M/(4Ch) occurrences survive. For each source the common family is an ordered sublist of that source’s local test family. The change to the survivor mean therefore increases its matching bound by at most the factor 16Ch+1, already included in sharedLoss. Use the linear bound if the surviving mass is below either budget.
+
+**How disjoint witnesses enter.** Take rows as classes. A matching edge uses one triangle with two off-parent comparisons and three two-step returns, so it needs at most eight rows besides the parent. For a matching of size D+1 keep at most 8(D+1) such rows. The parent is unchanged, hence the destinations still lie in distinct blocks. If no choice of h = 8r(D+1) off-parent rows reduces the matching number to D, one can find r+1 such sets of supporting rows, pairwise disjoint. After any r choices, exclude their union to obtain the next set. The different matchings may reuse vertices and parent positions.
+
+**Repeated test.** Fix positive integers r,t. At each of t rounds retain an occurrence exactly when there are r+1 such disjoint sets, each individually sufficient with the parent for a matching of size D+1. Use the current width ⌊K/p⌋ at current mass K. If at most half of M remains, the loss is at most sharedLoss(8 · t · h,D) with h = 8r(D+1). One round loses at least M/(2t) occurrences, all of which pass the local test on that round’s input. If input paths meet pairwise at most once, every surviving occurrence has zero-based arrival index at least t(r+1)(D+1), because each set requires D+1 different earlier closing rows in the preceding round.
+
+It remains open whether any fixed choice of these parameters suffices for every half-six-free family. These tests also leave the starting averages of Lemma 23 open.
+
+[`without`](OnlineReachabilityPreservers/RavelLocal.lean#L13)
+· [`shielded`](OnlineReachabilityPreservers/RavelLocal.lean#L18)
+· [`sheltered`](OnlineReachabilityPreservers/RavelLocal.lean#L22)
+· [`local_cut`](OnlineReachabilityPreservers/RavelLocal.lean#L26)
+· [`regularization_list_output_average_half_six_of_local_cuts`](OnlineReachabilityPreservers/RavelLocalOutput.lean#L13)
+· [`regularization_literal_output_average_half_six_of_local_cuts`](OnlineReachabilityPreservers/RavelLocalOutput.lean#L63)
+· [`mute`](OnlineReachabilityPreservers/RavelSupport.lean#L11)
+· [`active`](OnlineReachabilityPreservers/RavelSupport.lean#L14)
+· [`Via.support`](OnlineReachabilityPreservers/RavelSupport.lean#L28)
+· [`bundle`](OnlineReachabilityPreservers/RavelBundles.lean#L13)
+· [`bundle_away`](OnlineReachabilityPreservers/RavelBundles.lean#L18)
+· [`packed`](OnlineReachabilityPreservers/RavelBundles.lean#L55)
+· [`packed_of_unshielded`](OnlineReachabilityPreservers/RavelBundles.lean#L61)
+· [`resistant`](OnlineReachabilityPreservers/RavelResistant.lean#L12)
+· [`resistant_sub`](OnlineReachabilityPreservers/RavelResistant.lean#L18)
+· [`guards`](OnlineReachabilityPreservers/RavelResistant.lean#L24)
+· [`resistant_step`](OnlineReachabilityPreservers/RavelResistant.lean#L26)
+· [`resistant_batch`](OnlineReachabilityPreservers/RavelResistant.lean#L47)
+· [`Ravel.bundleLoss`](OnlineReachabilityPreservers/RavelBundleOutput.lean#L10)
+· [`regularization_list_output_average_half_six_of_bundles`](OnlineReachabilityPreservers/RavelBundleOutput.lean#L12)
+· [`regularization_literal_output_average_half_six_of_bundles`](OnlineReachabilityPreservers/RavelBundleOutput.lean#L28)
+· [`packed_earlier`](OnlineReachabilityPreservers/RavelBundleArrival.lean#L42)
+· [`resistant_arrival`](OnlineReachabilityPreservers/RavelBundleArrival.lean#L56)
