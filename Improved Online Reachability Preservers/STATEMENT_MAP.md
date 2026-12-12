@@ -13278,3 +13278,47 @@ printed half benchmark in Lemma 39 remains a separate question.
 [`two_copy_literal_extension`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L13)
 · [`six_rectangle_mass_bound`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L81)
 · [`all_cutoffs_large_cleaning_boxes`](OnlineReachabilityPreservers/PowerRecordBoxes.lean#L118)
+
+### A positive fraction of scales at every cutoff
+
+Fix k ≥ 2 and either half or full exclusion. Among j = 0,…,m, let g
+count the scales n = 2ʲ where a single distinct output works for every
+pair of integer budgets n ≤ P ≤ N ≤ 2n. Here N counts vertices and P
+counts paths. Require the four bounds at the output averages and a
+retention denominator of 4·18·25600·4·(2·2²⁴)². Then m ≤ 294 + 11g.
+In particular the lower limiting fraction of scales is at least 1/11.
+The count gives equal weight to each scale. The result applies to the
+exact indexed and literal maxima under the chosen exclusion rule.
+
+When P ≤ N, replace every row of length below two by its own singleton.
+This creates no comparison. Duplicate longer rows would violate cutoff
+two, so the indexed maximum is attained by a literal family. To extend
+from (n,n) to the whole triangle, pad the indexed competitor, convert
+to distinct paths, and bound larger inputs by four incidence rectangles.
+
+For the growth argument, increase both budgets by a factor C. Let B
+be the earlier indexed maximum. Any set of incidences occupying at most
+the earlier budget on one side has mass at most CB, by dividing the other
+side into C residue classes. If the larger mass M is at least 4CB, each
+tail above C times the occupied mean has mass at most M/4. After removing
+both tails, cubic refinement and a second trim give constant retention
+depending only on C.
+
+Take C = 2²⁴. At a failing scale j ≥ 24 the maximum is at most 2²⁶
+times that at j − 24. At a successful scale it is at most four times
+that at j − 1. Thus the twelfth power at j = m is at most
+2^(13m + 11g + 253), using the area bound below scale 24.
+At j = 6t for t ≥ 3 the lifted construction gives mass at least
+2^(7t − 3). Comparing powers and rounding down to a
+multiple of six gives the claim. Arbitrary prescribed budgets remain
+open, as does the half-to-full comparison printed in Lemma 39.
+
+[`scaled_rectangle_mass_bound`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L20)
+· [`simultaneous_growth_extraction`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L139)
+· [`simultaneous_growth_cleaning`](OnlineReachabilityPreservers/DiagonalGrowth.lean#L177)
+· [`indexed_maximum_literal_of_le`](OnlineReachabilityPreservers/DiagonalBands.lean#L19)
+· [`DiagonalCleaningBand`](OnlineReachabilityPreservers/DiagonalBands.lean#L74)
+· [`diagonal_band_of_growth`](OnlineReachabilityPreservers/DiagonalBands.lean#L86)
+· [`diagonalCleaningBands`](OnlineReachabilityPreservers/DiagonalBands.lean#L113)
+· [`diagonal_growth_account`](OnlineReachabilityPreservers/DiagonalBands.lean#L125)
+· [`many_diagonal_cleaning_bands`](OnlineReachabilityPreservers/DiagonalBands.lean#L179)
