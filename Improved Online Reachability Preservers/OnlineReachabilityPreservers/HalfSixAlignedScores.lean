@@ -57,17 +57,27 @@ def ScoreFitsTag {n L : ℕ} {path : List (Fin n)} (s : Finset (Fin n))
     (score : Fin n → Fin (path.length / L + 1)) (f : Fin n → ℕ) : Prop :=
   (∃ a, ∀ x ∈ s, f x = a) ∨ (∀ x ∈ s, f x / L = (score x).val)
 
-/-- The two scores can use the same packing on a portion of size at
-least a 1/r share of the row. Scores need only agree at block resolution
-and either may instead be constant. -/
-theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p → List (Fin n)}
+/-- A score block containing no selected position cannot enclose a
+sibling step. Its width may differ from the target piece width. -/
+def ScoreAvoidsPositions {n L : ℕ} {path : List (Fin n)} (s : Finset (Fin n))
+    (score : Fin n → Fin (path.length / L + 1)) (f : Fin n → ℕ) : Prop :=
+  ∃ block : ℕ → ℕ, Monotone block ∧
+    (∀ a ∈ s, ∀ b ∈ s, score a = score b → block (f a) = block (f b)) ∧
+    (∀ x ∈ s, ∀ a ∈ s, block (path.idxOf x) ≠ block (f a))
+
+/-- Each axis can use a common tag or avoid all selected positions. -/
+theorem halfSixRowPacking_of_tag_or_avoidance {n p L r target : ℕ} {rows : Fin p → List (Fin n)}
     {i : Fin p} (simple : (rows i).Nodup) (pos : 0 < L)
     (s : Finset (Fin n)) (sub : s ⊆ (rows i).toFinset) (large : target ≤ r * s.card)
     (score : Fin n → Fin ((rows i).length / L + 1))
     (arc : ScoreFitsTag (path := rows i) (L := L) s score
-      (fun x => rowStartRank rows i (RowArcStart rows i x)))
+      (fun x => rowStartRank rows i (RowArcStart rows i x)) ∨
+      ScoreAvoidsPositions (path := rows i) (L := L) s score
+        (fun x => rowStartRank rows i (RowArcStart rows i x)))
     (river : ScoreFitsTag (path := rows i) (L := L) s score
-      (fun x => rowStartRank rows i (RowEarlyStart rows i x))) :
+      (fun x => rowStartRank rows i (RowEarlyStart rows i x)) ∨
+      ScoreAvoidsPositions (path := rows i) (L := L) s score
+        (fun x => rowStartRank rows i (RowEarlyStart rows i x))) :
     HalfSixRowPacking rows i L 2 (5*r) target := by
   obtain ⟨t,inside,keep,tag,fit,same,forced⟩ := exists_row_score_tags (rows i) simple pos s sub score
   let J := Fin (2 * ((rows i).length/L) + 1)
@@ -83,7 +93,9 @@ theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p →
     rw [← eq,List.toFinset_card_of_nodup ((below j).nodup simple)]
   have separate {starts : (Fin p → List (Fin n)) → Fin p → Fin n → Fin n → Prop}
       (good : ScoreFitsTag (path := rows i) (L := L) s score
-        (fun x => rowStartRank rows i (starts rows i x))) :
+        (fun x => rowStartRank rows i (starts rows i x)) ∨
+        ScoreAvoidsPositions (path := rows i) (L := L) s score
+          (fun x => rowStartRank rows i (starts rows i x))) :
       RowScoreSeparated rows pieces (fun _ => i) starts := by
     intro j k x y z w apart _ xy zw a ha b hb lo hi
     have on {u} (hu : u ∈ [z,w]) : u ∈ t ∧ tag u = k := by
@@ -97,7 +109,7 @@ theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p →
       (listBefore_of_sublist (paths := fun _ : J => rows i) simple (below j) xy).2.2
     change rowStartRank rows i (starts rows i a) ≤ (rows i).idxOf x at lo
     change (rows i).idxOf y ≤ rowStartRank rows i (starts rows i b) at hi
-    rcases good with ⟨u,constant⟩ | agrees
+    rcases good with (⟨u,constant⟩ | agrees) | ⟨block,mono,common,avoid⟩
     · have eq : rowStartRank rows i (starts rows i a) = rowStartRank rows i (starts rows i b) :=
         (constant a (inside at')).trans (constant b (inside bt)).symm
       omega
@@ -108,6 +120,11 @@ theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p →
       rw [agrees b (inside bt),← eq] at upper
       obtain ⟨xt,xj⟩ := mem.mp xy.1
       exact apart (xj.symm.trans ((forced x xt a at' (le_antisymm upper lower)).trans ak))
+    · have eq := common a (inside at') b (inside bt) (same a at' b bt (ak.trans bk.symm))
+      have left := mono lo
+      have right := mono (before.le.trans hi)
+      rw [← eq] at right
+      exact avoid x (inside (mem.mp xy.1).1) a (inside at') (le_antisymm right left)
   refine ⟨2*((rows i).length/L)+1,by omega,pieces,below,?_,fun j => (len j).trans_le (fit j),
     ?_,separate arc,separate river⟩
   · intro a b x ne hx hy
@@ -117,6 +134,20 @@ theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p →
       exact (card_eq_sum_card_fiberwise (f := tag) (t := univ) (fun _ _ => mem_univ _)).symm
     rw [total,mul_comm 5 r,mul_assoc]
     exact large.trans (Nat.mul_le_mul_left _ keep)
+
+/-- The two scores can use the same packing on a portion of size at
+least a 1/r share of the row. Scores need only agree at block resolution
+and either may instead be constant. -/
+theorem halfSixRowPacking_of_common_tag {n p L r target : ℕ} {rows : Fin p → List (Fin n)}
+    {i : Fin p} (simple : (rows i).Nodup) (pos : 0 < L)
+    (s : Finset (Fin n)) (sub : s ⊆ (rows i).toFinset) (large : target ≤ r * s.card)
+    (score : Fin n → Fin ((rows i).length / L + 1))
+    (arc : ScoreFitsTag (path := rows i) (L := L) s score
+      (fun x => rowStartRank rows i (RowArcStart rows i x)))
+    (river : ScoreFitsTag (path := rows i) (L := L) s score
+      (fun x => rowStartRank rows i (RowEarlyStart rows i x))) :
+    HalfSixRowPacking rows i L 2 (5*r) target := by
+  exact halfSixRowPacking_of_tag_or_avoidance simple pos s sub large score (.inl arc) (.inl river)
 
 /-- A row needs special treatment only at endpoints with two nonzero
 scores lying in different width-L blocks. -/
@@ -169,7 +200,7 @@ theorem halfSixRowPacking_of_compatible_endpoints {n p L r target : ℕ}
     tagB (.inr fun _ hx => (mem_filter.mp hx).2) (.inr fun _ _ => rfl)
 
 /-- A single lower bound on the total number of compatible endpoints
-suffices. Individual rows may have no compatible endpoints. -/
+suffices. No positive per-row fraction is required. -/
 theorem regularization_list_output_average_half_six_of_compatible_endpoints
     {n p r : ℕ} (rows : Fin p → List (Fin n)) (simple : ∀ i, (rows i).Nodup)
     (free : HalfBridgeFree (Before rows) 6)

@@ -17147,7 +17147,8 @@ If at least H/r endpoints are compatible in total, constant r gives
 constant retention at output averages for M ≥ max(n,p) > 0 with both
 budgets positive. No individual row quota is needed.
 
-On each row take the largest of the three compatible classes. The two
+On each row take a class containing at least a third of the compatible
+endpoints. The two
 scores now have one common block assignment, ignoring a constant score.
 Keep positions where the assignment matches their position block, or
 keep a directed cut from position blocks to assigned blocks. One option
@@ -17159,8 +17160,39 @@ is unresolved.
 
 [Group splitting](OnlineReachabilityPreservers/HalfSixTerminalScore.lean#L93)
 · [Position tags](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L14)
-· [Common block assignment](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L63)
-· [Compatible endpoints](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L123)
-· [Local construction](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L132)
+· [Common block assignment](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L141)
+· [Compatible endpoints](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L154)
+· [Local construction](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L163)
 · [Variable row targets](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L129)
-· [Global bound](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L173)
+· [Global bound](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L204)
+
+### Packing separated scores at a chosen scale
+
+The target argument of the local packing predicate defaults to the
+original row length. Variable targets allow different rows to contribute
+different fractions. Under the preceding repair assumptions, assign the
+compatible endpoints level zero. Otherwise the arc score A is at most
+the return score B, since every return destination bounds A from above.
+For width L = ⌊M/p⌋ write a = ⌊A/L⌋ and b = ⌊B/L⌋. Each remaining
+endpoint belongs to level k+1 where 2^k ≤ b − a < 2^(k+1).
+
+At any scale w ≤ b − a < 2w the quotient ⌊b/w⌋ exceeds ⌊a/w⌋ by
+one or two. Keep the larger offset class. Cut between position blocks
+and arc blocks at coarse width wL, then pack by return blocks at width L.
+The fixed offset determines the coarse arc block from the return block.
+No retained position is in that arc block, so the second grouping is safe.
+The two cuts and the choice of offset cost a factor of at most 50.
+
+One may choose a different level per repaired row. If their total size
+is at least H/r, constant r gives constant retention at output averages.
+In particular this works for at most r occupied levels on each row.
+A uniform bound on the concentration of mass in these levels remains open.
+
+[Position avoidance](OnlineReachabilityPreservers/HalfSixAlignedScores.lean#L69)
+· [Rank order](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L14)
+· [Coarse blocks](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L37)
+· [Single gap band](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L93)
+· [Levels](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L140)
+· [Local packing](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L176)
+· [Output averages](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L200)
+· [Bounded level count](OnlineReachabilityPreservers/HalfSixScoreGap.lean#L227)
