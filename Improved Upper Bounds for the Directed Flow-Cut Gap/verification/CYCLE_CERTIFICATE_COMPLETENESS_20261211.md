@@ -1,0 +1,7 @@
+# Completeness of the exact cycle factor certificate
+
+`RationalLPDualComplete.dual_iff_infeasible` proves that every infeasible finite rational affine system has nonnegative row multipliers yielding zero coefficients and a strictly negative constant. The argument lifts the projected system back to its source rows. A projected row with a zero pivot coefficient retains its original row. A lower and an upper bound combine with nonnegative coefficients to cancel the pivot. Composing the combinations gives the certificate in the original coordinates. A supplied combination also contradicts feasibility over any linearly ordered field.
+
+`CycleFactorCertificateComplete.exists_accepted` proves that on every recognized ordered rational directed cycle the least integer factor has a primal assignment and, when positive, multipliers certifying the predecessor failure. `CycleFactorCertificate.evaluate_sound` proves that each accepted candidate equals that factor. The checker consumes supplied rational witnesses. The existence proof supplies no efficient witness-generation algorithm.
+
+The parent checkpoint's native test checks a supplied factor-one certificate on a two-cycle, rejects incorrect witnesses, and refuses a directed path. The completeness extension concerns the mathematical existence proof. Efficient general exact-factor computation, full addressed-machine bit time, and the unrestricted dense vertex-near-linear original-factor horizon remain open.

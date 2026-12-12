@@ -2170,3 +2170,8 @@ original total. All cuts meet the original demands.
 check a feasible table and an infeasibility combination at the preceding
 integer. A successful check returns the exact least factor for the
 recognized ordered rational directed cycle.
+
+[Cycle factor certificate completeness](verification/CYCLE_CERTIFICATE_COMPLETENESS_20261211.md)
+proves that the exact least factor on every recognized ordered rational cycle
+has witnesses accepted by the checker. Its underlying infeasibility
+certificate theorem applies to any finite rational affine system.
