@@ -2568,3 +2568,8 @@ conditions and verifies the recorded cost of the full Boolean guard.
 [Charged literal optimized guard](verification/ADDRESSED_QUADRATIC_GUARD_WIRE_20261212.md)
 accounts for parsing and the optimized Boolean guard, with a conditional
 agreement theorem for the existing verified cut list.
+
+
+[Charged Boolean light closure](verification/ADDRESSED_REFLEXIVE_CORRIDOR_20261212.md)
+verifies an alternative light-reachability stage in the quadratic corridor
+and preserves the full optimized support-search decision.
