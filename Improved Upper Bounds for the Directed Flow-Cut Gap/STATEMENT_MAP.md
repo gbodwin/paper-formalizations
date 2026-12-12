@@ -2623,3 +2623,8 @@ proves correctness on success from the reached proposal checks. The scan
 tries positive parameters in order and retains fees for rejected trials.
 The exhaustive version succeeds for positive dimension and reaches the
 original-factor guarantee when the clipped guard holds at that factor.
+
+[Charging reached corridor proposals](verification/MEASURED_CHECKED_CORRIDOR_20261212.md)
+combines shared demand preparation, a stored proposal mask, incidence
+and residual checks, and a binary price comparison. The fee proof
+includes the first refusal and uses bounded reached query words.

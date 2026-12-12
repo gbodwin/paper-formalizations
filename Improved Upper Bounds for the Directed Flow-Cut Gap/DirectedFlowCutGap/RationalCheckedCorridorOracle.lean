@@ -181,6 +181,63 @@ def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
   let reached := history B (processed k w) (n*k) (originalTotal B w) (5*a) oracle
   (reached.1.map (fun h => h.cuts.map (· ∪ RationalQuadraticCorridorFamily.paidArcs A w a)),reached.2)
 
+/-- Share the candidate, fee and Boolean decision of a measured proposal. -/
+private def loopWithValidation {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+    (next : (E → ℚ≥0) → (Finset E × ℕ) × Bool) : ℕ → Option (History E) × ℕ
+  | 0 => (some ⟨fun _ => 1,[]⟩,0)
+  | t+1 =>
+    let previous := loopWithValidation w factor rate next t
+    match previous.1 with
+    | none => (none,previous.2)
+    | some prior =>
+      let checked := next prior.costs
+      let fee := previous.2+checked.1.2
+      if checked.2 then
+        let costs := fun e => prior.costs e*(if e ∈ checked.1.1 then 1+rate/(w e*factor) else 1)
+        (some ⟨costs,checked.1.1::prior.cuts⟩,fee)
+      else (none,fee)
+
+private theorem loopWithValidation_eq {E : Type} [DecidableEq E] (w : E → ℚ≥0) (factor rate : ℚ≥0)
+    (next : (E → ℚ≥0) → (Finset E × ℕ) × Bool) (oracle : (E → ℚ≥0) → Finset E × ℕ)
+    (check : (E → ℚ≥0) → Finset E → Bool)
+    (data : ∀ c, (next c).1 = oracle c)
+    (same : ∀ c, (next c).2 = check c (oracle c).1) (t : ℕ) :
+    loopWithValidation w factor rate next t = loop w factor rate oracle check t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => simp only [loopWithValidation,loop,ih,same,data]
+
+def cutsWithValidation {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (next : (Edge n → ℚ≥0) → (Finset (Edge n) × ℕ) × Bool) :
+    Option (List (Finset (Edge n))) × ℕ :=
+  let B := corridorAdjacency A w a
+  let k := a*multiplier
+  let weight := originalWeight B (processed k w)
+  let b := 5*a
+  let N := n*k
+  let price := penalizedCosts weight b
+  let reached := loopWithValidation (fun e => max ((N : ℚ≥0)⁻¹) (weight e)) b (factorRate N b)
+    (next ∘ price) (factorRounds N (originalTotal B w) b)
+  (reached.1.map (fun h => h.cuts.map (· ∪ RationalQuadraticCorridorFamily.paidArcs A w a)),reached.2)
+
+theorem cutsWithValidation_eq {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (next : (Edge n → ℚ≥0) → (Finset (Edge n) × ℕ) × Bool)
+    (same : ∀ c, (next c).2 = validate (corridorAdjacency A w a)
+      (processed (a*multiplier) w) (5*a) c (next c).1.1) :
+    cutsWithValidation A w a multiplier next = cuts A w a multiplier (fun c => (next c).1) := by
+  let B := corridorAdjacency A w a
+  let k := a*multiplier
+  let q := processed k w
+  let weight := originalWeight B q
+  let b := 5*a
+  let N := n*k
+  let price := penalizedCosts weight b
+  have exact := loopWithValidation_eq (fun e => max ((N : ℚ≥0)⁻¹) (weight e)) b (factorRate N b)
+    (next ∘ price) ((fun c => (next c).1) ∘ price) (fun c => validate B q b (price c))
+    (fun _ => rfl) (fun c => same (price c)) (factorRounds N (originalTotal B w) b)
+  exact congrArg (fun reached : Option (History (Edge n)) × ℕ =>
+    (reached.1.map (fun h => h.cuts.map (· ∪ RationalQuadraticCorridorFamily.paidArcs A w a)),reached.2)) exact
+
 theorem cuts_paid {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
     (oracle : (Edge n → ℚ≥0) → Finset (Edge n) × ℕ) {cap : ℕ} (paid : ∀ c, (oracle c).2 ≤ cap) :
     (cuts A w a multiplier oracle).2 ≤ factorRounds (n*(a*multiplier))
