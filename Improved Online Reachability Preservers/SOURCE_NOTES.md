@@ -13060,3 +13060,56 @@ It remains open whether any fixed choice of these parameters suffices for every 
 · [`regularization_literal_output_average_half_six_of_bundles`](OnlineReachabilityPreservers/RavelBundleOutput.lean#L28)
 · [`packed_earlier`](OnlineReachabilityPreservers/RavelBundleArrival.lean#L42)
 · [`resistant_arrival`](OnlineReachabilityPreservers/RavelBundleArrival.lean#L56)
+
+### A smaller modulus for the comparison in Lemma 39
+
+Put a = max(n,p), b = min(n,p) for positive budgets. Suppose distinct nonempty simple half-three-free paths are feasible at the exact budgets. For their maximum H, a single family of distinct nonempty simple full-three-free paths fits both budgets and satisfies all four caps at its **output averages**. Its mass T is at most H, with
+
+    H ≤ 39,739,392 min(a^(1/16), b^(5/49)) T
+    H ≤  4,967,424 min(a^(1/15), b^(1/9)) T.
+
+The new exponents 1/16 and 5/49 improve 17/270 and 17/165 at the same constant. For arbitrary indexed half-three input and the indexed full-three maximum the first bound holds with constant 5632. These are polynomial losses. They leave the general constant-factor comparison open.
+
+**Starting averages.** A separate result uses the original H/n and H/p from the half maximum. In dimension eight it suffices that
+
+    H^41 ≤ 2^41 b^9 a^36    and    H^11 ≤ 2^11 b^2 a^10.
+
+Then there is a full-three-free witness of mass between H/8 and H, satisfying all four original caps within both budgets. It can be distinct and nonempty. The general test also permits exchanging n and p. Choose a positive dimension h and use both pairs (u,v) = (h²,h+2), (h(h+1),h). For each require
+
+    (2h)^h (3H)^(u+v+h) ≤ 8^(u+v+h) n^(v+h) p^(u+h).
+
+All earlier conditions in DualBox.Range still suffice. For every integer t > 16^20 there are indexed full-three-free inputs at n = t^49, p = t^80, of mass between t^81/8 and t^81, passing the new test and failing the entire earlier union, including every positive digit dimension in both orders. The examples are not asserted to maximize the half benchmark.
+
+**Why a prime helps.** For w layers and d slopes pick d different vectors in {0,…,c}ʰ with the least possible c. Use radix B = (w−1)c+1 and encode a vector by its digits plus B^h times its squared norm. Work modulo B^h q, where q is a prime strictly above max(hc²,w) and at most twice that maximum. Lines have all possible intercepts. For three lines meeting pairwise at different points the layer gaps r,s are positive with r+s ≤ w−1. If the slopes correspond to x,y,z, the low digits give rx+sy = (r+s)z with no carries. Only the squared norm equation needs to hold modulo q. Multiplying it by r+s and subtracting the squared vector identity gives
+
+    rs ‖x−y‖² ≡ 0 (mod q).
+
+Both multipliers are invertible and the squared distance is below q. Thus x = y = z. Equal slopes at a common point give the same line. The one-gap calculation rules out two common points as well. Both incidence properties survive exchanging the two sides. The use of two gaps here is specific to cutoff three.
+
+**Combining estimates.** With M the indexed full-three maximum and Z = 512M, the construction gives a^36 b^9 ≤ Z^41 or a^10 b² ≤ Z^11. Otherwise the original-average theorem applied at reference mass Z constructs a family of mass at least 64M. Combine this alternative with the quadratic, balanced and Hermitian bounds to obtain a^29 b^32 ≤ Z^48 and a^98 b^83 ≤ Z^147. For instance, multiply the first modular inequality by eleven copies of a² b^5 ≤ Z^5 and take square roots to get the first target in that case. The half-three cubic or linear estimate and the truncation and cleaning argument above give the stated losses.
+
+[`energy`](OnlineReachabilityPreservers/PrismVariance.lean#L11)
+· [`variance`](OnlineReachabilityPreservers/PrismVariance.lean#L30)
+· [`Separates`](OnlineReachabilityPreservers/PrismSlopes.lean#L10)
+· [`radix`](OnlineReachabilityPreservers/PrismSlopes.lean#L23)
+· [`space`](OnlineReachabilityPreservers/PrismSlopes.lean#L24)
+· [`slopes`](OnlineReachabilityPreservers/PrismSlopes.lean#L26)
+· [`unique`](OnlineReachabilityPreservers/PrismIncidence.lean#L31)
+· [`no_triangle`](OnlineReachabilityPreservers/PrismIncidence.lean#L43)
+· [`Regular`](OnlineReachabilityPreservers/PrismIncidence.lean#L79)
+· [`both`](OnlineReachabilityPreservers/PrismIncidence.lean#L86)
+· [`scale`](OnlineReachabilityPreservers/PrismScale.lean#L9)
+· [`Fits`](OnlineReachabilityPreservers/PrismRoom.lean#L8)
+· [`Test`](OnlineReachabilityPreservers/PrismRoom.lean#L29)
+· [`room`](OnlineReachabilityPreservers/PrismRoom.lean#L32)
+· [`eighth`](OnlineReachabilityPreservers/PrismFrozen.lean#L11)
+· [`frozen`](OnlineReachabilityPreservers/PrismFrozen.lean#L27)
+· [`Range`](OnlineReachabilityPreservers/PrismFrozen.lean#L57)
+· [`literal`](OnlineReachabilityPreservers/PrismFrozen.lean#L59)
+· [`extremal`](OnlineReachabilityPreservers/PrismFrozen.lean#L76)
+· [`lower`](OnlineReachabilityPreservers/PrismTrade.lean#L9)
+· [`trade`](OnlineReachabilityPreservers/PrismTrade.lean#L31)
+· [`powers`](OnlineReachabilityPreservers/PrismIndex.lean#L11)
+· [`indexed`](OnlineReachabilityPreservers/PrismIndex.lean#L36)
+· [`literal_half_three_maximum_modular_bounds`](OnlineReachabilityPreservers/PrismLiteral.lean#L22)
+· [`examples`](OnlineReachabilityPreservers/PrismExamples.lean#L43)
