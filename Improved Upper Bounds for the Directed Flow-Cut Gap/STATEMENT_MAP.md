@@ -2270,3 +2270,9 @@ specializes to the universal factor at the original total weight.
 merges histories with the same counts on constraining arcs. At a supplied
 valid factor it verifies the same uniform horizon, original demands and
 marginal upper bounds, with a bound on candidate extensions.
+
+[Original-input uniform draw](verification/COUNTED_UNIFORM_WIRE_20261212.md)
+decodes the rational graph, computes the least instance factor and samples
+the constraining-count uniform family from literal bits. It verifies the
+exact unread tape, rejection law and doubled marginal caps at the paper's
+original total-weight factor. The encoded explicit-demand list is empty.
