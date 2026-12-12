@@ -13053,3 +13053,29 @@ independent of the ratio remains open.
 · [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)
+
+### Symmetric density test at the original averages
+
+For positive n,p and M ≥ 8 max(n,p), the symmetric condition
+M⁶ ≤ 512(np)³ max(n,p) alone gives a distinct nonempty simple
+witness on ≤ n labels and ≤ p rows, full-free at all cutoffs, with
+mass between M/8 and M and all four caps relative to M/n and M/p.
+The same holds in the literal half model for k ≥ 2 and M ≥ n
+including low mass, assuming the input paths are distinct, simple
+and nonempty. The indexed half version assumes simple input,
+k ≥ 2 and M ≥ max(n,p), and gives indexed output.
+
+More generally with w,d the rounded lower widths and M ≥ 8 max(n,p),
+let Q = ((w−1)a+1)ʰ ((w−1)⌊ha²/4⌋+1). The independent test
+d ≤ (a+1)ʰ, wQ ≤ n and dQ ≤ p suffices.
+The unrestricted cleaning and half-to-full comparison remain open.
+
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+· [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)

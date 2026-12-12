@@ -8,7 +8,7 @@ namespace OnlineReachabilityPreservers
 open Finset
 local notation "Before" => SourceAudit.BeforeIn
 
-private theorem digit_map_lt_pow {base dimension : ℕ} {digits : Fin dimension → ℕ}
+theorem digit_map_lt_pow {base dimension : ℕ} {digits : Fin dimension → ℕ}
     (fits : ∀ j, digits j < base) : Behrend.map base digits < base ^ dimension := by
   induction dimension with
   | zero => simp
@@ -21,16 +21,16 @@ private theorem digit_map_lt_pow {base dimension : ℕ} {digits : Fin dimension 
         exact Nat.add_lt_add_right (fits 0) _ |>.trans_eq (Nat.add_comm _ _)
       _ ≤ _ := Nat.mul_le_mul_right _ tail
 
-private theorem weighted_equal_norm_point_eq {arity dimension : ℕ}
+/-- Equality of the weighted means of the coordinates and squared norm
+forces zero variance at every point with positive weight. -/
+theorem weighted_norm_mean_point_eq {arity dimension : ℕ}
     (weight : Fin arity → ℕ) (point : Fin arity → Fin dimension → ℕ) (center : Fin dimension → ℕ)
     (mean : ∀ j, (∑ i, weight i*point i j) = (∑ i, weight i)*center j)
-    (norm : ∀ i, (∑ j, (point i j)^2) = ∑ j, (center j)^2)
+    (norm : (∑ i, weight i*(∑ j, (point i j)^2)) = (∑ i, weight i)*(∑ j, (center j)^2))
     (i : Fin arity) (positive : 0 < weight i) : point i = center := by
   have meanZ (j : Fin dimension) :
       (∑ i, (weight i:ℤ)*(point i j:ℤ)) = (∑ i, (weight i:ℤ))*(center j:ℤ) := by
     exact_mod_cast mean j
-  have normsZ (i : Fin arity) : (∑ j, (point i j:ℤ)^2) = ∑ j, (center j:ℤ)^2 := by
-    exact_mod_cast norm i
   let variance (i : Fin arity) (j : Fin dimension) := (weight i:ℤ)*((point i j:ℤ)-(center j:ℤ))^2
   have coordinate (j : Fin dimension) :
       (∑ i, variance i j) = (∑ i, (weight i:ℤ)*(point i j:ℤ)^2) -
@@ -42,8 +42,8 @@ private theorem weighted_equal_norm_point_eq {arity dimension : ℕ}
   have normSum : (∑ j, ∑ i, (weight i:ℤ)*(point i j:ℤ)^2) =
       (∑ i, (weight i:ℤ))*(∑ j, (center j:ℤ)^2) := by
     rw [sum_comm]
-    simp_rw [← mul_sum,normsZ]
-    rw [sum_mul]
+    simp_rw [← mul_sum]
+    exact_mod_cast norm
   have zero : (∑ j, ∑ i, variance i j) = 0 := by
     simp_rw [coordinate]
     rw [sum_sub_distrib,← mul_sum,normSum,sub_self]
@@ -91,8 +91,8 @@ private theorem sphere_digits_separate {dimension alphabet layers slopes radius 
     simp only [left,right,Finset.sum_apply,Pi.smul_apply] at same
     exact same
   have norm (i : Fin slopes) : (∑ j, (point i j)^2) = radius := (mem_filter.mp (onSphere i)).2
-  exact injective (weighted_equal_norm_point_eq weight (fun i => point (arcs i)) (point river) digitMean
-    (fun i => (norm _).trans (norm _).symm) i positive)
+  exact injective (weighted_norm_mean_point_eq weight (fun i => point (arcs i)) (point river) digitMean
+    (by simp_rw [norm]; rw [sum_mul]) i positive)
 
 /-- Choose an integer sphere in the digit box and embed the slopes at a
 radix large enough to prevent carries in each bridge's weighted mean.

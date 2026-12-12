@@ -17302,3 +17302,36 @@ independent of the ratio remains open.
 · [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)
+
+### Symmetric density test at the original averages
+
+The original-average result now covers both orientations of unequal
+budgets under the single test M⁶ ≤ 512(np)³ max(n,p). The witness fits
+both budgets, retains between M/8 and M incidences and excludes full
+bridges of every size. This gives a sufficient regime for Lemma 23
+and the literal half benchmark of Lemma 39.
+
+For row length w and degree d choose d different points x in the box
+{0,…,a}ʰ. Encode the h digits in base (w−1)a+1 and place the value
+∑ⱼ xⱼ(a−xⱼ) above them. A weighted mean of total weight at most w−1
+can be read digit by digit without carries. Its last coordinate and
+the digit equations give equality of the mean squared norm and the
+squared norm of the mean. Zero variance forces every positive-weight
+slope to agree with the river slope, ruling out a bridge.
+
+One digit gives a modulus at most w²d³/2. Two digits give at most
+w³d²/2. Use the first when n ≥ p and the second when p ≥ n.
+The earlier test M⁶ ≤ 128n⁴p³ is strictly weaker in coverage.
+For every w > 64 a regular full-free family of length w and degree w²
+with p = wn passes the new test and fails the earlier one.
+The unrestricted cleaning and half-to-full comparison remain open.
+
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+· [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)

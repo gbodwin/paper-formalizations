@@ -10325,3 +10325,29 @@ independent of the ratio remains open.
 · [Any positive mass](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L183)
 · [Indexed maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L229)
 · [Distinct maximum](OnlineReachabilityPreservers/HalfSixRateCleaning.lean#L250)
+
+### Symmetric density test at the original averages
+
+This is a replacement construction for the original-average cleaning
+claims, independent of the proposed splitting proof. It uses the
+bounded-mean slope theorem with every point of a digit box available.
+The extra coordinate ∑ⱼ xⱼ(a−xⱼ) is at most ⌊ha²/4⌋. Its weighted
+mean and the coordinate means imply the required norm identity.
+The existing sphere argument is the constant-norm specialization.
+
+At the rounded lower widths w = ⌈M/(4p)⌉ and d = ⌈M/(4n)⌉
+choose a = d−1 in dimension one or a = ⌊√(d−1)⌋ in dimension two.
+The bounds on the two moduli and 8pw, 8nd ≤ 3M above the linear
+threshold imply both budget inequalities. The strict examples
+distinguish two sufficient numerical tests only.
+The unrestricted cleaning and half-to-full comparison remain open.
+
+[Weighted variance](OnlineReachabilityPreservers/BehrendSlopeRows.lean#L24)
+· [Modulus](OnlineReachabilityPreservers/LiftedBoxRows.lean#L86)
+· [Regular rows](OnlineReachabilityPreservers/LiftedBoxRows.lean#L91)
+· [Original caps](OnlineReachabilityPreservers/LiftedBoxRows.lean#L132)
+· [Two choices](OnlineReachabilityPreservers/LiftedBoxRows.lean#L164)
+· [Symmetric bound](OnlineReachabilityPreservers/LiftedBoxRows.lean#L240)
+· [Literal paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L267)
+· [Indexed paths](OnlineReachabilityPreservers/LiftedBoxRows.lean#L283)
+· [Strict examples](OnlineReachabilityPreservers/LiftedBoxRows.lean#L304)
