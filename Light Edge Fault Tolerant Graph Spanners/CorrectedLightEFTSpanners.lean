@@ -79,3 +79,4 @@ import LightEFTSpanners.CorrectedMeasuredAlgorithms
 import LightEFTSpanners.CorrectedPolynomialComposition
 import LightEFTSpanners.CorrectedCompactSeed
 import LightEFTSpanners.CorrectedLaminarReduction
+import LightEFTSpanners.CorrectedProjectedProgress

@@ -215,3 +215,25 @@ implementation of the rational solver. The projected optimum in x must
 be chosen carefully. An arbitrary vertex of an extended formulation is
 not assumed to project to a vertex. Rounding progress and a polynomial
 priced LP implementation remain open.
+
+## Projected half-variable theorem
+
+CorrectedProjectedProgress proves `HalfSupport.projected_progress` without
+an optimizer assumption. For every purchased subset, a feasible rational
+edge vector which is extreme in the projected relative cut polytope has
+an unpurchased edge of value at least one half whenever the purchased
+set fails coverage. `solver_of_projection` discharges all fields of
+`SolverSpec` given a `ProjectedOptimum` for the compact formulation.
+The half-variable property has been removed from the oracle interface.
+
+The proof restricts to the positive unbought coordinates. Touched cuts
+reach the full demand when every such coordinate is below one. Untouched
+cuts keep their values. A common positive rational radius permits both
+signs of a perturbation with zero sum on every tight row. Extremality
+thus gives separation. Two touched cuts have a pair of touched
+replacements. Submodularity or posimodularity and positivity preserve
+all signed row sums on the active support. Maximal laminar reduction
+retains separation. The integral token argument in CorrectedLaminarBudget
+and the linear rank argument in CorrectedLaminarRank force a half edge.
+This is a mathematical progress result. Constructing and pricing the
+projected optimizer and the packing are still open obligations.
