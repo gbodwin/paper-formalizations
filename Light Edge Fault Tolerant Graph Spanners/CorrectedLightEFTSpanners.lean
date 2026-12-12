@@ -83,3 +83,4 @@ import LightEFTSpanners.CorrectedProjectedProgress
 import LightEFTSpanners.CorrectedCompactOptimizer
 import LightEFTSpanners.CorrectedPackingFlow
 import LightEFTSpanners.CorrectedPackingDescent
+import LightEFTSpanners.CorrectedPackingProducer

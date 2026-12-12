@@ -282,3 +282,22 @@ initial coloring. In the paper application k here is q+1.
   minimum. The implementation caches the updated endpoint table and
   the colors. The returned sets may have cycles. The projection to
   simple forests and the charged implementation require further proofs.
+
+## Forest lists for the controller
+
+`Pack.produce xs Z q` reads the original edge rows of the seed, uses two
+tagged copies of each key and requests q+1 colors. `doubled` proves the
+exact boundary count. `project_joins` proves that projecting to keys and
+greedily omitting redundant edges preserves endpoint connectivity.
+`acyclic_of_forest` converts the cut witness for each retained key into
+the bridge property. `two_copies` injects the forests using any one key
+into its two tags. These results combine in `produce_spec` to prove
+`CorrectedVoting.Packing` and in `produce_length` to bound each list by
+the number of input rows. Both regimes use precisely this interface.
+The deterministic executable does not enumerate forest tuples.
+
+The recursive endpoint and color caches use explicit `Memo` data passed
+across calls. An earlier function-valued version led to repeated work in
+the interpreter. On the same test with four disjoint routes of length two,
+the first run was interrupted after three minutes. The explicit tables
+passed that test along with the doubled triangle and empty case.

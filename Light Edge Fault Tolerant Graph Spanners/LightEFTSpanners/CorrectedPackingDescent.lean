@@ -7,15 +7,22 @@ namespace LightEFTSpanners.Pack
 open Finset
 variable {n k : ℕ} {E : Type*} [DecidableEq E]
 
-def cache {A : Type*} (es : List E) (f : E → A) : E → A :=
-  let table := es.map fun e => (e,f e)
-  fun i => match table.find? (fun t => t.1 == i) with
-    | some t => t.2
-    | none => f i
+structure Memo (E A : Type*) where
+  table : List (E × A)
+  fallback : E → A
 
-theorem cache_eq {A : Type*} (es : List E) (f : E → A) : cache es f = f := by
+@[noinline] def freeze {A : Type*} (es : List E) (f : E → A) : Memo E A :=
+  ⟨es.map (fun e => (e,f e)),f⟩
+
+def read {A : Type*} (m : Memo E A) (i : E) :=
+  match m.table.find? (fun t => t.1 == i) with
+  | some t => t.2
+  | none => m.fallback i
+
+theorem read_freeze {A : Type*} (es : List E) (f : E → A) : read (freeze es f) = f := by
   funext i
-  unfold cache
+  unfold read freeze
+  dsimp only
   cases h : (es.map fun e => (e,f e)).find? (fun t => t.1 == i) with
   | none => rfl
   | some t =>
@@ -24,17 +31,20 @@ theorem cache_eq {A : Type*} (es : List E) (f : E → A) : cache es f = f := by
     have he : e = i := eq_of_beq hh
     simp [he]
 
+abbrev EndTable (n : ℕ) (E : Type*) := Memo E (Fin n × Fin n)
+abbrev ColorTable (E : Type*) (k : ℕ) := Memo (Fin k) (Finset E)
+
 def descend (es : List E) (k : ℕ) :
-    ℕ → Net (Fin n) E → Finset E → Colors E k :=
-  Nat.rec (fun _ _ _ => ∅) (fun _ recCall G D =>
+    ℕ → EndTable n E → Finset E → ColorTable E k :=
+  Nat.rec (fun _ _ => freeze (List.finRange k) (fun _ => ∅)) (fun _ recCall G D =>
     if D.Nonempty then
-      let s := reduce G D es k
-      let A := recCall (cache es s.net) s.edges
-      cache (List.finRange k) (s.lift A)
-    else fun _ => ∅)
+      let s := reduce (read G) D es k
+      let A := recCall (freeze es s.net) s.edges
+      freeze (List.finRange k) (s.lift (read A))
+    else freeze (List.finRange k) (fun _ => ∅))
 
 def allocate (G : Net (Fin n) E) (es : List E) (k : ℕ) : Colors E k :=
-  descend es k es.length G es.toFinset
+  read (descend es k es.length (freeze es G) es.toFinset)
 
 variable {G : Net (Fin n) E} {D : Finset E} {es : List E}
 
@@ -49,24 +59,27 @@ theorem empty_connects (G : Net (Fin n) E) (k : ℕ) :
 
 theorem descent_spec (hk : 0 < k) (h : EvenNet G D) (hes : ∀ e ∈ D, e ∈ es)
     (fuel : ℕ) (hf : D.card ≤ fuel) :
-    Connects G D (descend es k fuel G D) := by
+    Connects G D (read (descend es k fuel (freeze es G) D)) := by
   induction fuel generalizing G D with
   | zero =>
     have he : D = ∅ := card_eq_zero.mp (by omega)
     subst D
+    change Connects G ∅ (read (freeze (List.finRange k) (fun _ => ∅)))
+    rw [read_freeze]
     exact empty_connects G k
   | succ fuel ih =>
-    change Connects G D (if D.Nonempty then
-      let s := reduce G D es k
-      cache (List.finRange k) (s.lift (descend es k fuel (cache es s.net) s.edges))
-      else fun _ => ∅)
+    change Connects G D (read (if D.Nonempty then
+      let s := reduce (read (freeze es G)) D es k
+      freeze (List.finRange k) (s.lift (read (descend es k fuel (freeze es s.net) s.edges)))
+      else freeze (List.finRange k) (fun _ => ∅)))
+    rw [read_freeze]
     by_cases hd : D.Nonempty
     · rw [ite_eq_left hd]
       dsimp only
-      rw [cache_eq,cache_eq]
+      rw [read_freeze]
       obtain ⟨hs,hl,he,hc⟩ := reduce_spec h hes hd hk
       exact hc _ (ih he (fun e hm => hes e (hs hm)) (by omega))
-    · rw [ite_eq_right hd,not_nonempty_iff_eq_empty.mp hd]
+    · rw [ite_eq_right hd,read_freeze,not_nonempty_iff_eq_empty.mp hd]
       exact empty_connects G k
 
 theorem allocate_spec (hk : 0 < k) (h : EvenNet G es.toFinset) :
