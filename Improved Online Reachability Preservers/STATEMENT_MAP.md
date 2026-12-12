@@ -13396,3 +13396,42 @@ distinct-path transfer then cost a factor of 9414.
 · [`full_subfamily_exact_mass`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L128)
 · [`half_to_full_two_budget`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L147)
 · [`literal_half_maximum_two_budget`](OnlineReachabilityPreservers/TwoBudgetComparison.lean#L187)
+
+### Cutoff three at every aspect ratio and one theorem for all cutoffs
+
+Let a = max(n,p), b = min(n,p). At every feasible positive pair
+of literal half-three budgets, a distinct nonempty full-three
+witness fits both budgets and meets the four bounds at its own
+averages. Write H for the exact half maximum and T for the output
+mass. Then T ≤ H and
+
+\[
+ H \le 4967424\min\{a^{1/15}, b^{1/9}\} T .
+\]
+
+Lean states the two inequalities using integer powers. The constant
+is 704·18·392. Earlier constant-factor estimates on special ranges
+remain stronger there.
+
+Let M be the indexed full-three maximum and z = 64M. The balanced
+prime moment construction at a prime just above the cube root of
+b gives b⁴ ≤ z³. The quadratic construction at a prime just above
+the fifth root of a gives either a⁶ ≤ z⁵ or a²b⁵ ≤ z⁵. In both
+arguments the field family can exceed the budgets. Partition its
+incidences into rectangles fitting the target budgets, preserving
+both orders in each restriction. Combining with a,b ≤ z gives
+(ab)¹⁰ ≤ a z¹⁵ and (ab)⁶ ≤ b z⁹. The half-three cubic or linear
+bound finishes the comparison with M. Cap the full family at H
+before applying output-average cleaning and the distinct-path transfer.
+
+For every k ≥ 2 one absolute C now gives
+T ≤ H ≤ C min(n^(3483/25000), p^(5/37)) T with full exclusion
+through k. Use equality of the exclusions at two, the ninth-power
+bound at three and the all-size full construction from four on.
+The printed constant-factor bound in Lemma 39 remains open.
+
+[`full_three_balanced_scale`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L28)
+· [`full_three_quadratic_scale`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L68)
+· [`full_three_controls_half_three`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L131)
+· [`literal_half_three_maximum_two_budget`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L194)
+· [`literal_half_maximum_uniform_comparison`](OnlineReachabilityPreservers/ThirdBudgetComparison.lean#L259)
