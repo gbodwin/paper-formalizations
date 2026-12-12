@@ -14511,3 +14511,40 @@ These are sufficient tests for bounds at the output averages. No uniform bound o
 · [`landing_charges`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L20)
 · [`landingCount`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L37)
 · [`budget_of_landings`](OnlineReachabilityPreservers/BlockSampleLandings.lean#L41)
+
+### Synchronized return triangles in the mixed half-six case
+
+Keep the half-six hypotheses and the double-logarithmic output-average bound above. In detail, take positive n,p and simple half-six-free indexed rows of total mass M ≥ max(n,p). Set L = ⌊M/p⌋, h(d) = ⌊log₂ ⌊log₂ ⌊d/L⌋⌋⌋ with log₂ 0 taken as zero, W(d) = L · 2^(2^h(d)). The loss is 768000 · (16000(h(n)+1)) · (4 · 32100), with a further factor 18 for distinct nonempty paths.
+
+**A test on the original rows.** Mark every incidence (P,x) in orderedScorePairs, so x has a qualifying arc start before an early return landing before x. Consider a triangle y → x on P, x → z on A and z → y on C, with distinct rows and all six incidences marked. Require also a two-step return from x landing at w strictly between y and x on P and closing on a row earlier than P. If a set of at most M/40 incidences meets every such triangle, the bound holds. Only the six triangle incidences count for meeting it. In particular, the arc and early return witnesses themselves need not be erased.
+
+**What a failure would force.** In every repair by ordered sublists with mass at least M/10, pairwise intersections of size at most one and no shared departure, more than half of the repaired incidences would be mixed. Moreover there would be more than M/240 pairwise incidence-disjoint triangles as above with all six incidences mixed on the repaired rows. The three repaired row lengths must give the same width W within each triangle. Only y → x crosses a W-block boundary. Some full three-bridge of the repaired family uses the return interval in the sense of UsesReturnInterval. The disjointness assertion concerns only the six triangle incidences. The extra witnesses can overlap.
+
+**Counting argument.** Select marked positions on the repaired rows. If at least M/40 are selected and no triangle satisfying the width, crossing and interval conditions survives among them, one common width pays for enough selected positions and the unused slots. The split preserves half-six exclusion. Trimming gives the bound. A maximum disjoint packing on the mixed positions leaves a safe remainder after erasing the six incidences of each packed triangle. For the input test, the crossing start x is mixed, so its latest early landing belongs to the block containing x, strictly after y. Both this witness and the ordered score witnesses lift to the original rows.
+
+These necessary conditions for failure leave the unrestricted double-logarithmic, constant-retention and original-average problems open. They do not show that any of the claims is false.
+
+[`marked`](OnlineReachabilityPreservers/MixedBlockMass.lean#L9)
+· [`mem_marked`](OnlineReachabilityPreservers/MixedBlockMass.lean#L12)
+· [`mass`](OnlineReachabilityPreservers/MixedBlockMass.lean#L16)
+· [`active`](OnlineReachabilityPreservers/MixedBlockMass.lean#L37)
+· [`by_row`](OnlineReachabilityPreservers/MixedBlockMass.lean#L40)
+· [`Safe`](OnlineReachabilityPreservers/MixedBlockGuard.lean#L10)
+· [`guard`](OnlineReachabilityPreservers/MixedBlockGuard.lean#L21)
+· [`choose_width`](OnlineReachabilityPreservers/MixedBlockOutput.lean#L10)
+· [`output`](OnlineReachabilityPreservers/MixedBlockOutput.lean#L40)
+· [`cells`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L11)
+· [`cell_mem`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L14)
+· [`cell_count`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L18)
+· [`triangle`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L29)
+· [`Pattern`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L32)
+· [`Pattern.size`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L43)
+· [`pack_or_keep`](OnlineReachabilityPreservers/MixedBlockPacking.lean#L50)
+· [`DensePatterns`](OnlineReachabilityPreservers/MixedBlockObstruction.lean#L10)
+· [`PersistentPacking`](OnlineReachabilityPreservers/MixedBlockObstruction.lean#L18)
+· [`indexed`](OnlineReachabilityPreservers/MixedBlockObstruction.lean#L26)
+· [`literal`](OnlineReachabilityPreservers/MixedBlockObstruction.lean#L60)
+· [`DoubleCover`](OnlineReachabilityPreservers/MixedBlockInput.lean#L14)
+· [`later_landing`](OnlineReachabilityPreservers/MixedBlockInput.lean#L21)
+· [`safe_after_cover`](OnlineReachabilityPreservers/MixedBlockInput.lean#L33)
+· [`of_double_cover`](OnlineReachabilityPreservers/MixedBlockInput.lean#L52)
