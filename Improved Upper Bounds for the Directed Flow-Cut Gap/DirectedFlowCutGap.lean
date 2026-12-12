@@ -299,6 +299,7 @@ import DirectedFlowCutGap.ApproximatePackingTrace
 import DirectedFlowCutGap.ArrayMaterializationLayout
 import DirectedFlowCutGap.AttainedOptima
 import DirectedFlowCutGap.AutomaticCertifiedResidualCluster
+import DirectedFlowCutGap.AutomaticCheckedDraw
 import DirectedFlowCutGap.AutomaticCheckedFamily
 import DirectedFlowCutGap.AutomaticMeteredLabels
 import DirectedFlowCutGap.AutomaticSortedGuarantees

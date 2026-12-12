@@ -17,9 +17,9 @@ open RationalWeakFamily (factorRounds_le_of_floorScale edgeMagnitude)
 open MeasuredAdaptiveBudgetArithmetic (total totalWidth total_value total_width)
 open RawNonnegativeRational (Code)
 
-private def depth {R : Type*} [Semiring R] (N B : R) : R := N+(1+B+N+1)+2
+def depth {R : Type*} [Semiring R] (N B : R) : R := N+(1+B+N+1)+2
 
-private theorem depth_bound (N B : ℕ) (W : Code) (fit : W.Bounded B) :
+theorem depth_bound (N B : ℕ) (W : Code) (fit : W.Bounded B) :
     (⌈edgeMagnitude N W.value⌉₊).size ≤ depth N B := by
   have twice : (Code.ofNat 2).Bounded 1 := ⟨by decide,by decide⟩
   have whole : (Code.ofNat N).Bounded N := ⟨N.lt_two_pow_self.le,Nat.one_le_two_pow⟩

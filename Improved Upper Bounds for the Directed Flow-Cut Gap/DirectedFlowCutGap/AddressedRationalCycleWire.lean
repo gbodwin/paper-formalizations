@@ -236,4 +236,35 @@ theorem draw_refused {n : ℕ} {source tape : Bits} {A : Adjacency n} {w : Weigh
     (draw source tape).1 = none := by
   simp only [draw,MeasuredRescaleWire.unpackPaid_value,parsed,refused]
 
+/-- The measured sampler and frame writer work for any nonempty cut family. -/
+theorem drawCuts_enough {n : ℕ} (cuts : List (Finset (Fin n × Fin n))) (positive : 0 < cuts.length)
+    (tape : Bits) (enough : DefaultFamilySampler.tapeBudget cuts.length ≤ tape.length) :
+    ∃ X encoded consumed, X ∈ cuts ∧ (drawCuts cuts tape).1 = some encoded ∧
+      MeasuredPairedOutputCodec.readEdge encoded = some ⟨n,.cut (DirectDemandWire.mask X),tape.drop consumed⟩ ∧
+      consumed ≤ DefaultFamilySampler.tapeBudget cuts.length := by
+  obtain ⟨X,defaulted,consumed,reached,spent⟩ :=
+    DefaultFamilySampler.draw_enough cuts positive tape enough
+  refine ⟨X,(frame ((X,defaulted),(tape.drop consumed,consumed))).1,consumed,
+    DefaultFamilySampler.draw_member cuts positive reached,?_,?_,spent⟩
+  · rw [drawCuts_value cuts positive tape,reached,Option.map_some]
+  · simp only [frame,mask_eq,MeasuredPairedOutputCodec.edge_spec]
+
+theorem drawCuts_selected {n : ℕ} (cuts : List (Finset (Fin n × Fin n))) (positive : 0 < cuts.length)
+    (tape : Bits) :
+    ComputedPotentialWire.selectedEdges n (drawCuts cuts tape).1 =
+      (DefaultFamilySampler.draw cuts positive tape).map (fun out => out.1.1) := by
+  rw [drawCuts_value cuts positive tape]
+  cases selected : DefaultFamilySampler.draw cuts positive tape with
+  | none => rfl
+  | some out =>
+    obtain ⟨⟨X,defaulted⟩,suffix,used⟩ := out
+    simp only [ComputedPotentialWire.selectedEdges,Option.map_some,frame,mask_eq,Option.bind_some,
+      MeasuredPairedOutputCodec.edge_spec,MeasuredPairedCutSearch.unpack_tag,DirectDemandWire.mask_edges]
+
+theorem drawCuts_budget {n slots : ℕ} (cuts : List (Finset (Fin n × Fin n))) (tape : Bits)
+    (fits : cuts.length ≤ slots) :
+    (drawCuts cuts tape).2 ≤ MeasuredLiteralDefaultSampler.sampleBudget slots+
+      (MeasuredDirectDemandMask.tableBudget n 2+MeasuredPairedOutputCodec.budget n+2)+1 :=
+  drawCuts_paid cuts tape fits
+
 end DirectedFlowCutGap.AddressedRationalCycleWire
