@@ -19856,3 +19856,56 @@ Every xᵢ qualifies for every destination tⱼ using y, w and the triangle thro
 · [`growth`](OnlineReachabilityPreservers/FountainGrowth.lean#L23)
 · [`witness`](OnlineReachabilityPreservers/FountainGrowth.lean#L74)
 · [`half_six_relay_budget_unbounded_at_large_averages`](OnlineReachabilityPreservers/FountainExample.lean#L11)
+
+### Half cutoff six from matchings at a positive share of sources
+
+Let M ≥ max(n,p) be the mass of simple indexed paths with half exclusion through six on positive budgets. Use the original block width L = ⌊M/p⌋. At an occurrence x on P, retain the first landing y in each qualifying pair of successive returns x to y and y to t from the two-return test. The same alternative early return and triangle start are required. Draw an edge from y to the block of t. Let d(P,x) be the maximum number of these edges with **distinct first landings and distinct destination blocks**.
+
+* If the sum of d(P,x) is at most D M, the output mass H satisfies H ≤ M ≤ F(D) H with F(D) = 10¹³ · 200 · (1 + 2D).
+* It also suffices that at least M/C occurrences have d(P,x) ≤ D for any fixed positive integer C. There is no bound on the other occurrences. Here H ≤ M ≤ C F((4C+1)D) H.
+
+Both outputs stay within the original budgets and keep half exclusion through six. All four factor-four caps use the **output averages**. Requiring distinct nonempty paths from distinct nonempty input costs an additional factor of 18. These remain sufficient conditions for a version of Lemma 23. A uniform positive share with bounded d and the general result at the original averages remain open.
+
+**From keys to matchings.** For every nonzero charged key after repair choose the actual first landing y and a destination t attaining its early score. All comparisons lift to the original input. Different keys require different first landings because each landing has a single score. Two destinations in the same original block lie in equal or consecutive blocks after deletion, hence agree in key if their key parities agree. Thus each parity gives a matching. Including key zero costs at most 1 + 2d(P,x) per occurrence. For an upper bound on d one may cover the edges with any combination of first landings and destination blocks, paying once per chosen vertex of this bipartite graph.
+
+**Discarding exceptional sources.** Keep only occurrences with d(P,x) ≤ D. Write K for the remaining mass, so M ≤ C K. Below either budget the linear construction applies. Otherwise the new width W = ⌊K/p⌋ satisfies L ≤ 2C W. A matching on the retained rows lifts to edges on the input. New blocks for destinations in one original block differ in number by at most 4C. Taking residues modulo 4C+1 gives at most 4C+1 old matchings. The first result now applies to the retained rows.
+
+**Strict improvement over the raw input bound.** On the preceding example a first landing on P must be both the end of an off-P comparison and the start of another. Only y has both properties. Thus d(P,x) ≤ 1 on P. Every other path has at most 8u positions, covered by eleven blocks at the original width. The sum of matching sizes is at most 11M while the raw destination-block count exceeds any prescribed multiple of M. The same family still has its explicit original-average witness of mass at least M/9.
+
+[`near`](OnlineReachabilityPreservers/RavelCompress.lean#L9)
+· [`Via`](OnlineReachabilityPreservers/RavelVia.lean#L11)
+· [`Via.lift`](OnlineReachabilityPreservers/RavelVia.lean#L15)
+· [`via_of_key`](OnlineReachabilityPreservers/RavelVia.lean#L41)
+· [`target_iff_via`](OnlineReachabilityPreservers/RavelRelay.lean#L23)
+· [`mem_relay_of_via`](OnlineReachabilityPreservers/RavelRelay.lean#L30)
+· [`destination`](OnlineReachabilityPreservers/RavelMatching.lean#L11)
+· [`Matching`](OnlineReachabilityPreservers/RavelMatching.lean#L14)
+· [`width`](OnlineReachabilityPreservers/RavelMatching.lean#L20)
+· [`load`](OnlineReachabilityPreservers/RavelMatching.lean#L23)
+· [`le_width`](OnlineReachabilityPreservers/RavelMatching.lean#L26)
+· [`width_le`](OnlineReachabilityPreservers/RavelMatching.lean#L29)
+· [`width_le_relay`](OnlineReachabilityPreservers/RavelMatching.lean#L34)
+· [`load_le_budget`](OnlineReachabilityPreservers/RavelMatching.lean#L43)
+· [`cover`](OnlineReachabilityPreservers/RavelMatching.lean#L47)
+· [`parity`](OnlineReachabilityPreservers/RavelParity.lean#L11)
+· [`bound`](OnlineReachabilityPreservers/RavelParity.lean#L47)
+· [`charge_le_load`](OnlineReachabilityPreservers/RavelLoad.lean#L10)
+· [`regularization_list_output_average_half_six_of_relay_matching`](OnlineReachabilityPreservers/RavelByMatching.lean#L11)
+· [`regularization_literal_output_average_half_six_of_relay_matching`](OnlineReachabilityPreservers/RavelByMatching.lean#L28)
+· [`ratio`](OnlineReachabilityPreservers/RavelScale.lean#L10)
+· [`residue`](OnlineReachabilityPreservers/RavelScale.lean#L50)
+· [`restricted`](OnlineReachabilityPreservers/RavelRestrict.lean#L10)
+· [`light`](OnlineReachabilityPreservers/RavelShare.lean#L10)
+· [`select`](OnlineReachabilityPreservers/RavelShare.lean#L13)
+· [`selects`](OnlineReachabilityPreservers/RavelShare.lean#L16)
+· [`share`](OnlineReachabilityPreservers/RavelShare.lean#L22)
+· [`Ravel.sharedLoss`](OnlineReachabilityPreservers/RavelByShare.lean#L11)
+· [`regularization_list_output_average_half_six_of_matching_share`](OnlineReachabilityPreservers/RavelByShare.lean#L13)
+· [`regularization_literal_output_average_half_six_of_matching_share`](OnlineReachabilityPreservers/RavelByShare.lean#L45)
+· [`hub`](OnlineReachabilityPreservers/FountainHub.lean#L39)
+· [`shared`](OnlineReachabilityPreservers/FountainHub.lean#L51)
+· [`Ravel.width_of_length`](OnlineReachabilityPreservers/FountainMatching.lean#L10)
+· [`eleven`](OnlineReachabilityPreservers/FountainMatching.lean#L22)
+· [`pointwise`](OnlineReachabilityPreservers/FountainMatching.lean#L33)
+· [`light`](OnlineReachabilityPreservers/FountainMatching.lean#L53)
+· [`half_six_relay_budget_unbounded_with_small_matching`](OnlineReachabilityPreservers/FountainContrast.lean#L10)

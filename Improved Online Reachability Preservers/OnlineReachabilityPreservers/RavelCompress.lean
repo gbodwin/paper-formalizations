@@ -6,7 +6,7 @@ namespace OnlineReachabilityPreservers.Ravel
 open Finset
 variable {n L : ℕ} {small large : List (Fin n)}
 
-private theorem near (pos : 0 < L) (sub : small.Sublist large) (nd : large.Nodup)
+theorem near (pos : 0 < L) (sub : small.Sublist large) (nd : large.Nodup)
     {a b} (ha : a ∈ small) (hb : b ∈ small) (same : large.idxOf a/L = large.idxOf b/L) :
     small.idxOf a / L ≤ small.idxOf b / L + 1 := by
   obtain ⟨embed, embeds⟩ := List.sublist_iff_exists_orderEmbedding_getElem?_eq.mp sub
