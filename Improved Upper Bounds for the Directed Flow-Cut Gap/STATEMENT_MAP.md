@@ -2460,3 +2460,8 @@ first failure with the exact same result and charge.
 [Quadratic retained weight test](verification/QUADRATIC_RESIDUAL_THINNING_20261212.md)
 uses the sum, maximum, and square sum of the reweighted retained arcs
 to certify the original-budget uniform family.
+
+
+[Rational corridor guard](verification/RATIONAL_QUADRATIC_CORRIDOR_20261212.md)
+computes a safe residual corridor from the original demands and checks
+its quadratic weight condition at a supplied exact factor.

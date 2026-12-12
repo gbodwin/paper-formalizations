@@ -58,12 +58,15 @@ theorem tunedDemandMultiplier_eq_one_of_paid_cut {n : ℕ} (G : Digraph (Fin n))
   change thinningCountMultiplier n (totalEdgeWeight G w) (positiveArcs H w).card = 1
   simp [empty,thinningCountMultiplier]
 
-theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
+theorem lift_tuned_demand_family_on {n T : ℕ} (G : Digraph (Fin n))
     (w : Edge n → ℝ≥0) (horizon : 0 < T)
+    (kept : Finset (Edge n))
+    (covers : let R := edgeDeletedGraph G (heavyEdges G w (40 * (efg n (totalEdgeWeight G w) : ℝ)))
+      ∀ s t, (s, t) ∈ edgeThresholdDemands G w → ∀ p : SimplePath R s t, p.edges ⊆ kept)
     (Y : Fin T → Finset (Edge n))
-    (valid : ∀ i, Y i ⊆ graphEdges (tunedDemandResidual G w) ∧
-      IsIntegralEdgeCut (tunedDemandResidual G w) (Y i)
-        (edgeThresholdDemands (tunedDemandResidual G w) w))
+    (valid : let R := edgeDeletedGraph G (heavyEdges G w (40 * (efg n (totalEdgeWeight G w) : ℝ)))
+      let H := restrictEdges R kept
+      ∀ i, Y i ⊆ graphEdges H ∧ IsIntegralEdgeCut H (Y i) (edgeThresholdDemands H w))
     (marginal : ∀ e, ((Finset.univ.filter fun i => e ∈ Y i).card : ℝ) / (T : ℝ) ≤
       40 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ)) :
     ∃ X : Fin T → Finset (Edge n),
@@ -76,9 +79,10 @@ theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
   let paid := heavyEdges G w (40*a)
   let R := edgeDeletedGraph G paid
   let D := edgeThresholdDemands G w
-  let H := tunedDemandResidual G w
-  let kept := demandPathEdges R D
-  have subset : graphEdges H ⊆ graphEdges G := tunedDemandResidual_subset G w
+  let H := restrictEdges R kept
+  have subset : graphEdges H ⊆ graphEdges G := by
+    intro e included
+    exact (mem_graphEdges G e).mpr ((mem_graphEdges H e).mp included).1.1
   refine ⟨fun i => Y i ∪ paid, ?_, ?_⟩
   · intro i
     refine ⟨Finset.union_subset ((valid i).1.trans subset)
@@ -89,7 +93,7 @@ theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
       exact ⟨e,onPath,Finset.mem_union_right _ chosen⟩
     · have avoids : p.EdgeAvoids paid := fun e onPath chosen => hit ⟨e,onPath,chosen⟩
       let residual := p.liftEdgeAvoiding paid avoids
-      let retained := residual.restrictTo kept (SimplePath.edges_subset_demandPathEdges residual demand)
+      let retained := residual.restrictTo kept (covers s t demand residual)
       have retainedDemand : (s,t) ∈ edgeThresholdDemands H w := by
         apply (coe_le_edgeDistance_iff _ _ _ _ 1).mpr
         intro path
@@ -105,6 +109,21 @@ theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
         (div_le_one (Nat.cast_pos.mpr horizon)).mpr (by exact_mod_cast count)
       exact unit.trans ((mem_heavyEdges G w (40*a) e).mp chosen).2
     · simpa only [Finset.mem_union,chosen,or_false] using marginal e
+
+theorem lift_tuned_demand_family {n T : ℕ} (G : Digraph (Fin n))
+    (w : Edge n → ℝ≥0) (horizon : 0 < T)
+    (Y : Fin T → Finset (Edge n))
+    (valid : ∀ i, Y i ⊆ graphEdges (tunedDemandResidual G w) ∧
+      IsIntegralEdgeCut (tunedDemandResidual G w) (Y i)
+        (edgeThresholdDemands (tunedDemandResidual G w) w))
+    (marginal : ∀ e, ((Finset.univ.filter fun i => e ∈ Y i).card : ℝ) / (T : ℝ) ≤
+      40 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ)) :
+    ∃ X : Fin T → Finset (Edge n),
+      (∀ i, X i ⊆ graphEdges G ∧ IsIntegralEdgeCut G (X i) (edgeThresholdDemands G w)) ∧
+      ∀ e, ((Finset.univ.filter fun i => e ∈ X i).card : ℝ) / (T : ℝ) ≤
+        40 * (efg n (totalEdgeWeight G w) : ℝ) * (w e : ℝ) :=
+  lift_tuned_demand_family_on G w horizon _ (fun _ _ demand p =>
+    SimplePath.edges_subset_demandPathEdges p demand) Y valid marginal
 
 theorem edge_uniform_tuned_retained_demands {n : ℕ} (vertices : 2 ≤ n) (G : Digraph (Fin n))
     (w : Edge n → ℝ≥0) :
