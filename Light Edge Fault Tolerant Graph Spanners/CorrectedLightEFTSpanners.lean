@@ -80,3 +80,4 @@ import LightEFTSpanners.CorrectedPolynomialComposition
 import LightEFTSpanners.CorrectedCompactSeed
 import LightEFTSpanners.CorrectedLaminarReduction
 import LightEFTSpanners.CorrectedProjectedProgress
+import LightEFTSpanners.CorrectedCompactOptimizer

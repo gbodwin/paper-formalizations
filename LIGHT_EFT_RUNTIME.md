@@ -237,3 +237,19 @@ retains separation. The integral token argument in CorrectedLaminarBudget
 and the linear rank argument in CorrectedLaminarRank force a half edge.
 This is a mathematical progress result. Constructing and pricing the
 projected optimizer and the packing are still open obligations.
+
+## Ordinary minimization suffices
+
+`CoordinateMin.selected` makes one initial objective call and n² coordinate
+calls. Coordinates are all ordered vertex pairs interpreted as unordered
+keys. Duplicates and diagonals are harmless. Each call fixes the attained
+objective and all previously attained coordinates by equality rows. The
+prefix defines a face by the midpoint argument in `refine_face`. At the
+end every edge value is forced, so the projected vector is extreme even
+when the extended optimizer returns arbitrary flow witnesses.
+
+`selected_spec`, `selected_oracle` and `produce_spec` give a seed with
+at most m(1+n²) minimizations against a compact LP with these additional
+rows. `Optimizes` assumes exact linear minimization on feasible requests.
+No vertex or progress oracle remains. This call count does not bound
+the work per minimization or the rational widths of their answers.
