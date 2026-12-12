@@ -2621,10 +2621,18 @@ range of reached query words.
 [Searching for a validated family without the universal factor](verification/CHECKED_FACTOR_SCAN_20261212.md)
 proves correctness on success from the reached proposal checks. The scan
 tries positive parameters in order and retains fees for rejected trials.
-The exhaustive version succeeds for positive dimension and reaches the
-original-factor guarantee when the clipped guard holds at that factor.
+The exhaustive version returns a family for positive dimension.
+Soundness on return uses a positive multiplier. Its original-factor
+guarantee requires n ≥ 2, positive multiplier, original total W ≥ 1,
+and acceptance by the clipped guard at efg(n,W).
 
 [Charging reached corridor proposals](verification/MEASURED_CHECKED_CORRIDOR_20261212.md)
 combines shared demand preparation, a stored proposal mask, incidence
 and residual checks, and a binary price comparison. The fee proof
 includes the first refusal and uses bounded reached query words.
+
+[A total scan on the literal graph frame](verification/MEASURED_CHECKED_FACTOR_WIRE_20261212.md)
+returns a family on every parsed positive dimension and positive multiplier,
+even if every supplied suggestion fails. A threshold cut guarantees success
+by max(1, ceil((n−1)/5)). The original-factor guarantee requires n ≥ 2,
+m > 0, W ≥ 1, the clipped test at efg(n,W) and the priced-cut contract.

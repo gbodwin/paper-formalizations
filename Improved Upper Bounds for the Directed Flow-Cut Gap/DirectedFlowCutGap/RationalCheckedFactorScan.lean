@@ -16,7 +16,7 @@ open RationalCheckedCorridorOracle (cuts validate cuts_complete validate_iff cut
 open RationalCheckedCorridorOracleWire (Oracle)
 open ExactFlowCutGap (efg efg_round_atMost efg_le_path_length)
 
-private def scan {β : Type} (trial : ℕ → Option β × ℕ) : ℕ → Option (ℕ × β) × ℕ
+def scan {β : Type} (trial : ℕ → Option β × ℕ) : ℕ → Option (ℕ × β) × ℕ
   | 0 => (none,0)
   | t+1 =>
     let earlier := scan trial t
@@ -26,7 +26,7 @@ private def scan {β : Type} (trial : ℕ → Option β × ℕ) : ℕ → Option
       let attempt := trial (t+1)
       (attempt.1.map (fun x => (t+1,x)),earlier.2+attempt.2)
 
-private theorem scan_some {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ) {a : ℕ} {x : β}
+theorem scan_some {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ) {a : ℕ} {x : β}
     (ok : (scan trial t).1 = some (a,x)) :
     0 < a ∧ a ≤ t ∧ (trial a).1 = some x ∧ ∀ j, 0 < j → j < a → (trial j).1 = none := by
   have empty (r : ℕ) (miss : (scan trial r).1 = none) :
@@ -59,7 +59,7 @@ private theorem scan_some {β : Type} (trial : ℕ → Option β × ℕ) (t : �
       exact ⟨Nat.succ_pos _,le_rfl,hit,fun j pos less =>
         empty t earlier j pos (Nat.le_of_lt_succ less)⟩
 
-private theorem scan_hit {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ)
+theorem scan_hit {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ)
     {j : ℕ} (positive : 0 < j) (bound : j ≤ t) {y : β} (hit : (trial j).1 = some y) :
     ∃ a x, (scan trial t).1 = some (a,x) ∧ a ≤ j := by
   induction t with
@@ -74,7 +74,7 @@ private theorem scan_hit {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ
     · obtain ⟨a,x,seen,le⟩ := ih (Nat.le_of_lt_succ prior)
       exact ⟨a,x,by simp [scan,seen],le⟩
 
-private theorem scan_paid {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ) (limit : ℕ → ℕ)
+theorem scan_paid {β : Type} (trial : ℕ → Option β × ℕ) (t : ℕ) (limit : ℕ → ℕ)
     (paid : ∀ a, 0 < a → a ≤ t → (trial a).2 ≤ limit a) :
     (scan trial t).2 ≤ ∑ i ∈ Finset.range t, limit (i+1) := by
   induction t with
