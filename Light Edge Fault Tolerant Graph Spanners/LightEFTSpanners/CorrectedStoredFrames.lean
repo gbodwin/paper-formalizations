@@ -50,14 +50,18 @@ def frameSlots (n d j m : ℕ) :=
 
 def drawSlots (n d j m : ℕ) := scanSlots n d j m + frameSlots n d j m
 
-def prepareTape (b f : ℕ) (es : Forests n p) (l : List (Key n))
+def prepareWithTables (b f : ℕ) (es : Forests n p)
+    (tables : List (Index es × Tables n)) (js : List (Index es)) (l : List (Key n))
     (x : TapeWords (Fin n) (Index es) m w l.length) :=
-  let tables := compileTables b es
-  let js := tables.map Prod.fst
   let fee := arithmeticFee (Binary.width n b)
   let scan := scanTape f fee js x
   let cost := tableCharge es * fee + scan.2 + frameSlots n l.length js.length m * fee
   (scan.1,makeFrames f tables l x,cost)
+
+def prepareTape (b f : ℕ) (es : Forests n p) (l : List (Key n))
+    (x : TapeWords (Fin n) (Index es) m w l.length) :=
+  let tables := compileTables b es
+  prepareWithTables b f es tables (tables.map Prod.fst) l x
 
 theorem prepareTape_spec (hb : 0 < b) (es : Forests n p)
     (f : ℕ) (l : List (Key n)) (hd : l.Nodup)
@@ -72,7 +76,7 @@ theorem prepareTape_spec (hb : 0 < b) (es : Forests n p)
   let _ := finiteIndex es
   let _ := indexEq es
   have ha := scanTape_spec f (arithmeticFee (Binary.width n b)) (indices es) (indices_all es) l x
-  simp only [prepareTape,labels_eq hb,ha.1,ha.2,compiled_frames hb es f l hd x,
+  simp only [prepareTape,prepareWithTables,labels_eq hb,ha.1,ha.2,compiled_frames hb es f l hd x,
     drawSlots,add_mul,add_assoc]
   exact ⟨trivial,trivial,trivial⟩
 

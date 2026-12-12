@@ -6,15 +6,37 @@ confidence index by one pays for rejection without conditioning. -/
 namespace LightEFTSpanners.Fair
 open FiniteProbability CorrectedVoting
 
-def width (n f s d : ℕ) := (d*f*n^(s+1)).log2+1
+/-- On an empty tape the power can be far wider than the live registers.
+Test the coefficient before evaluating the power. -/
+def width (n f s d : ℕ) :=
+  let c := d*f
+  if c = 0 then 1 else (c*n^(s+1)).log2+1
+
+theorem width_zero (n f s d : ℕ) (h : d*f = 0) :
+    width n f s d = 1 := by simp [width,h]
+
+theorem width_eq (n f s d : ℕ) :
+    width n f s d = (d*f*n^(s+1)).log2+1 := by
+  by_cases h : d*f = 0 <;> simp [width,h]
 
 theorem width_large (n f s d : ℕ) :
-    d*f*n^(s+1) < 2^width n f s d := Nat.lt_log2_self
+    d*f*n^(s+1) < 2^width n f s d := by
+  rw [width_eq]
+  exact Nat.lt_log2_self
+
+/-- This includes the initial values (i = 0) and every live product. -/
+theorem width_intermediates (n f s d : ℕ) (hn : 0 < n) (hc : 0 < d*f)
+    (i : ℕ) (hi : i ≤ s+1) :
+    n^i < 2^width n f s d ∧ d*f*n^i < 2^width n f s d := by
+  have hp := (Nat.mul_le_mul_left (d*f) (Nat.pow_le_pow_right hn hi)).trans_lt
+    (width_large n f s d)
+  exact ⟨(Nat.le_mul_of_pos_left _ hc).trans_lt hp,hp⟩
 
 theorem width_bound (n f s d : ℕ) :
     width n f s d ≤ d + f + n*(s+1) + 1 := by
+  rw [width_eq]
   by_cases hz : d*f*n^(s+1) = 0
-  · simp [width,hz]
+  · simp [hz]
   · have h : d*f*n^(s+1) ≤ 2^(d+f+n*(s+1)) := by
       rw [pow_add (2:ℕ) (d+f),pow_add (2:ℕ) d f,pow_mul (2:ℕ) n]
       exact Nat.mul_le_mul

@@ -16,6 +16,7 @@ theorem active_verified {xs : List (Row n)} (hv : Valid xs)
     (L : ℝ) (hL : 2+256*(f:ℝ)*extremalLightness n ((1+(eps:ℝ))*(2*k))/h ≤ L) :
     Verified xs q f k s eps L (budget + overhead xs f k s eps eta)
       (active xs z es front f h k s eps eta) := by
+  rw [active_eq]
   let _ := finiteIndex es
   let _ := indexEq es
   obtain ⟨he,_,hk',heps',_⟩ := precision_fits xs f k s eps eta
@@ -27,7 +28,7 @@ theorem active_verified {xs : List (Row n)} (hv : Valid xs)
   refine ⟨R,hr,?_⟩
   apply le_trans _ hprob
   unfold Job.failure
-  dsimp only [active]
+  dsimp only
   apply Law.prob_mono
   intro x bad
   obtain ⟨ha,ho,_⟩ := hs x

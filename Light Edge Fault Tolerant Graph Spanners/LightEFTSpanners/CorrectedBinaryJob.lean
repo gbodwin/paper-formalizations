@@ -1,4 +1,5 @@
 import LightEFTSpanners.CorrectedInputWidth
+import Mathlib.Data.Sym.Card
 
 /-! Implementation-level interface to the two preprocessing algorithms.
 The total work field adds the charges returned by the actual producers.
@@ -51,15 +52,58 @@ theorem Job.output_iff (a : Job n) (x : a.Source) (P : List (Row n) → Prop) :
   simp only [Job.output]
   split <;> simp_all
 
+@[instance_reducible] def tableIndex (es : Forests n (q+1)) (js : List (Index es))
+    (hj : js = indices es) : Fintype (Index es) :=
+  ⟨⟨(js : Multiset (Index es)),hj.symm ▸ indices_nodup es⟩,
+    fun j => Multiset.mem_coe.mpr (hj.symm ▸ indices_all es j)⟩
+
+def scheduled (xs : List (Row n)) (z : SeedData n) (es : Forests n (q+1))
+    (front f h k s b : ℕ) (eps : ℚ) (cs : List (Key n) × ℕ)
+    (tables : List (Index es × Tables n)) (js : List (Index es))
+    (fi : Fintype (Index es)) (slots : ℕ) : Job n :=
+  let w := Fair.width n f s slots
+  ⟨Index es,fi,indexEq es,reps n (s+1),w,cs.1.length,
+    fun x =>
+      let z' := executePrepared xs b z es cs tables js (slots*w) f h k s eps x
+      {z' with work := front+z'.work}⟩
+
+/-- Cache the sorted records and labelled tables before sizing the tape.
+Count unordered keys by the triangular formula, including the diagonal. -/
 def active (xs : List (Row n)) (z : SeedData n) (es : Forests n (q+1))
     (front f h k s : ℕ) (eps eta : ℚ) : Job n :=
-  let _ := finiteIndex es
-  let d := (order xs z).length
+  let cs := candidates xs (seedKeys xs z)
   let b := precision xs f k s eps eta
-  ⟨Index es,finiteIndex es,indexEq es,reps n (s+1),wordWidth n f s (Index es) d,d,
-    fun x =>
-      let z' := execute xs b z es f h k s eps x
-      {z' with work := front+z'.work}⟩
+  let tables := compileTables b es
+  let js := tables.map Prod.fst
+  let fi := tableIndex es js (labels_eq (precision_fits xs f k s eps eta).1.1 es)
+  let slots := ((n+1)*n/2) * reps n (s+1) * js.length * cs.1.length
+  scheduled xs z es front f h k s b eps cs tables js fi slots
+
+/-- The shared-buffer implementation realizes the original dependent job,
+including the source, the result and work on every tape. -/
+theorem active_eq (xs : List (Row n)) (z : SeedData n) (es : Forests n (q+1))
+    (front f h k s : ℕ) (eps eta : ℚ) :
+    active xs z es front f h k s eps eta =
+      (let _ := finiteIndex es
+       let d := (order xs z).length
+       let b := precision xs f k s eps eta
+       ⟨Index es,finiteIndex es,indexEq es,reps n (s+1),wordWidth n f s (Index es) d,d,
+         fun x =>
+           let z' := execute xs b z es f h k s eps x
+           {z' with work := front+z'.work}⟩ : Job n) := by
+  let _ := finiteIndex es
+  let b := precision xs f k s eps eta
+  let tables := compileTables b es
+  let js := tables.map Prod.fst
+  have hj : js = indices es := labels_eq (precision_fits xs f k s eps eta).1.1 es
+  have hi : js.length = Fintype.card (Index es) := by
+    rw [hj]
+    exact (Multiset.coe_card _).symm
+  have hk : (n+1)*n/2 = Fintype.card (Key n) := by
+    rw [Sym2.card,Fintype.card_fin,Nat.choose_two_right,Nat.add_sub_cancel]
+  dsimp only [active]
+  rw [show tableIndex es js hj = finiteIndex es from Subsingleton.elim _ _,hi,hk]
+  rfl
 
 def deterministicJob (xs : List (Row n)) (f k s : ℕ) (eps eta : ℚ) : Job n :=
   let b := precision xs f k s eps eta

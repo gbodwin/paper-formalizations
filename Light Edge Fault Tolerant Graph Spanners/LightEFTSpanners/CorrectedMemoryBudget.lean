@@ -68,7 +68,7 @@ theorem tape_capacity (xs : List (Row n)) (z : SeedData n) (es : Forests n (q+1)
     exact Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_right _ he) hj) (run_size xs z).1
   have hw : wordWidth n f s (Index es) (order xs z).length ≤
       Fair.width n n s (slotBound n s xs.length (n*n)) := by
-    simp only [wordWidth,Fair.width,Nat.log2_eq_log_two]
+    simp only [wordWidth,Fair.width_eq,Nat.log2_eq_log_two]
     exact Nat.succ_le_succ (Nat.log_mono_right
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul hd hf)))
   dsimp only

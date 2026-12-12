@@ -40,24 +40,29 @@ theorem operands {a : J → I → ℤ} {C d r : ℕ} (ha : Sized a C)
   rw [← pow_add]
   exact Nat.pow_le_pow_right (by decide) (by unfold baseBits; omega)
 
-theorem scratch {d r C : ℕ} {x y : I → ℤ} {w u : ℕ}
+/-- The two partial sums and last coordinate factor can be independent.
+For an update use (b,b) for the first dot product and (x,b) for the second. -/
+theorem scratch_mixed {d r C : ℕ} {x y z v : I → ℤ} {w u a : ℕ}
     (hd : Fintype.card I ≤ 2^baseBits d r C)
     (hx : Small x (2^baseBits d r C)) (hy : Small y (2^baseBits d r C))
-    (hw : w ≤ 2^baseBits d r C) (hu : u ≤ 2^baseBits d r C) (s t : Finset I) :
-    (w^2 + (∑ i ∈ s, x i*y i).natAbs)*u + (∑ i ∈ t, x i*y i).natAbs*w <
+    (hz : Small z (2^baseBits d r C)) (hv : Small v (2^baseBits d r C))
+    (ha : a ≤ 2^baseBits d r C) (hw : w ≤ 2^baseBits d r C)
+    (hu : u ≤ 2^baseBits d r C) (s t : Finset I) :
+    (w^2 + (∑ i ∈ s, x i*y i).natAbs)*u + (∑ i ∈ t, z i*v i).natAbs*a <
       2^registers d r C := by
   let b := baseBits d r C
   let U := 2^b
   have hp : 4 ≤ U := by
     change 2^2 ≤ 2^baseBits d r C
     exact Nat.pow_le_pow_right (by decide) (by unfold baseBits; omega)
-  have h3 (p : Finset I) : (∑ i ∈ p, x i*y i).natAbs ≤ U^3 := by
+  have h3 {x y : I → ℤ} (hx : Small x U) (hy : Small y U) (p : Finset I) :
+      (∑ i ∈ p, x i*y i).natAbs ≤ U^3 := by
     apply (partial_bound hx hy p).trans
     exact (Nat.mul_le_mul_right U (Nat.mul_le_mul_right U hd)).trans (by unfold U b; ring_nf; exact le_rfl)
   have h2 : w^2 ≤ U^3 := (Nat.pow_le_pow_left hw 2).trans
     (Nat.pow_le_pow_right (by positivity) (by decide))
-  apply lt_of_le_of_lt (Nat.add_le_add (Nat.mul_le_mul (Nat.add_le_add h2 (h3 s)) hu)
-    (Nat.mul_le_mul (h3 t) hw))
+  apply lt_of_le_of_lt (Nat.add_le_add (Nat.mul_le_mul (Nat.add_le_add h2 (h3 hx hy s)) hu)
+    (Nat.mul_le_mul (h3 hz hv t) ha))
   rw [registers,pow_succ 2 (baseBits d r C * 6),pow_mul 2]
   change (U^3 + U^3)*U + U^3*U < U^6*2
   have h6 : 4*U^4 ≤ U^6 := by
@@ -65,6 +70,28 @@ theorem scratch {d r C : ℕ} {x y : I → ℤ} {w u : ℕ}
     exact Nat.mul_le_mul_right _ (by nlinarith)
   have : 0 < U^4 := by positivity
   linarith
+
+theorem scratch_alter {d r C M : ℕ} {x b : I → ℤ}
+    (hd : Fintype.card I ≤ 2^baseBits d r C)
+    (hx : Small x (2^baseBits d r C)) (hb : Small b (2^baseBits d r C))
+    (hM : M ≤ 2^baseBits d r C) (i : I) :
+    (alter M b x i).natAbs < 2^registers d r C := by
+  rw [alter,Pi.sub_apply,Pi.smul_apply,Pi.smul_apply,smul_eq_mul,smul_eq_mul]
+  apply (Int.natAbs_sub_le _ _).trans_lt
+  rw [Int.natAbs_mul,Int.natAbs_mul]
+  have h := Int.natAbs_add_le ((M:ℤ)^2) (b ⬝ᵥ b)
+  rw [Int.natAbs_pow,Int.natAbs_natCast] at h
+  exact (Nat.add_le_add_right (Nat.mul_le_mul_right _ h) _).trans_lt
+    (scratch_mixed hd hb hb hx hb (hb i) hM (hx i) univ univ)
+
+theorem scratch {d r C : ℕ} {x y : I → ℤ} {w u : ℕ}
+    (hd : Fintype.card I ≤ 2^baseBits d r C)
+    (hx : Small x (2^baseBits d r C)) (hy : Small y (2^baseBits d r C))
+    (hw : w ≤ 2^baseBits d r C)
+    (hu : u ≤ 2^baseBits d r C) (s t : Finset I) :
+    (w^2 + (∑ i ∈ s, x i*y i).natAbs)*u + (∑ i ∈ t, x i*y i).natAbs*w <
+      2^registers d r C :=
+  scratch_mixed hd hx hy hx hy hw hw hu s t
 
 omit [Fintype I] in
 theorem system_size [DecidableEq I] {rs : List (I → ℤ)} {A D B : ℕ}

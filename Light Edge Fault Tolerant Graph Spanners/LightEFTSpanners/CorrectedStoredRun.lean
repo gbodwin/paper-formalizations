@@ -32,17 +32,26 @@ abbrev Words (xs : List (Row n)) (z : SeedData n) (es : Forests n (q+1)) (f s : 
   TapeWords (Fin n) (Index es) (reps n (s+1))
     (wordWidth n f s (Index es) (order xs z).length) (order xs z).length
 
-def execute (xs : List (Row n)) (b : ℕ) (z : SeedData n) (es : Forests n (q+1))
-    (f h k s : ℕ) (eps : ℚ) (x : Words xs z es f s) : Report n :=
-  let _ := finiteIndex es
+/-- Execute using the very buffers from which the job dimensions were read. -/
+def executePrepared {m w : ℕ} (xs : List (Row n)) (b : ℕ) (z : SeedData n)
+    (es : Forests n (q+1)) (cs : List (Key n) × ℕ)
+    (tables : List (Index es × Tables n)) (js : List (Index es))
+    (bits f h k s : ℕ) (eps : ℚ)
+    (x : TapeWords (Fin n) (Index es) m w cs.1.length) : Report n :=
   let W := Binary.width n b
-  let cs := candidates xs (seedKeys xs z)
-  let bits := sourceBits n f s (Index es) cs.1.length
-  let p := prepareTape b f es cs.1 x
-  let r := loop W (reps n (s+1)) h (initial xs z) (weights (weight xs))
+  let p := prepareWithTables b f es tables js cs.1 x
+  let r := loop W m h (initial xs z) (weights (weight xs))
     (encode (introStretch eps k)) p.2.1
   let base := setupSlots n xs.length s + cs.2 + outputSlots xs.length
   ⟨p.1,extract xs r.1,bits+base*arithmeticFee W+p.2.2+r.2⟩
+
+def execute (xs : List (Row n)) (b : ℕ) (z : SeedData n) (es : Forests n (q+1))
+    (f h k s : ℕ) (eps : ℚ) (x : Words xs z es f s) : Report n :=
+  let _ := finiteIndex es
+  let cs := candidates xs (seedKeys xs z)
+  let tables := compileTables b es
+  executePrepared xs b z es cs tables (tables.map Prod.fst)
+    (sourceBits n f s (Index es) cs.1.length) f h k s eps x
 
 def totalSlots (n m s l : ℕ) :=
   let j := n*n

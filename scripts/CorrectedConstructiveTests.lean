@@ -35,6 +35,13 @@ def onZeros {n : ℕ} (a : Job n) :=
 #guard onZeros (Binary.algorithmTwo noneSeven 2 1 0 (1/3)) == some []
 #guard onZeros (Binary.algorithmThree noneSeven 2 1 0 (1/3) (1/4)) == some []
 
+-- Empty active job with large confidence. Both calls of width have zero slots.
+#guard Fair.width 7 2 (2^40) 0 == 1
+#guard Fair.width 7 2 3 1 == 13
+#guard (Binary.algorithmTwo noneSeven 2 1 10000 (1/3)).w == 1
+#guard Binary.precision noneSeven 2 1 10000 (1/3) 0 == 33
+#guard onZeros (Binary.algorithmTwo noneSeven 2 1 10000 (1/3)) == some []
+
 def thinSeven : List (Row 7) := [⟨83,0,1,7/9⟩]
 #guard (SeedMatrix.Meter.machine 7 thinSeven 4).1.1 == keys thinSeven
 #guard onZeros (Binary.algorithmTwo thinSeven 2 1 0 (1/3)) == some [83]

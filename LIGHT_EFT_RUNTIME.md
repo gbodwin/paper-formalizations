@@ -535,3 +535,50 @@ records normalization and position operands. StrictLP.Meter.scratch
 bounds partial dot products and update arithmetic separately.
 These are capacities for the declared RAM model. They do not assert
 a formal translation of the program into native machine instructions.
+
+## Execution schedule after independent review
+
+The following conventions are part of the algorithm-level binary RAM
+model for the final jobs. They apply to the code above in place of any
+earlier description that would prepare the same data twice.
+
+1. Retain input rows in the wide input table. The packing stage takes
+   a view of their endpoint keys. Its local addresses and endpoint
+   records never have to hold a wide input ID or a rational numerator.
+   Read IDs and weights from the original rows in the corresponding
+   wide stages. The final scan copies whole selected rows.
+2. In `Binary.active` compute `candidates` and `compileTables` once.
+   Project the labels once, in table order. `tableIndex` uses those
+   labels for enumeration. `labels_eq`, `indices_nodup` and `indices_all`
+   justify the enumeration. Use the stored lengths and (n+1)n/2 to
+   size the tape. `scheduled` retains these buffers for
+   `executePrepared` and `prepareWithTables`. `active_eq` proves equality
+   of the complete dependent job with the original specification,
+   including tape shape and the result and charge for every tape.
+   The specification's component enumeration and sort are proof-side
+   descriptions of these same buffers.
+3. Use consecutive little-endian words, addressed by candidate position,
+   host ordinal in the compiled table, repetition and triangular index
+   of the sorted pair (including equal endpoints). The frame traversal
+   increments a position counter. Its tail-function notation denotes
+   a view at the next position. Host traversal carries the ordinal
+   alongside the table entry. No nested function chain or repeated
+   component equality computation is required for an address.
+4. For both tape sizing and capacity, `Fair.width` computes c = D f
+   first, returning 1 immediately when c = 0. Otherwise start at 1 and
+   multiply by n exactly s+1 times before multiplying by c. The
+   `8*(s+1)` part of `setupSlots` covers both loops. There is no
+   discarded oversized square. Both callers have n positive whenever
+   c is positive. `Fair.width_intermediates` bounds each live power
+   and product, including c. `Fair.width_eq` preserves the formula used
+   in the law and capacity proofs. In the first review's empty example
+   (n=7, f=2, k=1, s=10000, ε=1/3, η=0) both counts vanish, the tape
+   width is 1 and the capacity is 33. The new tests also check zero
+   slots at s=2^40.
+5. `Storage` includes the seed register allocation and the reachable
+   purchase invariants. The arithmetic lemmas are supporting theorems.
+   `StrictLP.Meter.scratch_mixed` bounds two independent partial dot
+   products, with independent final coordinate factors.
+   `scratch_alter` applies the bound to the actual signed update with
+   b·b and x·b on the full coordinate set. The earlier `scratch` is
+   the equal-product specialization.

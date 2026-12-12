@@ -68,6 +68,8 @@ theorem storage (hv : Valid xs) (hq : q = 2*f+extra eta f) (h : ℕ) :
     split
     · exact he.1
     · rename_i hn
+      dsimp only
+      rw [active_eq]
       exact (tape_capacity xs _ _ (inputBits xs f k eps eta) f s (by omega) (by omega)).1
   · intro hn
     exact ⟨SeedMatrix.Meter.address_fit _ _ _,(SeedMatrix.Meter.seed_width _ _ _).2.2,
