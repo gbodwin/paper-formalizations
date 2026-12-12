@@ -11,7 +11,7 @@ The printed splitting argument in Lemma 23 can introduce a half bridge even on a
 | Full input, output averages | [Every fixed cutoff](OnlineReachabilityPreservers/CascadeFull.lean#L20) for positive input mass. The retained fraction depends only on the cutoff. The [distinct nonempty version](OnlineReachabilityPreservers/CascadeFull.lean#L83) uses a feasible exact maximum at positive budgets and cutoff at least two. |
 | Half input, output averages | Constant retention through cutoff five at positive indexed maxima. The general case from six on remains open. |
 | Starting averages | For positive budgets n and p and input mass M ≥ max(n,p), general bounds through half cutoff five and full cutoff seven. Beyond those cutoffs there are sufficient conditions, including a [density test for half bridges](OnlineReachabilityPreservers/InteriorHalf.lean#L11). |
-| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. The unrestricted comparison between them remains open. |
+| Half maximum, full output | Lemma 39 prints the half maximum H. Appendix B uses the full maximum β. At the output averages, the [equivalence](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) isolates the comparison with the indexed full maximum. The comparison remains open in general. |
 
 The starting averages divide the input mass by the original vertex and path counts. The output averages use the resulting family’s mass and counts. The cutoff-sixteen example rules out a particular pair of midpoint cuts. It leaves the existence theorem intact.
 
@@ -20413,3 +20413,70 @@ If the river path recurs, the initial and final gaps are both at least r+4. Thus
 · [`regularization_list_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L20)
 · [`localOrderExtremal_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L68)
 · [`localOrderDistinctExtremal_output_average_full_fixed_cutoff`](OnlineReachabilityPreservers/CascadeFull.lean#L83)
+
+### The remaining comparison in Lemma 39
+
+Fix k ≥ 2. Use positive budgets n and p, simple paths and the paper’s last-arc definition of half exclusion. The bounds in this section use **output averages**. These three quantities have different conventions.
+
+* H is the exact half maximum for p distinct nonempty paths on n available labels, whenever feasible.
+* B is the full maximum for p indexed paths on n available labels. An indexed family may have empty or repeated paths.
+* T is the mass of a full-free witness through k with distinct nonempty paths, at most n labels and p paths, and the four factor-four bounds.
+
+Write F(k) for the full cleaning loss. Without assuming a comparison, one can achieve
+
+    T ≤ min(H,B) ≤ 18 F(k) T.
+
+Take a maximizing indexed full family. Choose exactly min(H,B) incidences and retain their original order. Compress the occupied supports and pad the indexed family back to both budgets. The chosen mass is at least max(n,p). Apply the fixed-cutoff theorem and the distinct-output argument, using p ≤ n² from half feasibility.
+
+**Equivalence.** The following assertions, each with a constant allowed to depend only on k, are equivalent.
+
+1. At every feasible exact half maximum H there is a witness with T ≤ H ≤ C T. This is the printed half benchmark of Lemma 39 at the output averages.
+2. Every indexed half-free input at the given cutoff has mass at most D B for the same positive budgets. Equivalently the two indexed maxima are within a constant factor, since full exclusion implies half exclusion.
+
+The preceding construction gives the first assertion from the second with C = (D+1)·18 F(k). Conversely delete rows of length below two from any indexed half input. This costs at most p incidences. The remaining paths are distinct by half-two exclusion. If any remain, apply the first assertion at their exact count, then fit the resulting full witness into the original indexed budgets. Since p ≤ B, the second assertion follows with D = C+1.
+
+**What a failure would require.** For k ≥ 3 the first assertion fails if and only if the following examples exist for every natural number a. Put c = a+3. There must be positive n,p and an indexed half maximizer of mass M which is itself distinct and nonempty and has all of these properties.
+
+* M > c(B+n+p), with n(n−1) > ap and p(p−1) > an. Every length and degree exceeds c.
+* For every smaller positive budget pair v,q with v+q < n+p, every indexed half-free family of mass U on that pair and every natural number t with tv ≤ n and tq ≤ p,
+
+      tU + c((n−tv)+(p−tq)) < M.
+
+* The same inequality holds for any subset of the maximizing family’s incidences, taking U to be the size of that subset and v,q its occupied vertex and path counts, provided v+q < n+p and the copies fit. This includes the empty subset.
+
+If the second assertion fails at D = 3c, some input has mass greater than c(B+n+p) because B ≥ max(n,p). Choose such a pair with least n+p and maximize the half mass there. For smaller budgets the indexed full maximum b then satisfies U ≤ c(b+v+q). Fitting t disjoint copies of a full maximizer gives tb ≤ B, which proves the strict inequality. Apply it to arbitrary incidence restrictions by compressing their supports in order. Deleting any one vertex or row loses more than c incidences. This forces distinctness, and the two incidence moment bounds give the budget inequalities.
+
+Conversely any one such example rules out factor a in the second assertion. Ruling out these examples for just **one** a would prove the printed comparison with C = (3c+1)·18 F(k). The equivalence does not settle whether the examples exist at every scale. It gives no assertion at the starting averages.
+
+[`Family`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L14)
+· [`mass`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L16)
+· [`LiteralHalf`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L18)
+· [`HalfMaximum`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L21)
+· [`FullMaximum`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L25)
+· [`Witness`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L29)
+· [`half_exists`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L34)
+· [`full_exists`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L40)
+· [`FullMaximum.bound`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L45)
+· [`Witness.bound`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L53)
+· [`FullMaximum.cut`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L57)
+· [`envelope`](OnlineReachabilityPreservers/ComparisonEnvelope.lean#L70)
+· [`Ratio`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L12)
+· [`Printed`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L20)
+· [`FullMaximum.dense`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L24)
+· [`Ratio.printed`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L30)
+· [`Printed.ratio`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L48)
+· [`printed_iff_ratio`](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67)
+· [`LargerThan`](OnlineReachabilityPreservers/ComparisonDescent.lean#L12)
+· [`StrictDrop`](OnlineReachabilityPreservers/ComparisonDescent.lean#L19)
+· [`descend`](OnlineReachabilityPreservers/ComparisonDescent.lean#L24)
+· [`failure`](OnlineReachabilityPreservers/ComparisonDescent.lean#L42)
+· [`extremal_failure`](OnlineReachabilityPreservers/ComparisonDescent.lean#L54)
+· [`Expansion`](OnlineReachabilityPreservers/ComparisonSupport.lean#L11)
+· [`StrictDrop.expansion`](OnlineReachabilityPreservers/ComparisonSupport.lean#L17)
+· [`Expansion.length`](OnlineReachabilityPreservers/ComparisonSupport.lean#L56)
+· [`Expansion.degree`](OnlineReachabilityPreservers/ComparisonSupport.lean#L64)
+· [`Obstruction`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L13)
+· [`obstruction_of_failure`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L24)
+· [`Obstruction.excludes`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L45)
+· [`failure_iff_obstructions`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L53)
+· [`printed_of_no_obstruction`](OnlineReachabilityPreservers/ComparisonBoundary.lean#L59)
