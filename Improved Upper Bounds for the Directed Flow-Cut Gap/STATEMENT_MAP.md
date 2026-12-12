@@ -2672,3 +2672,5 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Directional allowances](verification/POTENTIAL_DISCOUNTS_20261212.md) use endpoint potentials to certify the same original-budget near-linear family. A rational check accepts a denser-weight example that fails the uniform discount. The theorem is conditional on the potential inequalities and total adjusted mass.
 
 [Automatic directional search](verification/DISTANCE_DISCOUNTS_20261212.md) tests the flat discount, then tries each root of one auxiliary distance table. Each rooted height satisfies the local and endpoint inequalities and is pointwise greatest in the unit interval for that root. The original-factor near-linear conclusion requires a successful adjusted-mass check.
+
+[Factor-free construction after a successful discount search](verification/DISCOUNT_FAMILY_20261212.md) gives a computable list for positive n with at most edgeRounds(2n,W) entries and marginals at most 8 efg(n,W) w(e). The original budget is used throughout. Exact pricing can take exponential work and the automatic discount test can decline.
