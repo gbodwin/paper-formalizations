@@ -2593,3 +2593,9 @@ in the combined graph-frame, factor and multiplier lengths.
 [Clipped corridor rounding at a supplied upper factor](verification/CLIPPED_CORRIDOR_SUPPLIED_UPPER_FACTOR_20261212.md)
 retains the verified cut-list horizon and marginal 40a times the original
 edge weight on acceptance under efg(n, W) ≤ a ≤ n.
+
+
+[Clipped corridor rounding with a supplied priced-cut oracle](verification/CLIPPED_CORRIDOR_SUPPLIED_PRICED_ORACLE_20261212.md)
+preserves the same horizon and marginal bound under the displayed
+oracle contract. The fee-tracking variant preserves the list for
+the supplied choices and bounds the total oracle fees.

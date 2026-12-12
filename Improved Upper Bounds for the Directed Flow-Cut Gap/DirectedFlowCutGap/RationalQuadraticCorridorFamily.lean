@@ -4,12 +4,12 @@ import DirectedFlowCutGap.RationalQuadraticCorridorGuard
 The finite pricing implementation is the existing exhaustive oracle. -/
 namespace DirectedFlowCutGap.RationalQuadraticCorridorFamily
 
-open scoped NNReal NNRat
+open scoped BigOperators NNReal NNRat
 open BinaryFractionalWalkOracle (Adjacency graph)
 open RationalEdgeThresholds (Weights weights demands_iff)
 open RationalEdgeDecomposition (Good originalTotal originalWeight originalWeight_eq weightQ)
 open RationalQuadraticCorridorGuard
-open RationalTunableEdgeFamily (factorTunedFamily factorTunedFamily_spec originalTotal_value processed)
+open RationalTunableEdgeFamily (factorTunedFamilyUsing factorTunedFamilyUsing_spec originalTotal_value processed)
 open ExactFlowCutGap
 
 private abbrev Edge (n : ℕ) := Fin n × Fin n
@@ -27,10 +27,18 @@ theorem paidArcs_value {n : ℕ} (A : Adjacency n) (w : Weights n) (a : ℕ) :
     1 ≤ 40 * (a : ℝ) * ((weightQ w e : ℝ≥0) : ℝ)
   norm_cast
 
+private def cutsOnUsing {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (K : Finset (Edge n)) (oracle : (Edge n → ℚ≥0) → Finset (Edge n)) : List (Finset (Edge n)) :=
+  let P := paidArcs A w a
+  (factorTunedFamilyUsing (a * multiplier) (adjacencyFromArcs K) w (5 * a) oracle).cuts.map fun X => X ∪ P
+
 private def cutsOn {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
     (K : Finset (Edge n)) : List (Finset (Edge n)) :=
-  let P := paidArcs A w a
-  (factorTunedFamily (a * multiplier) (adjacencyFromArcs K) w (5 * a)).cuts.map fun X => X ∪ P
+  cutsOnUsing A w a multiplier K (RationalExactEdgeOracle.run (adjacencyFromArcs K) (processed (a * multiplier) w))
+
+def cutsUsing {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n)) : List (Finset (Edge n)) :=
+  cutsOnUsing A w a multiplier (keptArcs A w a) oracle
 
 def cuts {n : ℕ} (A : Adjacency n) (w : Weights n) (a multiplier : ℕ) : List (Finset (Edge n)) :=
   cutsOn A w a multiplier (keptArcs A w a)
@@ -91,11 +99,15 @@ private theorem join_good {n a : ℕ} (A : Adjacency n) (w : Weights n) (X : Fin
     obtain ⟨e,onPath,inside⟩ := hit kept
     exact ⟨e,onPath,Finset.mem_union_left _ inside⟩
 
-theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+theorem cuts_spec_using {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)
     (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
-      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ)) :
-    let L := cuts A w a multiplier
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ))
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
+    (correct : ∀ c, Good (corridorAdjacency A w a) (processed (a * multiplier) w) (oracle c) ∧
+      (∑ e ∈ oracle c,c e) ≤ ((5*a : Nat) : ℚ≥0)*
+        ∑ e,c e*originalWeight (corridorAdjacency A w a) (processed (a * multiplier) w) e) :
+    let L := cutsUsing A w a multiplier oracle
     0 < L.length ∧
       L.length ≤ 2*(n*multiplier)*
         (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
@@ -107,12 +119,12 @@ theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (p
   let P := paidArcs A w a
   let k := a * multiplier
   let b := 5 * a
-  let L := (factorTunedFamily k B w b).cuts
+  let L := (factorTunedFamilyUsing k B w b oracle).cuts
   have nPos : 0 < n := by omega
   have kPos : 0 < k := Nat.mul_pos aPos positive
   have bPos : 0 < b := by dsimp only [b]; omega
-  obtain ⟨length,valid,marginal⟩ := factorTunedFamily_spec nPos kPos bPos B w
-    certified
+  obtain ⟨length,valid,marginal⟩ := factorTunedFamilyUsing_spec nPos kPos bPos B w
+    certified oracle correct
   have present : 0 < L.length := by
     rw [length]
     unfold RationalWeakFamily.factorRounds
@@ -139,7 +151,7 @@ theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (p
     rw [length]
     exact (RationalWeakFamily.factorRounds_le_of_floorScale bPos fits _).trans
       (Nat.add_le_add_right (Nat.mul_le_mul_left _ logs) 1)
-  dsimp only [cuts, cutsOn]
+  dsimp only [cutsUsing, cutsOnUsing]
   simp only [List.length_map]
   refine ⟨present,short,?_,?_⟩
   · intro X member
@@ -170,6 +182,24 @@ theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (p
       push_cast
       have multiplied := mul_le_mul_of_nonneg_right bound (by positivity : (0 : ℝ) ≤ 40*(a : ℝ))
       nlinarith
+
+theorem cuts_spec_of_factor_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (aPos : 0 < a) (aLe : a ≤ n)
+    (certified : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) ((5 * a : Nat) : ℝ)) :
+    let L := cuts A w a multiplier
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  have typed : HasEdgeRoundingFactor (graph (corridorAdjacency A w a))
+      (weights (processed (a * multiplier) w)) (((5*a : Nat) : ℚ≥0) : ℝ) := by
+    simpa only [NNRat.cast_natCast] using certified
+  exact cuts_spec_using vertices positive A w aPos aLe certified _
+    (fun c => RationalExactEdgeOracle.run_spec (corridorAdjacency A w a) (processed (a * multiplier) w)
+      c ((5*a : Nat) : ℚ≥0) typed)
 
 theorem cuts_spec_of_factor {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
@@ -238,6 +268,28 @@ theorem clipped_cuts_spec_of_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (
   have aPos : 0 < a := (efg_pos_of_big_budget vertices W).trans_le upper
   exact cuts_spec_of_factor_upper vertices positive A w aPos bounded
     (clippedGuard_factor_of_upper vertices positive A w unit upper accepted)
+
+theorem clipped_cuts_using_of_upper {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
+    (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)
+    (upper : efg n (totalEdgeWeight (graph A) (weights w)) ≤ a) (bounded : a ≤ n)
+    (accepted : clippedGuard A w a multiplier = true)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
+    (correct : ∀ c, Good (corridorAdjacency A w a) (processed (a * multiplier) w) (oracle c) ∧
+      (∑ e ∈ oracle c,c e) ≤ ((5*a : Nat) : ℚ≥0)*
+        ∑ e,c e*originalWeight (corridorAdjacency A w a) (processed (a * multiplier) w) e) :
+    let L := cutsUsing A w a multiplier oracle
+    0 < L.length ∧
+      L.length ≤ 2*(n*multiplier)*
+        (⌈RationalWeakFamily.edgeMagnitude (n*(n*multiplier)) (originalTotal A w)⌉₊).size+1 ∧
+      (∀ X ∈ L, Good A w X) ∧
+      ∀ e, (L.countP (fun X => decide (e ∈ X)) : ℝ) / (L.length : ℝ) ≤
+        40 * (a : ℝ) * (weights w e : ℝ) := by
+  have W : 1 ≤ totalEdgeWeight (graph A) (weights w) := by
+    rw [← originalTotal_value]
+    exact_mod_cast unit
+  have aPos : 0 < a := (efg_pos_of_big_budget vertices W).trans_le upper
+  exact cuts_spec_using vertices positive A w aPos bounded
+    (clippedGuard_factor_of_upper vertices positive A w unit upper accepted) oracle correct
 
 theorem run_accepts {n a multiplier : ℕ} (vertices : 2 ≤ n) (positive : 0 < multiplier)
     (A : Adjacency n) (w : Weights n) (unit : 1 ≤ originalTotal A w)

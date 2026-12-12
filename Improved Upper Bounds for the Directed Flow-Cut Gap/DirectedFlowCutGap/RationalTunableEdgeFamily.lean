@@ -397,25 +397,31 @@ theorem guardedActual_covers_stable {n k : Nat} (vertices : 0 < n) (A : Adjacenc
 
 /-- Keep the original processed graph and cost oracle and take fewer
 rounds with the integer rounding factor in the learning rate. -/
-def factorTunedFamily {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) : History (Edge n) :=
-  RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor (originalWeight A (processed k w))
-    (RationalExactEdgeOracle.run A (processed k w))
+def factorTunedFamilyUsing {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat)
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n)) : History (Edge n) :=
+  RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor (originalWeight A (processed k w)) oracle
 
-theorem factorTunedFamily_spec {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
+def factorTunedFamily {n : Nat} (k : Nat) (A : Adjacency n) (w : Weights n) (factor : Nat) : History (Edge n) :=
+  factorTunedFamilyUsing k A w factor (RationalExactEdgeOracle.run A (processed k w))
+
+theorem factorTunedFamilyUsing_spec {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
     (A : Adjacency n) (w : Weights n)
-    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ)) :
-    let cuts := (factorTunedFamily k A w factor).cuts
+    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ))
+    (oracle : (Edge n → ℚ≥0) → Finset (Edge n))
+    (correct : ∀ c, Good A (processed k w) (oracle c) ∧
+      (∑ e ∈ oracle c,c e) ≤ (factor : ℚ≥0)*∑ e,c e*originalWeight A (processed k w) e) :
+    let cuts := (factorTunedFamilyUsing k A w factor oracle).cuts
     cuts.length = RationalWeakFamily.factorRounds (n*k) (originalTotal A w) factor ∧
       (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
         (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
           8*(originalWeight A w e : ℝ)*factor := by
   let a := originalWeight A (processed k w)
-  let oracle := RationalExactEdgeOracle.run A (processed k w)
   obtain ⟨le,total,floor⟩ := preparedWeights vertices precision A w
   have length := RationalWeakFamily.runEdgeWithFactor_length (n*k) (originalTotal A w) factor a oracle
   obtain ⟨valid,marginal⟩ := RationalWeakFamily.runEdgeWithFactor_spec
     (Nat.mul_pos vertices precision) positive (edge_card_le_scaled (n := n) precision) (originalTotal A w) a
-    (Good A w) oracle total floor (preparedRationalOracle vertices precision A w factor cert)
+    (Good A w) oracle total floor (fun c =>
+      ⟨good_original vertices precision A w (correct c).1,(correct c).2⟩)
     (preparedRealOracle vertices precision A w factor cert)
   refine ⟨length,fun X selected => (valid X selected).1,fun e => ?_⟩
   change _ / ((RationalWeakFamily.runEdgeWithFactor (n*k) (originalTotal A w) factor a oracle).cuts.length : ℝ) ≤ _
@@ -425,6 +431,19 @@ theorem factorTunedFamily_spec {n k factor : Nat} (vertices : 0 < n) (precision 
   calc
     _ ≤ 4*(2*(originalWeight A w e : ℝ))*factor := by gcongr
     _ = _ := by ring
+
+theorem factorTunedFamily_spec {n k factor : Nat} (vertices : 0 < n) (precision : 0 < k) (positive : 0 < factor)
+    (A : Adjacency n) (w : Weights n)
+    (cert : HasEdgeRoundingFactor (graph A) (weights (processed k w)) (factor : ℝ)) :
+    let cuts := (factorTunedFamily k A w factor).cuts
+    cuts.length = RationalWeakFamily.factorRounds (n*k) (originalTotal A w) factor ∧
+      (∀ X ∈ cuts, Good A w X) ∧ ∀ e,
+        (cuts.countP (fun X => decide (e ∈ X)) : ℝ)/(cuts.length : ℝ) ≤
+          8*(originalWeight A w e : ℝ)*factor := by
+  have typed : HasEdgeRoundingFactor (graph A) (weights (processed k w)) ((factor : ℚ≥0) : ℝ) := by
+    simpa only [NNRat.cast_natCast] using cert
+  exact factorTunedFamilyUsing_spec vertices precision positive A w cert _
+    (fun c => RationalExactEdgeOracle.run_spec A (processed k w) c (factor : ℚ≥0) typed)
 
 /-- Precision can grow in proportion to the original factor. If the
 actual scaled budget passes the factor comparison, the factor cancels in
