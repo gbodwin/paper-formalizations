@@ -2553,3 +2553,8 @@ for the quadratic corridor.
 [Charged Boolean corridor products](verification/ADDRESSED_DEMAND_CORRIDOR_PRODUCT_20261212.md)
 prove equality and the modeled charge of the corridor from supplied
 reachability and threshold demand tables.
+
+
+[Charged quadratic corridor preparation](verification/ADDRESSED_QUADRATIC_CORRIDOR_20261212.md)
+derives both masks from stored distance columns and verifies the combined
+corridor preparation and optimized support-search charge.
