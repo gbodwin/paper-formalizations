@@ -2201,3 +2201,11 @@ checks the supplied upper-factor certificate and the exact stored data under
 its label interpretation. For a sufficiently long uniform literal tape,
 the resulting cut law equals the certified rational cut law, including the
 no-cut outcome. The work bound still covers the stored-ticket components.
+
+[General rational least-factor certificates](verification/GENERAL_FACTOR_REFUTATION_20261212.md)
+check an upper-factor witness and a branching rational refutation of the
+predecessor on the original graph. Lean proves soundness and existence of
+an accepted certificate for every rational instance. The refutation depth
+is bounded by the actual arc count, with potentially exponentially many
+nodes. Efficient general witness construction and complete bit time remain
+open.
