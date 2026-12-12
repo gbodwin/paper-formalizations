@@ -954,17 +954,24 @@ private theorem massFields_read {n : Nat} (p : Packet n) (i : Fin p.upper.length
     (massFields p)[i.val] = (p.upper.get i).2 := by
   simp [massFields,Vector.getElem_mk]
 
-private def verifyPhysicalMassesWithTable {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+private def verifyPhysicalMassesWithTableAndFinish {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
     (table : RationalClippedThresholdDistance.Rows n × Nat)
-    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+    (p : Packet n) (suffix : Bits)
+    (finishFor : List (RationalExactEdgeOracle.Edge n) → (Bool × Nat) → Bool × Nat) : Bool × Nat :=
   let read := AddressedRefutationPrices.observe (n := n) ready
   let demands := demandsPrepared table.1
   let fields := AddressedFractionFieldCache.prepare (massFields p) suffix
   let readMass := AddressedFractionFieldCache.observe fields
   let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsAndMassesOn A demands.1 p.factor
     (fun i => (p.upper.get i).1) suffix read readMass
-  let checked := finishOnDemands A demands.1 p suffix read upper
+  let checked := finishFor demands.1 upper
   (checked.1,ready.operations+table.2+demands.2+checked.2+4+fields.operations+4*p.upper.length+4)
+
+private def verifyPhysicalMassesWithTable {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (table : RationalClippedThresholdDistance.Rows n × Nat)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  verifyPhysicalMassesWithTableAndFinish A ready table p suffix
+    (fun D => finishOnDemands A D p suffix (AddressedRefutationPrices.observe ready))
 
 /-- Run the literal upper check with the original mass fraction fields stored
 separately from the physical support masks. -/
@@ -1005,7 +1012,8 @@ theorem verifyPhysicalMassesUsing_refines {n width : Nat}
     upper.1 upper.2
   constructor
   · exact compared.1
-  · unfold verifyPhysicalMassesUsing verifyPhysicalMassesWithTable verifyPhysicalDistancesUsing physicalMassBudget verifyOnDemands finishOnDemands
+  · unfold verifyPhysicalMassesUsing verifyPhysicalMassesWithTable verifyPhysicalMassesWithTableAndFinish
+      verifyPhysicalDistancesUsing physicalMassBudget verifyOnDemands finishOnDemands
     dsimp only
     have fee := compared.2
     dsimp only [masses,fields,readMass,read,table,D,cap] at fee install
@@ -1046,12 +1054,93 @@ theorem verifyPhysicalGraphUsing_refines {n : Nat} (A : Adjacency n) (ready : Ad
   have prep := PhysicalRefutationMasks.prepare_paid A graph
   obtain ⟨value,fee⟩ := AddressedGraphRelaxation.table_refines A graph read
   unfold verifyPhysicalGraphUsing verifyPhysicalMassesUsing verifyPhysicalMassesWithTable
+    verifyPhysicalMassesWithTableAndFinish
   dsimp only
   dsimp only [read] at value fee
   rw [value]
   constructor
   · rfl
   · unfold physicalGraphBudget
+    rw [PhysicalRefutationMasks.prepCost_nat,PhysicalRefutationMasks.readCost_nat]
+    omega
+
+private def finishOnGraphCache {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n)
+    (cache : Vector PhysicalCertificateMaskReads.CachedMask 1) (upper : Bool × Nat) : Bool × Nat :=
+  finish upper p.factor fun _ =>
+    let prices := AddressedRefutationPrices.prepare p.prices suffix
+    let lower := MeasuredFactorRefutation.checkPhysicalWeightsFrom A D (p.factor-1)
+      (AddressedRefutationPrices.observe prices) read p.tree suffix cache
+    (lower.1,prices.operations+lower.2+4)
+
+private theorem finishOnGraphCache_refines {n : Nat} (A : Adjacency n) (D : List (RationalExactEdgeOracle.Edge n))
+    (p : Packet n) (suffix : Bits) (read : BinaryFractionalWalkOracle.Cost n) (upper : Bool × Nat) :
+    (finishOnGraphCache A D p suffix read (PhysicalRefutationMasks.prepare A suffix).1 upper).1 =
+      (finishOnDemands A D p suffix read upper).1 ∧
+    (finishOnGraphCache A D p suffix read (PhysicalRefutationMasks.prepare A suffix).1 upper).2 ≤
+      (finishOnDemands A D p suffix read upper).2+MeasuredFactorRefutation.sharedAllowedCost n := by
+  let prices := AddressedRefutationPrices.prepare p.prices suffix
+  let price := AddressedRefutationPrices.observe (n := n) prices
+  obtain ⟨same,paid⟩ := MeasuredFactorRefutation.checkPhysicalWeightsFrom_refines
+    A D (p.factor-1) price read p.tree suffix
+  unfold finishOnGraphCache finishOnDemands predecessorOnDemands
+  apply finish_lower
+  · exact same
+  · dsimp only
+    dsimp only [price,prices] at paid
+    omega
+
+/-- One immutable graph cache serves the distance recurrence and the positive
+predecessor branch's price selection and initial allowed state. -/
+def verifySharedGraphUsing {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) : Bool × Nat :=
+  let cache := PhysicalRefutationMasks.prepare A suffix
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedGraphRelaxation.table cache.1 read
+  let result := verifyPhysicalMassesWithTableAndFinish A ready table p suffix
+    (fun D => finishOnGraphCache A D p suffix read cache.1)
+  (result.1,result.2+cache.2+4)
+
+def sharedGraphBudget {R : Type*} [Semiring R] (n : R) : R :=
+  physicalGraphBudget n + MeasuredFactorRefutation.sharedAllowedCost n
+
+theorem sharedGraphBudget_eval (n : Polynomial Nat) (span : Nat) :
+    (sharedGraphBudget n).eval span = sharedGraphBudget (n.eval span) := by
+  simp only [sharedGraphBudget,physicalGraphBudget_eval,Polynomial.eval_add,Polynomial.eval_mul,
+    Polynomial.eval_ofNat,Polynomial.eval_one,MeasuredFactorRefutation.sharedAllowedCost,
+    PhysicalRefutationMasks.readCost_eval]
+
+theorem sharedGraphBudget_mono {n cap : Nat} (fit : n ≤ cap) : sharedGraphBudget n ≤ sharedGraphBudget cap := by
+  have shared := PhysicalRefutationMasks.readCost_mono fit
+  unfold sharedGraphBudget MeasuredFactorRefutation.sharedAllowedCost
+  exact Nat.add_le_add (physicalGraphBudget_mono fit)
+    (Nat.add_le_add_right (Nat.mul_le_mul (Nat.mul_le_mul fit fit) (Nat.add_le_add_right shared 3)) 1)
+
+set_option maxHeartbeats 1000000 in
+theorem verifySharedGraphUsing_refines {n : Nat} (A : Adjacency n) (ready : AddressedRefutationPrices.Prepared)
+    (p : Packet n) (suffix : Bits) :
+    (verifySharedGraphUsing A ready p suffix).1 = (verifyPhysicalMassesUsing A ready p suffix).1 ∧
+    (verifySharedGraphUsing A ready p suffix).2 ≤
+      (verifyPhysicalMassesUsing A ready p suffix).2+sharedGraphBudget n := by
+  let read := AddressedRefutationPrices.observe (n := n) ready
+  let table := AddressedCertificateDistances.table A read
+  let fields := AddressedFractionFieldCache.prepare (massFields p) suffix
+  let D := (demandsPrepared table.1).1
+  let upper := MeasuredUpperCertificateGuard.checkPhysicalWeightsAndMassesOn A D p.factor
+    (fun i => (p.upper.get i).1) suffix read (AddressedFractionFieldCache.observe fields)
+  obtain ⟨value,fee⟩ := AddressedGraphRelaxation.table_refines A suffix read
+  have setup := PhysicalRefutationMasks.prepare_paid A suffix
+  have finish := finishOnGraphCache_refines A D p suffix read upper
+  unfold verifySharedGraphUsing verifyPhysicalMassesUsing verifyPhysicalMassesWithTable
+    verifyPhysicalMassesWithTableAndFinish
+  dsimp only
+  dsimp only [read] at value fee
+  rw [value]
+  constructor
+  · exact finish.1
+  · have spent := finish.2
+    dsimp only [upper,D,table,read,fields] at spent
+    unfold sharedGraphBudget physicalGraphBudget
     rw [PhysicalRefutationMasks.prepCost_nat,PhysicalRefutationMasks.readCost_nat]
     omega
 

@@ -2403,3 +2403,8 @@ marginals, with preserved literal outcomes and a source polynomial for recorded 
 [Addressed original arc tests](verification/ADDRESSED_GRAPH_RELAXATION_20261212.md)
 uses the cached graph mask for reached distance relaxations, with unchanged
 binary distance rows and literal certificate outcomes.
+
+
+[Shared original graph mask](verification/SHARED_ADJACENCY_CERTIFICATE_20261212.md)
+reuses one addressed graph mask between distance relaxation and the
+reached predecessor price selection and initial allowed state.
