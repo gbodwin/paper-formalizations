@@ -11116,3 +11116,65 @@ the resulting loss is known here to be uniformly bounded.
 · [`HalfSixProfile.budget`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L58)
 · [`halfSix_profile_tradeoff`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L83)
 · [`halfSix_profile_at_rate`](OnlineReachabilityPreservers/HalfSixBudgetDrop.lean#L117)
+
+### Constant retention at full cutoff seven
+
+For any indexed family of simple paths of positive mass M excluding
+full bridges through seven, there is a family within both budgets
+with mass between M/9800 and M and all four factor-four bounds at
+the **output averages**. At an exact feasible maximum over distinct
+nonempty simple paths the output can also be distinct and nonempty,
+with retention at least M/176400. Both statements compare full
+exclusion with full exclusion. The original-average case and the
+comparison with the half maximum printed in Lemma 39 remain open.
+
+First prune opposite intersections, keeping at least half the mass
+with at most one intersection between distinct rows. For each remaining
+incidence (P,x), find the earliest point of P reachable from x by
+two comparisons on rows other than P. Allow x itself as an additional
+candidate. Fix one minimizing choice and, for a nontrivial return, its
+two row labels. All choices precede the next deletions.
+
+Apply the equal-or-cut lemma to incidences twice, each time comparing
+their own row label to one of the two chosen labels. This keeps at
+least a twenty-fifth. For every surviving nontrivial choice neither
+leg belongs to a row with any surviving incidence.
+
+Suppose a directed triangle survives with y → x on P, x → z on Q and
+z → y on T. Unique intersections force three distinct rows. The
+two-step returns around this triangle witness that the chosen landing
+u from y on T is no later than z, and the landing v from z on Q is
+no later than x. Follow the two chosen returns in the original pruned
+family, inserting u → z on T and v → x on Q whenever strict. This
+competes with P from y to x while avoiding P. Its length is at most
+six. No length at most five is possible by full exclusion and unique
+intersections.
+
+Thus the walk is y,a,u,z,b,v,x. A shortest competing walk of length
+six repeats a row at steps i and i+3 for some i ∈ {0,1,2}, counting
+from zero. For i = 0 that row shares y and z with T. For i = 2 we
+would have T = Q. For i = 1 the repeated row orders v before a before
+u. The walk v → u → z then competes with Q from v to z, also impossible.
+
+The surviving family therefore has no directed comparison triangle.
+The property passes to every restriction of vertices and rows. Any
+shortest competing six-step walk would give a triangle from the two
+intervening steps and the repeated row. Thus the ordinary splits on
+each restriction preserve full exclusion through seven.
+
+The retained mass K is at least M/50. For M ≤ 25 max(n,p) use the
+linear construction. Otherwise set H = max(K,⌈M/25⌉). Then H is at least
+both budgets, K ≤ H ≤ 2K, and M ≤ 25H. The rectangle cleaning theorem
+returns at least H/392. The distinct-path transfer costs a further
+factor of 18.
+
+[`SevenReturn`](OnlineReachabilityPreservers/FullSevenLanding.lean#L12)
+· [`exists_seven_landing`](OnlineReachabilityPreservers/FullSevenLanding.lean#L18)
+· [`seven_two_cuts`](OnlineReachabilityPreservers/FullSevenLanding.lean#L46)
+· [`fullSeven_forbid_two_landings`](OnlineReachabilityPreservers/FullSevenReturnTriangle.lean#L13)
+· [`exists_full_seven_triangle_cut`](OnlineReachabilityPreservers/FullSevenTriangleCut.lean#L23)
+· [`NoDirectedComparisonTriangle.noWalkSeven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L11)
+· [`full_seven_rectangle_core`](OnlineReachabilityPreservers/FullSevenConstant.lean#L34)
+· [`regularization_list_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L69)
+· [`localOrderExtremal_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L103)
+· [`localOrderDistinctExtremal_output_average_full_seven`](OnlineReachabilityPreservers/FullSevenConstant.lean#L118)
