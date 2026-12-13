@@ -17959,3 +17959,65 @@ At k = 11, 12, 13 use (a,g) = (5,2), (6,2), (6,3), respectively. All three have 
 · [`TerminalSequence.with_selection`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L36)
 
 [`TerminalSequence.copies_free_spaced`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
+
+## Lemma 39 · forced pairs at full cutoff eight
+
+Let the input have p indexed simple paths on n vertices with n,p positive, mass M ≥ max(n,p), and no full bridge through eight. Set W = ⌊4M/p⌋. On any restriction to ordered sublists, number positions from zero and form consecutive blocks of width W. All positions, comparisons and returns below are in that restriction. Keep M, n and p fixed.
+
+A path i is marked at a vertex x on i if three forward comparisons on paths other than i lead from x to a strictly earlier block of i. At x a marked path i forces a different marked path j if **every** such return starts on j. Choose directed pairs i → j with no shared endpoints at that vertex. Sum their counts over the vertices. A path may be used at several different vertices.
+
+**Unrestricted alternative.** Either there is a full-eight-free output within both budgets of mass S with M/512 ≤ S ≤ M and all four original bounds, or the following holds on every restriction with pairwise intersections of size at most one and no directed comparison triangle. Write L for its mass and F for the number of marked incidences. Then
+
+    50 L < 33 M + 50 F,    100 F < 97 M,
+    60 L < 59 M + 120 m  for some choice of m disjoint pairs as above.
+
+On the entire input, when it meets those intersection and triangle conditions, failure would thus require more than 34% and less than 97% marked incidences and a matching total greater than M/120. For L < M the matching requirement is weaker and can become vacuous. These are necessary conditions for failure. No example of failure is claimed.
+
+**Additional sufficient test.** On one such restriction, it also suffices that 100 F ≥ 97 M, or that sets of marked paths can be chosen at the vertices with no forced pair in each set and total size at least 97 M/300. The distinct results use the original mass and require distinct nonempty input. The comparison between the half and full maxima in the printed statement remains separate.
+
+[`River.column`](OnlineReachabilityPreservers/RiverColumn.lean#L11)
+· [`River.mem_column`](OnlineReachabilityPreservers/RiverColumn.lean#L15)
+· [`River.Enough`](OnlineReachabilityPreservers/RiverColumn.lean#L20)
+· [`River.column_third`](OnlineReachabilityPreservers/RiverColumn.lean#L25)
+· [`River.best_column`](OnlineReachabilityPreservers/RiverColumn.lean#L47)
+· [`River.tally`](OnlineReachabilityPreservers/RiverColumn.lean#L59)
+· [`River.columns`](OnlineReachabilityPreservers/RiverColumn.lean#L61)
+
+[`River.LinearMeet`](OnlineReachabilityPreservers/RiverContact.lean#L11)
+· [`River.one_off`](OnlineReachabilityPreservers/RiverContact.lean#L14)
+· [`River.two_off`](OnlineReachabilityPreservers/RiverContact.lean#L18)
+· [`River.terminal_contact`](OnlineReachabilityPreservers/RiverContact.lean#L33)
+
+[`River.floor_bound`](OnlineReachabilityPreservers/RiverCredit.lean#L12)
+· [`River.slots`](OnlineReachabilityPreservers/RiverCredit.lean#L17)
+· [`River.score`](OnlineReachabilityPreservers/RiverCredit.lean#L26)
+· [`River.clean`](OnlineReachabilityPreservers/RiverCredit.lean#L48)
+
+[`River.Test`](OnlineReachabilityPreservers/RiverFrozen.lean#L13)
+· [`River.frozen`](OnlineReachabilityPreservers/RiverFrozen.lean#L19)
+· [`River.Witness`](OnlineReachabilityPreservers/RiverFrozen.lean#L43)
+· [`River.indexed`](OnlineReachabilityPreservers/RiverFrozen.lean#L47)
+· [`River.literal`](OnlineReachabilityPreservers/RiverFrozen.lean#L64)
+
+[`River.LocalReserve`](OnlineReachabilityPreservers/RiverLocal.lean#L11)
+· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L16)
+
+[`River.Matching`](OnlineReachabilityPreservers/RiverMatching.lean#L10)
+· [`River.match_or_keep`](OnlineReachabilityPreservers/RiverMatching.lean#L14)
+· [`River.Forced`](OnlineReachabilityPreservers/RiverMatching.lean#L68)
+· [`River.match_column`](OnlineReachabilityPreservers/RiverMatching.lean#L71)
+
+[`River.Result`](OnlineReachabilityPreservers/RiverObstruction.lean#L12)
+· [`River.Obstruction`](OnlineReachabilityPreservers/RiverObstruction.lean#L17)
+· [`River.obstruction`](OnlineReachabilityPreservers/RiverObstruction.lean#L26)
+· [`River.alternative`](OnlineReachabilityPreservers/RiverObstruction.lean#L48)
+· [`River.Few`](OnlineReachabilityPreservers/RiverObstruction.lean#L67)
+· [`River.few`](OnlineReachabilityPreservers/RiverObstruction.lean#L73)
+· [`River.distinct_few`](OnlineReachabilityPreservers/RiverObstruction.lean#L84)
+
+[`River.remainder`](OnlineReachabilityPreservers/RiverRemainder.lean#L11)
+
+[`River.third`](OnlineReachabilityPreservers/RiverThird.lean#L10)
+
+[`River.complement`](OnlineReachabilityPreservers/RiverUnmarked.lean#L11)
+· [`River.unmarked`](OnlineReachabilityPreservers/RiverUnmarked.lean#L34)

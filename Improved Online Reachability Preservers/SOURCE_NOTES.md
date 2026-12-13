@@ -14252,3 +14252,23 @@ Since h < T^(2^q), the rounded height has at most T^(2^q − 2^i) choices. The p
 · [`RankPrefix.count`](OnlineReachabilityPreservers/RankPrefix.lean#L59)
 · [`SortedTerminal.indexed`](OnlineReachabilityPreservers/SortedTerminal.lean#L26)
 · [`SortedTerminal.choose_scale`](OnlineReachabilityPreservers/SortedTerminalRate.lean#L40)
+
+## Lemma 39 · why only the first label matters
+
+Consider the full-eight split into consecutive blocks after restricting to paths with pairwise intersections of size at most one and no directed comparison triangle. A new bridge projects to a shortest seven-step walk off its direct path R, with a path P repeated at steps a and a+4, for a = 0, 1 or 2. The second comparison on P comes earlier in its order. This forces the end of the first comparison to be marked. Keeping just unmarked positions is therefore safe.
+
+Suppose instead that all kept positions are marked. From the end t of the direct step s → t on R, use a three-step return to a block before s, then advance on R to s. Together with the exterior of the walk this gives a six-step route between the two positions on P. The earlier bypass argument gives a contradiction unless the return uses P. One or two steps off P cannot connect two points of P. A single step contradicts unique intersections. Two steps would give a triangle, a competing walk, or a repeated intersection. Checking the possible locations of P on the return leaves only a = 2 and a first step on P. In that case the second P comparison ends at t. It therefore suffices to avoid this first-label conflict among the retained incidences at t.
+
+**Counting.** At a fixed vertex, selecting one return per marked path gives at most one outgoing choice per path. Some path has at most one predecessor. Keep it, discard its target and predecessor if present, and repeat. A local maximum keeps at least one third. Alternatively, pair a path with a forced target and remove both until no pair remains. If m pairs are removed over all vertices, at least F − 2m marks remain.
+
+For M > 8 max(n,p) the rounded width satisfies 31 M ≤ 8 W p. Every retained mark lies outside its first block. Dropping those empty initial slots leaves at most M/W slots, including any empty trailing ones. The path-length lower bound therefore costs at most 2 M/31. At retained share 97/300, the quadratic loss from trimming vertex copies and both lower bounds still leave more than M/512. The unmarked choice starts with at least 33 M/50 when 50 L ≥ 33 M + 50 F. Trimming to p paths retains at least 31/39 of that mass. Split vertices to bound the degrees, trim to n vertex copies, then peel short paths and low-degree vertices. At smaller M the existing linear construction applies. Together these give the disjoint-pair alternative.
+
+The local argument strengthens a step of the full-input cleaning proof. The finite checks illustrate local choices. They do not exhibit either dense marking threshold or establish that the disjoint-pair obstruction is impossible.
+
+[`River.terminal_contact`](OnlineReachabilityPreservers/RiverContact.lean#L33)
+· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L16)
+· [`River.columns`](OnlineReachabilityPreservers/RiverColumn.lean#L61)
+· [`River.clean`](OnlineReachabilityPreservers/RiverCredit.lean#L48)
+· [`River.unmarked`](OnlineReachabilityPreservers/RiverUnmarked.lean#L34)
+· [`River.match_column`](OnlineReachabilityPreservers/RiverMatching.lean#L71)
+· [`River.obstruction`](OnlineReachabilityPreservers/RiverObstruction.lean#L26)

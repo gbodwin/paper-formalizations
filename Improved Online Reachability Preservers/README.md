@@ -21026,3 +21026,14 @@ For 11 ≤ k ≤ 13, p ≥ 2 and p³ ≤ n² with n positive, the ratio of the d
 [`SortedTerminal.eleven_to_thirteen`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L50)
 · [`SortedTerminal.indexed_maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L15)
 · [`SortedTerminal.maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L28)
+
+## Lemma 39 · a test at the starting averages for full cutoff eight
+
+Take p simple indexed paths on n vertices, with n,p positive and total mass M ≥ max(n,p). Exclude full bridges through eight. Suppose two different paths meet at most once and there are no directed comparison triangles. The new test counts conflicts at a single vertex. For each vertex choose disjoint pairs of marked paths, with the first path in each pair forced to start its return on the second. If every such choice totals at most M/120 pairs over all vertices, we can keep mass between M/512 and M within both budgets. The output excludes full bridges through eight, with degrees in [M/(4n), 4M/n] and lengths in [M/(4p), 4M/p]. Distinct nonempty paths can stay distinct and nonempty.
+
+The reference mass is that of the full input. Neither the unrestricted starting-average claim nor the printed comparison with the half maximum follows from this test.
+
+[`River.alternative`](OnlineReachabilityPreservers/RiverObstruction.lean#L48)
+· [`River.few`](OnlineReachabilityPreservers/RiverObstruction.lean#L73)
+· [`River.distinct_few`](OnlineReachabilityPreservers/RiverObstruction.lean#L84)
+· [`River.literal`](OnlineReachabilityPreservers/RiverFrozen.lean#L64)
