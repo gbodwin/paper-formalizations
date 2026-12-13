@@ -20879,3 +20879,9 @@ The [statement map](STATEMENT_MAP.md#cleaning-for-small-path-budgets) explains t
 For Lemma 23 let p simple indexed paths on n vertices have total length M and exclude half bridges through k = h+4 ≥ 6. Suppose p³ ≤ n² and M ≥ p with positive budgets. For every positive integer R, if M ≥ 144R(4h)² n then [splitting into blocks](OnlineReachabilityPreservers/ReturnStartsScale.lean#L62) of width ⌊M/p⌋ keeps at least (1−1/R)M positions with the same exclusion. This estimate precedes trimming the block count to p. It requires no restriction on the degrees.
 
 The [starting-average result for distinct nonempty paths](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L74) retains at least M/64 with all four bounds under a separate vertex test. The [statement map](STATEMENT_MAP.md#counting-all-returns-across-path-blocks) gives this test and the sharper count in terms of the number of paths longer than the block width. The unrestricted lemma remains open.
+
+## Full exclusion at small path budgets
+
+For the full-input version of Lemma 39, set k = h+5 ≥ 7. At positive budgets with 40,000(h+1)²p³ ≤ n², the [maximum over p distinct nonempty simple paths](OnlineReachabilityPreservers/ShortFullMaximum.lean#L39) has a full-k-bridge-free witness of mass between M/64 and M within both budgets. Here M is the exact full maximum. Every degree lies between M/(4n) and 4M/n, and every length lies between M/(4p) and 4M/p. The [indexed version](OnlineReachabilityPreservers/ShortFullMaximum.lean#L57) includes empty or repeated paths in the input convention.
+
+The [statement map](STATEMENT_MAP.md#full-exclusion-at-small-path-budgets) gives a slightly larger range. The argument uses the full maximum β. The comparison with the half maximum H printed in Lemma 39 is still open.

@@ -16996,3 +16996,83 @@ There are then at most p simple paths on at most n vertices with the same exclus
 · [`AllCrossings.Test.bounded`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L17)
 · [`AllCrossings.indexed`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L27)
 · [`AllCrossings.literal`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L74)
+
+## Full exclusion at small path budgets
+
+**Reference mass and cutoff.** This is a partial result for Lemma 39 on page 38, using a full-bridge-free input as in its proof. Let h ≥ 2, k = h+5, and let p simple indexed paths on n vertices exclude full bridges through k. Assume positive n,p, total length M ≥ n and
+
+    200(h+1)p ≤ n,    16,000(h+1)p³ ≤ n².
+
+There is a simple system of total length T on at most n vertices and at most p paths, excluding full bridges through the same k. It satisfies
+
+    M/64 ≤ T ≤ M,
+    M/(4n) ≤ every degree ≤ 4M/n,
+    M/(4p) ≤ every length ≤ 4M/p.
+
+These averages use M and both original budgets. The indexed conclusion permits empty or repeated rows in the input. For distinct nonempty inputs, the output can be distinct and nonempty. The theorems include both exact full maxima. Feasibility follows from p ≤ n. One sufficient test is 40,000(h+1)²p³ ≤ n². This covers p ≤ c(k)n^(2/3) for a positive constant depending only on k.
+
+**Why five paths suffice.** When M ≤ 8n use the low-mass construction. Otherwise remove vertices of degree at most four. Keep track of the s remaining vertices, so the loss is at most 4(n−s). In the remaining lists take blocks of width ⌊4M/p⌋. Count a position y on path i if it admits a return to an earlier block of i along at most h distinct other paths. There is no restriction on repeated vertices along the return.
+
+Choose a shortest return. Only its first label needs to be forbidden when choosing a continuation j from y. For a different j on the return through y, the landing on that step must be at or before y on j. A later landing would shorten the return. Use the suffix after that step and start the competing comparison at that landing. This removes j from the comparison route.
+
+Set L = ⌊n/(200p)⌋. Seek j among paths through y with at least L+h+1 successors. If five such paths exist, one avoids the exceptional label and meets i only at y. At each successor pick a path c meeting j only at that successor, using degree at least five. These labels are distinct, so avoiding i and the remaining return labels leaves at least L successors.
+
+**Counting by block and final label.** Fix the block of i and c. Among the records for that key, take one with latest landing on c. Follow its return suffix to i, step along i to the start of another record, then follow that record’s continuation and, if necessary, c to the latest landing. This competes with the chosen continuation. Full exclusion forces the other continuation to equal the chosen one or to occur on the suffix. Each continuation determines both intersections, giving at most h+1 records.
+
+Positions with fewer than five long continuations cost at most 5p(L+h+1) because each occupied vertex has degree at least five. With at most 2p blocks, the total count B satisfies
+
+    BL ≤ 2(h+1)p² + 5p(L+h+1)L,    10B ≤ n.
+
+Erase the counted starts and split. The full projection theorem preserves the cutoff. Keep the heaviest pieces within p slots. At least 31/39 of the mass after erasure survives. When splitting degrees, count all copy slots of the s retained vertices, including slots left empty after the path trim. There are at most s+8n/31 of them. If these fit, charge lower-degree pruning only to those copies. If they exceed n, enough vertices survived the first deletion that the retained mass before the degree split is at least 3M/5. The quadratic degree trimming estimate then suffices.
+
+**Scope.** This does not compare the maximum H for half exclusion to the full maximum β used here as the reference mass M. The unrestricted starting-average result for full inputs also remains open at higher cutoffs outside the proved ranges.
+
+**Proof sources**
+
+[`ShortFull.Back`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.recOn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.mk`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.rec`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.casesOn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.start`](OnlineReachabilityPreservers/ShortFullRoute.lean#L26)
+· [`ShortFull.Back.route`](OnlineReachabilityPreservers/ShortFullRoute.lean#L27)
+· [`ShortFull.Back.clean`](OnlineReachabilityPreservers/ShortFullRoute.lean#L28)
+· [`ShortFull.Back.avoids`](OnlineReachabilityPreservers/ShortFullRoute.lean#L29)
+· [`ShortFull.Back.length`](OnlineReachabilityPreservers/ShortFullRoute.lean#L30)
+· [`ShortFull.Back.onRow`](OnlineReachabilityPreservers/ShortFullRoute.lean#L31)
+· [`ShortFull.Back.earlier`](OnlineReachabilityPreservers/ShortFullRoute.lean#L32)
+· [`ShortFull.turn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L34)
+· [`ShortFull.Entry`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.casesOn`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.mk`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.recOn`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.rec`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.first`](OnlineReachabilityPreservers/ShortFullEntry.lean#L13)
+· [`ShortFull.Entry.step`](OnlineReachabilityPreservers/ShortFullEntry.lean#L14)
+· [`ShortFull.Entry.last`](OnlineReachabilityPreservers/ShortFullEntry.lean#L15)
+· [`ShortFull.Entry.left`](OnlineReachabilityPreservers/ShortFullEntry.lean#L16)
+· [`ShortFull.Entry.right`](OnlineReachabilityPreservers/ShortFullEntry.lean#L17)
+· [`ShortFull.Entry.other`](OnlineReachabilityPreservers/ShortFullEntry.lean#L18)
+· [`ShortFull.Entry.few`](OnlineReachabilityPreservers/ShortFullEntry.lean#L19)
+· [`ShortFull.Entry.clear`](OnlineReachabilityPreservers/ShortFullEntry.lean#L20)
+· [`ShortFull.Entry.back`](OnlineReachabilityPreservers/ShortFullEntry.lean#L21)
+· [`ShortFull.Entry.same`](OnlineReachabilityPreservers/ShortFullEntry.lean#L25)
+· [`ShortFull.Entry.cover`](OnlineReachabilityPreservers/ShortFullEntry.lean#L29)
+· [`ShortFull.supply`](OnlineReachabilityPreservers/ShortFullSupply.lean#L14)
+· [`ShortFull.charge`](OnlineReachabilityPreservers/ShortFullCount.lean#L11)
+· [`ShortFull.per_row`](OnlineReachabilityPreservers/ShortFullCount.lean#L36)
+· [`ShortFull.total`](OnlineReachabilityPreservers/ShortFullTails.lean#L13)
+· [`ShortFull.tail_cost`](OnlineReachabilityPreservers/ShortFullTails.lean#L18)
+· [`ShortFull.starts_bound`](OnlineReachabilityPreservers/ShortFullTails.lean#L54)
+· [`ShortFull.Room`](OnlineReachabilityPreservers/ShortFullScale.lean#L13)
+· [`ShortFull.small`](OnlineReachabilityPreservers/ShortFullScale.lean#L15)
+· [`ShortFull.core`](OnlineReachabilityPreservers/ShortFullCore.lean#L13)
+· [`ShortFull.width`](OnlineReachabilityPreservers/ShortFullWidth.lean#L13)
+· [`ShortFull.places`](OnlineReachabilityPreservers/ShortFullCopies.lean#L14)
+· [`ShortFull.score`](OnlineReachabilityPreservers/ShortFullCharge.lean#L14)
+· [`ShortFull.spare`](OnlineReachabilityPreservers/ShortFullCharge.lean#L38)
+· [`ShortFull.indexed`](OnlineReachabilityPreservers/ShortFullClean.lean#L13)
+· [`ShortFull.literal`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L16)
+· [`ShortFull.Room.of_power`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L29)
+· [`ShortFull.maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L39)
+· [`ShortFull.indexed_maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L57)

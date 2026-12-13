@@ -13950,3 +13950,61 @@ For the starting-average result, clipping or repairing vertices keeps at least 9
 · [`AllCrossings.Test.bounded`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L17)
 · [`AllCrossings.indexed`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L27)
 · [`AllCrossings.literal`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L74)
+
+## Full exclusion at small path budgets
+
+Lemma 39 uses H in its conclusion and refers to a full-input modification of the proof of Lemma 23. Here the benchmark is the starting mass of the full input. Specializing to the full maximum β is justified for both path conventions. Passing to the half maximum H as benchmark would require another argument.
+
+The short-return count works without assuming unique pairwise intersections globally. In particular two opposite paths can share many vertices. At a fixed occurrence, at most two other rows can share a second vertex with its row. This gives the local choices in ShortFull.supply. The comparisons used in ShortFull.Entry.cover need only distinct path labels on the competing route. Removing loops in a full bridge needs no condition on the last arrival.
+
+All width choices and lower bounds come from the original M,n,p. The first deletion frees a slot for every removed vertex. ShortFull.places counts those slots by excluding at least the zeroth copy of each deleted vertex. ShortFull.score charges every copy slot with a retained parent, even if that slot is empty. The count of vertices saved matters when M is just above 8n.
+
+**Lean sources**
+
+[`ShortFull.Back`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.recOn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.mk`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.rec`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.casesOn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L24)
+· [`ShortFull.Back.start`](OnlineReachabilityPreservers/ShortFullRoute.lean#L26)
+· [`ShortFull.Back.route`](OnlineReachabilityPreservers/ShortFullRoute.lean#L27)
+· [`ShortFull.Back.clean`](OnlineReachabilityPreservers/ShortFullRoute.lean#L28)
+· [`ShortFull.Back.avoids`](OnlineReachabilityPreservers/ShortFullRoute.lean#L29)
+· [`ShortFull.Back.length`](OnlineReachabilityPreservers/ShortFullRoute.lean#L30)
+· [`ShortFull.Back.onRow`](OnlineReachabilityPreservers/ShortFullRoute.lean#L31)
+· [`ShortFull.Back.earlier`](OnlineReachabilityPreservers/ShortFullRoute.lean#L32)
+· [`ShortFull.turn`](OnlineReachabilityPreservers/ShortFullRoute.lean#L34)
+· [`ShortFull.Entry`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.casesOn`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.mk`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.recOn`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.rec`](OnlineReachabilityPreservers/ShortFullEntry.lean#L11)
+· [`ShortFull.Entry.first`](OnlineReachabilityPreservers/ShortFullEntry.lean#L13)
+· [`ShortFull.Entry.step`](OnlineReachabilityPreservers/ShortFullEntry.lean#L14)
+· [`ShortFull.Entry.last`](OnlineReachabilityPreservers/ShortFullEntry.lean#L15)
+· [`ShortFull.Entry.left`](OnlineReachabilityPreservers/ShortFullEntry.lean#L16)
+· [`ShortFull.Entry.right`](OnlineReachabilityPreservers/ShortFullEntry.lean#L17)
+· [`ShortFull.Entry.other`](OnlineReachabilityPreservers/ShortFullEntry.lean#L18)
+· [`ShortFull.Entry.few`](OnlineReachabilityPreservers/ShortFullEntry.lean#L19)
+· [`ShortFull.Entry.clear`](OnlineReachabilityPreservers/ShortFullEntry.lean#L20)
+· [`ShortFull.Entry.back`](OnlineReachabilityPreservers/ShortFullEntry.lean#L21)
+· [`ShortFull.Entry.same`](OnlineReachabilityPreservers/ShortFullEntry.lean#L25)
+· [`ShortFull.Entry.cover`](OnlineReachabilityPreservers/ShortFullEntry.lean#L29)
+· [`ShortFull.supply`](OnlineReachabilityPreservers/ShortFullSupply.lean#L14)
+· [`ShortFull.charge`](OnlineReachabilityPreservers/ShortFullCount.lean#L11)
+· [`ShortFull.per_row`](OnlineReachabilityPreservers/ShortFullCount.lean#L36)
+· [`ShortFull.total`](OnlineReachabilityPreservers/ShortFullTails.lean#L13)
+· [`ShortFull.tail_cost`](OnlineReachabilityPreservers/ShortFullTails.lean#L18)
+· [`ShortFull.starts_bound`](OnlineReachabilityPreservers/ShortFullTails.lean#L54)
+· [`ShortFull.Room`](OnlineReachabilityPreservers/ShortFullScale.lean#L13)
+· [`ShortFull.small`](OnlineReachabilityPreservers/ShortFullScale.lean#L15)
+· [`ShortFull.core`](OnlineReachabilityPreservers/ShortFullCore.lean#L13)
+· [`ShortFull.width`](OnlineReachabilityPreservers/ShortFullWidth.lean#L13)
+· [`ShortFull.places`](OnlineReachabilityPreservers/ShortFullCopies.lean#L14)
+· [`ShortFull.score`](OnlineReachabilityPreservers/ShortFullCharge.lean#L14)
+· [`ShortFull.spare`](OnlineReachabilityPreservers/ShortFullCharge.lean#L38)
+· [`ShortFull.indexed`](OnlineReachabilityPreservers/ShortFullClean.lean#L13)
+· [`ShortFull.literal`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L16)
+· [`ShortFull.Room.of_power`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L29)
+· [`ShortFull.maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L39)
+· [`ShortFull.indexed_maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L57)
