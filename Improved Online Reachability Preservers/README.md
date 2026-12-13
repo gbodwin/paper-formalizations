@@ -20672,3 +20672,73 @@ The copy count is at most n + 2⌊M/D⌋. Taking the n heaviest copies if necess
 · [`upper_degree`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L53)
 · [`seven`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L83)
 · [`eight`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L88)
+
+### One length test for Lemma 23 at the output averages
+
+For each fixed half cutoff k in {6,7,8}, the following are equivalent. The constants can differ and are independent of n and p.
+
+* At each positive pair of budgets the indexed half maximum has a constant-fraction witness of no greater mass within the budgets, with the same half exclusion and all four factor-four bounds at the output averages.
+* The same holds for distinct nonempty paths, with a distinct nonempty witness, whenever the exact counts are feasible.
+* For every positive-mass family of simple indexed paths excluding half bridges through k, there is an indexed family with the same exclusion within both budgets, with q positive paths all of one positive length a and with Cqa at least the input mass for a fixed C. There is **no degree requirement** and no upper bound on qa.
+
+All the families here have simple paths. The equivalence does not settle any of the three assertions. A shorter proof obligation also follows. One upper length bound at a constant times the new mean suffices, provided the mass remains between a fixed fraction of the target and the target.
+
+**Converting the witnesses.** Trim a clean output to its minimum path length, retaining at least a quarter of its mass. To pass from the distinct statement to arbitrary indexed inputs, drop every empty or singleton path, losing at most p mass. The remaining paths are distinct since equal paths of length at least two give parallel comparisons. If the input mass is at most 2p use p indexed singletons instead. In the converse direction apply the equal-length test to a maximum of mass M ≥ max(n,p). Cap the common length at ⌊M/q⌋ to remove any overshoot. If qa exceeds M, the shortened family has at least M/2 mass. In general the loss relative to M is at most max(2,C). Split vertices to bound degree by four times the starting degree average of this capped family. The three costs at six, seven and eight are 17, 200 and 409600. Since path lengths cannot increase, both incidence projections now have maximum at most a constant times their respective means on their supports. The density-block theorem gives the four output bounds. At feasible distinct counts the conversion to a distinct witness costs at most a further factor of 18.
+
+**A smaller test.** Fix any positive integers b and r. It suffices to run the equal-length test only on distinct nonempty exact half maximizers of mass M satisfying all three inequalities
+
+    576 max(n,p) < M,    72⁶ n⁴p³ < M⁶,    M⁴ < 160000(k−5)n³p²,
+
+and the following condition. Take any ordered sublists in which two paths meet at most once. Divide each of these sublists into consecutive blocks of width ⌊M/p⌋. A crossing from position x on P reaches an earlier block on P by at most k−4 comparisons on distinct other paths in the sublists. Vertices may repeat. Call the occurrence blocked if some set of at most b other paths meets every such crossing from x. Each occurrence can choose its own set. With no crossing, the empty set suffices. The required condition is that **fewer than M/r occurrences are blocked in every such choice of sublists**. This count uses the original M.
+
+**Why the restriction works.** The linear construction, lattice bound and dense fourth-power bound handle the three excluded ranges. If at least M/r positions are blocked, a cut keeps at least one in 4b of those positions while deactivating all their exceptional paths. Keep each active sublist intact when computing its blocks. At the selected positions the return test of HalfCrossing now holds, so restricting to them and dividing the paths preserves half exclusion. The number of block slots times the width is at most 2M. Sampling and truncating to equal prefixes gives at most p paths of mass at least M/(8(4br)²). No assumption on splitting terminal vertices is needed at this step.
+
+The starting averages and the comparison between the two maxima in Lemma 39 are separate questions.
+
+[`cost`](OnlineReachabilityPreservers/RowBandDegree.lean#L12)
+· [`cost_pos`](OnlineReachabilityPreservers/RowBandDegree.lean#L14)
+· [`degree`](OnlineReachabilityPreservers/RowBandDegree.lean#L16)
+· [`limit`](OnlineReachabilityPreservers/RowBandDegree.lean#L26)
+· [`bands`](OnlineReachabilityPreservers/RowBandDegree.lean#L28)
+· [`Clean`](OnlineReachabilityPreservers/RowBandCleaning.lean#L10)
+· [`Short`](OnlineReachabilityPreservers/RowBandCleaning.lean#L15)
+· [`loss`](OnlineReachabilityPreservers/RowBandCleaning.lean#L21)
+· [`loss_pos`](OnlineReachabilityPreservers/RowBandCleaning.lean#L23)
+· [`Clean.short`](OnlineReachabilityPreservers/RowBandCleaning.lean#L28)
+· [`clean`](OnlineReachabilityPreservers/RowBandCleaning.lean#L37)
+· [`Short.clean`](OnlineReachabilityPreservers/RowBandCleaning.lean#L75)
+· [`Flat`](OnlineReachabilityPreservers/RowBandFlat.lean#L13)
+· [`shorten`](OnlineReachabilityPreservers/RowBandFlat.lean#L18)
+· [`Clean.flat`](OnlineReachabilityPreservers/RowBandFlat.lean#L28)
+· [`Flat.short`](OnlineReachabilityPreservers/RowBandFlat.lean#L50)
+· [`Flat.clean`](OnlineReachabilityPreservers/RowBandFlat.lean#L72)
+· [`Literal`](OnlineReachabilityPreservers/RowBandCriterion.lean#L12)
+· [`Indexed`](OnlineReachabilityPreservers/RowBandCriterion.lean#L18)
+· [`Test`](OnlineReachabilityPreservers/RowBandCriterion.lean#L26)
+· [`Indexed.test`](OnlineReachabilityPreservers/RowBandCriterion.lean#L30)
+· [`Literal.test`](OnlineReachabilityPreservers/RowBandCriterion.lean#L40)
+· [`Test.indexed`](OnlineReachabilityPreservers/RowBandCriterion.lean#L71)
+· [`Test.literal`](OnlineReachabilityPreservers/RowBandCriterion.lean#L77)
+· [`literal_iff_test`](OnlineReachabilityPreservers/RowBandCriterion.lean#L91)
+· [`indexed_iff_test`](OnlineReachabilityPreservers/RowBandCriterion.lean#L95)
+· [`flat_of_quiet`](OnlineReachabilityPreservers/RowBandCrossing.lean#L15)
+· [`QuietCore`](OnlineReachabilityPreservers/RowBandCrossing.lean#L67)
+· [`QuietCore.flat`](OnlineReachabilityPreservers/RowBandCrossing.lean#L73)
+· [`QuietCore.clean`](OnlineReachabilityPreservers/RowBandCrossing.lean#L81)
+· [`Blocked`](OnlineReachabilityPreservers/RowBandExceptions.lean#L12)
+· [`targets`](OnlineReachabilityPreservers/RowBandExceptions.lean#L17)
+· [`isolate`](OnlineReachabilityPreservers/RowBandExceptions.lean#L20)
+· [`Flat.weaken`](OnlineReachabilityPreservers/RowBandRange.lean#L12)
+· [`of_full`](OnlineReachabilityPreservers/RowBandRange.lean#L16)
+· [`of_dense`](OnlineReachabilityPreservers/RowBandRange.lean#L21)
+· [`Middle`](OnlineReachabilityPreservers/RowBandRange.lean#L65)
+· [`tails`](OnlineReachabilityPreservers/RowBandRange.lean#L68)
+· [`Resistant`](OnlineReachabilityPreservers/RowBandBoundary.lean#L11)
+· [`Hard`](OnlineReachabilityPreservers/RowBandBoundary.lean#L15)
+· [`fallback`](OnlineReachabilityPreservers/RowBandBoundary.lean#L18)
+· [`alternative`](OnlineReachabilityPreservers/RowBandBoundary.lean#L20)
+· [`Restricted`](OnlineReachabilityPreservers/RowBandBoundary.lean#L35)
+· [`Restricted.literal`](OnlineReachabilityPreservers/RowBandBoundary.lean#L39)
+· [`literal_iff_restricted`](OnlineReachabilityPreservers/RowBandBoundary.lean#L58)
+· [`indexed_iff_restricted`](OnlineReachabilityPreservers/RowBandBoundary.lean#L69)
+· [`obstruction`](OnlineReachabilityPreservers/RowBandBoundary.lean#L76)
