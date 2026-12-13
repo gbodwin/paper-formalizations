@@ -18296,3 +18296,32 @@ For 6 ≤ k ≤ 8 take an indexed half maximizer. Failure of output-average clea
 · [`Comparison.Corner.Deficient`](OnlineReachabilityPreservers/CornerFan.lean#L34)
 · [`Comparison.Corner.fan_bound`](OnlineReachabilityPreservers/CornerFan.lean#L37)
 · [`Comparison.Corner.fan_witness`](OnlineReachabilityPreservers/CornerFan.lean#L50)
+
+## Lemma 23 · density in the two-dimensional budget grid
+
+Fix a cutoff k ≥ 2. Choose half or full exclusion throughout. Let m ≥ 12000. For at least (m+1)²/20 of the ordered pairs of exponents i,j from 0 through m, take n = 2^i and p = 2^j. There is one family on at most n vertices and p paths with all four bounds at its own averages. Its paths are distinct, simple and nonempty. Simultaneously for every integer N from 2n to 4n and P from 2p to 4p, its mass lies between the indexed maximum divided by the fixed loss and the exact distinct nonempty maximum. Existence of the exact competitor is part of the proof.
+
+Along each ray starting at (d,0) or (0,d) and increasing both exponents by one per step, among steps 0 through l, the number g of successes satisfies 15l ≤ 656 + 32d + 95g. In the square, set l = m − d. Sum the bounds through d = floor(max(15m − 656, 0)/47) on both sides, counting d = 0 once. If S is the number of successful pairs, max(15m − 656, 0)² ≤ 4465 S. This counts logarithmic cells equally. It makes no density assertion under uniform sampling of integer budgets.
+
+This is additional coverage for Lemma 23 at output averages. Neither universal half cleaning from six nor cleaning at the starting averages follows. The full case already has pointwise coverage at every pair for each fixed cutoff. These comparisons keep the exclusion convention fixed, so the printed half-to-full comparison in Lemma 39 remains separate.
+
+[`BudgetGrid.loss`](OnlineReachabilityPreservers/BudgetBox.lean#L12)
+· [`BudgetGrid.Box`](OnlineReachabilityPreservers/BudgetBox.lean#L16)
+· [`BudgetGrid.spare`](OnlineReachabilityPreservers/BudgetBox.lean#L28)
+· [`BudgetGrid.box_of_growth`](OnlineReachabilityPreservers/BudgetBox.lean#L45)
+
+[`BudgetGrid.ray`](OnlineReachabilityPreservers/BudgetRay.lean#L12)
+· [`BudgetGrid.account`](OnlineReachabilityPreservers/BudgetRay.lean#L15)
+
+[`BudgetGrid.seed`](OnlineReachabilityPreservers/BudgetSeed.lean#L10)
+· [`BudgetGrid.frequency`](OnlineReachabilityPreservers/BudgetSeed.lean#L47)
+
+[`BudgetGrid.cells`](OnlineReachabilityPreservers/BudgetCells.lean#L11)
+· [`BudgetGrid.stripe`](OnlineReachabilityPreservers/BudgetCells.lean#L14)
+· [`BudgetGrid.pack`](OnlineReachabilityPreservers/BudgetCells.lean#L17)
+· [`BudgetGrid.diagonal`](OnlineReachabilityPreservers/BudgetCells.lean#L41)
+
+[`BudgetGrid.offsets`](OnlineReachabilityPreservers/BudgetCount.lean#L10)
+· [`BudgetGrid.total`](OnlineReachabilityPreservers/BudgetCount.lean#L17)
+· [`BudgetGrid.count`](OnlineReachabilityPreservers/BudgetCount.lean#L29)
+· [`BudgetGrid.density`](OnlineReachabilityPreservers/BudgetCount.lean#L41)

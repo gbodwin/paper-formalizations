@@ -21085,3 +21085,11 @@ For Lemma 39 at output averages it suffices that a fixed positive share of incid
 · [`Comparison.Corner.witness`](OnlineReachabilityPreservers/CornerComparison.lean#L30)
 · [`Comparison.Corner.printed_iff`](OnlineReachabilityPreservers/CornerComparison.lean#L65)
 · [`Comparison.Corner.rare`](OnlineReachabilityPreservers/CornerRare.lean#L24)
+
+### Lemma 23 on a grid of budget pairs
+
+For either exclusion convention separately and any cutoff at least two, at least one in twenty exponent pairs in a sufficiently large square give whole rectangles with constant retention at the output averages. This includes a single witness throughout each such rectangle. The result counts both orientations and allows the ratio of the budgets to grow. The unrestricted half case from cutoff six is still open.
+
+[`BudgetGrid.Box`](OnlineReachabilityPreservers/BudgetBox.lean#L16)
+· [`BudgetGrid.frequency`](OnlineReachabilityPreservers/BudgetSeed.lean#L47)
+· [`BudgetGrid.density`](OnlineReachabilityPreservers/BudgetCount.lean#L41)

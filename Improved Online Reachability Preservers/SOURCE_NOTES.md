@@ -14355,3 +14355,15 @@ In a supported bridge this difference forces a common path color and a common ve
 · [`Comparison.Corner.fan_bound`](OnlineReachabilityPreservers/CornerFan.lean#L37)
 · [`Comparison.Corner.indexed_iff`](OnlineReachabilityPreservers/CornerRare.lean#L54)
 · [`Comparison.Corner.literal_iff`](OnlineReachabilityPreservers/CornerRare.lean#L73)
+
+### Lemma 23 · why off-diagonal rectangles work
+
+At the lower corner n,p, compare the indexed maximum with the preceding one at half both budgets. If the mass is at least eight times both budgets and the ratio reaches 145/72, the growth argument and distinct conversion supply a clean output. The pair bound gives 16p ≤ n². At N ≥ 2n there are enough unused vertices for completion to any P ≤ 4p. Scaling the two budgets to their upper endpoints costs a factor of sixteen.
+
+On an unsuccessful step either the mass is small or the ratio is bounded by 145/72. Raising to the power 96 bounds the latter cost by 2^97. On a successful step the cost is at most 2^192 after taking powers. A symmetric lattice construction at the far end forces enough successful steps even when the two budgets differ. This is a new partial result, separate from the splitting counterexample and from any proposed correction to the statement.
+
+[`BudgetGrid.spare`](OnlineReachabilityPreservers/BudgetBox.lean#L28)
+· [`BudgetGrid.box_of_growth`](OnlineReachabilityPreservers/BudgetBox.lean#L45)
+· [`BudgetGrid.account`](OnlineReachabilityPreservers/BudgetRay.lean#L15)
+· [`BudgetGrid.seed`](OnlineReachabilityPreservers/BudgetSeed.lean#L10)
+· [`BudgetGrid.count`](OnlineReachabilityPreservers/BudgetCount.lean#L29)
