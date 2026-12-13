@@ -20867,3 +20867,9 @@ The [incidence estimate for arbitrary local orders](OnlineReachabilityPreservers
 At the starting averages, [cleaning for distinct nonempty paths](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L65) holds at the same cutoff in two ranges whenever the exact path budget is feasible. In Lemma 23 take k ≥ 6 and p ≥ C(k) n^(25/18). For the full-input version of Lemma 39 take k ≥ 7 and p ≥ C(k) n^(4/3). Here C(k) denotes a sufficient constant for the corresponding case. Each result keeps at least 1/294 of the input mass. Lemma 39 prints the half maximum as its benchmark. The second result uses the full maximum, leaving the comparison open.
 
 The [output-average result for half exclusion](OnlineReachabilityPreservers/WideBudgetOutput.lean#L13) allows p ≥ n^(25/18) without a leading constant and allows fixed multiplicative reductions in p at a larger constant loss. See [the statement map](STATEMENT_MAP.md#cleaning-for-large-path-budgets) for the precise integer tests, constants and feasible families.
+
+## Cleaning for small path budgets
+
+When p³ ≤ n², the [exact half maximum](OnlineReachabilityPreservers/NarrowBudgetMaximum.lean#L24) at cutoff six, seven or eight has a distinct nonempty witness with the same exclusion, constant retention and all four bounds at its own averages. For simple indexed input of mass M ≥ p and every fixed half cutoff k ≥ 6, a [constant fraction at equal lengths](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L43) is possible in this region. The second result omits degree bounds. For larger target cutoffs the [stronger-input theorem](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L24) also gives degree bounds.
+
+The [statement map](STATEMENT_MAP.md#cleaning-for-small-path-budgets) explains the count of final path labels. The middle range of budgets remains open.

@@ -16843,3 +16843,74 @@ To see this, any starting-average witness has fibers on each side within a facto
 · [`WideBudget.region`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L50)
 · [`WideBudget.factor`](OnlineReachabilityPreservers/WideBudgetFeasible.lean#L11)
 · [`WideBudget.feasible`](OnlineReachabilityPreservers/WideBudgetFeasible.lean#L13)
+
+## Cleaning for small path budgets
+
+**Half exclusion at the output averages.** Let n,p be positive. For k in {6,7,8}, assume p³ ≤ n². A maximum H over p distinct nonempty simple paths on n labels exists, since p ≤ n. There are at most p distinct nonempty simple paths on at most n labels with the same half exclusion through k and mass S between H/C(k) and H. Degrees and lengths are within a factor of four of the two new means. Thus this range needs no logarithmic loss.
+
+More generally take a positive integer R and assume p³ ≤ R⁴n². The indexed result holds for any positive input mass M, including empty paths and repetitions, with loss
+
+    max(2, flatLoss(k,R)) · RowBand.loss(k,1).
+
+Distinct nonempty input with M ≥ n gives distinct nonempty output with a further factor of 18. These conclusions use simple paths and the same cutoff, with 6 ≤ k ≤ 8. The starting averages are a separate question.
+
+**Why count the last path?** Write h = k−4. First prune to unique intersections, losing at most a factor of two. Use two selections of auxiliary paths and vertices, each losing at most (4h)². These give routes to reverse comparisons while avoiding a specified terminal. Divide surviving paths into consecutive blocks of width ⌊M/p⌋, taking M ≥ p. There are at most 3p blocks. Mark a position if it can reach an earlier block of its own path by at most h comparisons on distinct other paths. If at least half the guaranteed mass is unmarked, the quiet-position splitting theorem supplies equal positive lengths.
+
+Let A count marked positions. Put D = ⌊A/(12n)⌋ and L = ⌊A/(36p)⌋. When A ≥ 72 max(n,p), three rounds of trimming leave a vertex x from which to grow chains of three comparisons on successively earlier paths. Each choice of next path has D possibilities, each landing L. Fix the first path i. Choose the first landing y, the middle path j, the second landing z and the final path a. There is at least one available step on a. In fact these four choices determine different labels a.
+
+To prove this, compare x → y → z and x → u → v on first path i and middle paths j,c. Both z and v belong to a, which precedes j and c. If the middle paths coincide, unique intersection with i forces y = u, and unique intersection with a forces z = v. Otherwise put z before v on a. In a tie at z = v, take j earlier than c. We have y ≠ v since i and c already meet at u. Reverse u to y in at most h+1 steps, using the reserved route for the first comparison x → u. It avoids v and uses no other active label. Follow j to z and, when needed, a to v. The last arrival precedes c. This competes with u → v on c, with at most h+4 labels including c. Hence the two choices must agree.
+
+There are only p final labels. Therefore
+
+    (DL)² ≤ p,    A⁴ ≤ 72⁴ n²p³.
+
+The earlier endpoint count used two reversals. Counting a label after fixing the first path saves the second reversal, so the original exclusion through h+4 suffices here.
+
+**From counts to cleaning.** Let F = 4(4h)⁴. Either equal lengths give a witness of mass at least M/(8F²), or M ≤ 72F max(n,p), or M⁴ ≤ (72F)⁴ n²p³. In the budget range p³ ≤ R⁴ n², either numerical bound implies M ≤ 72FR max(n,p). The linear construction now suffices. Thus flatLoss(k,R) = max(8F², 288FR) works for every fixed k ≥ 6 and M ≥ p. Equal lengths alone impose no upper mass cap or degree requirement. Through eight the conversion to the four output-average bounds trims the mass to at most M.
+
+**Further cutoffs.** For k ≥ 7, let g = max(2,⌊(k−5)/2⌋), r = max(2,k−g−4) and h = k+r−6. At p³ ≤ n² take input half exclusion through
+
+    K = max(g(g+1)+1, h+4).
+
+Eliminate cycles with a return of at most g steps before selecting the auxiliary paths. The quiet case carries this additional exclusion through to the equal lengths. The existing terminal-copy argument now supplies output-average cleaning at target k. For targets 9, 10, 11 and 12 the sufficient input cutoffs are 10, 12, 13 and 15. The earlier all-budget argument uses 18, 22, 24 and 28. The new proof still requires stronger input at these targets. No counterexample to the existence claim follows.
+
+**Lean sources**
+
+[`NarrowBudget.Support.mk`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L14)
+· [`NarrowBudget.Support`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L14)
+· [`NarrowBudget.Support.rec`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L14)
+· [`NarrowBudget.Support.casesOn`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L14)
+· [`NarrowBudget.Support.recOn`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L14)
+· [`NarrowBudget.Support.lift`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L15)
+· [`NarrowBudget.Support.one`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L16)
+· [`NarrowBudget.Support.free`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L17)
+· [`NarrowBudget.Support.go`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L19)
+· [`NarrowBudget.clash`](OnlineReachabilityPreservers/NarrowBudgetSupport.lean#L24)
+· [`NarrowBudget.conflict`](OnlineReachabilityPreservers/NarrowBudgetKey.lean#L19)
+· [`NarrowBudget.key`](OnlineReachabilityPreservers/NarrowBudgetKey.lean#L37)
+· [`NarrowBudget.tree`](OnlineReachabilityPreservers/NarrowBudgetTree.lean#L10)
+· [`NarrowBudget.size`](OnlineReachabilityPreservers/NarrowBudgetVolume.lean#L15)
+· [`NarrowBudget.volume`](OnlineReachabilityPreservers/NarrowBudgetVolume.lean#L37)
+· [`NarrowBudget.Small`](OnlineReachabilityPreservers/NarrowBudgetSplit.lean#L14)
+· [`NarrowBudget.select`](OnlineReachabilityPreservers/NarrowBudgetSplit.lean#L17)
+· [`NarrowBudget.alternative`](OnlineReachabilityPreservers/NarrowBudgetSplit.lean#L68)
+· [`NarrowBudget.Small.linear`](OnlineReachabilityPreservers/NarrowBudgetSplit.lean#L84)
+· [`NarrowBudget.reserveCost`](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L12)
+· [`NarrowBudget.price`](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L13)
+· [`NarrowBudget.prepare`](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L16)
+· [`NarrowBudget.flatLoss`](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L41)
+· [`NarrowBudget.flat`](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L43)
+· [`NarrowBudget.loss`](OnlineReachabilityPreservers/NarrowBudgetClean.lean#L12)
+· [`NarrowBudget.indexed`](OnlineReachabilityPreservers/NarrowBudgetClean.lean#L14)
+· [`NarrowBudget.literal`](OnlineReachabilityPreservers/NarrowBudgetClean.lean#L27)
+· [`NarrowBudget.feasible`](OnlineReachabilityPreservers/NarrowBudgetMaximum.lean#L12)
+· [`NarrowBudget.maximum`](OnlineReachabilityPreservers/NarrowBudgetMaximum.lean#L24)
+· [`NarrowBudget.even`](OnlineReachabilityPreservers/NarrowBudgetEven.lean#L15)
+· [`NarrowBudget.transferCost`](OnlineReachabilityPreservers/NarrowBudgetTransfer.lean#L12)
+· [`NarrowBudget.transfer`](OnlineReachabilityPreservers/NarrowBudgetTransfer.lean#L15)
+· [`NarrowBudget.threshold`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L10)
+· [`NarrowBudget.retention`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L11)
+· [`NarrowBudget.threshold_bounds`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L13)
+· [`NarrowBudget.first_thresholds`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L19)
+· [`NarrowBudget.restricted`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L24)
+· [`NarrowBudget.restricted_literal`](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L37)
