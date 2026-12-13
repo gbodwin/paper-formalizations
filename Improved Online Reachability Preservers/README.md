@@ -20843,3 +20843,7 @@ The offline estimate holds without restriction. For p ≤ n² compare the exact 
 · [`from_sharp`](OnlineReachabilityPreservers/TableOneOffline.lean#L42)
 · [`offline`](OnlineReachabilityPreservers/TableOneOffline.lean#L79)
 · [`obstruction`](OnlineReachabilityPreservers/TableOneOffline.lean#L92)
+
+## Incidence updates for sets of paths
+
+The [online update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57) and [corrected offline update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71) use the prior bound only for distinct nonempty simple paths. Both return estimates for arbitrary indexed simple paths throughout the stated parameter ranges. A [separate proof](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L36) establishes Lemma 42’s weaker printed conclusion from Lemma 27. The [statement map](STATEMENT_MAP.md#full-parameter-ranges-for-lemmas-37-and-42) explains why Theorem 43 needs the correction.

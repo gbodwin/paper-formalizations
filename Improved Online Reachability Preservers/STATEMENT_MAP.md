@@ -16586,3 +16586,31 @@ The offline estimate holds without restriction. For p ≤ n² compare the exact 
 · [`from_sharp`](OnlineReachabilityPreservers/TableOneOffline.lean#L42)
 · [`offline`](OnlineReachabilityPreservers/TableOneOffline.lean#L79)
 · [`obstruction`](OnlineReachabilityPreservers/TableOneOffline.lean#L92)
+
+## Full parameter ranges for Lemmas 37 and 42
+
+The two updates hold for sets of distinct nonempty simple paths. The conclusions also cover indexed systems on arbitrary finite ordered types. A path with two or more vertices cannot occur twice, because its first two vertices would give parallel steps. Dropping singleton and empty paths loses at most p incidences. Both rates are nondecreasing in the path budget and include p. The proof therefore needs only the prior estimate on feasible exact counts. For sampling, prune opposite intersections in arrival order and transfer the sublists back to the original labels, retaining at least half the mass.
+
+**Lemma 37.** Starting from a uniform half-four bound with 8/11 − 1/1000 ≤ a < 3/4 and 2/3 ≤ b ≤ 701/1000, the new exponent pair is
+
+    ( (2+b)/(3+b), (7b−2b²−2)/(11b−4b²−3) ).
+
+The second coordinate stays in the same interval. The existing sampling comparison absorbs the auxiliary term and gives a constant independent of n and p. This also covers the upper endpoint excluded by the printed strict inequality.
+
+**Lemma 42.** Set g(b) = (2b+1)/(2b+2). The displayed premise contains an unbound a. For the corrected update we use a = 3/4, the baseline in the Theorem 43 iteration. Throughout 2/3 ≤ b ≤ 3/4, the new mixed term is n^(1/(b+1)) p^g(b), since 2−2g(b) = 1/(b+1). Up to 71/100 the sampling argument gives the update. Above that point g(b) ≤ b, so the old mixed term is bounded by the maximum of the new term and p. This comparison handles all positive counts. Empty inputs have zero mass.
+
+**What the printed power establishes.** The larger vertex power 2/(b+1) gives a true but weaker estimate. For positive counts the cube of n^(2/(b+1)) p^g(b) dominates (np)². Thus Lemma 27 alone gives the printed conclusion with coefficient 32, even for half exclusion and without an inductive hypothesis. This weaker estimate cannot justify the exponent substitution in Theorem 43.
+
+[`HalfFourEnvelope`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L21)
+· [`FullFourEnvelope`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L27)
+· [`prune_ordered_indices`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L34)
+· [`lemma37_step_range`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L73)
+· [`lemma37_unrestricted`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L83)
+· [`lemma42_upper_range`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L102)
+· [`lemma42_unrestricted`](OnlineReachabilityPreservers/EnvelopeUpdate.lean#L116)
+· [`lemma42_printed_dominates_cubic`](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L14)
+· [`lemma42_printed`](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L36)
+· [`DistinctFourEnvelope`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L19)
+· [`DistinctFourEnvelope.indexed`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L27)
+· [`lemma37_from_distinct`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57)
+· [`lemma42_from_distinct`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71)

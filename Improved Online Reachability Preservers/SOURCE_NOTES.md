@@ -13855,3 +13855,7 @@ The offline estimate holds without restriction. For p ≤ n² compare the exact 
 · [`from_sharp`](OnlineReachabilityPreservers/TableOneOffline.lean#L42)
 · [`offline`](OnlineReachabilityPreservers/TableOneOffline.lean#L79)
 · [`obstruction`](OnlineReachabilityPreservers/TableOneOffline.lean#L92)
+
+## What the printed conclusion of Lemma 42 needs
+
+The printed exponent 2/(b+1) yields a valid upper bound even without the ambiguous parameter a in its premise. The [direct proof](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L36) applies Lemma 27. The iteration in Theorem 43 needs the smaller exponent 1/(b+1). The [corrected update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71) uses the baseline n^(3/4) p^(1/2) and covers the whole interval from 2/3 to 3/4. The [half-bridge update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57) also needs only the prior on distinct nonempty paths. See the [parameter ranges and proofs](STATEMENT_MAP.md#full-parameter-ranges-for-lemmas-37-and-42).
