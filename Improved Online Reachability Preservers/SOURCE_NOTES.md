@@ -13826,13 +13826,13 @@ Thus (DL)³ ≤ n. For A selected positions and A ≥ 72 max(n,p), take D = ⌊A
 · [`literal`](OnlineReachabilityPreservers/OrderedCutoff.lean#L51)
 ## What rounding gives in Theorem 1 and Table 1
 
-The main statement and the abstract use (0.72, 0.56). Table 1 uses (0.73, 0.54). Both include the second power with exponents (0.6, 0.7) and a linear term. The theorem and abstract are proved. Table 1 marks the row for both the offline and online models. The online check requires a further argument.
+The main statement and the abstract use (0.72, 0.56). Table 1 uses (0.73, 0.54). Both include the second power with exponents (0.6, 0.7) and a linear term. The theorem and abstract are proved. Table 1 marks the row for both the offline and online models. The [online proof](#a-proof-of-the-online-row-of-table-1) uses a further counting argument.
 
 At positive inputs the leading power with vertex slack set to zero equals n (p²/n)^(1−a), where a = (2+α)/(3+α). For p² < n this power increases with α and is at most n. For p² > n it decreases with α. At equality it stays constant. This qualifies the monotonicity explanation in footnote 1. Using the no-slack acyclic iteration, one can simultaneously take any A < (2+α)/(3+α) and 0 ≤ B < α for the powers (A, 2−2A) and (2−2B, B). Choose a single finite iterate beyond both targets. Keep the additive request count in the compression bound, lift through the strongly connected components, and use the graph cap above n² requests. In particular the precise substitution α = 0.7 in the footnote gives (27/37, 20/37) and (3/5, 7/10). This substitution only chooses exponents. The cubic root remains strictly greater than 0.7.
 
-For n = m⁴ and p = m³ the printed sum is at most 3 m^(227/50). The first sharp power alone is at least m^(227/50 + 1/3000), uniformly in nonnegative vertex slack, since α < 0.701. Therefore no fixed multiple of that sum dominates the sharp expression. This refutes a numerical implication. The online graph estimate in Table 1 could still hold.
+For n = m⁴ and p = m³ the printed sum is at most 3 m^(227/50). The first sharp power alone is at least m^(227/50 + 1/3000), uniformly in nonnegative vertex slack, since α < 0.701. Therefore no fixed multiple of that sum dominates the sharp expression. This refutes a numerical implication. The online graph estimate in Table 1 holds by the separate argument below.
 
-For p² ≤ n the linear term covers the first footnote power. For n⁴⁸ ≤ p⁵⁹ the second power covers it, by taking the 370th root. Thus the online algorithm satisfies the printed table estimate in both ranges. Establishing it for this algorithm on all prefixes is equivalent to proving its size estimate on n < p² and p⁵⁹ < n⁴⁸. That uniform estimate remains open here.
+For p² ≤ n the linear term covers the first footnote power. For n⁴⁸ ≤ p⁵⁹ the second power covers it, by taking the 370th root. Thus the online algorithm satisfies the printed table estimate in both ranges. Establishing it for this algorithm on all prefixes is equivalent to proving its size estimate on n < p² and p⁵⁹ < n⁴⁸. The additional proof below covers this range as well.
 
 The offline estimate holds without restriction. For p ≤ n² compare the exact powers in Theorem 4 with the table. The first is at most the larger of n and the first table power, and the second is at most the second table power. Beyond n² the edge cap suffices even for repeated demands. This comparison also connects the open online case to Lemma 39. If this online algorithm has no uniform Table 1 constant, then for every natural scale a and real constant C there is a violating prefix in the middle range with more than C times the printed estimate. A cutoff-four obstruction from the comparison dichotomy then exists at no larger combined budget. Its half maximum exceeds (a+3) times the sum of the full maximum and the two budgets. No such obstruction is assumed to exist.
 
@@ -13863,3 +13863,13 @@ The printed exponent 2/(b+1) yields a valid upper bound even without the ambiguo
 ## Scope of the new counting argument
 
 The [starting-average result](OnlineReachabilityPreservers/CrossingFrozen.lean#L16) uses the mass M of a full-bridge-free input. The argument is additional work on Lemma 39. The proof uses full exclusion when it [joins overlapping routes](OnlineReachabilityPreservers/SpliceReturns.lean#L39) and when it compares two chains at a common path. It does not give the comparison to the half maximum in the printed statement. The [hypotheses](STATEMENT_MAP.md#short-returns-and-the-starting-averages-in-lemma-39) on both budgets and the length of the shortest return matter.
+
+## A proof of the online row of Table 1
+
+The [printed online bound](OnlineReachabilityPreservers/LateTable.lean#L86) holds for the same deterministic algorithm on every prefix. For n vertices and p requests, including repetitions, a [stronger estimate](OnlineReachabilityPreservers/LateTable.lean#L73) is
+
+    O(n + n^(3/4) p^(1/2) + n^(3/5) p^(7/10)).
+
+This is an additional argument. The gap in the rounding calculation does not invalidate the graph bound. The new proof counts only chains whose first path arrives later than the middle path. That restriction limits the number of left choices on each middle path. It allows us to charge a small exceptional family of paths separately in each degree group. Neither of the open general cleaning assertions in Lemmas 23 and 39 is required.
+
+The proof uses Table 1 on page 4 of arXiv:2410.20471v1. Appendix A supplies the original iteration, the predecessor counts and the on-base estimate. The [restricted charge](OnlineReachabilityPreservers/LatePairs.lean#L214), the [left-choice bound](OnlineReachabilityPreservers/LateCap.lean#L31) and the [exceptional family](OnlineReachabilityPreservers/LateExcess.lean#L36) are additional arguments. The numerical separation in the rounding discussion remains valid. Both the online row and the offline row are now proved. The [new update](OnlineReachabilityPreservers/LateIncidence.lean#L114) takes its input from the original iteration at a < 3/4 and uses the endpoint 3/4 only in its output.

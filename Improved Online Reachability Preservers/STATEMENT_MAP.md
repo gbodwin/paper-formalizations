@@ -16557,13 +16557,13 @@ Thus (DL)³ ≤ n. For A selected positions and A ≥ 72 max(n,p), take D = ⌊A
 · [`literal`](OnlineReachabilityPreservers/OrderedCutoff.lean#L51)
 ## What rounding gives in Theorem 1 and Table 1
 
-The main statement and the abstract use (0.72, 0.56). Table 1 uses (0.73, 0.54). Both include the second power with exponents (0.6, 0.7) and a linear term. The theorem and abstract are proved. Table 1 marks the row for both the offline and online models. The online check requires a further argument.
+The main statement and the abstract use (0.72, 0.56). Table 1 uses (0.73, 0.54). Both include the second power with exponents (0.6, 0.7) and a linear term. The theorem and abstract are proved. Table 1 marks the row for both the offline and online models. The [online proof](#a-proof-of-the-online-row-of-table-1) uses a further counting argument.
 
 At positive inputs the leading power with vertex slack set to zero equals n (p²/n)^(1−a), where a = (2+α)/(3+α). For p² < n this power increases with α and is at most n. For p² > n it decreases with α. At equality it stays constant. This qualifies the monotonicity explanation in footnote 1. Using the no-slack acyclic iteration, one can simultaneously take any A < (2+α)/(3+α) and 0 ≤ B < α for the powers (A, 2−2A) and (2−2B, B). Choose a single finite iterate beyond both targets. Keep the additive request count in the compression bound, lift through the strongly connected components, and use the graph cap above n² requests. In particular the precise substitution α = 0.7 in the footnote gives (27/37, 20/37) and (3/5, 7/10). This substitution only chooses exponents. The cubic root remains strictly greater than 0.7.
 
-For n = m⁴ and p = m³ the printed sum is at most 3 m^(227/50). The first sharp power alone is at least m^(227/50 + 1/3000), uniformly in nonnegative vertex slack, since α < 0.701. Therefore no fixed multiple of that sum dominates the sharp expression. This refutes a numerical implication. The online graph estimate in Table 1 could still hold.
+For n = m⁴ and p = m³ the printed sum is at most 3 m^(227/50). The first sharp power alone is at least m^(227/50 + 1/3000), uniformly in nonnegative vertex slack, since α < 0.701. Therefore no fixed multiple of that sum dominates the sharp expression. This refutes a numerical implication. The online graph estimate in Table 1 holds by the separate argument below.
 
-For p² ≤ n the linear term covers the first footnote power. For n⁴⁸ ≤ p⁵⁹ the second power covers it, by taking the 370th root. Thus the online algorithm satisfies the printed table estimate in both ranges. Establishing it for this algorithm on all prefixes is equivalent to proving its size estimate on n < p² and p⁵⁹ < n⁴⁸. That uniform estimate remains open here.
+For p² ≤ n the linear term covers the first footnote power. For n⁴⁸ ≤ p⁵⁹ the second power covers it, by taking the 370th root. Thus the online algorithm satisfies the printed table estimate in both ranges. Establishing it for this algorithm on all prefixes is equivalent to proving its size estimate on n < p² and p⁵⁹ < n⁴⁸. The additional proof below covers this range as well.
 
 The offline estimate holds without restriction. For p ≤ n² compare the exact powers in Theorem 4 with the table. The first is at most the larger of n and the first table power, and the second is at most the second table power. Beyond n² the edge cap suffices even for repeated demands. This comparison also connects the open online case to Lemma 39. If this online algorithm has no uniform Table 1 constant, then for every natural scale a and real constant C there is a violating prefix in the middle range with more than C times the printed estimate. A cutoff-four obstruction from the comparison dichotomy then exists at no larger combined budget. Its half maximum exceeds (a+3) times the sum of the full maximum and the two budgets. No such obstruction is assumed to exist.
 
@@ -16688,3 +16688,91 @@ If 20 B(r) ≥ M, the count gives M⁷ ≤ K⁷(np)⁴. The numerical hypotheses
 · [`Crossing.erase_cover`](OnlineReachabilityPreservers/CrossingPacking.lean#L60)
 · [`Crossing.frozen_cover`](OnlineReachabilityPreservers/CrossingCover.lean#L12)
 · [`Crossing.frozen_packing`](OnlineReachabilityPreservers/CrossingCover.lean#L60)
+
+## A proof of the online row of Table 1
+
+The [printed online bound](OnlineReachabilityPreservers/LateTable.lean#L86) holds for the same deterministic algorithm on every prefix. For n vertices and p requests, including repetitions, a [stronger estimate](OnlineReachabilityPreservers/LateTable.lean#L73) is
+
+    O(n + n^(3/4) p^(1/2) + n^(3/5) p^(7/10)).
+
+This is an additional argument. The gap in the rounding calculation does not invalidate the graph bound. The new proof counts only chains whose first path arrives later than the middle path. That restriction limits the number of left choices on each middle path. It allows us to charge a small exceptional family of paths separately in each degree group. Neither of the open general cleaning assertions in Lemmas 23 and 39 is required.
+
+**A directed count for Lemmas 26 and 28.** Write M for total path length and ℓ = M/p, d = M/n. Work with simple paths with unique pairwise intersections and half exclusion through four. The local order on a path need not come from a common order of the vertices. In R require π₁ > π₂ > π₃ in arrival order. For M ≥ 16n and M ≥ 8p, the number of such witnesses, with both intersections recorded, is at least M⁴/(2048 n²p). To see this, keep incidences with at least ⌊d/4⌋ later paths through the vertex. At most n⌊d/4⌋ disappear. On each path ignore the first ⌊ℓ/4⌋ kept incidences as possible second endpoints. At least half the mass remains for choosing intersections of π₂ with an earlier π₃ by the collision count. Each has ⌊ℓ/4⌋ available predecessors on π₂ with ⌊d/4⌋ later choices of π₁ apiece. The close-pair argument of Lemma 28 applies to the restricted fibers and records the comparison with the later of the two middle paths in intersection order.
+
+**One position, one left choice.** Fix a base path B and contributing middle path A. Let x(v) count branches through an off-base vertex v within the forward window of width h. Put W = ∑ x(v) over v on A outside B. The original estimate charged W² tuples to A. A left branch P must now satisfy P > A. If it goes from s on B to v on A outside B, its step is strict. It is a middle path in R(B,A), since A < P. By the left-injectivity part of Lemma 24, s determines P. Unique intersection with A determines v. Thus A contributes at most min(L,W)W, where L bounds the path lengths. No such restriction is imposed on the right choices.
+
+**Separating the linear term in Lemma 31.** For one base and one dyadic group x ≤ x(v) < 2x, let N be the group size. For q paths the previous incidence bound gives at most C max(N,f(q)) sampled vertices counted with multiplicity, where
+
+    f(q) = max(N^a q^(2−2a), N^(2−2b) q^b, q).
+
+The three powers in q are subadditive. Their maximum is subadditive too. Choose an inclusion-maximal family T whose mass exceeds C f(|T|), taking the empty family if no violation occurs. Its sampled mass is at most CN. Every subfamily disjoint from T obeys the bound C f(q), since two disjoint violations combine. The ranked proof of Lemma 31 on these residual counts can use the allowance D in place of N for the first term, since D bounds the degrees and the bound already works without that term. Sampled lengths are at most N. Thus the linear moment term is 4CDN. The other two terms are unchanged. All choices of T are local to the base and group.
+
+**Pay for the removed mass once.** On a middle path let U and H be the surviving and discarded counts summed across groups, weighting each occurrence by the lower endpoint x of its group. Then W ≤ 2(U+H) and
+
+    min(L,W) W ≤ 4 U² + 4 L H.
+
+For each base, ∑ H over all middle paths is at most C ∑ xN ≤ C LD(h+1). With 1 ≤ h ≤ D this pays at most 8CL²D². The same sum of group sizes pays for every group together, so there is no logarithmic loss here. Use the square-root triangle inequality on the residual U and the predecessor bounds of Lemmas 32 and 33. The term from 4CDN is covered by the final nonlinear term because 1/b ≤ (4b−2b²−1)/b² and 1 ≤ 1/b. The ℓ²d h^(1/b) term of Lemma 34 is gone. The on-base estimate of Lemma 35 is unchanged.
+
+**Exponents and graph lift.** Choose the window coefficient to absorb both constant multiples of ℓ²d². The degree-window case costs n^(3/4)p^(1/2). To compare the other powers, put s = 1/b, γ = (3−4a)/(2−2a), Δ = 4−γ+3s/2. The second monomial after substitution has exponents N′ = (5/2+s−γ)/Δ and P′ = (5/2+s)/Δ. For 29/40 ≤ a < 3/4 and 2/3 ≤ b ≤ 701/1000, we have N′ + 3P′/4 ≤ 899/800 and 63/100 ≤ P′ ≤ 2/3. At p = n^(3/4), the leading term has exponent 9/8 and the mixed term has exponent 2−5β/4 ≥ 899/800 for the updated exponent β ≤ 701/1000. Since 1/2 ≤ P′ ≤ β, the two comparisons extend to either side. The other terms use the original corrected update for β.
+
+Apply this one step after an ordinary finite iterate of Theorem 38. This avoids substituting a = 3/4 into a moment estimate requiring a < 3/4. The graph theorem uses a finite iterate with second exponent above the requested B, for any 0 ≤ B < α. Path compression and the strongly connected component construction carry the bound to all digraphs. The graph edge cap handles p ≥ n². Empty inputs are included. For B = 7/10 one may take the first exponent 3/4 or 73/100.
+
+**Lean sources**
+
+[`Late.after`](OnlineReachabilityPreservers/LateLower.lean#L12)
+· [`Late.rich`](OnlineReachabilityPreservers/LateLower.lean#L15)
+· [`Late.early_count`](OnlineReachabilityPreservers/LateLower.lean#L25)
+· [`Late.rich_sum`](OnlineReachabilityPreservers/LateLower.lean#L50)
+· [`Late.ranked`](OnlineReachabilityPreservers/LateLower.lean#L142)
+· [`Late.chains`](OnlineReachabilityPreservers/LateLower.lean#L193)
+· [`Late.lower`](OnlineReachabilityPreservers/LateLower.lean#L196)
+· [`Late.tuples`](OnlineReachabilityPreservers/LatePairs.lean#L13)
+· [`Late.witnesses`](OnlineReachabilityPreservers/LatePairs.lean#L18)
+· [`Late.hit`](OnlineReachabilityPreservers/LatePairs.lean#L21)
+· [`Late.pairs`](OnlineReachabilityPreservers/LatePairs.lean#L51)
+· [`Late.fiber`](OnlineReachabilityPreservers/LatePairs.lean#L67)
+· [`Late.account`](OnlineReachabilityPreservers/LatePairs.lean#L148)
+· [`Late.aligned`](OnlineReachabilityPreservers/LatePairs.lean#L180)
+· [`Late.scaled`](OnlineReachabilityPreservers/LatePairs.lean#L214)
+· [`Late.visits`](OnlineReachabilityPreservers/LateCap.lean#L12)
+· [`Late.lefts`](OnlineReachabilityPreservers/LateCap.lean#L15)
+· [`Late.reaches`](OnlineReachabilityPreservers/LateCap.lean#L18)
+· [`Late.cap`](OnlineReachabilityPreservers/LateCap.lean#L31)
+· [`Late.off`](OnlineReachabilityPreservers/LateCap.lean#L50)
+· [`Late.both`](OnlineReachabilityPreservers/LateCap.lean#L53)
+· [`Late.weighted`](OnlineReachabilityPreservers/LateCap.lean#L63)
+· [`Late.fee`](OnlineReachabilityPreservers/LateExcess.lean#L10)
+· [`Late.fee_subadditive`](OnlineReachabilityPreservers/LateExcess.lean#L13)
+· [`Late.discard`](OnlineReachabilityPreservers/LateExcess.lean#L36)
+· [`Late.ranked_moment`](OnlineReachabilityPreservers/LateMoment.lean#L18)
+· [`Late.moment`](OnlineReachabilityPreservers/LateMoment.lean#L89)
+· [`Late.fee_mono`](OnlineReachabilityPreservers/LateSample.lean#L9)
+· [`Late.sample`](OnlineReachabilityPreservers/LateSample.lean#L18)
+· [`Late.all_weights`](OnlineReachabilityPreservers/LateBuckets.lean#L13)
+· [`Late.dyadic`](OnlineReachabilityPreservers/LateBuckets.lean#L60)
+· [`Late.bands`](OnlineReachabilityPreservers/LateBuckets.lean#L104)
+· [`Late.total`](OnlineReachabilityPreservers/LateBuckets.lean#L113)
+· [`Late.per_path`](OnlineReachabilityPreservers/LateBuckets.lean#L128)
+· [`Late.split`](OnlineReachabilityPreservers/LatePayment.lean#L9)
+· [`Late.volume`](OnlineReachabilityPreservers/LatePayment.lean#L24)
+· [`Late.payment`](OnlineReachabilityPreservers/LatePayment.lean#L26)
+· [`Late.triangle`](OnlineReachabilityPreservers/LateMean.lean#L33)
+· [`Late.mean_cost`](OnlineReachabilityPreservers/LateMean.lean#L73)
+· [`Late.mean_moment`](OnlineReachabilityPreservers/LateMean.lean#L80)
+· [`Late.absorb`](OnlineReachabilityPreservers/LateResidual.lean#L20)
+· [`Late.residual`](OnlineReachabilityPreservers/LateResidual.lean#L62)
+· [`Late.cap_mean`](OnlineReachabilityPreservers/LateAverage.lean#L12)
+· [`Late.average_from_caps`](OnlineReachabilityPreservers/LateAverage.lean#L74)
+· [`Late.expectation`](OnlineReachabilityPreservers/LateAverage.lean#L133)
+· [`Late.second_powers`](OnlineReachabilityPreservers/LatePowers.lean#L48)
+· [`Late.comparison`](OnlineReachabilityPreservers/LatePowers.lean#L108)
+· [`Late.substitute`](OnlineReachabilityPreservers/LateWindow.lean#L10)
+· [`Late.from_counts`](OnlineReachabilityPreservers/LateWindow.lean#L59)
+· [`Late.mean`](OnlineReachabilityPreservers/LateIncidence.lean#L14)
+· [`Late.update`](OnlineReachabilityPreservers/LateIncidence.lean#L114)
+· [`Late.improved`](OnlineReachabilityPreservers/LateIteration.lean#L13)
+· [`Late.lists`](OnlineReachabilityPreservers/LateIteration.lean#L29)
+· [`Late.ordered`](OnlineReachabilityPreservers/LateIteration.lean#L50)
+· [`Late.graph`](OnlineReachabilityPreservers/LateTable.lean#L16)
+· [`Late.three_quarters`](OnlineReachabilityPreservers/LateTable.lean#L73)
+· [`TableOne.online`](OnlineReachabilityPreservers/LateTable.lean#L86)
