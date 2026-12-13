@@ -16485,3 +16485,73 @@ The starting averages and the comparison between the two maxima in Lemma 39 are 
 · [`literal_iff_restricted`](OnlineReachabilityPreservers/RowBandBoundary.lean#L58)
 · [`indexed_iff_restricted`](OnlineReachabilityPreservers/RowBandBoundary.lean#L69)
 · [`obstruction`](OnlineReachabilityPreservers/RowBandBoundary.lean#L76)
+
+### Shorter input cutoffs for half-bridge cleaning
+
+**The two cutoffs differ.** Fix a target k ≥ 7. Put g = max(2, ⌊(k−5)/2⌋), r = max(2, k−g−4), h = k+r−6 and
+
+    K = max(g(g+1)+1, 2h+6).
+
+Begin with simple indexed paths of positive mass M on n labels in p slots, excluding half bridges through K. There are simple indexed paths within both budgets excluding half bridges through k, with mass between M/loss(k) and M and all four factor-four bounds at their own averages. The positive loss depends only on k. If the paths are distinct and nonempty, both budgets are positive and M ≥ n, the output may be distinct and nonempty at an additional factor of 18.
+
+For targets 7, 8, 9 and 10 the sufficient input cutoffs are 12, 14, 18 and 22. The earlier cycle-removal proof used 13, 21, 31 and 43. The threshold decreases strictly for every k ≥ 7. Its leading quadratic coefficient drops from one to one quarter. For the equal-length question alone, at target s ≥ 5 it suffices to start at 2s−2. These statements leave constant retention with the same cutoff open in general from six. They also leave the starting averages and the comparison in Lemma 39 open.
+
+**Why three steps work with ordered paths.** Eliminate directed cycles through g+1 rows using the first input bound. Use two successive cuts to reserve disjoint sets of auxiliary paths. A return from an occurrence to an earlier block in at most h comparisons on distinct other paths lets us reverse any incoming comparison in its own block. Each reversal takes at most h+1 steps. It may stop at an intermediate position on the same row. Auxiliary arrivals avoid every vertex that survives. Only the final step of a reversal may land on a retained vertex, and it avoids the route’s target. A reversible first step precludes a transitive triangle in either arrival order. In one order the triangle itself is forbidden. In the other, reverse the first step and then follow the direct step.
+
+Take width ⌊M/p⌋ when M ≥ p. If many positions have such returns, build three-step routes on those positions with strictly decreasing path indices. At each round discard the last L positions on each piece and up to the first D eligible paths per vertex. Every remaining occurrence has D earlier paths, each offering L successors in the previous round’s pieces. Two routes from the same start with different last rows and different middle rows would give a competitor to the later last row. Reverse the first two steps of that route and append the other route, shortening when their initial path agrees. The size including the river is at most 2h+6. The reserved arrivals and the triangle exclusions keep every intermediate step away from the terminal. For a common last path order the penultimate vertices on it. If they differ the common last path precedes the competing middle row. If they coincide compare the middle rows directly. When the middle rows agree, the triangle test identifies the first intermediate vertices, then the second. Unique intersections recover the remaining paths.
+
+Thus (DL)³ ≤ n. For A selected positions and A ≥ 72 max(n,p), take D = ⌊A/(12n)⌋ and L = ⌊A/(36p)⌋. The bound gives A⁶ ≤ 72⁶ n⁴p³, enough for the lattice construction. At smaller A a linear witness suffices. In either case the lower bound on A as a fraction of M transfers the result back to M. If few positions have returns, the other positions give safe blocks through h+4 and we take equal positive prefixes. The directed-cycle exclusion persists because projection sends a cycle to a closed walk containing a cycle no longer than the original. This allows the terminal degree split with entrance parameter r. Apply the density argument to obtain all four bounds.
+
+[`Reserve`](OnlineReachabilityPreservers/OrderedReserve.lean#L13)
+· [`reserve_one`](OnlineReachabilityPreservers/OrderedReserve.lean#L20)
+· [`code`](OnlineReachabilityPreservers/OrderedTrail.lean#L13)
+· [`Trail`](OnlineReachabilityPreservers/OrderedTrail.lean#L16)
+· [`Trail.join`](OnlineReachabilityPreservers/OrderedTrail.lean#L20)
+· [`Base`](OnlineReachabilityPreservers/OrderedTrail.lean#L33)
+· [`active`](OnlineReachabilityPreservers/OrderedTrail.lean#L39)
+· [`Base.go`](OnlineReachabilityPreservers/OrderedTrail.lean#L43)
+· [`Trail.clash`](OnlineReachabilityPreservers/OrderedTrail.lean#L48)
+· [`Leg`](OnlineReachabilityPreservers/OrderedLeg.lean#L12)
+· [`Leg.shorten`](OnlineReachabilityPreservers/OrderedLeg.lean#L18)
+· [`legs`](OnlineReachabilityPreservers/OrderedLeg.lean#L22)
+· [`Leg.miss`](OnlineReachabilityPreservers/OrderedChain.lean#L12)
+· [`Chain`](OnlineReachabilityPreservers/OrderedChain.lean#L27)
+· [`Chain.ja`](OnlineReachabilityPreservers/OrderedChain.lean#L35)
+· [`apart`](OnlineReachabilityPreservers/OrderedChain.lean#L42)
+· [`prev`](OnlineReachabilityPreservers/OrderedChain.lean#L48)
+· [`absent`](OnlineReachabilityPreservers/OrderedChain.lean#L53)
+· [`outside`](OnlineReachabilityPreservers/OrderedChain.lean#L58)
+· [`sameLast`](OnlineReachabilityPreservers/OrderedMeet.lean#L17)
+· [`otherLast`](OnlineReachabilityPreservers/OrderedMeet.lean#L41)
+· [`unique`](OnlineReachabilityPreservers/OrderedUnique.lean#L15)
+· [`Fan`](OnlineReachabilityPreservers/OrderedFan.lean#L12)
+· [`advance`](OnlineReachabilityPreservers/OrderedFan.lean#L16)
+· [`root`](OnlineReachabilityPreservers/OrderedTree.lean#L13)
+· [`tree`](OnlineReachabilityPreservers/OrderedTree.lean#L33)
+· [`volume`](OnlineReachabilityPreservers/OrderedVolume.lean#L15)
+· [`project_cycle`](OnlineReachabilityPreservers/OrderedProjection.lean#L24)
+· [`Uniform`](OnlineReachabilityPreservers/OrderedUniform.lean#L14)
+· [`uniform`](OnlineReachabilityPreservers/OrderedUniform.lean#L19)
+· [`alternative`](OnlineReachabilityPreservers/OrderedDichotomy.lean#L14)
+· [`cost`](OnlineReachabilityPreservers/OrderedLength.lean#L14)
+· [`fullLoss`](OnlineReachabilityPreservers/OrderedLength.lean#L15)
+· [`rowLoss`](OnlineReachabilityPreservers/OrderedLength.lean#L16)
+· [`prepare`](OnlineReachabilityPreservers/OrderedLength.lean#L18)
+· [`lengthLoss`](OnlineReachabilityPreservers/OrderedLength.lean#L47)
+· [`flat`](OnlineReachabilityPreservers/OrderedLength.lean#L51)
+· [`width`](OnlineReachabilityPreservers/OrderedDensity.lean#L14)
+· [`densityLoss`](OnlineReachabilityPreservers/OrderedDensity.lean#L15)
+· [`regular`](OnlineReachabilityPreservers/OrderedDensity.lean#L64)
+· [`from_full`](OnlineReachabilityPreservers/OrderedTransfer.lean#L14)
+· [`Uniform.clean`](OnlineReachabilityPreservers/OrderedTransfer.lean#L19)
+· [`transferLoss`](OnlineReachabilityPreservers/OrderedTransfer.lean#L40)
+· [`transfer`](OnlineReachabilityPreservers/OrderedTransfer.lean#L43)
+· [`depth`](OnlineReachabilityPreservers/OrderedCutoff.lean#L13)
+· [`entrance`](OnlineReachabilityPreservers/OrderedCutoff.lean#L14)
+· [`span`](OnlineReachabilityPreservers/OrderedCutoff.lean#L15)
+· [`inputCutoff`](OnlineReachabilityPreservers/OrderedCutoff.lean#L16)
+· [`loss`](OnlineReachabilityPreservers/OrderedCutoff.lean#L17)
+· [`monotone_bound`](OnlineReachabilityPreservers/OrderedCutoff.lean#L19)
+· [`improvement`](OnlineReachabilityPreservers/OrderedCutoff.lean#L25)
+· [`indexed`](OnlineReachabilityPreservers/OrderedCutoff.lean#L39)
+· [`literal`](OnlineReachabilityPreservers/OrderedCutoff.lean#L51)
