@@ -18075,3 +18075,37 @@ At L = M these imply 60D > M and 120m > M. For smaller L the restrictions can be
 · [`TenMean.indexed`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L16)
 · [`TenMean.distinct`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L44)
 · [`TenMean.bounded`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L55)
+
+## Lemma 23 · growth above the linear rate
+
+Fix the cutoff k and the same half or full exclusion rule at both sizes. Let B bound all indexed simple families at n vertices and p paths. Take an indexed simple family of positive mass M at N vertices and P paths with N ≤ Cn and P ≤ Cp. For positive integers C and r suppose
+
+    (r + 2) C B ≤ r M.
+
+There is a simple output within both larger budgets, obeying the same exclusion rule. Its mass lies between M/F and M, where
+
+    D = 16 (r + 2) C (r + 1)
+    F = 25600 (r + 1) 1024 (1 + ⌊log₂ D⌋).
+
+All four factor-four bounds refer to the output averages. The indexed result permits empty and repeated paths. For distinct nonempty input, positive larger budgets, M ≥ N and k ≥ 2, the distinct nonempty version has denominator 18F. The comparison at the smaller budgets still uses indexed families.
+
+At C = 2 and r = 288 the hypothesis is 145B ≤ 72M. At n = p = 2ʲ, count a success if one distinct output works simultaneously for every 2ʲ ≤ P ≤ N ≤ 2·2ʲ, with the original denominator in DiagonalCleaningBand. At each such pair an exact-budget distinct nonempty competitor has at least the output mass, and every indexed candidate has at most the denominator times that same output mass. For k ≥ 2 the count g through index m satisfies 3m ≤ 72 + 19g. For j ≥ 4, the existing square transfer covers [2ʲ⁺¹, 2ʲ⁺²]² with sixteen times the triangle denominator. Dropping at most four indices leaves the same lower limiting fraction 3/19 for these squares. This fraction concerns indices, without weighting by the number of integer pairs. The general half case from six, starting averages, and the half-to-full comparison are separate questions.
+
+[`Joint.diagonal`](OnlineReachabilityPreservers/JointDiagonal.lean#L12)
+· [`Joint.step`](OnlineReachabilityPreservers/JointDiagonal.lean#L38)
+
+[`Joint.account`](OnlineReachabilityPreservers/JointFrequency.lean#L11)
+· [`Joint.frequency`](OnlineReachabilityPreservers/JointFrequency.lean#L59)
+
+[`Joint.loss`](OnlineReachabilityPreservers/JointGrowth.lean#L10)
+· [`Joint.growth`](OnlineReachabilityPreservers/JointGrowth.lean#L12)
+· [`Joint.growth_distinct`](OnlineReachabilityPreservers/JointGrowth.lean#L45)
+
+[`Joint.tail`](OnlineReachabilityPreservers/JointRemainder.lean#L11)
+· [`Joint.band`](OnlineReachabilityPreservers/JointRemainder.lean#L32)
+· [`Joint.remainder`](OnlineReachabilityPreservers/JointRemainder.lean#L47)
+
+[`Joint.stripes`](OnlineReachabilityPreservers/JointStripes.lean#L18)
+
+[`Joint.trim`](OnlineReachabilityPreservers/JointTrim.lean#L12)
+· [`Joint.pack`](OnlineReachabilityPreservers/JointTrim.lean#L31)

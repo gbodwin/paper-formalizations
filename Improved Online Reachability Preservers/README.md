@@ -21048,3 +21048,11 @@ Write M for total mass and p for the number of paths. For every full cutoff k �
 · [`River.double_alternative`](OnlineReachabilityPreservers/RiverOverlap.lean#L55)
 · [`River.low_overlap`](OnlineReachabilityPreservers/RiverOverlap.lean#L74)
 · [`River.few_double`](OnlineReachabilityPreservers/RiverOverlap.lean#L93)
+
+## Lemma 23 · a smaller growth threshold
+
+When both budgets double, any fixed gain above a doubling of the indexed maximum suffices for constant retention at the output averages. For example, a factor of 145/72 suffices for the same triangle predicate as the earlier test over 24 doublings. Among scales 0 through m the number g of successful triangles now satisfies 3m ≤ 72 + 19g. The lower density rises from 1/11 to 3/19. The guarantee counts scales equally. It does not decide every prescribed pair of budgets.
+
+[`Joint.growth`](OnlineReachabilityPreservers/JointGrowth.lean#L12)
+· [`Joint.growth_distinct`](OnlineReachabilityPreservers/JointGrowth.lean#L45)
+· [`Joint.frequency`](OnlineReachabilityPreservers/JointFrequency.lean#L59)

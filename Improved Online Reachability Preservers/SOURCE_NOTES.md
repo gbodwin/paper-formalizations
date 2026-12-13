@@ -14295,3 +14295,18 @@ If w were before u along P, the two comparisons to z, the step on R to s, and th
 · [`River.split_of_avoid_double`](OnlineReachabilityPreservers/RiverLocal.lean#L19)
 · [`River.double_clean`](OnlineReachabilityPreservers/RiverDouble.lean#L29)
 · [`River.double_obstruction`](OnlineReachabilityPreservers/RiverOverlap.lean#L21)
+
+## Lemma 23 · one bound for the union of two heavy parts
+
+The printed splitting step is unchanged in the source. The following is an alternative partial argument. Work with the incidences of the simple input, keeping the original path order. At each coordinate mark fibers larger than (r+2)C times the average on its occupied support. Let R be the incidences of marked rows and V those of marked vertices. Reserve the small row support of R and the small vertex support of V. Keep the heaviest vertex labels for R and the heaviest row labels for V minus R, in each case using the entire unreserved budget of that coordinate. Each selection keeps at least (r+1)/((r+2)C) of its part, including when the division is inexact. The two selections now fit together at (n,p). Restriction preserves the order and one application of the smaller maximum bounds their total. Hence (r+1)|R ∪ V| ≤ (r+2)CB ≤ rM.
+
+The complement has at least M/(r+1) incidences. On either side, the number of occupied values times the largest fiber is at most (r+2)C M. The existing projection argument gives the displayed logarithmic dependence on C. This uses neither a split of a path nor an assumption that a maximum is acyclic.
+
+For the dyadic count, write X and Y for consecutive indexed maxima, larger first. A failed scale gives 72X ≤ 145Y, hence X⁹⁶ ≤ 2⁹⁷ Y⁹⁶. A successful scale costs at most a factor 4 by restriction to four rectangles. Starting with mass at most one, the bound at m is X⁹⁶ ≤ 2^(97m+95g). Use the existing lower construction of mass at least 2^(7t)/8 at scale 6t for t ≥ 3, and take t = ⌊m/6⌋. Comparing powers gives 90t ≤ 288 + 95g. Since m ≤ 6t+5, we get 3m ≤ 72 + 19g by integrality. For m < 18 the constant alone suffices.
+
+[`Joint.trim`](OnlineReachabilityPreservers/JointTrim.lean#L12)
+· [`Joint.pack`](OnlineReachabilityPreservers/JointTrim.lean#L31)
+· [`Joint.stripes`](OnlineReachabilityPreservers/JointStripes.lean#L18)
+· [`Joint.remainder`](OnlineReachabilityPreservers/JointRemainder.lean#L47)
+· [`Joint.diagonal`](OnlineReachabilityPreservers/JointDiagonal.lean#L12)
+· [`Joint.account`](OnlineReachabilityPreservers/JointFrequency.lean#L11)
