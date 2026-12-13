@@ -17820,3 +17820,87 @@ Use parameter b = 2 when j ≤ 2 and b = 4 otherwise. We have j ≤ b ≤ j+1. T
 · [`WindowRange.indexed_maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L47)
 · [`WindowRange.maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L56)
 · [`WindowRange.narrow`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L67)
+
+## Lemma 23 with repeated terminal visits
+
+**Quantifiers.** Take k = h+4 with h ≥ 2, simple lists on n vertices in p ordered slots, n,p > 0, positive mass M and no half bridge through k. Empty and repeated slots are allowed. Write S for the output mass on v ≤ n vertices in l ≤ p paths. The result keeps the same half cutoff, with 0 < S ≤ M. Each degree lies between S/(4v) and 4S/v and each length between S/(4l) and 4S/l. For distinct nonempty inputs with M ≥ n one may require distinct nonempty outputs at an additional factor of 18. Exact maxima use the corresponding conventions. The distinct maximum assumes feasibility unless p³ ≤ n².
+
+**Loss.** Put q = ⌊(h−1)/2⌋. Define e₀ = 0, eⱼ₊₁ = q eⱼ + 1, E = e_{q+1}. Take T,r ≥ 1 integers with p < 2^(T^E) and p³ ≤ r n². At fixed h the bound on M/S is
+
+    O(T^(E−1) (1 + log T + log r)).
+
+The Lean statement uses the explicit integer loss below. The alternative density test in WindowRange.Room also suffices. Every pair of positive budgets admits r = 1 + ⌊p³/n²⌋. For **fixed** r the loss is o(log p). The proof chooses T = 2^(j+1) with j = ⌊log₂ ⌊log₂ p⌋ / E⌋ for sufficiently large p and proves the little-o assertion by integer inequalities. In particular for any C the same B with C B ≤ ⌊log₂ p⌋ works at every feasible distinct maximum with those p,r and all eligible n. This argument gives no uniform constant. Its exponent approaches one rapidly as k grows.
+
+**Why the order comparison survives repeated visits.** A direct path R and a competing chain are projected from the copies to the old vertices. An entrance at v on path i is a competing chain that first reaches v on i. The parameter counts the preceding steps. At every visit of the projected chain to its terminal v, with zero-based incoming index j, the proof produces an entrance with at most j preceding steps whose direct label S is at least R. In particular i ≥ S by half exclusion. This suffices at the last visit.
+
+For the induction step use the latest preceding visit. Its index j is positive by the parallel-pair exclusion and at most h since another visit needs two more comparisons. Select an even t in {j,j+1}. The score of a label at v is the largest rank of a possible direct label at parameter t, capped by the label's own rank. Ranks count preceding paths on the retained support. If all possible direct labels for the outgoing path z were at most R, the scores of i and z would enclose the rank of R. Separation would place R on their copy, impossible by distinctness of the bridge vertices. So z has an entrance for a later direct path. Reserve the latest such path and the preceding steps outside the retained labels. Join the entering and departing comparisons on z into a single comparison that skips v. The joined path reaches v next at index j′ with at most t+1+(j′−j−2) ≤ j′ preceding steps. These reservations can be made together at cost 4(q+1)(2(q+1)+1).
+
+**Counting copies.** For total mass H after reservation take L = ⌊H/n⌋ in the large-mass case. At a vertex with d retained labels put u = ⌊log₂ ⌊d/L⌋⌋ with log₂ 0 interpreted as zero. Each of the q smaller scores has a gap from the largest score after division by L. Among q+1 successive ranges of distances below u, with endpoints T^eⱼ and T^eⱼ₊₁, one misses all q logarithms of gaps when measured down from u. Round u down to a multiple of T^eⱼ₊₁ and call the result w. At width W = L·2^w, any offset large enough to need a coarser scale can be encoded by its distance below u, less than T^eⱼ. At that coarser scale the block offset is one or two. The remaining gaps need just the base width and offset zero or one.
+
+There are at most (q+1) 6^q T^(E−1) codes, including the choice of width. The same code covers a corresponding fraction of the total mass. Remove conflicts at positive offsets by a cut for each smaller score, then pack by the largest score. Each copy has degree at most W and the total number of copies times W is at most 4H, so at most 8n copies are needed. Restrict to n vertices and apply the path split at the enlarged width. The final concentration bound charges a logarithmic factor and restores the stated output caps.
+
+**Limit.** The proof concerns cyclic systems at the output averages. It does not settle constant retention, starting-average regularity or the half-to-full comparison printed in Lemma 39.
+
+[`TerminalSequence.arrival`](OnlineReachabilityPreservers/TerminalSplice.lean#L13)
+· [`TerminalSequence.splice`](OnlineReachabilityPreservers/TerminalSplice.lean#L28)
+
+[`TerminalSequence.carry`](OnlineReachabilityPreservers/TerminalSequence.lean#L15)
+· [`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
+· [`TerminalSequence.copies_free.visit`](OnlineReachabilityPreservers/TerminalSequence.lean#L74)
+
+[`RankSchedule.avoid`](OnlineReachabilityPreservers/RankSchedulePack.lean#L12)
+· [`RankSchedule.Pack`](OnlineReachabilityPreservers/RankSchedulePack.lean#L40)
+· [`RankSchedule.pack`](OnlineReachabilityPreservers/RankSchedulePack.lean#L46)
+
+[`RankSchedule.power`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L13)
+· [`RankSchedule.power_mono`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L17)
+· [`RankSchedule.span`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L26)
+· [`RankSchedule.level`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L27)
+· [`RankSchedule.skip`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L31)
+· [`RankSchedule.Digit`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L58)
+· [`RankSchedule.zoom`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L61)
+· [`RankSchedule.digit`](OnlineReachabilityPreservers/RankScheduleDigit.lean#L64)
+
+[`RankSchedule.Code`](OnlineReachabilityPreservers/RankScheduleCode.lean#L11)
+· [`RankSchedule.scale`](OnlineReachabilityPreservers/RankScheduleCode.lean#L14)
+· [`RankSchedule.budget`](OnlineReachabilityPreservers/RankScheduleCode.lean#L16)
+· [`RankSchedule.combine`](OnlineReachabilityPreservers/RankScheduleCode.lean#L18)
+· [`RankSchedule.count`](OnlineReachabilityPreservers/RankScheduleCode.lean#L23)
+· [`RankSchedule.height`](OnlineReachabilityPreservers/RankScheduleCode.lean#L42)
+· [`RankSchedule.Fits`](OnlineReachabilityPreservers/RankScheduleCode.lean#L44)
+· [`RankSchedule.encode`](OnlineReachabilityPreservers/RankScheduleCode.lean#L53)
+
+[`RankSchedule.outcome`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L11)
+· [`RankSchedule.cover`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L14)
+· [`RankSchedule.assign`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L24)
+· [`RankSchedule.select`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L58)
+
+[`TerminalSequence.depth`](OnlineReachabilityPreservers/TerminalSchedule.lean#L12)
+· [`TerminalSequence.tested`](OnlineReachabilityPreservers/TerminalSchedule.lean#L13)
+· [`TerminalSequence.fee`](OnlineReachabilityPreservers/TerminalSchedule.lean#L14)
+· [`TerminalSequence.covers`](OnlineReachabilityPreservers/TerminalSchedule.lean#L16)
+· [`TerminalSequence.reserve`](OnlineReachabilityPreservers/TerminalSchedule.lean#L22)
+
+[`TerminalSequence.price`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L12)
+· [`TerminalSequence.copies`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L14)
+
+[`TerminalSequence.trim`](OnlineReachabilityPreservers/TerminalScheduleBudget.lean#L10)
+
+[`TerminalSequence.exponent`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L14)
+· [`TerminalSequence.charge`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L15)
+· [`TerminalSequence.loss`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L16)
+· [`TerminalSequence.charge_pos`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L20)
+· [`TerminalSequence.fee_le`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L24)
+· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L34)
+
+[`TerminalSequence.exponent_eq`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L8)
+· [`TerminalSequence.grow`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L13)
+· [`TerminalSequence.charge_scale`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L20)
+· [`TerminalSequence.cost_bound`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L33)
+· [`TerminalSequence.sublog`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L72)
+
+[`TerminalSequence.literal`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L11)
+· [`TerminalSequence.indexed_maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L24)
+· [`TerminalSequence.maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L32)
+· [`TerminalSequence.uniform`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L43)
+· [`TerminalSequence.narrow`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L54)

@@ -14222,3 +14222,17 @@ Only the intermediate upper caps are increased when the block width grows. After
 · [`WindowRange.spread`](OnlineReachabilityPreservers/WindowRangeSpread.lean#L33)
 · [`WindowRange.all_literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L41)
 · [`WindowRange.maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L56)
+
+## Repeated visits in the proof of Lemma 23
+
+This is an independent argument for a weaker retention estimate, using the half-bridge order of arXiv:2410.20471v1, Definition 2. It extends the entrance argument to every fixed cutoff while keeping the same exclusion on input and output. The competing chain can visit distinct copies of the terminal and hence revisit the same terminal after projection. Erasing the intervening steps can change the last path and its order relative to the river. The new proof transports a witness of a sufficiently late direct path instead. Repeated visits no longer require a short-cycle assumption.
+
+For each fixed r ≥ 1 the estimate is sublogarithmic as p grows with p³ ≤ r n². This condition excludes n = p once p > r. The proof neither establishes nor refutes the unrestricted constant in Lemma 23. The existing counterexamples to splitting and the main preserver proofs are unchanged.
+
+[`TerminalSequence.splice`](OnlineReachabilityPreservers/TerminalSplice.lean#L28)
+· [`TerminalSequence.carry`](OnlineReachabilityPreservers/TerminalSequence.lean#L15)
+· [`TerminalSequence.reserve`](OnlineReachabilityPreservers/TerminalSchedule.lean#L22)
+· [`TerminalSequence.cost_bound`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L33)
+· [`TerminalSequence.literal`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L11)
+· [`TerminalSequence.indexed_maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L24)
+· [`TerminalSequence.maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L32)

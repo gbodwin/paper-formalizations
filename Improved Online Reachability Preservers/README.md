@@ -21005,3 +21005,16 @@ For p³ ≤ r n² with integer r ≥ 1, the loss at the output averages is O((1 
 · [`WindowRange.indexed`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L53)
 · [`WindowRange.literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L15)
 · [`WindowRange.narrow`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L67)
+
+## Multiple visits to a terminal at any fixed half cutoff
+
+Let k ≥ 6 and r ≥ 1 be fixed integers. For positive budgets with p³ ≤ r n², the loss at the **output averages** in Lemma 23 is o(log p), uniformly in n as p grows. Explicitly, for every positive integer C and all sufficiently large p, there is an integer B with C B ≤ ⌊log₂ p⌋. At every feasible distinct maximum H the output has mass S satisfying H ≤ B S and S ≤ H. When r = 1 the budgets imply feasibility. There is also an indexed version for every positive input mass. The multiplier r relaxes the relation between the input budgets. The output keeps the same half cutoff and uses at most n vertices and p paths.
+
+The new argument works even when a projected competing chain visits the terminal many times. A reserved entrance lets the proof carry the order comparison across each visit. A counting argument chooses a common degree bound for all vertices. The earlier estimates at small cutoffs can give smaller losses. Constant retention and the starting averages remain open in general.
+
+[`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
+· [`RankSchedule.select`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L58)
+· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L34)
+· [`TerminalSequence.sublog`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L72)
+· [`TerminalSequence.uniform`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L43)
+· [`TerminalSequence.narrow`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L54)
