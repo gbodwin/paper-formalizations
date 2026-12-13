@@ -13859,3 +13859,7 @@ The offline estimate holds without restriction. For p ≤ n² compare the exact 
 ## What the printed conclusion of Lemma 42 needs
 
 The printed exponent 2/(b+1) yields a valid upper bound even without the ambiguous parameter a in its premise. The [direct proof](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L36) applies Lemma 27. The iteration in Theorem 43 needs the smaller exponent 1/(b+1). The [corrected update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71) uses the baseline n^(3/4) p^(1/2) and covers the whole interval from 2/3 to 3/4. The [half-bridge update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57) also needs only the prior on distinct nonempty paths. See the [parameter ranges and proofs](STATEMENT_MAP.md#full-parameter-ranges-for-lemmas-37-and-42).
+
+## Scope of the new counting argument
+
+The [starting-average result](OnlineReachabilityPreservers/CrossingFrozen.lean#L16) uses the mass M of a full-bridge-free input. The argument is additional work on Lemma 39. The proof uses full exclusion when it [joins overlapping routes](OnlineReachabilityPreservers/SpliceReturns.lean#L39) and when it compares two chains at a common path. It does not give the comparison to the half maximum in the printed statement. The [hypotheses](STATEMENT_MAP.md#short-returns-and-the-starting-averages-in-lemma-39) on both budgets and the length of the shortest return matter.

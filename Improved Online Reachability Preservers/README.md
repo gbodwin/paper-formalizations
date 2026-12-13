@@ -20847,3 +20847,7 @@ The offline estimate holds without restriction. For p ≤ n² compare the exact 
 ## Incidence updates for sets of paths
 
 The [online update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57) and [corrected offline update](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71) use the prior bound only for distinct nonempty simple paths. Both return estimates for arbitrary indexed simple paths throughout the stated parameter ranges. A [separate proof](OnlineReachabilityPreservers/PrintedOfflineUpdate.lean#L36) establishes Lemma 42’s weaker printed conclusion from Lemma 27. The [statement map](STATEMENT_MAP.md#full-parameter-ranges-for-lemmas-37-and-42) explains why Theorem 43 needs the correction.
+
+## Cleaning at the starting averages
+
+For full exclusion through s ≥ 9 the [same-cutoff theorem](OnlineReachabilityPreservers/CrossingFrozen.lean#L67) keeps at least M/16 at the four starting-average caps under explicit size and return hypotheses. For sufficiently large inputs with both means large, [exclusion through 2s−3](OnlineReachabilityPreservers/CrossingFrozen.lean#L51) suffices for output cutoff s ≥ 7 without the return hypothesis. The [count of short returns](OnlineReachabilityPreservers/CrossingCount.lean#L79) uses one return per incidence. The [statement map](STATEMENT_MAP.md#short-returns-and-the-starting-averages-in-lemma-39) gives the constants and the remaining gap.

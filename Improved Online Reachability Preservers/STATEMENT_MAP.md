@@ -16614,3 +16614,77 @@ The second coordinate stays in the same interval. The existing sampling comparis
 · [`DistinctFourEnvelope.indexed`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L27)
 · [`lemma37_from_distinct`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L57)
 · [`lemma42_from_distinct`](OnlineReachabilityPreservers/DistinctEnvelopeUpdate.lean#L71)
+
+## Short returns and the starting averages in Lemma 39
+
+**Question.** How much mass must we erase if we cut each path into blocks of width W = ⌊4M/p⌋? Here M is the number of incidences in a family of p indexed simple paths on n vertices. The order used to form blocks is local to each path. A return from (i,x) goes from x to a point of an earlier block of i along other paths, each used at most once. Let B(r) count incidences that admit such a return of at most r steps. Count each incidence once, even if there are several returns. B(r) and B(h) use the original paths and the same block boundaries.
+
+**Count.** Assume n,p > 0 and M ≥ p. If full bridges are excluded through 2r+7 and r ≥ 1, put C = 24,576r. Then
+
+    B(r) < C max(n,p)    or    B(r)⁷ ≤ C⁷ (np)⁴.
+
+First fix one return for each counted incidence. Select marked incidences so that the retained returns use only inactive paths, losing a factor 4r. Remove cycles with at most three labels on the live sublists, losing another factor 64. This makes intersections unique there. All returns still run on the original paths. Let A be the remaining mass, so B(r) ≤ 256r A.
+
+A forward comparison inside a retained block can now be reversed. Take the chosen return of its later endpoint and advance along the parent from the landing point. To reverse two successive comparisons the two returns can share auxiliary paths. At the first common path on the first return, compare the entry on that return with the exit on the second. If the entry comes later, the unused suffix of the second return, the two forward comparisons from its landing point, and the prefix of the first return give a forbidden competitor. Otherwise join at that path, omitting its step at equality. This is the [splicing lemma](OnlineReachabilityPreservers/SpliceReturns.lean#L39).
+
+Set D = ⌊A/(16n)⌋ and L = ⌊A/(48p)⌋. Four rounds of trimming give a start with three forward steps, each with D choices of path and L choices of next vertex, followed by D choices of an additional path through the last vertex. That additional path determines the chain. If two ends differ, order them along the additional path. Reverse the first two steps of the chain ending later, follow the earlier chain and move along the additional path to compete with the last step of the later chain. Shared labels need separate cases. The two reversals cost at most 2r+2 steps and the remaining route at most four. Including the competing step gives 2r+7. Hence (DL)³D ≤ p, giving A⁷ ≤ 96⁷(np)⁴ when A ≥ 96 max(n,p).
+
+**Cleaning.** Fix n,p > 0 and r ≥ 1. Take an output cutoff s = h+5 with h ≥ 2. Assume the input excludes full bridges through both s and 2r+7. Put K = 491,520r. Assume M ≥ K max(n,p) and either K⁷ min(n,p) ≤ 512M or K⁴² (np)³ ≤ (512 max(n,p))⁷. The latter holds in particular for max(n,p) ≥ K⁴². It suffices that
+
+    20 B(h) ≤ M + 20 B(r).
+
+If 20 B(r) ≥ M, the count gives M⁷ ≤ K⁷(np)⁴. The numerical hypotheses imply M⁶ ≤ 512(np)³ max(n,p), so the lattice construction applies at M. Otherwise B(h) ≤ M/10. Erase those starts and split. The crossed-parent return criterion excludes full bridges through s. Trimming gives distinct nonempty simple paths within both budgets, mass between M/16 and M, degrees in [M/(4n),4M/n] and lengths in [M/(4p),4M/p]. The lattice case can replace the original family.
+
+**A second test on the long returns.** Remove the starts counted by B(r). In the remaining blocks consider a return with r+1 to h steps on distinct other parents, with every step inside one remaining block. Its support consists of both cells on its parent and the two cells of every step. A cell is a vertex in a particular block. A set of at most M/20 cells that meets every such support [suffices](OnlineReachabilityPreservers/CrossingCover.lean#L12) in place of the inequality on B(h). For instance many returns may share the same landing. To find a cover one can take the union of a maximal family of disjoint supports. If every such packing uses at most M/20 cells in total, this [packing criterion](OnlineReachabilityPreservers/CrossingCover.lean#L60) applies. The linked wrapper takes the unchanged cutoff and max(n,p) ≥ K⁴². For the general target and either numerical alternative, combine the [maximal packing lemma](OnlineReachabilityPreservers/CrossingPacking.lean#L37) with the cover theorem. The large-count case still handles 20 B(r) ≥ M by the lattice.
+
+**Scope.** For r=h, exclusion through 2s−3 suffices without any test on returns. At the unchanged cutoff s ≥ 9 take any 1 ≤ r ≤ ⌊(s−7)/2⌋. The test limits the incidences whose shortest return has length between r+1 and s−5 to M/20. The cover test is an alternative to the shortest-return count. The numerical hypotheses still apply. None of these arguments gives unrestricted cleaning at the starting averages or compares the full maximum with the printed half maximum. This is a partial result for the full benchmark.
+
+**Lean sources**
+
+[`Detour.Route.splice`](OnlineReachabilityPreservers/SpliceReturns.lean#L39)
+· [`Crossing.Core`](OnlineReachabilityPreservers/CrossingLeg.lean#L12)
+· [`Crossing.Leg`](OnlineReachabilityPreservers/CrossingLeg.lean#L16)
+· [`Crossing.Leg.go`](OnlineReachabilityPreservers/CrossingLeg.lean#L27)
+· [`Crossing.Leg.flip`](OnlineReachabilityPreservers/CrossingLeg.lean#L30)
+· [`Crossing.Leg.pair`](OnlineReachabilityPreservers/CrossingLeg.lean#L42)
+· [`Crossing.Chain`](OnlineReachabilityPreservers/CrossingChain.lean#L12)
+· [`Crossing.Chain.apart`](OnlineReachabilityPreservers/CrossingChain.lean#L25)
+· [`Crossing.Chain.absent`](OnlineReachabilityPreservers/CrossingChain.lean#L31)
+· [`Crossing.Chain.outside`](OnlineReachabilityPreservers/CrossingChain.lean#L36)
+· [`Crossing.Chain.sameLast`](OnlineReachabilityPreservers/CrossingChain.lean#L50)
+· [`Crossing.Chain.otherLast`](OnlineReachabilityPreservers/CrossingChain.lean#L71)
+· [`Crossing.Chain.unique`](OnlineReachabilityPreservers/CrossingChain.lean#L90)
+· [`Crossing.Chain.terminal_off_first`](OnlineReachabilityPreservers/CrossingEndpoint.lean#L20)
+· [`Crossing.Chain.terminal_off_middle`](OnlineReachabilityPreservers/CrossingEndpoint.lean#L23)
+· [`Crossing.Chain.fourth_off_middle`](OnlineReachabilityPreservers/CrossingEndpoint.lean#L28)
+· [`Crossing.Chain.fourth_clash`](OnlineReachabilityPreservers/CrossingEndpoint.lean#L43)
+· [`Crossing.Chain.fourth_unique`](OnlineReachabilityPreservers/CrossingEndpoint.lean#L95)
+· [`Crossing.Tail`](OnlineReachabilityPreservers/CrossingTree.lean#L17)
+· [`Crossing.fourth_root`](OnlineReachabilityPreservers/CrossingTree.lean#L21)
+· [`Crossing.fourth_tree`](OnlineReachabilityPreservers/CrossingTree.lean#L35)
+· [`Crossing.fourth_size`](OnlineReachabilityPreservers/CrossingVolume.lean#L13)
+· [`Crossing.volume`](OnlineReachabilityPreservers/CrossingVolume.lean#L36)
+· [`Crossing.starts`](OnlineReachabilityPreservers/CrossingCount.lean#L13)
+· [`Crossing.mem_starts`](OnlineReachabilityPreservers/CrossingCount.lean#L16)
+· [`Crossing.factor`](OnlineReachabilityPreservers/CrossingCount.lean#L20)
+· [`Crossing.select`](OnlineReachabilityPreservers/CrossingCount.lean#L22)
+· [`Crossing.count`](OnlineReachabilityPreservers/CrossingCount.lean#L79)
+· [`Crossing.cost`](OnlineReachabilityPreservers/CrossingSplit.lean#L13)
+· [`Crossing.split`](OnlineReachabilityPreservers/CrossingSplit.lean#L16)
+· [`Crossing.clean`](OnlineReachabilityPreservers/CrossingSplit.lean#L67)
+· [`Crossing.scale`](OnlineReachabilityPreservers/CrossingScale.lean#L12)
+· [`Crossing.scale_eq`](OnlineReachabilityPreservers/CrossingScale.lean#L14)
+· [`Crossing.overlap`](OnlineReachabilityPreservers/CrossingScale.lean#L16)
+· [`Crossing.ample`](OnlineReachabilityPreservers/CrossingScale.lean#L36)
+· [`Crossing.slots`](OnlineReachabilityPreservers/CrossingScale.lean#L42)
+· [`Crossing.heavy`](OnlineReachabilityPreservers/CrossingScale.lean#L60)
+· [`Crossing.frozen`](OnlineReachabilityPreservers/CrossingFrozen.lean#L16)
+· [`Crossing.frozen_linear_cutoff`](OnlineReachabilityPreservers/CrossingFrozen.lean#L51)
+· [`Crossing.frozen_same_cutoff`](OnlineReachabilityPreservers/CrossingFrozen.lean#L67)
+· [`Crossing.live`](OnlineReachabilityPreservers/CrossingPacking.lean#L12)
+· [`Crossing.Residual`](OnlineReachabilityPreservers/CrossingPacking.lean#L17)
+· [`Crossing.Packed`](OnlineReachabilityPreservers/CrossingPacking.lean#L31)
+· [`Crossing.maximal`](OnlineReachabilityPreservers/CrossingPacking.lean#L37)
+· [`Crossing.erase_cover`](OnlineReachabilityPreservers/CrossingPacking.lean#L60)
+· [`Crossing.frozen_cover`](OnlineReachabilityPreservers/CrossingCover.lean#L12)
+· [`Crossing.frozen_packing`](OnlineReachabilityPreservers/CrossingCover.lean#L60)
