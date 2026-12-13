@@ -16776,3 +16776,70 @@ Apply this one step after an ordinary finite iterate of Theorem 38. This avoids 
 · [`Late.graph`](OnlineReachabilityPreservers/LateTable.lean#L16)
 · [`Late.three_quarters`](OnlineReachabilityPreservers/LateTable.lean#L73)
 · [`TableOne.online`](OnlineReachabilityPreservers/LateTable.lean#L86)
+
+## Cleaning for large path budgets
+
+**What the bounds mean.** Fix n,p > 0. The starting mass M is the sum of the lengths of p simple paths on n available labels. Allow indexed paths, even repeated or empty ones, and assume M ≥ p. Keep at most n labels and at most p paths. In both rows below the output has the original exclusion through the same k, has mass between M/294 and M, and satisfies
+
+    M/(4n) ≤ degree ≤ 4M/n,    M/(4p) ≤ path length ≤ 4M/p.
+
+If the input consists of distinct nonempty paths then M ≥ p follows and the output can also have distinct nonempty paths. For a maximum over these inputs require feasibility at exactly p. The indexed and distinct extrema are each taken in their own class. The full result starts from full exclusion and uses the full maximum β at extremality. The comparison to H printed in Lemma 39 remains open.
+
+| Exclusion | Sufficient inequality | Coefficient A |
+| --- | --- | --- |
+| Half, k = h+4, h ≥ 2 | A n²⁵ ≤ p¹⁸ | max{[11(h+6)]¹⁸, [10000(h−1)]¹⁵} |
+| Full, k = h+5, h ≥ 2 | A n⁴ ≤ p³ | max{B³, (B²⁰E³)³, (15,000,000,000)⁴} |
+
+Here B = 100(2h+5) and E = 160000(h−1). For either row write a and b for the respective powers of n and p. Set n = tᵇ and p = (A+1)tᵃ with any integer t ≥ 4(A+1). Then the displayed test holds and 4p ≤ n². The exact all-size capacity theorem gives a feasible family of distinct paths. Thus each range contains arbitrarily large examples at the stated exponent.
+
+**Half exclusion.** If M⁴ ≥ E n³p², use the interior return count. Its linear size condition follows from M ≥ p ≥ 11(h+6)n. Otherwise
+
+    M⁶⁰ ≤ (E n³p²)¹⁵ = 2⁶⁰ n²⁰ p³⁰ · [10000(h−1)]¹⁵ n²⁵ ≤ 2⁶⁰ n²⁰ p⁴⁸.
+
+Taking the square root gives the dimension-four lifted-box test. The associated cleaning theorem also handles small masses. Neither branch needs the value of H to check the budget condition.
+
+**Full exclusion.** For M ≥ Bp, use the fifth-power count if M⁵ ≥ 300 · 200⁴ n³p³. Otherwise M²⁰ ≤ 2²⁰ n⁸p¹⁵ by the condition on p³. This is the dimension-three test. For M < Bp the same box works if B²⁰p⁵ ≤ n⁸. If E n³ ≤ p² then M ≥ p already gives M⁴ ≥ E n³p². In this case use the half return count through h+4 to obtain a safe subfamily, then split with full exclusion through h+5. For M ≤ 8p one can use the low-mass construction directly. When B²⁰E³n ≤ p and p² < E n³, cubing the latter gives B²⁰p⁶ ≤ n⁸p. Thus the short case always has one of the two required tests. The more flexible FullRange condition accepts any one of these three alternatives, together with Bn ≤ p and the condition on p³.
+
+**Output averages for Lemma 23.** Let k ≥ 6 and r ≥ 1 be integers. Assume n²⁵ ≤ r⁶⁰p¹⁸. Start with simple indexed paths of positive mass M excluding half bridges through k. The output satisfies the four factor-four bounds for its own means, preserves half exclusion through k, and has mass S with
+
+    S ≤ M ≤ 165580800 (k+2) r S.
+
+For distinct nonempty paths with M ≥ n, multiply this loss by 18 to keep distinct nonempty paths. In particular r = 1 suffices at p ≥ n^(25/18). Increasing r changes the multiplicative threshold by r^(10/3).
+
+To see this, any starting-average witness has fibers on each side within a factor of 16 of one another. The density-block theorem with uniformity bound 64 therefore changes the means at an additional cost 25600. Put D = 11(k+2)r. If M ≤ 8D max(n,p), use the linear construction. Above that threshold the high fourth-power case can be converted directly. In the low case set m = ⌊M/D⌋. Now m ≥ 8 max(n,p), M ≤ 2Dm and [10000(h−1)]¹⁵n²⁵ ≤ D⁶⁰p¹⁸ for h = k−4. The same power calculation divided by D⁶⁰ gives a box at m. Converting that witness costs at most 2D · 294 · 25600 overall. Rescaling in this step relies on using the output means.
+
+**Lean sources**
+
+[`WideBudget.fourth`](OnlineReachabilityPreservers/WideBudgetPower.lean#L11)
+· [`WideBudget.fifth`](OnlineReachabilityPreservers/WideBudgetPower.lean#L28)
+· [`WideBudget.short`](OnlineReachabilityPreservers/WideBudgetPower.lean#L45)
+· [`WideBudget.Clean`](OnlineReachabilityPreservers/WideBudgetHalf.lean#L14)
+· [`WideBudget.of_box`](OnlineReachabilityPreservers/WideBudgetHalf.lean#L20)
+· [`WideBudget.HalfRange`](OnlineReachabilityPreservers/WideBudgetHalf.lean#L33)
+· [`WideBudget.half`](OnlineReachabilityPreservers/WideBudgetHalf.lean#L36)
+· [`WideBudget.full_fourth`](OnlineReachabilityPreservers/WideBudgetFull.lean#L16)
+· [`WideBudget.lengthFactor`](OnlineReachabilityPreservers/WideBudgetFull.lean#L33)
+· [`WideBudget.cycleFactor`](OnlineReachabilityPreservers/WideBudgetFull.lean#L34)
+· [`WideBudget.FullRange`](OnlineReachabilityPreservers/WideBudgetFull.lean#L37)
+· [`WideBudget.full`](OnlineReachabilityPreservers/WideBudgetFull.lean#L42)
+· [`WideBudget.Region`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L12)
+· [`WideBudget.Region.basic`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L16)
+· [`WideBudget.indexed`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L24)
+· [`WideBudget.DistinctClean`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L38)
+· [`WideBudget.literal`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L44)
+· [`WideBudget.indexed_maximum`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L55)
+· [`WideBudget.literal_maximum`](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L65)
+· [`WideBudget.Clean.output`](OnlineReachabilityPreservers/WideBudgetConvert.lean#L35)
+· [`WideBudget.scaled_fourth`](OnlineReachabilityPreservers/WideBudgetScaled.lean#L11)
+· [`WideBudget.cost`](OnlineReachabilityPreservers/WideBudgetScaled.lean#L27)
+· [`WideBudget.scaled`](OnlineReachabilityPreservers/WideBudgetScaled.lean#L29)
+· [`WideBudget.loss`](OnlineReachabilityPreservers/WideBudgetOutput.lean#L11)
+· [`WideBudget.output`](OnlineReachabilityPreservers/WideBudgetOutput.lean#L13)
+· [`WideBudget.output_literal`](OnlineReachabilityPreservers/WideBudgetOutput.lean#L32)
+· [`WideBudget.numerator`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L9)
+· [`WideBudget.denominator`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L10)
+· [`WideBudget.cutoff`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L11)
+· [`WideBudget.coefficient`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L13)
+· [`WideBudget.region`](OnlineReachabilityPreservers/WideBudgetThreshold.lean#L50)
+· [`WideBudget.factor`](OnlineReachabilityPreservers/WideBudgetFeasible.lean#L11)
+· [`WideBudget.feasible`](OnlineReachabilityPreservers/WideBudgetFeasible.lean#L13)
