@@ -13824,3 +13824,34 @@ Thus (DL)³ ≤ n. For A selected positions and A ≥ 72 max(n,p), take D = ⌊A
 · [`improvement`](OnlineReachabilityPreservers/OrderedCutoff.lean#L25)
 · [`indexed`](OnlineReachabilityPreservers/OrderedCutoff.lean#L39)
 · [`literal`](OnlineReachabilityPreservers/OrderedCutoff.lean#L51)
+## What rounding gives in Theorem 1 and Table 1
+
+The main statement and the abstract use (0.72, 0.56). Table 1 uses (0.73, 0.54). Both include the second power with exponents (0.6, 0.7) and a linear term. The theorem and abstract are proved. Table 1 marks the row for both the offline and online models. The online check requires a further argument.
+
+At positive inputs the leading power with vertex slack set to zero equals n (p²/n)^(1−a), where a = (2+α)/(3+α). For p² < n this power increases with α and is at most n. For p² > n it decreases with α. At equality it stays constant. This qualifies the monotonicity explanation in footnote 1. Using the no-slack acyclic iteration, one can simultaneously take any A < (2+α)/(3+α) and 0 ≤ B < α for the powers (A, 2−2A) and (2−2B, B). Choose a single finite iterate beyond both targets. Keep the additive request count in the compression bound, lift through the strongly connected components, and use the graph cap above n² requests. In particular the precise substitution α = 0.7 in the footnote gives (27/37, 20/37) and (3/5, 7/10). This substitution only chooses exponents. The cubic root remains strictly greater than 0.7.
+
+For n = m⁴ and p = m³ the printed sum is at most 3 m^(227/50). The first sharp power alone is at least m^(227/50 + 1/3000), uniformly in nonnegative vertex slack, since α < 0.701. Therefore no fixed multiple of that sum dominates the sharp expression. This refutes a numerical implication. The online graph estimate in Table 1 could still hold.
+
+For p² ≤ n the linear term covers the first footnote power. For n⁴⁸ ≤ p⁵⁹ the second power covers it, by taking the 370th root. Thus the online algorithm satisfies the printed table estimate in both ranges. Establishing it for this algorithm on all prefixes is equivalent to proving its size estimate on n < p² and p⁵⁹ < n⁴⁸. That uniform estimate remains open here.
+
+The offline estimate holds without restriction. For p ≤ n² compare the exact powers in Theorem 4 with the table. The first is at most the larger of n and the first table power, and the second is at most the second table power. Beyond n² the edge cap suffices even for repeated demands. This comparison also connects the open online case to Lemma 39. If this online algorithm has no uniform Table 1 constant, then for every natural scale a and real constant C there is a violating prefix in the middle range with more than C times the printed estimate. A cutoff-four obstruction from the comparison dichotomy then exists at no larger combined budget. Its half maximum exceeds (a+3) times the sum of the full maximum and the two budgets. No such obstruction is assumed to exist.
+
+[`printed`](OnlineReachabilityPreservers/TableOneGap.lean#L12)
+· [`first_increases`](OnlineReachabilityPreservers/TableOneGap.lean#L17)
+· [`printed_upper`](OnlineReachabilityPreservers/TableOneGap.lean#L24)
+· [`sharp_lower`](OnlineReachabilityPreservers/TableOneGap.lean#L42)
+· [`separation`](OnlineReachabilityPreservers/TableOneGap.lean#L57)
+· [`first_normalized`](OnlineReachabilityPreservers/TableOneRate.lean#L14)
+· [`first_le`](OnlineReachabilityPreservers/TableOneRate.lean#L23)
+· [`lift_with_pairs`](OnlineReachabilityPreservers/TableOneRate.lean#L33)
+· [`Guarantee`](OnlineReachabilityPreservers/TableOneRate.lean#L56)
+· [`interior`](OnlineReachabilityPreservers/TableOneRate.lean#L65)
+· [`footnote`](OnlineReachabilityPreservers/TableOneRate.lean#L123)
+· [`absorb`](OnlineReachabilityPreservers/TableOneOuter.lean#L13)
+· [`SizeOn`](OnlineReachabilityPreservers/TableOneOuter.lean#L45)
+· [`outer`](OnlineReachabilityPreservers/TableOneOuter.lean#L51)
+· [`remaining_iff`](OnlineReachabilityPreservers/TableOneOuter.lean#L63)
+· [`compare_offline`](OnlineReachabilityPreservers/TableOneOffline.lean#L16)
+· [`from_sharp`](OnlineReachabilityPreservers/TableOneOffline.lean#L42)
+· [`offline`](OnlineReachabilityPreservers/TableOneOffline.lean#L79)
+· [`obstruction`](OnlineReachabilityPreservers/TableOneOffline.lean#L92)
