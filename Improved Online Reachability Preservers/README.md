@@ -20893,3 +20893,11 @@ The [statement map](STATEMENT_MAP.md#full-exclusion-at-small-path-budgets) gives
 At positive budgets and positive mass there is a half-six-free witness within both budgets with the four factor-four bounds at its own averages. The loss is at most a fixed constant times q. This allows arbitrary directed cycles compatible with the input hypothesis. For q = 1 it suffices that in every transitive triangle the first arc comes later than the second. The [proof and residual test](STATEMENT_MAP.md#when-the-last-arc-comes-latest) explain why the conclusion is still partial.
 
 [`LastArc.Separate`](OnlineReachabilityPreservers/LastArcColors.lean#L15) · [`LastArc.indexed`](OnlineReachabilityPreservers/LastArcCleaning.lean#L34) · [`LastArc.literal`](OnlineReachabilityPreservers/LastArcCleaning.lean#L47) · [`LastArc.literal_iff`](OnlineReachabilityPreservers/LastArcResidual.lean#L75) · [`LastArc.depth`](OnlineReachabilityPreservers/LastArcDepth.lean#L78)
+
+## Four tests at half cutoff nine
+
+**Lemma 23 at nine.** Consider a simple ordered family with positive budgets and mass M. Assume half exclusion through nine. Test each occurrence of a vertex on a path for the [four configurations](STATEMENT_MAP.md#four-tests-at-half-cutoff-nine). If M ≥ n and at least M/r occurrences miss at least one test each, for a positive integer r, one can fit both budgets and cap degrees at 4M/n with loss at most 2,184,534 r. This bound holds for every ratio of n to p.
+
+If p³ ≤ n² and at least M/r occurrences miss an event, a further argument gives all four bounds at the output averages with loss depending only on r, for every M > 0. This includes the case with no full bridge through three, or with no closed walk of one to four comparisons on distinct paths. For distinct nonempty inputs of mass at least n one can also keep the output distinct and nonempty. The unrestricted claim at nine remains open.
+
+[`TerminalNine.Event`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L33) · [`TerminalNine.degree`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L65) · [`TerminalNine.indexed`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L43) · [`TerminalNine.literal`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L56) · [`TerminalNine.criterion`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L46)

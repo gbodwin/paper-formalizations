@@ -14086,3 +14086,51 @@ The two equivalences retain the quantifiers over the source, selection, subseque
 · [`LastArc.column_val`](OnlineReachabilityPreservers/LastArcDepth.lean#L52)
 · [`LastArc.distance`](OnlineReachabilityPreservers/LastArcDepth.lean#L60)
 · [`LastArc.depth`](OnlineReachabilityPreservers/LastArcDepth.lean#L78)
+
+## Four tests at half cutoff nine
+
+The earlier proof through eight used a single upper bound of three comparisons on the first entrance to the terminal. At nine the first visit can take four comparisons. Using four unconditionally in the splice with a six-step return gives size ten including the direct path, exceeding the hypothesis. The four tests describe when a suitable bound can be chosen. This is a limitation of the argument. It does not refute the statement of Lemma 23.
+
+The vertex count uses the original budgets. The later conversion to the four factor-four bounds uses the output averages and p³ ≤ n². The distinct version assumes M ≥ n, automatic for the relevant exact maxima. The new proof introduces no change to the main graph bounds or to the printed argument corrections.
+
+**Lean sources**
+
+[`TerminalNine.bandCost`](OnlineReachabilityPreservers/TerminalNineBands.lean#L11)
+· [`TerminalNine.from_caps`](OnlineReachabilityPreservers/TerminalNineBands.lean#L13)
+· [`TerminalNine.sparse_of_missing`](OnlineReachabilityPreservers/TerminalNineCases.lean#L11)
+· [`TerminalNine.sparse_of_three`](OnlineReachabilityPreservers/TerminalNineCases.lean#L21)
+· [`TerminalNine.sparse_of_no_cycle`](OnlineReachabilityPreservers/TerminalNineCases.lean#L33)
+· [`TerminalNine.sublists`](OnlineReachabilityPreservers/TerminalNineCases.lean#L41)
+· [`TerminalNine.threshold`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L14)
+· [`TerminalNine.loss`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L15)
+· [`TerminalNine.high`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L17)
+· [`TerminalNine.indexed`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L43)
+· [`TerminalNine.literal`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L56)
+· [`TerminalNine.copies_free`](OnlineReachabilityPreservers/TerminalNineCollision.lean#L12)
+· [`TerminalNine.pack`](OnlineReachabilityPreservers/TerminalNineCopies.lean#L12)
+· [`TerminalNine.Sparse`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L13)
+· [`TerminalNine.budget`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L16)
+· [`TerminalNine.degree`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L65)
+· [`TerminalNine.Hard`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L10)
+· [`TerminalNine.Output`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L14)
+· [`TerminalNine.Output.weaken`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L18)
+· [`TerminalNine.easy`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L22)
+· [`TerminalNine.Claim`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L37)
+· [`TerminalNine.Restricted`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L41)
+· [`TerminalNine.criterion`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L46)
+· [`TerminalNine.reserve_on`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L11)
+· [`TerminalNine.pool`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L40)
+· [`TerminalNine.light`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L44)
+· [`TerminalNine.choose_test`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L47)
+· [`TerminalNine.prepare`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L80)
+· [`TerminalNine.slots`](OnlineReachabilityPreservers/TerminalNineSlots.lean#L14)
+· [`TerminalNine.take_slots`](OnlineReachabilityPreservers/TerminalNineSlots.lean#L22)
+· [`TerminalNine.fit_both`](OnlineReachabilityPreservers/TerminalNineSplit.lean#L12)
+· [`TerminalNine.Test`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L11)
+· [`TerminalNine.window`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L19)
+· [`TerminalNine.Reach`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L24)
+· [`TerminalNine.Return`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L29)
+· [`TerminalNine.Event`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L33)
+· [`TerminalNine.Missing`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L41)
+· [`TerminalNine.arrival`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L44)
+· [`TerminalNine.departure`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L69)

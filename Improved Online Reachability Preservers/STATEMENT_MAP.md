@@ -17178,3 +17178,80 @@ If the last condition fails, a cut on keys retains at least a 1/(4b) fraction of
 · [`LastArc.column_val`](OnlineReachabilityPreservers/LastArcDepth.lean#L52)
 · [`LastArc.distance`](OnlineReachabilityPreservers/LastArcDepth.lean#L60)
 · [`LastArc.depth`](OnlineReachabilityPreservers/LastArcDepth.lean#L78)
+
+## Four tests at half cutoff nine
+
+**Lemma 23.** Take positive n and p, simple indexed input paths of total mass M > 0 and no half bridge through size nine. Path indices carry their given order. For each occurrence of a vertex v on a path i, consider two kinds of walks.
+
+* An entrance has a direct path R from x to v and a chain from x that first reaches v on i. All chain labels and R are distinct. The length counts the comparisons in the chain, including the final comparison on i. In the code the parameter of `Possible` is one less than this upper bound.
+* A return starts at v on i and reaches v again, using distinct paths. At every arrival back at v the path label must precede a specified threshold R. Other repeated vertices are allowed. The length includes the departure on i.
+
+Test the following four events at the **same occurrence**. Each event can have its own witnesses.
+
+| Event | Required configuration |
+| --- | --- |
+| Jump | An entrance of length at most four with direct path R, and no entrance of length at most three with direct path at least R. Thus the first length is four. |
+| Four | A return of length four for some path threshold. |
+| Short | An entrance of length at most two. |
+| Six | A return of length six for a threshold R and an entrance of length at most four with direct path strictly later than R. |
+
+Call an occurrence light if at least one event fails. Write r ≥ 1 for an integer and assume at least M/r light occurrences. In particular r = 1 suffices if full bridges through three are absent, since a short entrance gives such a bridge after erasing loops. It also suffices if no walk of one to four forward comparisons on pairwise distinct paths returns to its start. Neither special case replaces half exclusion through nine.
+
+**Upper degree for all budgets.** For M ≥ n there is an output on at most n vertices with p indexed paths, still excluding half bridges through nine, of mass at least M/(2,184,534 r). The degree cap is 4M/n. Projecting each vertex copy back to its source gives ordered sublists of the input. The result does not by itself bound the minimum degree.
+
+Take a single missing event accounting for at least one fourth of the light occurrences. Use entrances of length at most three if the missing event is Jump or Four and at most four otherwise. At each retained occurrence reserve an entrance with latest direct path whenever one exists, computed in the original system. A cut makes all reserved paths except the final arrival path inactive, at cost at most a factor of 16. Pruning directed cycles of up to three distinct paths costs at most 4,096. Thus the remaining mass is at least M/(262,144 r).
+
+Use the terminal partition from the cutoff-eight argument with the chosen length. An occurrence accepts a threshold R if some entrance within the length bound has direct path at least R. Two occurrences placed in one copy cannot disagree across a retained R in the sense below unless R also lies in that copy.
+
+Suppose a new half bridge projects to a chain that reaches the terminal on an internal path i at least as late as its direct path R. Only one internal visit is possible. A first visit needs at least two comparisons by half exclusion, and two visits are at least four steps apart by cycle pruning. Write j for the number of comparisons before i, z for the departure path at that visit, and l for the remaining length starting on z. Then j ≥ 1, l ≥ 4 and j+l ≤ 7.
+
+* The incoming occurrence accepts R. For the shorter window the only issue is j = 3. If Jump is absent, a sufficiently late shorter entrance exists. If Four is absent, l = 4 is impossible at the departure.
+* Every threshold accepted by the departure is at most R. Otherwise splice the reserved later entrance to the return, merging the two consecutive comparisons on z. This contradicts half exclusion through nine whenever the splice fits, counting the reserved direct path too. The only overflow has a four-comparison window and l = 6, forcing j = 1. Absence of Short at the arrival or of Six at the departure excludes it.
+
+Thus R has to be in the internal copy, contradicting distinct vertices in the supposed bridge. All other projected visits meet the arrival order requirement and a guarded walk gives a forbidden bridge in the source. The partition costs a factor of five, with at most n + 2⌊M/D⌋ copies for positive width D. At D = ⌊4M/n⌋ take the n heaviest copies when necessary. This gives the stated constant.
+
+**All four caps for small p.** Suppose p³ ≤ n². In the high-mass case the copied family has mass K ≥ 40 F n, where F = 144 · 20². Apply the count of all starts of returns of at most five steps with block width ⌊4K/p⌋. A deletion costing at most K/20 makes the split safe at nine. At most 2p slots are needed, so keeping the p heaviest gives mass at least K/3. The two intermediate upper bounds use M divided by the respective fitted vertex and path counts, with a factor of four. The incidence density argument now gives both lower and both upper bounds at the output averages. Below the original threshold M < 2,184,534 r · 40 F n the linear construction suffices instead. The indexed loss is `TerminalNine.loss r`. For distinct nonempty inputs with M ≥ n multiply it by 18 to keep distinct nonempty output.
+
+**Equivalent remaining case.** Fix any integer r ≥ 1. For the claim with distinct nonempty paths, p³ ≤ n² and output averages, it suffices to treat exact maximizers where every choice of ordered sublists of mass B ≥ M/r has strictly fewer than B/r light occurrences. Recompute the events inside those sublists, which may include repeated or empty paths. Failure of this condition gives an indexed witness by the preceding proof and then a distinct witness by the conversion lemma. The other implication follows because the exact maximum has a unique numerical value. This equivalence allows a change of the uniform constant. It does not show that the remaining class is empty.
+
+**Proof sources**
+
+[`TerminalNine.bandCost`](OnlineReachabilityPreservers/TerminalNineBands.lean#L11)
+· [`TerminalNine.from_caps`](OnlineReachabilityPreservers/TerminalNineBands.lean#L13)
+· [`TerminalNine.sparse_of_missing`](OnlineReachabilityPreservers/TerminalNineCases.lean#L11)
+· [`TerminalNine.sparse_of_three`](OnlineReachabilityPreservers/TerminalNineCases.lean#L21)
+· [`TerminalNine.sparse_of_no_cycle`](OnlineReachabilityPreservers/TerminalNineCases.lean#L33)
+· [`TerminalNine.sublists`](OnlineReachabilityPreservers/TerminalNineCases.lean#L41)
+· [`TerminalNine.threshold`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L14)
+· [`TerminalNine.loss`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L15)
+· [`TerminalNine.high`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L17)
+· [`TerminalNine.indexed`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L43)
+· [`TerminalNine.literal`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L56)
+· [`TerminalNine.copies_free`](OnlineReachabilityPreservers/TerminalNineCollision.lean#L12)
+· [`TerminalNine.pack`](OnlineReachabilityPreservers/TerminalNineCopies.lean#L12)
+· [`TerminalNine.Sparse`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L13)
+· [`TerminalNine.budget`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L16)
+· [`TerminalNine.degree`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L65)
+· [`TerminalNine.Hard`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L10)
+· [`TerminalNine.Output`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L14)
+· [`TerminalNine.Output.weaken`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L18)
+· [`TerminalNine.easy`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L22)
+· [`TerminalNine.Claim`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L37)
+· [`TerminalNine.Restricted`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L41)
+· [`TerminalNine.criterion`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L46)
+· [`TerminalNine.reserve_on`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L11)
+· [`TerminalNine.pool`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L40)
+· [`TerminalNine.light`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L44)
+· [`TerminalNine.choose_test`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L47)
+· [`TerminalNine.prepare`](OnlineReachabilityPreservers/TerminalNineSelection.lean#L80)
+· [`TerminalNine.slots`](OnlineReachabilityPreservers/TerminalNineSlots.lean#L14)
+· [`TerminalNine.take_slots`](OnlineReachabilityPreservers/TerminalNineSlots.lean#L22)
+· [`TerminalNine.fit_both`](OnlineReachabilityPreservers/TerminalNineSplit.lean#L12)
+· [`TerminalNine.Test`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L11)
+· [`TerminalNine.window`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L19)
+· [`TerminalNine.Reach`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L24)
+· [`TerminalNine.Return`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L29)
+· [`TerminalNine.Event`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L33)
+· [`TerminalNine.Missing`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L41)
+· [`TerminalNine.arrival`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L44)
+· [`TerminalNine.departure`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L69)
