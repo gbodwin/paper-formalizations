@@ -17556,3 +17556,124 @@ At six, this property for t = 2 may be added to the earlier remaining test with 
 · [`WindowPair.Turn.six_indexed`](OnlineReachabilityPreservers/TurnCriterion.lean#L41)
 · [`WindowPair.Turn.Nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L49)
 · [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)
+
+## Return destinations and density in Lemma 23
+
+### Paying for many possible destinations
+
+Let h ≥ 2 and n,p > 0. Use simple indexed lists of total length M ≥ p with half exclusion through h+4 and assume M ≥ 11n(h+6). For an occurrence t = (i,y) put in A(t) every vertex x before y on path i reachable from y in at most h comparisons on distinct paths, all strictly earlier than i. The route may repeat vertices. These are the **original** sets, even when some incidences are later removed.
+
+Choose a positive integer quota T, nonnegative integer weights w(x), nonnegative integer fees f(t), and a set E of incidences to delete. For each terminal t still admitting an early return on sublists avoiding E, require
+
+    T ≤ f(t) + ∑_{x ∈ A(t)} w(x).
+
+Equivalently one may check the largest sublists avoiding E since each early return lifts. Put W = ∑ w(x), F = T |E| + ∑ f(t), D = ⌊M/(20n)⌋, L = ⌊M/(8p)⌋. The exact test is
+
+    16 [ W (h−1) p + F D² L ] ≤ M T D² L.
+
+For M ≥ 8p a sufficient test without floors is
+
+    160000 (h−1) W n²p² + 16 F M³ ≤ M⁴ T.
+
+The resulting mass S satisfies M/294 ≤ S ≤ M. The output uses at most n vertices and p paths with half exclusion through h+4. Its degrees lie between M/(4n) and 4M/n and its lengths between M/(4p) and 4M/p. The distinct nonempty version requires distinct nonempty input and has the same bounds. If M ≤ 8p use the earlier low-mass construction directly.
+
+For example, choose unit weights and zero fees with no deletions. If every nonempty A(t) has size at least T, one can use 160000 (h−1) n³p² ≤ T M⁴. A small set X meeting every nonempty A(t) instead permits T = 1 and W = |X| by using its indicator.
+
+**Why the weights work.** Fix x. Count all records (i,y,j,z,c) satisfying the earlier interior conditions with a return from y to x. The record includes the later continuation j, a successor z on j and a clear predecessor c through z. Only existence of a witnessing route matters. At a fixed c the earlier key argument bounds the number of records by h−1. Equal j forces equality of all entries. Among distinct records, the return at the largest first label i must contain a first or second label of each other record in its interior. These labels can be charged injectively. Thus there are at most (h−1)p records at x.
+
+After clipping and deleting E, use the same continuation tests as in the earlier interior argument. Each eligible terminal t supplies D choices of j, L successors per j and D predecessors per successor for **each** x in A(t). The proof even permits separate counts for each pair. A chosen return need not survive clipping. Its labels and its first comparison are used on the original family. The clear predecessor counts also use that family. The continuation comparisons and the test for which terminals still require payment use the restricted lists. Multiply the record bound at x by w(x) and sum. If B terminals require payment, this gives
+
+    B T D² L ≤ W (h−1) p + (∑ f(t)) D² L.
+
+Together with the exact test this pays for B + |E| ≤ M/16 in the large-mass case. The other losses are the earlier column clipping, short suffixes and few later eligible labels. At least 4M/7 remains. Every short cycle on distinct labels would have an early return at its latest path, so the retained sublists permit the original-average split.
+
+### Packing alternative
+
+Give a cycle with latest step x → y on i two sets. The first contains the path and vertex incidences of both endpoints of every step, including the return. The second is the entire set A(i,y). Use closed comparison routes with at most h+1 distinct path labels, each used once, and with fewer than T possible destinations. Vertices may repeat. Suppose any collection pairwise disjoint in the first coordinate and also pairwise disjoint in the second has at most R members. No disjointness between coordinates is required.
+
+A maximum such collection has a union E of at most 2(h+1)R incidences and a union X of at most (T−1)R vertices. For any early return that avoids E, either its original terminal has at least T possible destinations or its destination set meets X. Otherwise tracing this cycle would enlarge the collection. Use weights 1 + (T−1) 𝟙_X and no fees. The exact test therefore applies with
+
+    W = n + R (T−1)²,    F = 2 (h+1) R T.
+
+For M ≥ 8p a sufficient condition is
+
+    160000 (h−1) [n + R (T−1)²] n²p² + 32 R (h+1) T M³ ≤ M⁴ T.
+
+Whenever this inequality holds, failure of the stated cleaning would require at least R+1 cycles disjoint in both coordinates. The argument does not bound such a packing for all extremal inputs.
+
+### Two logarithmic bounds at output averages
+
+Here M > 0 suffices for indexed input. For the distinct nonempty version assume n,p > 0, M ≥ n and distinct nonempty input. The cutoff is still h+4. Write
+
+    J(h,C) = max(44(h+6), 25600 · 2048 · (1 + ⌊log₂(32C)⌋)).
+
+For C ≥ 1 satisfying 40960000 (h−1) n³p² ≤ C² M⁴ there is an output of mass S with S ≤ M ≤ J(h,C) S. In particular use one plus the integer square root of ⌊40960000 (h−1) n³p² / M⁴⌋. The four factor-four bounds use the averages of this output. Keeping paths distinct and nonempty costs an additional factor of 18 in both logarithmic bounds.
+
+If M ≤ 44(h+6) max(n,p), use the linear construction. Otherwise test all subsets of incidences occupying at most p/C paths or at most n/C vertices. If all have size at most M/4, apply the two-sided spread theorem. If one has size H > M/4, restrict to its u vertices and v paths, retaining path order. Then C²u³v² ≤ n³p² and hence 160000 (h−1) u³v² ≤ H⁴. The old fourth-power criterion applies to this restriction. The starting-average result and conversion cost a combined factor of 294 · 25600 on the restriction. The cost relative to M is at most 4 · 294 · 25600, covered by J.
+
+For a second choice, let r ≥ 1 be an integer with n²⁵ ≤ r⁶⁰p¹⁸. Use C = 6400 (h−1) r². If n³p² ≤ r⁴ M⁴ the preceding argument applies. Otherwise
+
+    r⁶⁰ M⁶⁰ ≤ n⁴⁵p³⁰ ≤ r⁶⁰ n²⁰p⁴⁸.
+
+This gives the four-dimensional lifted-box test at M itself. For M ≤ 8 max(n,p) again use the linear construction. The stated loss bound grows logarithmically in r at fixed h. It leaves open whether constant retention holds uniformly in r.
+
+**Proof sources**
+
+[`Detour.Interior.records`](OnlineReachabilityPreservers/ReturnRecords.lean#L13)
+· [`Detour.Interior.records_bound`](OnlineReachabilityPreservers/ReturnRecords.lean#L17)
+
+[`Detour.Interior.weighted_pairs`](OnlineReachabilityPreservers/ReturnPairs.lean#L11)
+
+[`Detour.Interior.land`](OnlineReachabilityPreservers/ReturnCover.lean#L13)
+· [`Detour.Interior.pay_start`](OnlineReachabilityPreservers/ReturnCover.lean#L17)
+· [`Detour.Interior.pay_all`](OnlineReachabilityPreservers/ReturnCover.lean#L28)
+· [`Detour.Interior.land_mono`](OnlineReachabilityPreservers/ReturnCover.lean#L51)
+· [`Detour.Interior.Covers`](OnlineReachabilityPreservers/ReturnCover.lean#L60)
+· [`Detour.Interior.covered`](OnlineReachabilityPreservers/ReturnCover.lean#L66)
+
+[`Detour.Interior.Affordable`](OnlineReachabilityPreservers/ReturnClean.lean#L12)
+· [`Detour.Interior.purge_of_cover`](OnlineReachabilityPreservers/ReturnClean.lean#L17)
+
+[`Detour.Interior.regularization_list_frozen_half_cover`](OnlineReachabilityPreservers/ReturnHalf.lean#L11)
+· [`Detour.Interior.regularization_list_frozen_half_cover_distinct`](OnlineReachabilityPreservers/ReturnHalf.lean#L35)
+
+[`Detour.Interior.Trace`](OnlineReachabilityPreservers/ReturnTrace.lean#L12)
+· [`Detour.Interior.trace_of_route`](OnlineReachabilityPreservers/ReturnTrace.lean#L18)
+· [`Detour.Interior.Pattern`](OnlineReachabilityPreservers/ReturnTrace.lean#L34)
+· [`Detour.Interior.SparseCycle`](OnlineReachabilityPreservers/ReturnTrace.lean#L36)
+· [`Detour.Interior.trace_cycle`](OnlineReachabilityPreservers/ReturnTrace.lean#L42)
+
+[`Detour.Interior.Packing`](OnlineReachabilityPreservers/ReturnPacking.lean#L11)
+· [`Detour.Interior.pack`](OnlineReachabilityPreservers/ReturnPacking.lean#L15)
+· [`Detour.Interior.packing_cover`](OnlineReachabilityPreservers/ReturnPacking.lean#L52)
+
+[`Detour.Interior.price`](OnlineReachabilityPreservers/ReturnPrice.lean#L11)
+· [`Detour.Interior.enough`](OnlineReachabilityPreservers/ReturnPrice.lean#L14)
+· [`Detour.Interior.total_price`](OnlineReachabilityPreservers/ReturnPrice.lean#L24)
+· [`Detour.Interior.Affordable.mono`](OnlineReachabilityPreservers/ReturnPrice.lean#L30)
+· [`Detour.Interior.NoPacking`](OnlineReachabilityPreservers/ReturnPrice.lean#L35)
+· [`Detour.Interior.Test`](OnlineReachabilityPreservers/ReturnPrice.lean#L38)
+· [`Detour.Interior.certificate`](OnlineReachabilityPreservers/ReturnPrice.lean#L41)
+
+[`Detour.Interior.affordable_of_power`](OnlineReachabilityPreservers/ReturnVolume.lean#L9)
+· [`Detour.Interior.test_of_power`](OnlineReachabilityPreservers/ReturnVolume.lean#L38)
+
+[`Detour.Interior.regularization_list_frozen_half_packing`](OnlineReachabilityPreservers/ReturnBound.lean#L12)
+· [`Detour.Interior.regularization_list_frozen_half_packing_distinct`](OnlineReachabilityPreservers/ReturnBound.lean#L27)
+
+[`Detour.Interior.logLoss`](OnlineReachabilityPreservers/ReturnConcentration.lean#L13)
+· [`Detour.Interior.logLoss_large`](OnlineReachabilityPreservers/ReturnConcentration.lean#L15)
+· [`Detour.Interior.density_restrict`](OnlineReachabilityPreservers/ReturnConcentration.lean#L19)
+· [`Detour.Interior.concentrated`](OnlineReachabilityPreservers/ReturnConcentration.lean#L41)
+
+[`Detour.Interior.log_output`](OnlineReachabilityPreservers/ReturnLog.lean#L10)
+· [`Detour.Interior.factor`](OnlineReachabilityPreservers/ReturnLog.lean#L34)
+· [`Detour.Interior.factor_le`](OnlineReachabilityPreservers/ReturnLog.lean#L37)
+· [`Detour.Interior.fourth_output`](OnlineReachabilityPreservers/ReturnLog.lean#L44)
+
+[`Detour.Interior.box_of_ratio`](OnlineReachabilityPreservers/ReturnAspect.lean#L11)
+· [`Detour.Interior.aspectLoss`](OnlineReachabilityPreservers/ReturnAspect.lean#L25)
+· [`Detour.Interior.aspect_output`](OnlineReachabilityPreservers/ReturnAspect.lean#L27)
+
+[`Detour.Interior.fourth_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L11)
+· [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)

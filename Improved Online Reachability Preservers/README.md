@@ -20961,3 +20961,19 @@ The second condition permits more witnesses. It gives an upper degree bound even
 · [`WindowPair.Turn.narrow_literal`](OnlineReachabilityPreservers/TurnNarrow.lean#L73)
 · [`WindowPair.Turn.six_literal`](OnlineReachabilityPreservers/TurnCriterion.lean#L37)
 · [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)
+
+## Return destinations and density in Lemma 23
+
+**Partial results at the original cutoff.** Fix h ≥ 2. Take p simple ordered paths on n vertices, total length M, with half bridges excluded through h+4. An early return from y on path i ends at some x strictly before y on i. It takes at most h comparisons on distinct paths, all earlier than i. Count different possible destinations x, even if several routes reach one destination.
+
+* **Starting averages.** The fourth-power test can use the number of possible destinations. For instance, if every nonempty set of destinations has at least T members, the old sufficient condition on M⁴ improves by a factor of T. A weighted test allows exceptions. A packing test gives another way to verify it. The output keeps at least M/294 mass. The statement map gives the linear size conditions.
+* **Output averages.** With M > 0 the loss is logarithmic in 1 + n³p²/M⁴ at each fixed cutoff. For any integer r ≥ 1 with n²⁵ ≤ r⁶⁰p¹⁸ there is also a loss of order 1 + log r, improving the dependence on r in the earlier wide-budget bound. The two logarithmic estimates are unconditional on the return structure.
+
+Both results keep the same exclusion and fit within the two budgets. The general constant-loss assertion remains open.
+
+[`Detour.Interior.land`](OnlineReachabilityPreservers/ReturnCover.lean#L13)
+· [`Detour.Interior.regularization_list_frozen_half_cover`](OnlineReachabilityPreservers/ReturnHalf.lean#L11)
+· [`Detour.Interior.regularization_list_frozen_half_packing`](OnlineReachabilityPreservers/ReturnBound.lean#L12)
+· [`Detour.Interior.fourth_output`](OnlineReachabilityPreservers/ReturnLog.lean#L44)
+· [`Detour.Interior.aspect_output`](OnlineReachabilityPreservers/ReturnAspect.lean#L27)
+· [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)

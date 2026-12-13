@@ -14180,3 +14180,15 @@ The score criterion uses pool ranks and original entrances. In the cycle argumen
 · [`WindowPair.Turn.between`](OnlineReachabilityPreservers/TurnResidual.lean#L48)
 · [`WindowPair.Turn.six_indexed`](OnlineReachabilityPreservers/TurnCriterion.lean#L41)
 · [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)
+
+## Return destinations and density in Lemma 23
+
+These additional arguments concern the general cleaning step. The weighted count uses every possible original landing once per terminal, independent of which route survives. Its packing alternative requires disjoint sets of all possible landings as well as disjoint supports of chosen cycles. Both are sufficient tests for the original-average conclusion. The logarithmic estimates use the output averages and require no such packing bound. None proves the unrestricted constant or changes the comparison left open in Lemma 39.
+
+[`Detour.Interior.weighted_pairs`](OnlineReachabilityPreservers/ReturnPairs.lean#L11)
+· [`Detour.Interior.Covers`](OnlineReachabilityPreservers/ReturnCover.lean#L60)
+· [`Detour.Interior.SparseCycle`](OnlineReachabilityPreservers/ReturnTrace.lean#L36)
+· [`Detour.Interior.NoPacking`](OnlineReachabilityPreservers/ReturnPrice.lean#L35)
+· [`Detour.Interior.test_of_power`](OnlineReachabilityPreservers/ReturnVolume.lean#L38)
+· [`Detour.Interior.fourth_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L11)
+· [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)
