@@ -21067,3 +21067,12 @@ At half cutoffs six to eight, failure with arbitrarily large losses would force 
 · [`Profile.gain_distinct`](OnlineReachabilityPreservers/ProfileGain.lean#L54)
 · [`Profile.axis`](OnlineReachabilityPreservers/ProfileAxis.lean#L44)
 · [`Profile.failure`](OnlineReachabilityPreservers/ProfileFailure.lean#L26)
+
+### Full exclusion over complete dyadic intervals
+
+For Lemma 39 with the full maximum, fix k ≥ 3 and integer r ≥ 64. For every n ≥ 4, let g count the intervals [2ʲ,2ʲ⁺¹] up to n for which every integer path count works at every integer vertex count from n to 33n/32. At each such pair the exact maximum H is at least rn, and a distinct nonempty witness retains at least H/104 with all four bounds at the starting averages. Then n ≤ 2²¹³ r²⁴ 2³⁶ᵍ. This gives lower density at least 1/36 for fixed r. It leaves the unrestricted budgets and the paper’s half benchmark open.
+
+[`Wide.Box`](OnlineReachabilityPreservers/WideDescent.lean#L12)
+· [`Wide.descent`](OnlineReachabilityPreservers/WideDescent.lean#L15)
+· [`Wide.Interval`](OnlineReachabilityPreservers/WideIntervals.lean#L10)
+· [`Wide.many`](OnlineReachabilityPreservers/WideFrequency.lean#L46)

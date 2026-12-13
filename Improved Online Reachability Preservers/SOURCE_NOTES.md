@@ -14330,3 +14330,13 @@ At half cutoffs six through eight, paths with length at most tM/P already suffic
 · [`Profile.reserve`](OnlineReachabilityPreservers/ProfileAxis.lean#L10)
 · [`Profile.indexed_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L51)
 · [`Profile.literal_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L66)
+
+### Lemma 39 and aligned path intervals
+
+The count of complete intervals is an additional partial result for the full-input, starting-average question. The paper does not assert this density estimate. The clipping step uses the existing full vertex splitting argument. It needs no claim that splitting long paths preserves full exclusion. The rectangle can vary with the fixed vertex budget, and different pairs may use different witnesses.
+
+[`Wide.tangent`](OnlineReachabilityPreservers/WideTangent.lean#L20)
+· [`Wide.shrink`](OnlineReachabilityPreservers/WideCut.lean#L79)
+· [`Wide.step`](OnlineReachabilityPreservers/WideIntervals.lean#L27)
+· [`Wide.growth`](OnlineReachabilityPreservers/WideGrowth.lean#L41)
+· [`Wide.count`](OnlineReachabilityPreservers/WideFrequency.lean#L27)

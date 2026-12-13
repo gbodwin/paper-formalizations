@@ -18174,3 +18174,50 @@ For every fixed k, if no constant works for the indexed half maximum, then for e
 
 [`Profile.trim_both`](OnlineReachabilityPreservers/ProfileSplit.lean#L10)
 · [`Profile.bounded`](OnlineReachabilityPreservers/ProfileSplit.lean#L39)
+
+## Lemma 39 · simultaneous original averages over complete dyadic intervals
+
+Fix a full exclusion cutoff k ≥ 3, a vertex budget n ≥ 4 and an integer r ≥ 64. Count j ≥ 0 with 2^(j+1) ≤ n only if **every** integer pair (v,t) in
+
+    n ≤ v ≤ 33n/32,    2^j ≤ t ≤ 2^(j+1)
+
+has the following property. The maximum H at exactly v vertices and t paths is at least rn. It is attained by distinct nonempty simple paths and also bounds the indexed maximum. A family of distinct nonempty simple paths within the two budgets has full exclusion through k, mass between H/104 and H, degrees in [H/(4v),4H/v] and lengths in [H/(4t),4H/t]. The maximizer and the cleaned family may depend on (v,t). Both interval endpoints count.
+
+If g is the number of these indices, then
+
+    n ≤ 2^213 r^24 2^(36g).
+
+Thus g ≥ (log₂ n − 213 − 24 log₂ r)/36. For fixed r the lower limiting fraction of the ⌊log₂ n⌋ intervals is at least 1/36. The earlier 1/11 guarantee counts a different event, a successful starting count q in the band with coverage up to 33q/32. The new theorem leaves that bound in place. It does not specify which intervals work. The comparison uses the full maximum. The printed half maximum and unrestricted full starting averages remain open.
+
+**Score and descent.** Use the score M⁷/p² for mass M on p paths at the fixed vertex count n. Assume 4p ≤ n. Test the whole rectangle n ≤ v ≤ 33n/32 and p ≤ t ≤ 4p. Padding gives an indexed competitor at (v,t), and t ≤ v allows a distinct nonempty maximizer of mass H ≥ M. If the starting bounds with retention H/104 fail, clipping its path lengths at L = ⌊4H/t⌋ must lose more than 7H/15. Let a overlong paths carry mass T. Then
+
+    16 · 33⁷ H⁷ a² < 32⁷ T⁷ t².
+
+Otherwise weighted arithmetic and geometric means with weights 5/7 and 2/7 give 525 Tt ≤ 245 Ht + 2058 Ha. Since H ≥ 40t, one has 525 Lt ≥ 2058 H. This contradicts 15(T − aL) > 7H. Retaining the heaviest n vertices on those a paths keeps mass W ≥ 32T/33. Now t² ≤ 16p² gives H⁷a² < W⁷p² and W ≤ H gives a < p. This strictly increases the score at a smaller path count. Throughout descent the cubic estimate on masses above 8(n+p) gives M⁷ ≤ 1024 n² p² M⁴, so score at least 1024 n² X⁴ keeps the mass at least X. Take X = rn.
+
+**Counting.** A successful rectangle starting at q contains the entire dyadic interval with index j = 1 + ⌊log₂ q⌋. Its top endpoint exceeds 4⌊q/2⌋. Restricting a maximizer to the heaviest ⌊q/2⌋ paths keeps at least 32/65 of its mass since q ≥ 64. This costs a factor below 2⁶ in score, and the next step counts only intervals with upper endpoint at most 4⌊q/2⌋. Thus there is no double count. If h counts complete intervals up to 4p the original score is at most 1024 n² X⁴ 2^(6h). The symmetric lattice seed and the small-budget case give p⁹ ≤ 2^186 n⁸ r²⁴ 2^(36h). Set p = ⌊n/4⌋ and use n ≤ 8p to obtain the displayed result.
+
+
+[`Wide.tangent`](OnlineReachabilityPreservers/WideTangent.lean#L20)
+
+[`Wide.restrict_vertices`](OnlineReachabilityPreservers/WideCut.lean#L12)
+· [`Wide.gain`](OnlineReachabilityPreservers/WideCut.lean#L37)
+· [`Wide.transfer`](OnlineReachabilityPreservers/WideCut.lean#L67)
+· [`Wide.shrink`](OnlineReachabilityPreservers/WideCut.lean#L79)
+
+[`Wide.Box`](OnlineReachabilityPreservers/WideDescent.lean#L12)
+· [`Wide.descent`](OnlineReachabilityPreservers/WideDescent.lean#L15)
+
+[`Wide.Interval`](OnlineReachabilityPreservers/WideIntervals.lean#L10)
+· [`Wide.scales`](OnlineReachabilityPreservers/WideIntervals.lean#L14)
+· [`Wide.mem`](OnlineReachabilityPreservers/WideIntervals.lean#L17)
+· [`Wide.monotone`](OnlineReachabilityPreservers/WideIntervals.lean#L22)
+· [`Wide.step`](OnlineReachabilityPreservers/WideIntervals.lean#L27)
+
+[`Wide.halve_rows`](OnlineReachabilityPreservers/WideGrowth.lean#L10)
+· [`Wide.step_estimate`](OnlineReachabilityPreservers/WideGrowth.lean#L26)
+· [`Wide.growth`](OnlineReachabilityPreservers/WideGrowth.lean#L41)
+
+[`Wide.combine`](OnlineReachabilityPreservers/WideFrequency.lean#L11)
+· [`Wide.count`](OnlineReachabilityPreservers/WideFrequency.lean#L27)
+· [`Wide.many`](OnlineReachabilityPreservers/WideFrequency.lean#L46)
