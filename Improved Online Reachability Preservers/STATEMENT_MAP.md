@@ -18109,3 +18109,68 @@ At C = 2 and r = 288 the hypothesis is 145B ≤ 72M. At n = p = 2ʲ, count a suc
 
 [`Joint.trim`](OnlineReachabilityPreservers/JointTrim.lean#L12)
 · [`Joint.pack`](OnlineReachabilityPreservers/JointTrim.lean#L31)
+
+## Lemma 23 · complementary budgets and the shape of the smaller maxima
+
+Fix one exclusion rule, half or full, and one cutoff k. Write B(n,p) for the maximum total length among indexed simple families at exactly n vertices and p paths. Empty paths and repeated paths are allowed in B. Let an input at positive budgets N,P have mass M. For a positive integer t, choose n,p so that both n and N−n are at least N/t and both p and P−p are at least P/t. If
+
+    t (B(n,p) + B(N−n,P−p)) + 3M < t M,
+
+there is a simple output within the two budgets, with the same exclusion and mass between M/F and M, for
+
+    F = 25600 t 1024 (1 + ⌊log₂(16 t²)⌋).
+
+The minimum and maximum degrees and lengths lie between one quarter and four times their respective output averages. Distinct nonempty input paths admit distinct nonempty output paths with denominator 18F when k ≥ 2 and M ≥ N. Both smaller benchmarks still use indexed families. No proportional scaling or exact divisibility is required. The strict inequality is useful only for t > 3.
+
+### What failure would imply
+
+Now suppose M = B(N,P) > 0 and the indexed conclusion fails with denominator F. A single integer A between 0 and M works throughout the grid. For all 1 ≤ i,j < t, compare B(n,p) with
+
+    (i A + j (M−A)) / t.
+
+If n ≥ iN/t and p ≥ jP/t, B(n,p) is at least that value minus 2M/t. If n ≤ iN/t and p ≤ jP/t it is at most that value plus 2M/t. Here the smaller budgets satisfy n ≤ N and p ≤ P. The same A governs all comparisons. At exact grid points both bounds apply.
+
+At half cutoffs 6, 7 and 8, take M = B(N,P) > 0 and suppose no indexed clean witness exists with denominator t times RowBand.loss k (t²). For every 0 ≤ n ≤ N and every P/t ≤ p ≤ P−P/t, put x = n/N. Then
+
+    x (1−1/t) M ≤ B(n,p) ≤ (x + (1−x)/t) M.
+
+The vertex fraction alone controls these bounds. The proof needs no approximation of x by a grid point.
+
+For every fixed k, if no constant works for the indexed half maximum, then for every t > 0 there must be a maximizing instance with M > t max(N,P) failing even with denominator t and exhibiting the grid bounds, as well as the sharper bounds when 6 ≤ k ≤ 8. Conversely, excluding these failures at one positive resolution suffices. At those three cutoffs this equivalence also holds for the distinct nonempty reading by the earlier equal-length criterion. The failure condition includes the absence of a clean witness. The numerical estimates alone do not refute the paper.
+
+[`Profile.loss`](OnlineReachabilityPreservers/ProfileAlternative.lean#L10)
+· [`Profile.Clean`](OnlineReachabilityPreservers/ProfileAlternative.lean#L12)
+· [`Profile.alternative`](OnlineReachabilityPreservers/ProfileAlternative.lean#L18)
+
+[`Profile.reserve`](OnlineReachabilityPreservers/ProfileAxis.lean#L10)
+· [`Profile.Axis`](OnlineReachabilityPreservers/ProfileAxis.lean#L35)
+· [`Profile.axis`](OnlineReachabilityPreservers/ProfileAxis.lean#L44)
+
+[`Profile.Failure`](OnlineReachabilityPreservers/ProfileFailure.lean#L18)
+· [`Profile.failure`](OnlineReachabilityPreservers/ProfileFailure.lean#L26)
+· [`Profile.indexed_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L51)
+· [`Profile.literal_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L66)
+
+[`Profile.Parts.split`](OnlineReachabilityPreservers/ProfileGain.lean#L11)
+· [`Profile.gain`](OnlineReachabilityPreservers/ProfileGain.lean#L38)
+· [`Profile.gain_distinct`](OnlineReachabilityPreservers/ProfileGain.lean#L54)
+
+[`Profile.Grid`](OnlineReachabilityPreservers/ProfileGrid.lean#L14)
+· [`Profile.grid`](OnlineReachabilityPreservers/ProfileGrid.lean#L25)
+· [`Profile.Grid.add`](OnlineReachabilityPreservers/ProfileGrid.lean#L44)
+
+[`Profile.Bound`](OnlineReachabilityPreservers/ProfileJoin.lean#L11)
+· [`Profile.complementary`](OnlineReachabilityPreservers/ProfileJoin.lean#L15)
+
+[`Profile.Parts.major`](OnlineReachabilityPreservers/ProfileMajor.lean#L26)
+
+[`Profile.error`](OnlineReachabilityPreservers/ProfileMinor.lean#L10)
+· [`Profile.Parts`](OnlineReachabilityPreservers/ProfileMinor.lean#L21)
+· [`Profile.Parts.minor`](OnlineReachabilityPreservers/ProfileMinor.lean#L33)
+
+[`Profile.pack`](OnlineReachabilityPreservers/ProfilePack.lean#L18)
+
+[`Profile.rows_or_clean`](OnlineReachabilityPreservers/ProfileRows.lean#L11)
+
+[`Profile.trim_both`](OnlineReachabilityPreservers/ProfileSplit.lean#L10)
+· [`Profile.bounded`](OnlineReachabilityPreservers/ProfileSplit.lean#L39)

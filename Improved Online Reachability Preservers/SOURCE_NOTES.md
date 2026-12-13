@@ -14310,3 +14310,23 @@ For the dyadic count, write X and Y for consecutive indexed maxima, larger first
 · [`Joint.remainder`](OnlineReachabilityPreservers/JointRemainder.lean#L47)
 · [`Joint.diagonal`](OnlineReachabilityPreservers/JointDiagonal.lean#L12)
 · [`Joint.account`](OnlineReachabilityPreservers/JointFrequency.lean#L11)
+
+## Lemma 23 · two selections from each heavy part
+
+These are alternative partial results for the output averages. No step uses the printed split into copies of a path.
+
+Mark path and vertex fibers exceeding t times the corresponding mean on occupied labels. Assign marked paths to R and the other incidences at marked vertices to V. The two parts are disjoint. R uses at most P/t paths and V at most N/t vertices. If the remainder contains more than M/t incidences, each remaining fiber times its occupied support size is at most tM. The projection argument then gives the claimed output. Otherwise at most M/t incidences were left over.
+
+For a complementary split reserve the vertex labels of V and the path labels of R in each budget pair. Take the heaviest vertex labels for R independently in the two remaining vertex budgets. Their combined capacity is N minus twice the reservation. The two selected masses therefore sum to at least (1−2/t) times the mass of R. Apply the same argument to V with path labels. Within one pair the two parts are disjoint and fit together. Between pairs they may overlap, since each selection is compared separately with its own maximum. The two maxima sum to at least (1−3/t)M. This proves the strict-gap criterion.
+
+For the grid comparison take A equal to the size of R. On the lower side choose an (i−1)/t share of R and a (j−1)/t share of V. The reserved labels cost at most M/t in the estimate, and the remainder costs at most another M/t. For the upper bound, put a lower-bound witness on the complementary budgets and concatenate it with the candidate in arrival order on disjoint vertex sets. Maximality bounds the sum by M.
+
+At half cutoffs six through eight, paths with length at most tM/P already suffice if they carry at least M/t. Their lengths are at most t² times their own mean, so the earlier one-sided cleaning theorem applies. Otherwise at most P/t long paths carry at least (1−1/t)M. Keep their heaviest n vertices. This gives the lower bound for every intermediate p. Apply the same operation to the complementary pair to get the upper bound.
+
+[`Profile.trim_both`](OnlineReachabilityPreservers/ProfileSplit.lean#L10)
+· [`Profile.Parts.split`](OnlineReachabilityPreservers/ProfileGain.lean#L11)
+· [`Profile.alternative`](OnlineReachabilityPreservers/ProfileAlternative.lean#L18)
+· [`Profile.grid`](OnlineReachabilityPreservers/ProfileGrid.lean#L25)
+· [`Profile.reserve`](OnlineReachabilityPreservers/ProfileAxis.lean#L10)
+· [`Profile.indexed_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L51)
+· [`Profile.literal_iff`](OnlineReachabilityPreservers/ProfileFailure.lean#L66)

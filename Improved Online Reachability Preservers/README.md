@@ -21056,3 +21056,14 @@ When both budgets double, any fixed gain above a doubling of the indexed maximum
 [`Joint.growth`](OnlineReachabilityPreservers/JointGrowth.lean#L12)
 · [`Joint.growth_distinct`](OnlineReachabilityPreservers/JointGrowth.lean#L45)
 · [`Joint.frequency`](OnlineReachabilityPreservers/JointFrequency.lean#L59)
+
+## Lemma 23 · adding the maxima at two smaller budgets
+
+Split N vertices and P paths into two complementary budget pairs. Neither pair has to use the same fraction of both budgets. Fix a positive integer t and give each pair at least a 1/t share of each budget. Write X and Y for the indexed maxima at those pairs. If an indexed simple input of mass M satisfies X + Y < (1 − 3/t)M, one can keep a constant fraction of M at the output averages for fixed t. Use the same exclusion rule and cutoff throughout.
+
+At half cutoffs six to eight, failure with arbitrarily large losses would force the smaller indexed maxima to track the vertex share almost exactly across all intermediate path budgets. This restricts the unresolved case. No uniform gap between M and X + Y is assumed in the paper.
+
+[`Profile.gain`](OnlineReachabilityPreservers/ProfileGain.lean#L38)
+· [`Profile.gain_distinct`](OnlineReachabilityPreservers/ProfileGain.lean#L54)
+· [`Profile.axis`](OnlineReachabilityPreservers/ProfileAxis.lean#L44)
+· [`Profile.failure`](OnlineReachabilityPreservers/ProfileFailure.lean#L26)
