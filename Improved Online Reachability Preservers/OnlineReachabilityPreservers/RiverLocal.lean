@@ -1,4 +1,4 @@
-import OnlineReachabilityPreservers.RiverContact
+import OnlineReachabilityPreservers.RiverJump
 
 /-! Test the first label only at the river terminal. The rest of the
 return may use other selected rows without any restriction. -/
@@ -13,12 +13,15 @@ def LocalReserve (rows : Fin p → List (Fin n)) (W : ℕ) (T : Fin p → Finset
     ∃ y B C D, EightReturn rows i x y B C D ∧ (rows i).idxOf y/W < (rows i).idxOf x/W ∧
       B ≠ P
 
-theorem local_split (ss : ∀ i, (rows i).Nodup)
+def AvoidDouble (rows : Fin p → List (Fin n)) (W : ℕ) (T : Fin p → Finset (Fin n)) : Prop :=
+  ∀ i, ∀ x ∈ T i, ∀ P, x ∈ T P → P ≠ i → ¬ DoubleTurn rows W x i P
+
+theorem split_of_avoid_double (ss : ∀ i, (rows i).Nodup)
     (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j →
       y ∈ rows i → y ∈ rows j → x = y)
     (safe : NoDirectedComparisonTriangle rows) (free : BridgeFree (Before rows) 8)
     (side : (∀ i, ∀ x ∈ T i, ¬ Crossing rows W i x) ∨
-      (∀ i, ∀ x ∈ T i, Crossing rows W i x) ∧ LocalReserve rows W T) :
+      (∀ i, ∀ x ∈ T i, Crossing rows W i x) ∧ AvoidDouble rows W T) :
     BridgeFree (Before (marked rows W T)) 8 := by
   let retained := marked rows W T
   let parent (i : ListBlockIndex rows W) := i.fst
@@ -110,11 +113,45 @@ theorem local_split (ss : ∀ i, (rows i).Nodup)
     rw [q]
     exact vertexAt (Fin.last 7)
   rw [place,par] at endP
-  obtain ⟨z,B,C,D,ret,lt,b⟩ := reserve _ _ endT _ endP off
-  have zs : Before rows (parent bridge.river) z (bridge.vertex 0) :=
-    ⟨ret.1,comparison.1,lt_of_not_ge fun le =>
-      (lt.trans_eq (ht.trans hs.symm)).not_ge (Nat.div_le_div_right le)⟩
-  exact b ((terminal_contact (@unique) safe seven w (fun p => minimal p)
-    (by omega) sameRow ret zs).2.trans first.symm)
+  apply reserve _ _ endT _ endP off
+  subst a
+  apply double_turn (@unique) safe seven w (fun z => minimal z)
+    sameRow first comparison (ht.trans hs.symm)
+  have hi := (mem_marked.mp (kept i).1).2.1
+  have hj := (mem_marked.mp (kept j).2.1).2.1
+  rw [place] at hj
+  have hj := (congrArg (fun l => (rows l).idxOf (bridge.vertex (Fin.last 7)) / W) par.symm).trans hj
+  have back := (shortest_otherRowWalk w (fun z => minimal z)).2 2 6
+    (by decide) (by decide) sameRow
+  change Before rows (w.row (2+4)) (w.vertex (6+1)) (w.vertex 2) at back
+  rw [← sameRow,← first] at back
+  have le := Nat.div_le_div_right (c := W) back.2.2.le
+  change (rows (bridge.arc i).fst).idxOf (bridge.vertex (Fin.last 7))/W ≤ (rows (bridge.arc i).fst).idxOf (vertex i.val)/W at le
+  apply lt_of_le_of_ne le
+  intro e
+  have val := hi.symm.trans (e.symm.trans hj)
+  apply bridge.distinctArcs.ne ne
+  generalize bridge.arc i = l at val par ⊢
+  generalize bridge.arc j = r at val par ⊢
+  rcases l with ⟨l,u⟩
+  rcases r with ⟨r,v⟩
+  change r = l at par
+  subst r
+  exact congrArg (fun k => (⟨l,k⟩ : ListBlockIndex rows W)) (Fin.ext val)
+
+theorem LocalReserve.avoid (h : LocalReserve rows W T) : AvoidDouble rows W T := by
+  intro i x hx P hp ne bad
+  obtain ⟨z,B,C,D,ret,lt,b⟩ := h i x hx P hp ne
+  exact b (bad z B C D ret lt).1
+
+theorem local_split (ss : ∀ i, (rows i).Nodup)
+    (unique : ∀ ⦃i j x y⦄, i ≠ j → x ∈ rows i → x ∈ rows j →
+      y ∈ rows i → y ∈ rows j → x = y)
+    (safe : NoDirectedComparisonTriangle rows) (free : BridgeFree (Before rows) 8)
+    (side : (∀ i, ∀ x ∈ T i, ¬ Crossing rows W i x) ∨
+      (∀ i, ∀ x ∈ T i, Crossing rows W i x) ∧ LocalReserve rows W T) :
+    BridgeFree (Before (marked rows W T)) 8 := by
+  apply split_of_avoid_double ss (@unique) safe free
+  exact side.imp_right fun h => ⟨h.1,h.2.avoid⟩
 
 end OnlineReachabilityPreservers.River

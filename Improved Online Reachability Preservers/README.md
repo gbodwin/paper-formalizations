@@ -21037,3 +21037,14 @@ The reference mass is that of the full input. Neither the unrestricted starting-
 · [`River.few`](OnlineReachabilityPreservers/RiverObstruction.lean#L73)
 · [`River.distinct_few`](OnlineReachabilityPreservers/RiverObstruction.lean#L84)
 · [`River.literal`](OnlineReachabilityPreservers/RiverFrozen.lean#L64)
+
+## Lemma 39 · how long must the exceptional paths be?
+
+Write M for total mass and p for the number of paths. For every full cutoff k ≥ 2, the four starting-average bounds hold if the total excess of the path lengths above 10M/p is at most M/40. The output keeps at least M/512 and fits both original budgets. The assumptions are positive vertex and path budgets, simple paths, full exclusion through k and M at least both budgets. This includes the case where every path has length at most ten times the mean. It leaves the unrestricted length distribution and the comparison with the half maximum open.
+
+[`TenMean.indexed`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L16)
+· [`TenMean.distinct`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L44)
+· [`TenMean.bounded`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L55)
+· [`River.double_alternative`](OnlineReachabilityPreservers/RiverOverlap.lean#L55)
+· [`River.low_overlap`](OnlineReachabilityPreservers/RiverOverlap.lean#L74)
+· [`River.few_double`](OnlineReachabilityPreservers/RiverOverlap.lean#L93)

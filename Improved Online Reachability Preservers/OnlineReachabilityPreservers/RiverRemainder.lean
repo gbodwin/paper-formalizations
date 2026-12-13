@@ -8,10 +8,10 @@ open Finset MixedBlock
 local notation "Before" => SourceAudit.BeforeIn
 variable {n p M W : ℕ} {rows : Fin p → List (Fin n)} {T : Fin p → Finset (Fin n)}
 
-theorem remainder (ss : ∀ i, (rows i).Nodup) (meet : LinearMeet rows)
+theorem remainder_double (ss : ∀ i, (rows i).Nodup) (meet : LinearMeet rows)
     (safe : NoDirectedComparisonTriangle rows) (free : BridgeFree (Before rows) 8)
     (sub : ∀ i, T i ⊆ (rows i).toFinset) (cross : ∀ i, ∀ x ∈ T i, Crossing rows W i x)
-    (localTest : LocalReserve rows W T) (pos : 0 < W)
+    (localTest : AvoidDouble rows W T) (pos : 0 < W)
     (upper : (∑ i, (rows i).length) ≤ M) :
     ∃ A : Finset (ListBlockIndex rows W), A.card*W ≤ M ∧
       ∃ pieces : A → List (Fin n), (∀ j, (pieces j).Nodup) ∧ BridgeFree (Before pieces) 8 ∧
@@ -37,7 +37,7 @@ theorem remainder (ss : ∀ i, (rows i).Nodup) (meet : LinearMeet rows)
   let pieces (j : A) := all j.val
   have inside (j) : (all j).Sublist (splitListPaths rows W j) := List.filter_sublist
   have legal : BridgeFree (Before all) 8 :=
-    local_split ss (@meet) safe free (.inr ⟨cross,localTest⟩)
+    split_of_avoid_double ss (@meet) safe free (.inr ⟨cross,localTest⟩)
   have valid : BridgeFree (Before pieces) 8 := by
     intro d size
     exact ⟨fun b => (legal size).false
@@ -64,5 +64,15 @@ theorem remainder (ss : ∀ i, (rows i).Nodup) (meet : LinearMeet rows)
   change (∑ j : Σ i : Fin p, Fin (blockCount (rows i).toFinset W), (all j).length) = _
   rw [Fintype.sum_sigma]
   exact sum_congr rfl fun i _ => MixedBlock.mass _ (ss i) _ (sub i) W
+
+theorem remainder (ss : ∀ i, (rows i).Nodup) (meet : LinearMeet rows)
+    (safe : NoDirectedComparisonTriangle rows) (free : BridgeFree (Before rows) 8)
+    (sub : ∀ i, T i ⊆ (rows i).toFinset) (cross : ∀ i, ∀ x ∈ T i, Crossing rows W i x)
+    (localTest : LocalReserve rows W T) (pos : 0 < W)
+    (upper : (∑ i, (rows i).length) ≤ M) :
+    ∃ A : Finset (ListBlockIndex rows W), A.card*W ≤ M ∧
+      ∃ pieces : A → List (Fin n), (∀ j, (pieces j).Nodup) ∧ BridgeFree (Before pieces) 8 ∧
+        (∀ j, (pieces j).length ≤ W) ∧ (∑ j, (pieces j).length) = ∑ i, (T i).card := by
+  exact remainder_double ss meet safe free sub cross localTest.avoid pos upper
 
 end OnlineReachabilityPreservers.River

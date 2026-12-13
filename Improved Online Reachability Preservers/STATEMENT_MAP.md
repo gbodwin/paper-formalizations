@@ -18000,7 +18000,7 @@ On the entire input, when it meets those intersection and triangle conditions, f
 · [`River.literal`](OnlineReachabilityPreservers/RiverFrozen.lean#L64)
 
 [`River.LocalReserve`](OnlineReachabilityPreservers/RiverLocal.lean#L11)
-· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L16)
+· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L147)
 
 [`River.Matching`](OnlineReachabilityPreservers/RiverMatching.lean#L10)
 · [`River.match_or_keep`](OnlineReachabilityPreservers/RiverMatching.lean#L14)
@@ -18015,9 +18015,63 @@ On the entire input, when it meets those intersection and triangle conditions, f
 · [`River.few`](OnlineReachabilityPreservers/RiverObstruction.lean#L73)
 · [`River.distinct_few`](OnlineReachabilityPreservers/RiverObstruction.lean#L84)
 
-[`River.remainder`](OnlineReachabilityPreservers/RiverRemainder.lean#L11)
+[`River.remainder`](OnlineReachabilityPreservers/RiverRemainder.lean#L68)
 
 [`River.third`](OnlineReachabilityPreservers/RiverThird.lean#L10)
 
 [`River.complement`](OnlineReachabilityPreservers/RiverUnmarked.lean#L11)
 · [`River.unmarked`](OnlineReachabilityPreservers/RiverUnmarked.lean#L34)
+
+## Lemma 39 · a length tail test and a two-sided crossing test
+
+Start with p indexed simple paths on n vertices, with positive budgets and mass M ≥ max(n,p). Each sufficient test below gives an output that retains between M/512 and M, uses at most n vertices and p paths and satisfies the degree bounds M/(4n) and 4M/n and length bounds M/(4p) and 4M/p. It excludes full bridges through the original cutoff. With distinct nonempty input the distinct versions give distinct nonempty output.
+
+**Any full cutoff k ≥ 2.** It suffices that the sum over paths of max(0, length − 10M/p) is at most M/40. The quantity measures only the excess, so a long path contributes less than its entire length. Lean clears denominators and requires 40 times the sum of min(10M, p times length) to be at least 39pM. No intersection or triangle condition is needed here.
+
+**Full cutoff eight.** Use W = ⌊4M/p⌋ and the same three-comparison crossings as in the preceding test. Assume each pair of paths meets at most once and there is no directed comparison triangle. Either of the following suffices.
+
+* At most M/60 incidences are both departures and landings of crossings on their path. Different crossings may witness the two roles.
+* At most M/120 double turns in total can be chosen with no repeated path at any one vertex. Paths may be reused at different vertices. For a double turn R → P at x, both paths are marked at x. Every crossing return from x on R must start along P and admit a realization with the same three labels that reaches a later block of P in its first step. The next two labels and R provide a crossing back to x on P.
+
+**General obstruction at eight.** Without assuming those intersection or triangle conditions on the input, failure would imply the following on every restriction to ordered sublists satisfying the two conditions. Let L be its mass, F the number of marked incidences, D the number also serving as landings, and m the size of some such selection of double turns. Compute all crossings on the restriction, using the original W. Then
+
+    50 L < 33 M + 50 F,    100 F < 97 M,
+    300 F < 97 M + 300 D,    300 F < 97 M + 600 m.
+
+At L = M these imply 60D > M and 120m > M. For smaller L the restrictions can be weaker. The claims concern a full-free input. The printed half maximum is a separate question.
+
+[`River.Landing`](OnlineReachabilityPreservers/RiverDouble.lean#L12)
+· [`River.both`](OnlineReachabilityPreservers/RiverDouble.lean#L16)
+· [`River.overlap`](OnlineReachabilityPreservers/RiverDouble.lean#L20)
+· [`River.DoubleTurn.landing`](OnlineReachabilityPreservers/RiverDouble.lean#L23)
+· [`River.double_clean`](OnlineReachabilityPreservers/RiverDouble.lean#L29)
+
+[`River.jump`](OnlineReachabilityPreservers/RiverJump.lean#L15)
+· [`River.DoubleTurn`](OnlineReachabilityPreservers/RiverJump.lean#L53)
+· [`River.double_turn`](OnlineReachabilityPreservers/RiverJump.lean#L58)
+
+[`River.AvoidDouble`](OnlineReachabilityPreservers/RiverLocal.lean#L16)
+· [`River.split_of_avoid_double`](OnlineReachabilityPreservers/RiverLocal.lean#L19)
+· [`River.LocalReserve.avoid`](OnlineReachabilityPreservers/RiverLocal.lean#L142)
+
+[`River.DoubleObstruction`](OnlineReachabilityPreservers/RiverOverlap.lean#L11)
+· [`River.double_obstruction`](OnlineReachabilityPreservers/RiverOverlap.lean#L21)
+· [`River.double_alternative`](OnlineReachabilityPreservers/RiverOverlap.lean#L55)
+· [`River.low_overlap`](OnlineReachabilityPreservers/RiverOverlap.lean#L74)
+· [`River.FewDouble`](OnlineReachabilityPreservers/RiverOverlap.lean#L87)
+· [`River.few_double`](OnlineReachabilityPreservers/RiverOverlap.lean#L93)
+· [`River.distinct_few_double`](OnlineReachabilityPreservers/RiverOverlap.lean#L104)
+· [`River.distinct_low_overlap`](OnlineReachabilityPreservers/RiverOverlap.lean#L116)
+
+[`River.remainder_double`](OnlineReachabilityPreservers/RiverRemainder.lean#L11)
+
+[`TenMean.charge`](OnlineReachabilityPreservers/TenMeanCharge.lean#L15)
+· [`TenMean.ThinTail`](OnlineReachabilityPreservers/TenMeanCharge.lean#L28)
+· [`TenMean.active`](OnlineReachabilityPreservers/TenMeanCharge.lean#L31)
+· [`TenMean.credit`](OnlineReachabilityPreservers/TenMeanCharge.lean#L34)
+· [`TenMean.margin`](OnlineReachabilityPreservers/TenMeanCharge.lean#L47)
+
+[`TenMean.Result`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L11)
+· [`TenMean.indexed`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L16)
+· [`TenMean.distinct`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L44)
+· [`TenMean.bounded`](OnlineReachabilityPreservers/TenMeanCleaning.lean#L55)

@@ -14266,9 +14266,32 @@ For M > 8 max(n,p) the rounded width satisfies 31 M ≤ 8 W p. Every retained ma
 The local argument strengthens a step of the full-input cleaning proof. The finite checks illustrate local choices. They do not exhibit either dense marking threshold or establish that the disjoint-pair obstruction is impossible.
 
 [`River.terminal_contact`](OnlineReachabilityPreservers/RiverContact.lean#L33)
-· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L16)
+· [`River.local_split`](OnlineReachabilityPreservers/RiverLocal.lean#L147)
 · [`River.columns`](OnlineReachabilityPreservers/RiverColumn.lean#L61)
 · [`River.clean`](OnlineReachabilityPreservers/RiverCredit.lean#L48)
 · [`River.unmarked`](OnlineReachabilityPreservers/RiverUnmarked.lean#L34)
 · [`River.match_column`](OnlineReachabilityPreservers/RiverMatching.lean#L71)
 · [`River.obstruction`](OnlineReachabilityPreservers/RiverObstruction.lean#L26)
+
+## Lemma 39 · paying for short paths and locating both crossings
+
+**Tail calculation.** For total mass M ≤ 8 max(n,p) use the existing linear construction. Otherwise write ℓ = M/p and W = ⌊4ℓ⌋ ≥ 31ℓ/8. Drop paths shorter than 5ℓ/19 and truncate the b remaining paths at W. Write K for their new mass. This is a restriction to sublists, so no new path labels are created.
+
+For a path of length x let I be one if it remains and zero otherwise. The row inequality is
+
+    (43/45) I min(W,x) − I ℓ/4 ≥ (17/48) (min(10ℓ,x) − 5ℓ/19).
+
+Below the threshold the right side is nonpositive. Up to W the left side grows faster and already covers the right side at the threshold. Above W use the lower bound on W. Summing and applying the tail condition gives (43/45)K − bℓ/4 ≥ (3447/13680) M. For K ≤ 8M/15 the vertex trim costs at most K²/(12M) ≤ 2K/45. After the vertex peeling charge M/4 this leaves at least M/512. For larger K use the original quadratic estimate and b ≤ p. This is a new sufficient condition for the earlier subrow inequality.
+
+**Two crossings.** In the seven-step walk discussed above, the exceptional repeated path P occurs at steps two and six, counting from zero. Write u for the entry at step two, t for the terminal, and s for the start. A crossing return from t on the direct path R has to start along P. Suppose it turns at w on P, then uses two more comparisons to reach z before s on R. Neither of these two labels is P. The last would give a second intersection with R. The middle would allow a two-step walk off P from another point of P back to t.
+
+If w were before u along P, the two comparisons to z, the step on R to s, and the first two steps of the walk would give a five-step walk off P from w to u. This contradicts the short-walk bound. Therefore w reaches at least u, in a block strictly later than the block of t. The two steps to z followed by z → t on R give a crossing on P landing at t. Keeping marks that are never landings therefore suffices to avoid every such conflict. The same conclusion follows by removing the endpoints of a maximal matching of double turns at each vertex. These are alternative choices of retained positions.
+
+[`TenMean.charge`](OnlineReachabilityPreservers/TenMeanCharge.lean#L15)
+· [`TenMean.credit`](OnlineReachabilityPreservers/TenMeanCharge.lean#L34)
+· [`TenMean.margin`](OnlineReachabilityPreservers/TenMeanCharge.lean#L47)
+· [`River.jump`](OnlineReachabilityPreservers/RiverJump.lean#L15)
+· [`River.double_turn`](OnlineReachabilityPreservers/RiverJump.lean#L58)
+· [`River.split_of_avoid_double`](OnlineReachabilityPreservers/RiverLocal.lean#L19)
+· [`River.double_clean`](OnlineReachabilityPreservers/RiverDouble.lean#L29)
+· [`River.double_obstruction`](OnlineReachabilityPreservers/RiverOverlap.lean#L21)
