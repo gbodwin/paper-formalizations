@@ -17415,3 +17415,76 @@ Two further order constraints hold. At fixed i and a, increasing y forces the te
 · [`LastArc.window_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L50)
 · [`LastArc.window_literal_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L63)
 · [`LastArc.window_indexed_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L67)
+
+## Two entrance ranks at half cutoff nine
+
+**What is proved.** Take n,p > 0 and ordered simple lists of total length M > 0 on n vertices, with no half bridge of size at most nine. Length counts vertices. Assume p³ ≤ n². Put t = 1 + ⌊√⌊log₂ p⌋⌋. There is a family on at most n vertices and at most p paths, with the same exclusion, of total length T satisfying
+
+    T ≤ M ≤ cost(t) T.
+
+With v vertices and q paths in this output, each vertex degree lies between T/(4v) and 4T/v and each path length between T/(4q) and 4T/q. Indexed inputs may contain empty and repeated lists. Repetitions are allowed in the output. For distinct nonempty input with M ≥ n, distinct nonempty output costs an additional factor 18. Both conclusions apply at the corresponding exact maxima. In particular p ≤ n makes the distinct maximum feasible and its mass is at least n.
+
+**More general parameters.** All divisions in the following test are floored. For any positive integer t require
+
+    p / max(1, M / 114688 / n) < 2^(t²).
+
+Write A = 40 · 57600, s = 114688 · 16000 · t and B(C) = C · 25600 · 1024 · (1 + ⌊log₂(64C)⌋). Then cost(t) = s · max(64200 A, B(192600)). The same guarantees for a given input hold if either p³ ≤ n² or (s · 64200 · A)⁴ n² p³ ≤ M⁴. Only s varies with t. No local event, crossing grid or return frequency hypothesis is required.
+
+**Why two ranks suffice.** An entrance to v on label i consists of a direct comparison x → v on R and a chain from x first reaching v on i, with distinct chain labels avoiding R. At each occurrence reserve a witness with the latest R for each of the two length limits three and four, when possible. A single cut avoids at most 3 + 4 external labels at cost 28. Prune cycles of length at most three at further cost 4096. The remaining mass H satisfies M ≤ 114688 H.
+
+At v let S consist of the surviving labels there. The rank of any label counts members of S strictly earlier than it. Each score uses entrances on the original paths, taking the largest direct rank, with default zero, clipped to the incoming rank. The two scores a(i), b(i) satisfy a(i) ≤ b(i) ≤ rank(i). For each score separately impose this rule. If i and z use the same copy, every retained R whose rank lies between their scores, endpoints included, must use that copy.
+
+Project a forbidden bridge on copies back to the original vertices. A problematic earlier visit to the terminal vertex has incoming label i at least as late as the direct R. It needs at least two comparisons. Visits are at least four comparisons apart after cycle pruning, so a chain of at most eight comparisons has at most one such internal visit. Write j for the number of steps before i and l for the number after i, starting on z. Then 1 ≤ j ≤ 3, l ≥ 4 and j+l ≤ 7. Use the score for entrances of length at most 1 + max(2,j). Arrival gives rank(R) ≤ score(i). A later competing direct label for z would splice its reserved entrance into the return, merging the comparisons on z. The resulting size is at most max(2,j) + l + 1 ≤ 9. The earlier terminal argument therefore gives score(z) ≤ rank(R). Separation puts R on the same copy, contradicting distinct bridge vertices. The terminal projection argument handles all remaining visits.
+
+**Paying for the partition.** For H ≥ n use L = ⌊H/n⌋. Each local degree d satisfies ⌊d/L⌋ < 2^(t²). To group two scores at fixed positive block offset, first separate the position blocks from the earlier score blocks by a cut. Refine the later score blocks by also counting selected positions in groups of L. The resulting monotone grid has at most L selected actual ranks per cell. A second selection ensures positions in the relevant later score cell use the same copy. Equal later cells determine the earlier block by the offset, and that block contains no retained position. At offset zero and unit scale the second selection uses the plain width-L grid for both scores.
+
+For ⌊d/L⌋ < 2^t use one copy with a dyadic width. Otherwise take W = L · 2^(tu) ≤ d with ⌊d/L⌋ < 2^(tu+t) and 1 ≤ u < t. Of the two classes with score offsets zero and one in width W, let C be the larger size. All larger offsets give gaps between ⌊a/L⌋ and ⌊b/L⌋ covered by t dyadic intervals starting at 2^(tu). Let F be the largest interval count. Thus d ≤ 2C + tF. Within a fine interval [g,2g) the offset in blocks of gL is one or two and g ≥ t. This saves a factor t in the cost of unused capacity.
+
+Choose a common width D ≥ L. Either the fine classes suffice at L or a weighted choice among 2t widths works. The total selected target is at least H/(320t) and its overhead at most 640 times that target. Packing keeps at least one fiftieth of the target. With copied mass U and r copies this gives H ≤ 16000t U and rD ≤ 32100 U. Trimming to at most n heavy copies keeps at least U/64200 and bounds the degree times the retained support size by 4U. Split paths using that support size in the degree estimate and the original n in the return estimate. The earlier band selection then controls all four quantities. Small masses, including H < n, use linear witnesses.
+
+**Boundary.** This saves a square root over a logarithmic loss in the stated regime. It does not prove a uniform constant or the starting-average version of Lemma 23.
+
+**Proof sources**
+
+[`WindowPair.rank`](OnlineReachabilityPreservers/WindowPairGrid.lean#L10)
+· [`WindowPair.rank_le`](OnlineReachabilityPreservers/WindowPairGrid.lean#L12)
+· [`WindowPair.Separate`](OnlineReachabilityPreservers/WindowPairGrid.lean#L17)
+· [`WindowPair.Pack`](OnlineReachabilityPreservers/WindowPairGrid.lean#L21)
+· [`WindowPair.Pack.empty`](OnlineReachabilityPreservers/WindowPairGrid.lean#L26)
+· [`WindowPair.Pack.raise`](OnlineReachabilityPreservers/WindowPairGrid.lean#L31)
+· [`WindowPair.Pack.single`](OnlineReachabilityPreservers/WindowPairGrid.lean#L35)
+· [`WindowPair.grid`](OnlineReachabilityPreservers/WindowPairGrid.lean#L42)
+· [`WindowPair.Ordered`](OnlineReachabilityPreservers/WindowPairOffset.lean#L9)
+· [`WindowPair.offset`](OnlineReachabilityPreservers/WindowPairOffset.lean#L12)
+· [`WindowPair.far`](OnlineReachabilityPreservers/WindowPairScale.lean#L9)
+· [`WindowPair.coarse`](OnlineReachabilityPreservers/WindowPairScale.lean#L30)
+· [`WindowPair.fine`](OnlineReachabilityPreservers/WindowPairScale.lean#L40)
+· [`WindowPair.short`](OnlineReachabilityPreservers/WindowPairWidths.lean#L9)
+· [`WindowPair.widths`](OnlineReachabilityPreservers/WindowPairWidths.lean#L28)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+· [`WindowPair.reserve_pair`](OnlineReachabilityPreservers/WindowPairReserve.lean#L11)
+· [`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L51)
+· [`WindowPair.score`](OnlineReachabilityPreservers/WindowPairScore.lean#L15)
+· [`WindowPair.ordered`](OnlineReachabilityPreservers/WindowPairScore.lean#L19)
+· [`WindowPair.arrival`](OnlineReachabilityPreservers/WindowPairScore.lean#L28)
+· [`WindowPair.departure`](OnlineReachabilityPreservers/WindowPairScore.lean#L33)
+· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
+· [`WindowPair.pack`](OnlineReachabilityPreservers/WindowPairCopies.lean#L14)
+· [`WindowPair.trim`](OnlineReachabilityPreservers/WindowPairBudget.lean#L11)
+· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L13)
+· [`WindowPair.selectionLoss`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L15)
+· [`WindowPair.finalLoss`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L16)
+· [`WindowPair.cost`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L17)
+· [`WindowPair.select_pos`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L19)
+· [`WindowPair.final_ge`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L23)
+· [`WindowPair.small`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L25)
+· [`WindowPair.finish`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L35)
+· [`WindowPair.Room`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L52)
+· [`WindowPair.room_of_trim`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L55)
+· [`WindowPair.indexed`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L69)
+· [`WindowPair.levels`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L11)
+· [`WindowPair.level_bound`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L13)
+· [`WindowPair.literal`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L17)
+· [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
+· [`WindowPair.indexed_maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L35)
+· [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)

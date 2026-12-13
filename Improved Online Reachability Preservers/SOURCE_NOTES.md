@@ -14157,3 +14157,15 @@ The proof tests the positions of the original simple lists before any split. The
 · [`LastArc.single_rank`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L41)
 · [`LastArc.long_test`](OnlineReachabilityPreservers/WindowArcSpan.lean#L68)
 · [`LastArc.window_indexed_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L67)
+
+## Two entrance ranks at half cutoff nine
+
+This is a further partial result for Lemma 23. The proof on page 24 fixes averages before the operations. Here the factor-four inequalities refer to the final family. The bound O(1 + √log p) holds throughout p³ ≤ n² at half cutoff nine, even when the earlier sufficient configuration tests fail. The earlier constant bounds under their own hypotheses remain available. Neither a loss in this construction nor a failed split gives a counterexample to the existence statement.
+
+[`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L51)
+· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+· [`WindowPair.trim`](OnlineReachabilityPreservers/WindowPairBudget.lean#L11)
+· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L13)
+· [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
+· [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)

@@ -20929,3 +20929,17 @@ The general rank test also permits many shorter returns. Its count uses the path
 · [`LastArc.long_test`](OnlineReachabilityPreservers/WindowArcSpan.lean#L68)
 · [`LastArc.long_limit`](OnlineReachabilityPreservers/WindowArcResidual.lean#L19)
 · [`LastArc.window_literal_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L63)
+
+## Two entrance ranks at half cutoff nine
+
+**Lemma 23, partial.** Suppose p³ ≤ n² with n,p positive. Every ordered family of p simple paths on n vertices with positive total length M and no half bridge through size nine admits cleaning with loss O(1 + √log p). All four bounds use the output averages. This holds without a local configuration test. The input lists may repeat or be empty. Output paths may repeat. For distinct nonempty paths with M ≥ n the output can also be distinct and nonempty. Both exact maxima are covered. The statement map gives the constants and a density extension.
+
+The proof tracks the latest competing direct paths for entrances of up to three and up to four steps. A single partition controls both. The remaining question asks for a loss independent of p. Controlling the starting averages is a separate requirement.
+
+[`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+· [`WindowPair.indexed`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L69)
+· [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
+· [`WindowPair.literal`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L17)
+· [`WindowPair.indexed_maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L35)
+· [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)
