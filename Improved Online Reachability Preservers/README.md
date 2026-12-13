@@ -21076,3 +21076,12 @@ For Lemma 39 with the full maximum, fix k ≥ 3 and integer r ≥ 64. For every 
 · [`Wide.descent`](OnlineReachabilityPreservers/WideDescent.lean#L15)
 · [`Wide.Interval`](OnlineReachabilityPreservers/WideIntervals.lean#L10)
 · [`Wide.many`](OnlineReachabilityPreservers/WideFrequency.lean#L46)
+
+### Where a large half-to-full gap could occur
+
+For Lemma 39 at output averages it suffices that a fixed positive share of incidences in a maximizing half family lack a large collection of bridges in some endpoint role, disjoint outside the prescribed path and vertex. A second test allows the next endpoint to depend on previous bridges. For Lemma 23 at cutoffs six through eight, failure of output-average cleaning forces these successive extensions even on a small fraction of the paths. These are reductions. Both general questions remain open.
+
+[`Comparison.Corner.fan_witness`](OnlineReachabilityPreservers/CornerFan.lean#L50)
+· [`Comparison.Corner.witness`](OnlineReachabilityPreservers/CornerComparison.lean#L30)
+· [`Comparison.Corner.printed_iff`](OnlineReachabilityPreservers/CornerComparison.lean#L65)
+· [`Comparison.Corner.rare`](OnlineReachabilityPreservers/CornerRare.lean#L24)

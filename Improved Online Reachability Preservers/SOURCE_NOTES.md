@@ -14340,3 +14340,18 @@ The count of complete intervals is an additional partial result for the full-inp
 · [`Wide.step`](OnlineReachabilityPreservers/WideIntervals.lean#L27)
 · [`Wide.growth`](OnlineReachabilityPreservers/WideGrowth.lean#L41)
 · [`Wide.count`](OnlineReachabilityPreservers/WideFrequency.lean#L27)
+
+### Why a blocked endpoint costs only a linear factor
+
+This is an additional argument for the open comparisons in Lemmas 39 and 23. Fix an incidence set S and one of the four roles. For each blocked point choose up to r other path labels and up to r other vertex labels meeting every bridge supported in S rooted at that point in this role. These choices can differ at every point. Use q = 2r+1 colors. Among all path colorings each point collides with one of its forbidden path labels in at most an r/q fraction. Keep at least half the points by a common coloring. Repeat on vertices to retain at least a quarter overall. Keep one difference of path and vertex colors modulo q, losing at most a further factor q.
+
+In a supported bridge this difference forces a common path color and a common vertex color by propagation along the chain and across the river. At its selected root both sets of forbidden labels are therefore avoided. This contradicts blocking. Restricting every path to the surviving incidences gives a full-exclusion indexed family of mass at most B, so there were at most 4qB blocked points in this role. Sum over the four roles. This uses no half exclusion. The later comparisons apply the estimate to the appropriate maxima.
+
+[`Comparison.Corner.align`](OnlineReachabilityPreservers/CornerSelect.lean#L83)
+· [`Comparison.Corner.constant`](OnlineReachabilityPreservers/CornerColors.lean#L11)
+· [`Comparison.Corner.scarce`](OnlineReachabilityPreservers/CornerReserve.lean#L19)
+· [`Comparison.Corner.prune`](OnlineReachabilityPreservers/CornerReserve.lean#L60)
+· [`Comparison.Corner.supply`](OnlineReachabilityPreservers/CornerPlay.lean#L46)
+· [`Comparison.Corner.fan_bound`](OnlineReachabilityPreservers/CornerFan.lean#L37)
+· [`Comparison.Corner.indexed_iff`](OnlineReachabilityPreservers/CornerRare.lean#L54)
+· [`Comparison.Corner.literal_iff`](OnlineReachabilityPreservers/CornerRare.lean#L73)

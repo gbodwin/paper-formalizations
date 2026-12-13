@@ -18221,3 +18221,78 @@ Otherwise weighted arithmetic and geometric means with weights 5/7 and 2/7 give 
 [`Wide.combine`](OnlineReachabilityPreservers/WideFrequency.lean#L11)
 · [`Wide.count`](OnlineReachabilityPreservers/WideFrequency.lean#L27)
 · [`Wide.many`](OnlineReachabilityPreservers/WideFrequency.lean#L46)
+
+## Lemma 39 · disjoint bridges and successive extensions
+
+Take positive vertex and path budgets n and p. Write B for the indexed full-exclusion maximum at cutoff k, M for incidence count and P(r) = 16(2r+1). Use positive integers j and t. In a bridge with at most k paths the four roles are the river at either endpoint, the first arc at the source and the last arc at the target. Only the two required endpoints on each participating path are counted as bridge incidences.
+
+* In any indexed family of simple paths, at most P(jk)B incidences lack, in some role, j bridges rooted there in that role with mutually disjoint path and vertex labels outside the root path and vertex. The role may vary. One pruning round suffices since earlier bridges use at most jk labels on either side.
+* For an adaptive sequence of j requests, a common starting set A loses at most jP(jk)B incidences. At each step request any role at any point of A or any required incidence of an earlier answer. The answer must avoid all previously used path and vertex labels except the selected two. Membership in A alone reserves no labels. To prove this, prune j times and step back one layer after each answer.
+* At a feasible distinct nonempty half maximum M and k ≥ 2, suppose at least M/t incidences lack the disjoint collection. Put C = tP(jk). Alternatively suppose no adaptive set has size strictly greater than (1−1/t)M and put C = tjP(jk). Either way M ≤ CB. The comparison envelope gives a distinct nonempty full witness of mass Z within both budgets, with Z ≤ M ≤ (C+1)·18·fullFixedCutoffLoss(k)·Z and the four bounds at its own averages. For k ≥ 3 and each fixed j,t the printed output-average assertion is equivalent to bounding M/B uniformly on simultaneous indexed and literal half maximizers satisfying the earlier short-distance test and admitting such a large adaptive set.
+
+### Lemma 23 · confinement to few paths
+
+For 6 ≤ k ≤ 8 take an indexed half maximizer. Failure of output-average cleaning at loss max{2t·RowBand.loss(k,(2t)²), 2tjP(jk)·fullFixedCutoffLoss(k)} implies a restriction to ordered sublists on at most p/t occupied path labels, with one common starting set of size strictly above (1−1/t)M. All j answers stay in this restriction. The row concentration alternative costs at most M/(2t) incidences. The small full maximum makes the additional pruning loss strictly less than M/(2t). For fixed j,t, uniform cleaning on these restricted cases of indexed maximizers is equivalent to uniform indexed cleaning and also to uniform literal cleaning. The benchmark and budgets belong to the original maximum. The sublists need not maximize. Neither reduction proves the general result or treats starting averages.
+
+[`Comparison.Corner.pairs`](OnlineReachabilityPreservers/CornerSelect.lean#L12)
+· [`Comparison.Corner.clean_colors`](OnlineReachabilityPreservers/CornerSelect.lean#L33)
+· [`Comparison.Corner.cost`](OnlineReachabilityPreservers/CornerSelect.lean#L59)
+· [`Comparison.Corner.separate`](OnlineReachabilityPreservers/CornerSelect.lean#L61)
+· [`Comparison.Corner.align`](OnlineReachabilityPreservers/CornerSelect.lean#L83)
+
+[`Comparison.Corner.Point`](OnlineReachabilityPreservers/CornerBridge.lean#L12)
+· [`Comparison.Corner.Role`](OnlineReachabilityPreservers/CornerBridge.lean#L14)
+· [`Comparison.Corner.root`](OnlineReachabilityPreservers/CornerBridge.lean#L17)
+· [`Comparison.Corner.InSet`](OnlineReachabilityPreservers/CornerBridge.lean#L24)
+· [`Comparison.Corner.InSet.has`](OnlineReachabilityPreservers/CornerBridge.lean#L28)
+· [`Comparison.Corner.InSet.mono`](OnlineReachabilityPreservers/CornerBridge.lean#L36)
+· [`Comparison.Corner.labels`](OnlineReachabilityPreservers/CornerBridge.lean#L40)
+· [`Comparison.Corner.vertices`](OnlineReachabilityPreservers/CornerBridge.lean#L43)
+· [`Comparison.Corner.sizes`](OnlineReachabilityPreservers/CornerBridge.lean#L45)
+· [`Comparison.Corner.InSet.support`](OnlineReachabilityPreservers/CornerBridge.lean#L52)
+· [`Comparison.Corner.find`](OnlineReachabilityPreservers/CornerBridge.lean#L68)
+
+[`Comparison.Corner.constant`](OnlineReachabilityPreservers/CornerColors.lean#L11)
+· [`Comparison.Corner.corners`](OnlineReachabilityPreservers/CornerColors.lean#L34)
+
+[`Comparison.Corner.Ready`](OnlineReachabilityPreservers/CornerReserve.lean#L12)
+· [`Comparison.Corner.scarce`](OnlineReachabilityPreservers/CornerReserve.lean#L19)
+· [`Comparison.Corner.price`](OnlineReachabilityPreservers/CornerReserve.lean#L49)
+· [`Comparison.Corner.core`](OnlineReachabilityPreservers/CornerReserve.lean#L52)
+· [`Comparison.Corner.core_mem`](OnlineReachabilityPreservers/CornerReserve.lean#L55)
+· [`Comparison.Corner.prune`](OnlineReachabilityPreservers/CornerReserve.lean#L60)
+
+[`Comparison.Corner.layer`](OnlineReachabilityPreservers/CornerLayers.lean#L10)
+· [`Comparison.Corner.nested`](OnlineReachabilityPreservers/CornerLayers.lean#L14)
+· [`Comparison.Corner.within`](OnlineReachabilityPreservers/CornerLayers.lean#L22)
+· [`Comparison.Corner.account`](OnlineReachabilityPreservers/CornerLayers.lean#L26)
+
+[`Comparison.Corner.Play`](OnlineReachabilityPreservers/CornerPlay.lean#L12)
+· [`Comparison.Corner.extend`](OnlineReachabilityPreservers/CornerPlay.lean#L22)
+· [`Comparison.Corner.supply`](OnlineReachabilityPreservers/CornerPlay.lean#L46)
+
+[`Comparison.Corner.Broad`](OnlineReachabilityPreservers/CornerComparison.lean#L14)
+· [`Comparison.Corner.charge`](OnlineReachabilityPreservers/CornerComparison.lean#L18)
+· [`Comparison.Corner.broad`](OnlineReachabilityPreservers/CornerComparison.lean#L20)
+· [`Comparison.Corner.witness`](OnlineReachabilityPreservers/CornerComparison.lean#L30)
+· [`Comparison.Corner.Test`](OnlineReachabilityPreservers/CornerComparison.lean#L51)
+· [`Comparison.Corner.short`](OnlineReachabilityPreservers/CornerComparison.lean#L58)
+· [`Comparison.Corner.printed_iff`](OnlineReachabilityPreservers/CornerComparison.lean#L65)
+
+[`Comparison.Corner.clean_of_ratio`](OnlineReachabilityPreservers/CornerCleaning.lean#L11)
+· [`Comparison.Corner.small_full`](OnlineReachabilityPreservers/CornerCleaning.lean#L25)
+· [`Comparison.Corner.restricted`](OnlineReachabilityPreservers/CornerCleaning.lean#L33)
+
+[`Comparison.Corner.Sparse`](OnlineReachabilityPreservers/CornerRare.lean#L10)
+· [`Comparison.Corner.allowance`](OnlineReachabilityPreservers/CornerRare.lean#L16)
+· [`Comparison.Corner.raise_loss`](OnlineReachabilityPreservers/CornerRare.lean#L19)
+· [`Comparison.Corner.rare`](OnlineReachabilityPreservers/CornerRare.lean#L24)
+· [`Comparison.Corner.SparseTest`](OnlineReachabilityPreservers/CornerRare.lean#L49)
+· [`Comparison.Corner.indexed_iff`](OnlineReachabilityPreservers/CornerRare.lean#L54)
+· [`Comparison.Corner.literal_iff`](OnlineReachabilityPreservers/CornerRare.lean#L73)
+
+[`Comparison.Corner.Fan`](OnlineReachabilityPreservers/CornerFan.lean#L11)
+· [`Comparison.Corner.fan`](OnlineReachabilityPreservers/CornerFan.lean#L18)
+· [`Comparison.Corner.Deficient`](OnlineReachabilityPreservers/CornerFan.lean#L34)
+· [`Comparison.Corner.fan_bound`](OnlineReachabilityPreservers/CornerFan.lean#L37)
+· [`Comparison.Corner.fan_witness`](OnlineReachabilityPreservers/CornerFan.lean#L50)
