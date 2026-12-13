@@ -14192,3 +14192,19 @@ These additional arguments concern the general cleaning step. The weighted count
 · [`Detour.Interior.test_of_power`](OnlineReachabilityPreservers/ReturnVolume.lean#L38)
 · [`Detour.Interior.fourth_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L11)
 · [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)
+
+## Two choices of support in Lemma 23
+
+The argument supplements Appendix A.2 of arXiv:2410.20471v1. The length cutoff is applied only to identify long paths. When these carry most of the incidences, the proof restricts to their actual vertices and paths in the original arrival order. It then constructs equal lengths on that smaller input. Only the other case uses a growing bound on the ratio of the maximum length to the mean.
+
+The loss is a denominator in the lower bound for the retained mass. A smaller asymptotic order in a parameter need not yield a smaller numerical constant on a given input. The proof keeps the input half cutoff and uses the output averages. The unrestricted question remains open at six and above. This estimate does not address the comparison of the half and full maxima in Lemma 39.
+
+[`Tail.Fits`](OnlineReachabilityPreservers/TailPowers.lean#L14)
+· [`Tail.alternative`](OnlineReachabilityPreservers/TailAlternative.lean#L38)
+· [`Tail.capLoss`](OnlineReachabilityPreservers/TailOutput.lean#L12)
+· [`Tail.cost`](OnlineReachabilityPreservers/TailOutput.lean#L14)
+· [`Tail.ratio`](OnlineReachabilityPreservers/TailRoot.lean#L14)
+· [`Tail.factor_fits`](OnlineReachabilityPreservers/TailRatio.lean#L13)
+· [`Tail.literal`](OnlineReachabilityPreservers/TailRatio.lean#L32)
+· [`Tail.fit_or_box`](OnlineReachabilityPreservers/TailAspect.lean#L14)
+· [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)

@@ -17677,3 +17677,71 @@ This gives the four-dimensional lifted-box test at M itself. For M ≤ 8 max(n,p
 
 [`Detour.Interior.fourth_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L11)
 · [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)
+
+## Cleaning from either budget at cutoffs six through eight
+
+Let k = h+4 with h in {2,3,4}. Let p indexed simple paths on n vertices have total length M > 0 and exclude half bridges through k. Put
+
+    X = n²p² min(n,p) / M⁴.
+
+Within both budgets there is a family of mass S ≤ M with the same half exclusion. With v vertices and q paths the degree bounds are [S/(4v), 4S/v] and the length bounds are [S/(4q), 4S/q]. The loss M/S is O(1 + √log(1 + X)) at six and O(1 + log(1 + X)) at seven and eight. The term min(n,p) replaces n in the fourth-power ratio. For p ≤ n this gains a factor of n/p inside the logarithm.
+
+Alternatively fix a positive integer r. Under either condition
+
+    p³ ≤ r⁴n²,    n²⁵ ≤ r⁶⁰p¹⁸,
+
+the loss is O(1 + √log r) at six and O(1 + log r) at seven and eight. In particular this improves the dependence on r from linear on the small-path side. For both results, distinct nonempty inputs with n,p > 0 and M ≥ n give distinct nonempty outputs for an additional factor of 18. A feasible exact maximum over p distinct nonempty simple paths at positive budgets has M ≥ n. The second estimate still requires one of the two budget inequalities. The constants are large. These are estimates at the output averages. Constant retention in general remains open.
+
+### The role of the long paths
+
+Use a positive integer R satisfying at least one of
+
+    n²p³ ≤ R³M⁴,    n³p² ≤ R²M⁴.
+
+The choice 1 + ⌊√⌊X⌋⌋ always works. Put P = 4(4h)⁴, K = 72P, C = [16K⁴ + 40960000(h−1) + 1] R. For M ≤ 2[11(h+6)+K] max(n,p) use the linear construction. Otherwise take the paths of length strictly greater than CM/p.
+
+If these paths carry more than half the mass, restrict to their incidences. Keep the induced arrival order. Write H for the restricted mass and u,v for its occupied vertex and path counts. We have Cv ≤ p and M < 2H. The first test gives
+
+    16R³ K⁴ u²v³ ≤ C³ u²v³ ≤ n²p³ ≤ R³M⁴ < 16R³H⁴.
+
+Since H > K max(u,v), the last-path count in the small-budget proof now gives equal lengths with loss at most 8P² relative to H. Under the second test the earlier concentration calculation gives 160000(h−1)u³v² ≤ H⁴. The fourth-power estimate gives the starting caps for that restriction, which are converted to output caps and then to equal lengths at cost at most 4 · 294 · 25600. In either case a possible excess of the equal-length mass over M can be removed by taking prefixes. The RowBand theorem at unit ratio now gives all four output bounds at constant cost.
+
+If the long paths carry at most half the mass, empty just those slots. The maximum length of the remaining family is at most 2C times its mean, counting the empty slots. At seven and eight apply the one-logarithm RowBand estimate. At six use the capped square-root estimate. For mass A on b slots with maximum length at most BA/b, its logarithm uses the integer ratio ⌊BA/b⌋ divided by ⌊A/b⌋. This ratio after integer division is at most 2B, including when ⌊A/b⌋ is zero under the Lean division convention. Here B = 2C. The exact maximum of the costs is Tail.cost h R.
+
+### Removing the dependence on the input mass
+
+Set R = r². Outside the linear case M ≥ n. The small-path inequality gives n²p³ ≤ r⁴n⁴ ≤ R³M⁴. For the large-path inequality, either n³p² ≤ R²M⁴ or the four-dimensional box applies at M by the earlier power calculation. In the box case the family excludes full bridges of every size and converting its four starting caps to output caps costs a constant. The resulting loss bound depends only on the cutoff and r. The construction uses the input mass to select its case.
+
+**Proof sources**
+
+[`Tail.rows_or_tail`](OnlineReachabilityPreservers/TailRows.lean#L12)
+
+[`Tail.scale`](OnlineReachabilityPreservers/TailPowers.lean#L11)
+· [`Tail.Fits`](OnlineReachabilityPreservers/TailPowers.lean#L14)
+· [`Tail.concentrated_test`](OnlineReachabilityPreservers/TailPowers.lean#L17)
+
+[`Tail.threshold`](OnlineReachabilityPreservers/TailAlternative.lean#L12)
+· [`Tail.flatCost`](OnlineReachabilityPreservers/TailAlternative.lean#L14)
+· [`Tail.equal`](OnlineReachabilityPreservers/TailAlternative.lean#L16)
+· [`Tail.alternative`](OnlineReachabilityPreservers/TailAlternative.lean#L38)
+
+[`Tail.rootLoss`](OnlineReachabilityPreservers/TailRoot.lean#L11)
+· [`Tail.ratio`](OnlineReachabilityPreservers/TailRoot.lean#L14)
+· [`Tail.sqrt_clean`](OnlineReachabilityPreservers/TailRoot.lean#L26)
+
+[`Tail.capLoss`](OnlineReachabilityPreservers/TailOutput.lean#L12)
+· [`Tail.cost`](OnlineReachabilityPreservers/TailOutput.lean#L14)
+· [`Tail.cap_result`](OnlineReachabilityPreservers/TailOutput.lean#L18)
+· [`Tail.raise`](OnlineReachabilityPreservers/TailOutput.lean#L26)
+· [`Tail.linear`](OnlineReachabilityPreservers/TailOutput.lean#L31)
+· [`Tail.output`](OnlineReachabilityPreservers/TailOutput.lean#L37)
+
+[`Tail.factor`](OnlineReachabilityPreservers/TailRatio.lean#L11)
+· [`Tail.factor_fits`](OnlineReachabilityPreservers/TailRatio.lean#L13)
+· [`Tail.indexed`](OnlineReachabilityPreservers/TailRatio.lean#L26)
+· [`Tail.literal`](OnlineReachabilityPreservers/TailRatio.lean#L32)
+
+[`Tail.Near`](OnlineReachabilityPreservers/TailAspect.lean#L12)
+· [`Tail.fit_or_box`](OnlineReachabilityPreservers/TailAspect.lean#L14)
+· [`Tail.aspect`](OnlineReachabilityPreservers/TailAspect.lean#L30)
+· [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)

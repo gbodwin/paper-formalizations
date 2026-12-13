@@ -20977,3 +20977,19 @@ Both results keep the same exclusion and fit within the two budgets. The general
 · [`Detour.Interior.fourth_output`](OnlineReachabilityPreservers/ReturnLog.lean#L44)
 · [`Detour.Interior.aspect_output`](OnlineReachabilityPreservers/ReturnAspect.lean#L27)
 · [`Detour.Interior.aspect_output_literal`](OnlineReachabilityPreservers/ReturnLiteral.lean#L25)
+
+## Lemma 23 from either budget at cutoffs six through eight
+
+For positive total length M, put X = n²p² min(n,p)/M⁴. With half bridges excluded through the same cutoff, the loss in mass at the **output averages** is
+
+* O(1 + √log(1 + X)) at six,
+* O(1 + log(1 + X)) at seven and eight.
+
+For any positive integer r with p³ ≤ r⁴n² **or** n²⁵ ≤ r⁶⁰p¹⁸, the respective bounds are O(1 + √log r) and O(1 + log r). This improves the earlier linear dependence on r on the small-path side. Both budgets and all four factor-four caps hold. No bound independent of all parameters follows from these estimates. The statement map gives the hypotheses for distinct nonempty paths.
+
+[`Tail.rows_or_tail`](OnlineReachabilityPreservers/TailRows.lean#L12)
+· [`Tail.concentrated_test`](OnlineReachabilityPreservers/TailPowers.lean#L17)
+· [`Tail.output`](OnlineReachabilityPreservers/TailOutput.lean#L37)
+· [`Tail.indexed`](OnlineReachabilityPreservers/TailRatio.lean#L26)
+· [`Tail.aspect`](OnlineReachabilityPreservers/TailAspect.lean#L30)
+· [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)
