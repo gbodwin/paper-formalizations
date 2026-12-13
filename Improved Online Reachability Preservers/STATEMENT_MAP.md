@@ -17331,3 +17331,87 @@ For any fixed positive t,r, the output-average question for distinct nonempty ma
 · [`NineFan.few_marked`](OnlineReachabilityPreservers/NineFanMaximum.lean#L17)
 · [`NineFan.missing`](OnlineReachabilityPreservers/NineFanMaximum.lean#L33)
 · [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)
+
+## Counting return intervals at half cutoff six
+
+**Scope.** This is a sufficient condition for Lemma 23 at cutoff six and a restriction on the remaining case. Input paths are indexed simple lists in their given order. Budgets n,p and mass M are positive. Exclude half bridges through size six. The four bounds use the output averages. There is no acyclicity assumption. For M < p the indexed result follows from a linear witness alone. For the test below assume M ≥ p.
+
+**Check the input.** Take W = ⌊M/p⌋. Use zero-based positions on each path i, divided into consecutive blocks by integer division by W. Choose any finite set of natural numbers Qᵢ for each i. Count a position y on i once if some route from y to m on at most two distinct paths other than i lands in an earlier block of i and
+
+    index(m) < q ≤ index(y) for some q in Qᵢ.
+
+The vertices on the route need not be distinct. Let A be the sublists of counted positions and U their total length. For each i and q in Qᵢ charge one unit for every other path a such that Aᵢ and Aₐ share a vertex x at original position strictly below q on i. Multiple such vertices cost one unit for that triple. Call the sum E. The input test for integers r ≥ 1 and B ≥ 0 is
+
+    M ≤ r U,    E ≤ B U.
+
+The indexed output has mass T with T ≤ M ≤ windowCost(r,B) T. Write D = 256B+1. The equal-length step costs 8(128 · 2 · 4D · r)². The final factor windowCost(r,B) is the larger of this and two, times RowBand.loss(6,1). With distinct nonempty input and M ≥ n the distinct nonempty version costs another factor of 18. All results keep at most n vertices and p paths and preserve half exclusion through six.
+
+**One rank and long returns.** One rank per path gives E = 0. Indeed every retained position is at or above its chosen rank. A position returning across blocks by a distance h in its original list crosses h ranks. Suppose at least M/r occurrences each have such a return with h at least the length of the corresponding list divided by a positive integer d. Averaging on each nonempty path and selecting its best rank gives U ≥ M/(rd). The theorem applies with parameters rd and zero. Only one return per counted occurrence is needed.
+
+**The overlap calculation.** Use the earlier cutoff-six proof on the sublists A. Pruning opposite meetings gives unique intersections at cost two. Reserve one of the indicated routes per occurrence, first shortening away returns to the starting vertex. The two cuts, one on path labels and the other on vertices, each cost at most eight. On sublists of mass K ≥ U/128 the reserved routes run on inactive paths, every arrival on them avoids all surviving vertices, and the same rank crossings remain witnessed in the source. The interval of a reservation is open at m and closed at y. An occurrence may have more than one reservation.
+
+The exposed triangle from the earlier proof uses x → y across blocks on i, y → z inside a block on j and x → z inside a block on a. Both i and a precede j. Every reserved landing for y is strictly after x on i. The landing vertex was removed and x survives, so they cannot coincide. From a landing before x, continue along i to x and then on a to z. This competes with j and arrives early.
+
+Fix i and a. Two exposed triangles whose intervals overlap agree in all three vertices and all three paths. To see this, order the two terminals on a, breaking ties by the last path j. If the last paths differ, start at the second occurrence on i and use its reservation followed by a step on i to the first occurrence. This takes at most three comparisons. Follow the path j of the first triangle and, for different terminals, continue along a to the second terminal. This competes with the path j of the second triangle in at most six labels including that path. In a tie the first triangle’s j arrives earlier. Otherwise a arrives earlier. The inactive labels and vertices permit this splice, and unique intersections identify the remaining data when the last paths coincide. Consequently the total number of direct labels over positions covering a fixed rank is bounded by the earlier partners at that rank. Summing the same injection over the ranks gives a weighted bound by interval length.
+
+Two further order constraints hold. At fixed i and a, increasing y forces the terminals to increase weakly along a, with ties ordered by the last paths. At fixed i and j, increasing x forces the terminals to decrease weakly on j. For the second constraint, a strict increase would let one reverse the first direct comparison using the reserve on its path, move forward on i and then use the second direct comparison. This arrives before j and competes with a step on j.
+
+**From charges to cleaning.** The charge can only decrease on further sublists at the original ranks. An occurrence with at most D direct labels is covered in the earlier sense by those labels. The number left uncovered times D+1 is at most E. Since E ≤ BU ≤ 128BK, at least K/2 occurrences are covered. Cutting with a chosen cover at each covered occurrence costs a factor of at most 4D and leaves no exposed triangles. The earlier safe split, equal-length trim and degree argument give the claimed bounds.
+
+**Equivalent remaining question.** Fix positive integers b,r,d and B ≥ 0. In the previous test on distinct nonempty maxima it now suffices to treat those also satisfying Expensive. For every choice of ordered sublists of mass N ≥ M/r recompute the width ⌊N/p⌋, keeping the p indices, even for empty or repeated lists. For every choice of ranks which counts U ≥ N/(rd), the charge must exceed BU. In particular fewer than N/r occurrences can have a return across blocks going back a fraction 1/d of the path length. The equivalences for indexed and distinct nonempty maxima allow a change in the constant. They leave open whether all remaining maximizers can be cleaned.
+
+**Proof sources**
+
+[`LastArc.Window`](OnlineReachabilityPreservers/WindowArc.lean#L13)
+· [`LastArc.directs`](OnlineReachabilityPreservers/WindowArcVolume.lean#L13)
+· [`LastArc.earlierLinks`](OnlineReachabilityPreservers/WindowArcVolume.lean#L17)
+· [`LastArc.width`](OnlineReachabilityPreservers/WindowArcVolume.lean#L20)
+· [`LastArc.CrossesRank`](OnlineReachabilityPreservers/WindowArcCount.lean#L16)
+· [`LastArc.markedBy`](OnlineReachabilityPreservers/WindowArcCount.lean#L19)
+· [`LastArc.touched`](OnlineReachabilityPreservers/WindowArcBudget.lean#L31)
+· [`LastArc.rankCharge`](OnlineReachabilityPreservers/WindowArcBudget.lean#L34)
+· [`LastArc.Spans`](OnlineReachabilityPreservers/WindowArcSelect.lean#L14)
+· [`LastArc.Reaches`](OnlineReachabilityPreservers/WindowArcSelect.lean#L17)
+· [`LastArc.returning`](OnlineReachabilityPreservers/WindowArcSelect.lean#L21)
+· [`LastArc.WindowTest`](OnlineReachabilityPreservers/WindowArcFlat.lean#L54)
+· [`LastArc.windowLoss`](OnlineReachabilityPreservers/WindowArcFlat.lean#L58)
+· [`LastArc.windowCost`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L14)
+· [`LastArc.LongReturn`](OnlineReachabilityPreservers/WindowArcSpan.lean#L16)
+· [`LastArc.longStarts`](OnlineReachabilityPreservers/WindowArcSpan.lean#L21)
+· [`LastArc.Expensive`](OnlineReachabilityPreservers/WindowArcResidual.lean#L15)
+· [`LastArc.WindowRemaining`](OnlineReachabilityPreservers/WindowArcResidual.lean#L43)
+
+[`LastArc.Window.reverse`](OnlineReachabilityPreservers/WindowArc.lean#L23)
+· [`LastArc.unseen_last`](OnlineReachabilityPreservers/WindowArc.lean#L40)
+· [`LastArc.windows`](OnlineReachabilityPreservers/WindowArc.lean#L51)
+· [`LastArc.window_conflict`](OnlineReachabilityPreservers/WindowArc.lean#L64)
+· [`LastArc.recover`](OnlineReachabilityPreservers/WindowArc.lean#L86)
+· [`LastArc.landing_after`](OnlineReachabilityPreservers/WindowArcOrder.lean#L16)
+· [`LastArc.reverse_order`](OnlineReachabilityPreservers/WindowArcOrder.lean#L30)
+· [`LastArc.forward_order`](OnlineReachabilityPreservers/WindowArcOrder.lean#L52)
+· [`LastArc.volume`](OnlineReachabilityPreservers/WindowArcVolume.lean#L29)
+· [`LastArc.one_rank`](OnlineReachabilityPreservers/WindowArcCount.lean#L26)
+· [`LastArc.covered_of_directs`](OnlineReachabilityPreservers/WindowArcCount.lean#L54)
+· [`LastArc.one_rank_uncovered`](OnlineReachabilityPreservers/WindowArcCount.lean#L64)
+· [`LastArc.many_ranks`](OnlineReachabilityPreservers/WindowArcBudget.lean#L14)
+· [`LastArc.budget`](OnlineReachabilityPreservers/WindowArcBudget.lean#L39)
+· [`LastArc.mem_returning`](OnlineReachabilityPreservers/WindowArcSelect.lean#L24)
+· [`LastArc.reserve`](OnlineReachabilityPreservers/WindowArcSelect.lean#L28)
+· [`LastArc.select_returns`](OnlineReachabilityPreservers/WindowArcSelect.lean#L40)
+· [`LastArc.charge_mono`](OnlineReachabilityPreservers/WindowArcFlat.lean#L14)
+· [`LastArc.restrict_supply`](OnlineReachabilityPreservers/WindowArcFlat.lean#L25)
+· [`LastArc.restrict_support`](OnlineReachabilityPreservers/WindowArcFlat.lean#L35)
+· [`LastArc.pay_cover`](OnlineReachabilityPreservers/WindowArcFlat.lean#L42)
+· [`LastArc.window_flat`](OnlineReachabilityPreservers/WindowArcFlat.lean#L61)
+· [`LastArc.window_indexed`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L16)
+· [`LastArc.window_literal`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L28)
+· [`LastArc.single_rank`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L41)
+· [`LastArc.single_test`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L51)
+· [`LastArc.span_count`](OnlineReachabilityPreservers/WindowArcSpan.lean#L24)
+· [`LastArc.best_rank`](OnlineReachabilityPreservers/WindowArcSpan.lean#L36)
+· [`LastArc.long_test`](OnlineReachabilityPreservers/WindowArcSpan.lean#L68)
+· [`LastArc.long_limit`](OnlineReachabilityPreservers/WindowArcResidual.lean#L19)
+· [`LastArc.window_alternative`](OnlineReachabilityPreservers/WindowArcResidual.lean#L26)
+· [`LastArc.window_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L50)
+· [`LastArc.window_literal_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L63)
+· [`LastArc.window_indexed_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L67)

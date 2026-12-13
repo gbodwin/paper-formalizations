@@ -14145,3 +14145,15 @@ The mark and grid are auxiliary conditions for Lemma 23. They concern genuine br
 · [`NineFan.Grid.rank`](OnlineReachabilityPreservers/NineFanOrder.lean#L64)
 · [`NineFan.extract`](OnlineReachabilityPreservers/NineFanCut.lean#L18)
 · [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)
+
+## Counting return intervals at half cutoff six
+
+The proof tests the positions of the original simple lists before any split. The charge counts other paths once at each rank when the two sublists of counted positions meet before that rank on the first path. In the one-rank case there can be no such meeting. Paths outside the retained family may still provide the routes witnessing the return. The comparison between the half and full maxima in Lemma 39 remains separate. This result adds a sufficient condition and does not require a new correction to the paper.
+
+[`LastArc.landing_after`](OnlineReachabilityPreservers/WindowArcOrder.lean#L16)
+· [`LastArc.recover`](OnlineReachabilityPreservers/WindowArc.lean#L86)
+· [`LastArc.budget`](OnlineReachabilityPreservers/WindowArcBudget.lean#L39)
+· [`LastArc.select_returns`](OnlineReachabilityPreservers/WindowArcSelect.lean#L40)
+· [`LastArc.single_rank`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L41)
+· [`LastArc.long_test`](OnlineReachabilityPreservers/WindowArcSpan.lean#L68)
+· [`LastArc.window_indexed_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L67)

@@ -20914,3 +20914,18 @@ Fix positive integers t,r. Use positive budgets with p³ ≤ n² and take simple
 · [`NineFan.indexed`](OnlineReachabilityPreservers/NineFanCleaning.lean#L58)
 · [`NineFan.literal`](OnlineReachabilityPreservers/NineFanCleaning.lean#L71)
 · [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)
+
+## Counting return intervals at half cutoff six
+
+**Lemma 23 at six.** Start with p indexed simple paths on n vertices, positive n,p, total mass M > 0 and no half bridge of size at most six. Divide each path into consecutive blocks of width ⌊M/p⌋ when M ≥ p. Fix positive integers r,d. Suppose at least M/r occurrences can return to an earlier block of the same path by at most two comparisons on distinct other paths, going back at least a 1/d fraction of that path’s length in positions. All four factor-four bounds follow at the output averages, within both budgets and with retention depending only on r and d. Below p the linear case suffices. Distinct nonempty inputs of mass M ≥ n can give distinct nonempty output.
+
+The general rank test also permits many shorter returns. Its count uses the paths meeting earlier positions, as described in the statement map. The unrestricted question at six is still open.
+
+[`LastArc.recover`](OnlineReachabilityPreservers/WindowArc.lean#L86)
+· [`LastArc.one_rank`](OnlineReachabilityPreservers/WindowArcCount.lean#L26)
+· [`LastArc.window_flat`](OnlineReachabilityPreservers/WindowArcFlat.lean#L61)
+· [`LastArc.window_indexed`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L16)
+· [`LastArc.window_literal`](OnlineReachabilityPreservers/WindowArcCleaning.lean#L28)
+· [`LastArc.long_test`](OnlineReachabilityPreservers/WindowArcSpan.lean#L68)
+· [`LastArc.long_limit`](OnlineReachabilityPreservers/WindowArcResidual.lean#L19)
+· [`LastArc.window_literal_iff`](OnlineReachabilityPreservers/WindowArcResidual.lean#L63)
