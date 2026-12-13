@@ -20943,3 +20943,21 @@ The proof tracks the latest competing direct paths for entrances of up to three 
 · [`WindowPair.literal`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L17)
 · [`WindowPair.indexed_maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L35)
 · [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)
+
+## When a short entrance comes from a recent path
+
+**Lemma 23, partial.** Choose ordered sublists carrying a fixed share of the mass. At each retained occurrence, count how many earlier retained paths through the same vertex come at or after the latest possible competing direct path. Test the entrances on the original paths. Count all predecessors if there is no entrance. When those counts are bounded, cleaning at the **output averages** costs a constant in either of these regimes.
+
+* At any half cutoff k ≥ 5, allow entrances of up to three comparisons.
+* At any half cutoff k ≥ 7 with p³ ≤ n², allow entrances of up to five comparisons.
+
+The second condition permits more witnesses. It gives an upper degree bound even without the budget inequality. At six and nine the statement map describes a further restriction of the unsolved cases. It uses small sets of marked occurrences that separate the endpoints of short entrances. The general constant-loss conclusion remains open.
+
+[`WindowPair.Turn.Recent`](OnlineReachabilityPreservers/TurnSpacing.lean#L15)
+· [`WindowPair.Turn.indexed`](OnlineReachabilityPreservers/TurnCleaning.lean#L15)
+· [`WindowPair.Turn.literal`](OnlineReachabilityPreservers/TurnCleaning.lean#L47)
+· [`WindowPair.Turn.degree`](OnlineReachabilityPreservers/TurnNarrow.lean#L14)
+· [`WindowPair.Turn.narrow`](OnlineReachabilityPreservers/TurnNarrow.lean#L34)
+· [`WindowPair.Turn.narrow_literal`](OnlineReachabilityPreservers/TurnNarrow.lean#L73)
+· [`WindowPair.Turn.six_literal`](OnlineReachabilityPreservers/TurnCriterion.lean#L37)
+· [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)

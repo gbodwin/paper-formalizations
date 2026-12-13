@@ -14169,3 +14169,14 @@ This is a further partial result for Lemma 23. The proof on page 24 fixes averag
 · [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L13)
 · [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
 · [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)
+
+## When a short entrance comes from a recent path
+
+The score criterion uses pool ranks and original entrances. In the cycle argument the return may reach its starting vertex several times. Every such arrival is guarded, so loop removal gives an actual forbidden bridge. This additional structure of path systems gives a sufficient test for constant retention at output averages. The case without the test remains open in Lemma 23, as does the general version using starting averages.
+
+[`WindowPair.Turn.eliminate`](OnlineReachabilityPreservers/TurnGuard.lean#L65)
+· [`WindowPair.Turn.core`](OnlineReachabilityPreservers/TurnSpacing.lean#L64)
+· [`WindowPair.Turn.narrow`](OnlineReachabilityPreservers/TurnNarrow.lean#L34)
+· [`WindowPair.Turn.between`](OnlineReachabilityPreservers/TurnResidual.lean#L48)
+· [`WindowPair.Turn.six_indexed`](OnlineReachabilityPreservers/TurnCriterion.lean#L41)
+· [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)

@@ -17488,3 +17488,71 @@ Choose a common width D ≥ L. Either the fine classes suffice at L or a weighte
 · [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
 · [`WindowPair.indexed_maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L35)
 · [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)
+
+## When a short entrance comes from a recent path
+
+**Input.** Take p ordered simple lists on n vertices, n,p > 0, with positive total length M and no half bridge of size at most k. Keep the p labels in their original order, and choose any sublists of mass at least M/r, for a positive integer r. They form the pool. At each vertex v let S be the labels through v in the pool. Rank any label by its number of strict predecessors in S. Empty or repeated indexed paths are allowed as input.
+
+For a retained occurrence on i, use the entrance score from the preceding section. A direct path R compares x to v. A chain from x first reaches v on i and uses distinct labels other than R. The chain has at most t+1 comparisons, counting the final one on i. Test these relations in the **original** lists. The score is the maximum rank of a possible R, defaulting to zero and capped at the rank of i. Require at every occurrence in the pool
+
+    rank(i) ≤ score(i) + w.
+
+Here w ≥ 0 is a fixed integer. Thus low ranks can qualify even with no entrance. A direct label need not survive in the pool.
+
+**Results.** Each conclusion uses at most n vertices and at most p paths and preserves half exclusion at the input cutoff. For mass T in the output the inequality is T ≤ M ≤ C T. All four factor-four bounds use the averages of this output.
+
+* For k ≥ 5 take t = 2. There is no restriction on the aspect ratio. One can use C = 392 · r · (w+1) · 12.
+* For k = h+4 with h ≥ 3 take t = 4. For p³ ≤ n² use V = 100 · r · (w+1) · 20 and C = max(V · 40 · 144(4h)², bandCost(3V)), with bandCost as in the preceding section.
+* In either case, for distinct nonempty input with M ≥ n, one can require distinct nonempty output for a further factor of 18.
+
+Without the inequality p³ ≤ n², the five-step test still gives an intermediate family of mass at least M/V and maximum degree at most 4M/n if M ≥ n. This is one upper cap relative to a starting average.
+
+**Why the test works.** Color each occurrence by its rank modulo w+1. A largest class carries at least a 1/(w+1) share of the pool. For each selected occurrence, the score strictly exceeds the rank of every earlier selected label through the same vertex. Reserve a latest possible entrance at cost 4(t+1), keeping the original witnesses but deactivating the external labels they use.
+
+Suppose a closed walk of at most k−t−1 comparisons on distinct surviving labels remains. Start with its latest label i at v. Among the remaining labels through v in that walk take the latest j. At least one exists since the walk must return to v. The score inequality supplies an entrance to i on a direct path strictly later than j. Use the reserved witness and continue along i around the walk. Its external paths are inactive, and every return to v is on an earlier label than the reserved direct path. Merging the adjacent comparisons on i gives a competing walk of size at most k including the direct path. Removing loops preserves the final arrival inequality. This contradicts half exclusion. The proof allows repeated vertices before removing loops.
+
+With t = 2 this rules out cycles through k−3 and makes all the rectangle splits safe. With t = 4 it rules out cycles through k−5. On that core reserve entrances of up to three comparisons once more. The one-score terminal partition bounds degrees, and the return count for small path budgets then bounds lengths. A final band selection gives all four bounds. Small total masses use linear witnesses.
+
+**A further restriction at six and nine.** For a positive integer a, require the following property on every pool of mass N ≥ M/a. Mark fewer than N/a occurrences of that pool. This must be possible so that each unmarked occurrence on i at v has an earlier mark on j through v with R ≤ j for every possible direct label R for i at v. As before, entrances are tested on the original input. When R is itself present and unmarked, the mark lies strictly between R and i.
+
+To find marks, at each vertex choose the first remaining label j and drop every other label i whose possible direct labels are all at most j. Repeat on the labels still available. The dropped labels have their required marks. For any two chosen labels j < i there is a direct label for i strictly later than j. Counting ranks just among chosen labels gives the score condition with w = 0. If the small-mark property fails, this procedure produces a qualifying pool of mass at least M/a². Thus the corresponding constant-loss result follows with r = a².
+
+At six, this property for t = 2 may be added to the earlier remaining test with the return-interval charge. This gives equivalences for both the indexed and distinct maximum versions of the constant-loss question at output averages. At nine, with p³ ≤ n², the property for t = 4 may be added to the existing four-event and marked size-ten bridge tests for distinct nonempty maxima. In each equivalence the uniform constant can change. None of these statements rules out the remaining configurations.
+
+**Proof sources**
+
+[`WindowPair.Turn.guard`](OnlineReachabilityPreservers/TurnGuard.lean#L16)
+· [`WindowPair.Turn.destination`](OnlineReachabilityPreservers/TurnGuard.lean#L46)
+· [`WindowPair.Turn.restrict_end`](OnlineReachabilityPreservers/TurnGuard.lean#L56)
+· [`WindowPair.Turn.eliminate`](OnlineReachabilityPreservers/TurnGuard.lean#L65)
+· [`WindowPair.Turn.active`](OnlineReachabilityPreservers/TurnSpacing.lean#L13)
+· [`WindowPair.Turn.Recent`](OnlineReachabilityPreservers/TurnSpacing.lean#L15)
+· [`WindowPair.Turn.gap`](OnlineReachabilityPreservers/TurnSpacing.lean#L18)
+· [`WindowPair.Turn.choose`](OnlineReachabilityPreservers/TurnSpacing.lean#L29)
+· [`WindowPair.Turn.core`](OnlineReachabilityPreservers/TurnSpacing.lean#L64)
+· [`WindowPair.Turn.shortCost`](OnlineReachabilityPreservers/TurnCleaning.lean#L13)
+· [`WindowPair.Turn.indexed`](OnlineReachabilityPreservers/TurnCleaning.lean#L15)
+· [`WindowPair.Turn.distinct`](OnlineReachabilityPreservers/TurnCleaning.lean#L36)
+· [`WindowPair.Turn.literal`](OnlineReachabilityPreservers/TurnCleaning.lean#L47)
+· [`WindowPair.Turn.vertexCost`](OnlineReachabilityPreservers/TurnNarrow.lean#L12)
+· [`WindowPair.Turn.degree`](OnlineReachabilityPreservers/TurnNarrow.lean#L14)
+· [`WindowPair.Turn.threshold`](OnlineReachabilityPreservers/TurnNarrow.lean#L30)
+· [`WindowPair.Turn.narrowCost`](OnlineReachabilityPreservers/TurnNarrow.lean#L31)
+· [`WindowPair.Turn.narrow`](OnlineReachabilityPreservers/TurnNarrow.lean#L34)
+· [`WindowPair.Turn.narrow_literal`](OnlineReachabilityPreservers/TurnNarrow.lean#L73)
+· [`WindowPair.Turn.Apart`](OnlineReachabilityPreservers/TurnSeparator.lean#L12)
+· [`WindowPair.Turn.Hits`](OnlineReachabilityPreservers/TurnSeparator.lean#L15)
+· [`WindowPair.Turn.greedy`](OnlineReachabilityPreservers/TurnSeparator.lean#L18)
+· [`WindowPair.Turn.past`](OnlineReachabilityPreservers/TurnSeparator.lean#L49)
+· [`WindowPair.Turn.pivot`](OnlineReachabilityPreservers/TurnSeparator.lean#L63)
+· [`WindowPair.Turn.Barriers`](OnlineReachabilityPreservers/TurnResidual.lean#L12)
+· [`WindowPair.Turn.extract`](OnlineReachabilityPreservers/TurnResidual.lean#L17)
+· [`WindowPair.Turn.short_easy`](OnlineReachabilityPreservers/TurnResidual.lean#L33)
+· [`WindowPair.Turn.narrow_easy`](OnlineReachabilityPreservers/TurnResidual.lean#L39)
+· [`WindowPair.Turn.between`](OnlineReachabilityPreservers/TurnResidual.lean#L48)
+· [`WindowPair.Turn.Six`](OnlineReachabilityPreservers/TurnCriterion.lean#L15)
+· [`WindowPair.Turn.at_six`](OnlineReachabilityPreservers/TurnCriterion.lean#L22)
+· [`WindowPair.Turn.six_literal`](OnlineReachabilityPreservers/TurnCriterion.lean#L37)
+· [`WindowPair.Turn.six_indexed`](OnlineReachabilityPreservers/TurnCriterion.lean#L41)
+· [`WindowPair.Turn.Nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L49)
+· [`WindowPair.Turn.at_nine`](OnlineReachabilityPreservers/TurnCriterion.lean#L55)
