@@ -14236,3 +14236,19 @@ For each fixed r ≥ 1 the estimate is sublogarithmic as p grows with p³ ≤ r 
 · [`TerminalSequence.literal`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L11)
 · [`TerminalSequence.indexed_maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L24)
 · [`TerminalSequence.maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L32)
+
+## Lemma 23 · why the sorted code costs less
+
+Reserve the even entrance tests and remove closed routes of at most g + 1 steps whose path labels are pairwise distinct. The half exclusion through g(g+1)+1 pays for this pruning, at a factor of ((4g)²)^g. Two visits to the same projected terminal are now separated by at least g + 2 steps. For the zero-based incoming index j at any internal visit this gives j + g + 4 ≤ k. Thus the comparison argument needs only the indices through a. The recursive visit proof now lives under the spaced theorem. The earlier theorem uses the trivial spacing case.
+
+At one incidence let h be the local height and let d be the vector of binary logarithms of the score offsets after division into blocks. Sort the values h − d in increasing order. Stop at the first index i whose value reaches T^(2^i), or at q if none does. Round h down to a multiple e of T^(2^i). Every offset at or after the stop has d < e because h − e < T^(2^i). Earlier positions j each need at most 6 T^(2^j) choices. Each remaining position needs at most six. The stored permutation lets the decoder restore the original order.
+
+Since h < T^(2^q), the rounded height has at most T^(2^q − 2^i) choices. The prefix uses exponent 1 + 2 + … + 2^(i−1) = 2^i − 1, including zero for the empty prefix. Counting stops and permutations gives at most (q+1) q! 6^q T^(2^q−1) codes. Choosing one common code and packing its scores gives the improved estimate. The proof uses the previous comparison across repeated visits without assuming acyclicity.
+
+[`TerminalSequence.copies_free_spaced`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
+· [`TerminalSequence.copies_free_spaced.visit`](OnlineReachabilityPreservers/TerminalSequence.lean#L74)
+· [`RankPrefix.stop`](OnlineReachabilityPreservers/RankPrefix.lean#L35)
+· [`RankPrefix.encode`](OnlineReachabilityPreservers/RankPrefixEncode.lean#L25)
+· [`RankPrefix.count`](OnlineReachabilityPreservers/RankPrefix.lean#L59)
+· [`SortedTerminal.indexed`](OnlineReachabilityPreservers/SortedTerminal.lean#L26)
+· [`SortedTerminal.choose_scale`](OnlineReachabilityPreservers/SortedTerminalRate.lean#L40)

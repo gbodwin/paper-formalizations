@@ -53,9 +53,9 @@ theorem carry (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows 
 
 /-- It suffices to separate the entrance ranks at any collection of
 lengths meeting every pair of consecutive candidate lengths. -/
-theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
+theorem copies_free_spaced {g : ℕ} (gapSize : NoCycle kept g) (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
     (free : HalfBridgeFree (Before rows) K)
-    (T : ℕ → Prop) (choose : ∀ j, 0 < j → j+4 ≤ K → ∃ t, T t ∧ j ≤ t ∧ t ≤ j+1)
+    (T : ℕ → Prop) (choose : ∀ j, 0 < j → j+g+4 ≤ K → ∃ t, T t ∧ j ≤ t ∧ t ≤ j+1)
     (cut : ∀ t, T t → Reserved rows kept t)
     (project : W → V) (steps : ∀ ⦃i x y⦄, Before copies i x y → Before kept i (project x) (project y))
     (force : ∀ ⦃R i z : Fin p⦄ ⦃x y : W⦄, x ∈ copies R → y ∈ copies i → y ∈ copies z →
@@ -88,6 +88,7 @@ theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist 
         exact no_parallel_list_steps free (by omega) (b.river_ne_arc 0) river cmp
       refine carry ss sub b.distinctArcs step lt start hit gap ?_
       intro z eq room
+      have dist := spacing b.distinctArcs gapSize step lt (start.trans hit.symm)
       obtain ⟨t,one,lo,hi⟩ := choose j.val pos (by omega)
       have lower' : ∃ S, b.river ≤ S ∧ Possible rows t w (b.arc j) S := by
         obtain ⟨a,len,rest⟩ := entered
@@ -108,5 +109,25 @@ theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist 
   decreasing_by exact lt
   obtain ⟨S,le,entry⟩ := visit (Fin.last d) rfl
   exact early.not_ge (le.trans (arrival free small entry))
+
+/-- It suffices to separate the entrance ranks at any collection of
+lengths meeting every pair of consecutive candidate lengths. -/
+theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
+    (free : HalfBridgeFree (Before rows) K)
+    (T : ℕ → Prop) (choose : ∀ j, 0 < j → j+4 ≤ K → ∃ t, T t ∧ j ≤ t ∧ t ≤ j+1)
+    (cut : ∀ t, T t → Reserved rows kept t)
+    (project : W → V) (steps : ∀ ⦃i x y⦄, Before copies i x y → Before kept i (project x) (project y))
+    (force : ∀ ⦃R i z : Fin p⦄ ⦃x y : W⦄, x ∈ copies R → y ∈ copies i → y ∈ copies z →
+      project y = project x → R ≤ i → ∀ t, T t →
+      (∃ S, R ≤ S ∧ Possible rows t (project x) i S) →
+      (∀ S, Possible rows t (project x) z S → S ≤ R) → x = y) :
+    HalfBridgeFree (Before copies) K := by
+  have safe : NoCycle kept 0 := by
+    intro i x y a edge back _ _ small
+    have nil := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero small)
+    subst a
+    cases back
+    exact listBefore_ne edge rfl
+  exact copies_free_spaced safe ss sub free T (by simpa using choose) cut project steps force
 
 end OnlineReachabilityPreservers.TerminalSequence

@@ -17845,8 +17845,8 @@ There are at most (q+1) 6^q T^(E−1) codes, including the choice of width. The 
 · [`TerminalSequence.splice`](OnlineReachabilityPreservers/TerminalSplice.lean#L28)
 
 [`TerminalSequence.carry`](OnlineReachabilityPreservers/TerminalSequence.lean#L15)
-· [`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
-· [`TerminalSequence.copies_free.visit`](OnlineReachabilityPreservers/TerminalSequence.lean#L74)
+· [`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L115)
+· [`TerminalSequence.copies_free_spaced.visit`](OnlineReachabilityPreservers/TerminalSequence.lean#L74)
 
 [`RankSchedule.avoid`](OnlineReachabilityPreservers/RankSchedulePack.lean#L12)
 · [`RankSchedule.Pack`](OnlineReachabilityPreservers/RankSchedulePack.lean#L40)
@@ -17882,16 +17882,16 @@ There are at most (q+1) 6^q T^(E−1) codes, including the choice of width. The 
 · [`TerminalSequence.reserve`](OnlineReachabilityPreservers/TerminalSchedule.lean#L22)
 
 [`TerminalSequence.price`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L12)
-· [`TerminalSequence.copies`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L14)
+· [`TerminalSequence.copies`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L146)
 
 [`TerminalSequence.trim`](OnlineReachabilityPreservers/TerminalScheduleBudget.lean#L10)
 
 [`TerminalSequence.exponent`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L14)
 · [`TerminalSequence.charge`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L15)
-· [`TerminalSequence.loss`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L16)
-· [`TerminalSequence.charge_pos`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L20)
-· [`TerminalSequence.fee_le`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L24)
-· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L34)
+· [`TerminalSequence.loss`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L19)
+· [`TerminalSequence.charge_pos`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L21)
+· [`TerminalSequence.fee_le`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L25)
+· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L113)
 
 [`TerminalSequence.exponent_eq`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L8)
 · [`TerminalSequence.grow`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L13)
@@ -17904,3 +17904,58 @@ There are at most (q+1) 6^q T^(E−1) codes, including the choice of width. The 
 · [`TerminalSequence.maximum`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L32)
 · [`TerminalSequence.uniform`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L43)
 · [`TerminalSequence.narrow`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L54)
+
+## Lemma 23 · sorted offsets and separated terminal visits
+
+Take k = a + g + 4 ≥ 6, with a ≥ 0, g ≥ 1 and g(g+1)+1 ≤ k. Write q = ⌊max(a−1,0)/2⌋, E = 2^q and L = ⌊log₂ p⌋. For p ≥ 2 and integer r ≥ 1 there is an integer B independent of n with
+
+    B^E ≤ (18 · loss(a,g,2,r) · (1 + ⌊log₂ L⌋))^E · L^(E−1).
+
+Here loss is SortedTerminal.loss. For every n > 0 with p³ ≤ r n², the input maximum H and cleaned mass S satisfy S ≤ H ≤ B S. This holds for indexed maxima and for feasible maxima of distinct nonempty paths, with distinct nonempty output in the latter case. Feasibility follows from p³ ≤ n² when r = 1. Both versions keep the original budgets and half cutoff and enforce all four bounds at the output averages. The more general input theorems use the explicit room and size tests, positive mass for indexed input, and mass at least n for distinct input.
+
+At k = 11, 12, 13 use (a,g) = (5,2), (6,2), (6,3), respectively. All three have E = 4. This gives a smaller power of log p. The earlier bounds at small cutoffs may be sharper. The estimate permits growing loss and does not imply the starting-average claim.
+
+[`RankPrefix.weight`](OnlineReachabilityPreservers/RankPrefix.lean#L12)
+· [`RankPrefix.room`](OnlineReachabilityPreservers/RankPrefix.lean#L14)
+· [`RankPrefix.total`](OnlineReachabilityPreservers/RankPrefix.lean#L16)
+· [`RankPrefix.stop`](OnlineReachabilityPreservers/RankPrefix.lean#L35)
+· [`RankPrefix.Code`](OnlineReachabilityPreservers/RankPrefix.lean#L54)
+· [`RankPrefix.budget`](OnlineReachabilityPreservers/RankPrefix.lean#L57)
+· [`RankPrefix.count`](OnlineReachabilityPreservers/RankPrefix.lean#L59)
+
+[`RankPrefix.scale`](OnlineReachabilityPreservers/RankPrefixEncode.lean#L11)
+· [`RankPrefix.atRank`](OnlineReachabilityPreservers/RankPrefixEncode.lean#L13)
+· [`RankPrefix.Fits`](OnlineReachabilityPreservers/RankPrefixEncode.lean#L16)
+· [`RankPrefix.encode`](OnlineReachabilityPreservers/RankPrefixEncode.lean#L25)
+
+[`RankPrefix.outcome`](OnlineReachabilityPreservers/RankPrefixSelect.lean#L13)
+· [`RankPrefix.cover`](OnlineReachabilityPreservers/RankPrefixSelect.lean#L16)
+· [`RankPrefix.assign`](OnlineReachabilityPreservers/RankPrefixSelect.lean#L26)
+· [`RankPrefix.select`](OnlineReachabilityPreservers/RankPrefixSelect.lean#L60)
+
+[`SortedTerminal.exponent`](OnlineReachabilityPreservers/SortedTerminal.lean#L13)
+· [`SortedTerminal.pruning`](OnlineReachabilityPreservers/SortedTerminal.lean#L14)
+· [`SortedTerminal.selection`](OnlineReachabilityPreservers/SortedTerminal.lean#L15)
+· [`SortedTerminal.cost`](OnlineReachabilityPreservers/SortedTerminal.lean#L16)
+· [`SortedTerminal.loss`](OnlineReachabilityPreservers/SortedTerminal.lean#L17)
+· [`SortedTerminal.positive`](OnlineReachabilityPreservers/SortedTerminal.lean#L19)
+· [`SortedTerminal.indexed`](OnlineReachabilityPreservers/SortedTerminal.lean#L26)
+· [`SortedTerminal.literal`](OnlineReachabilityPreservers/SortedTerminal.lean#L39)
+
+[`SortedTerminal.Bound`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L11)
+· [`SortedTerminal.indexed_maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L15)
+· [`SortedTerminal.maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L28)
+· [`SortedTerminal.narrow`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L41)
+· [`SortedTerminal.eleven_to_thirteen`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L50)
+
+[`SortedTerminal.scale`](OnlineReachabilityPreservers/SortedTerminalRate.lean#L10)
+· [`SortedTerminal.grow`](OnlineReachabilityPreservers/SortedTerminalRate.lean#L16)
+· [`SortedTerminal.choose_scale`](OnlineReachabilityPreservers/SortedTerminalRate.lean#L40)
+
+[`TerminalSequence.Select`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L14)
+· [`TerminalSequence.realize`](OnlineReachabilityPreservers/TerminalScheduleCopies.lean#L28)
+
+[`TerminalSequence.finalLoss`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L16)
+· [`TerminalSequence.with_selection`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L36)
+
+[`TerminalSequence.copies_free_spaced`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)

@@ -21012,9 +21012,17 @@ Let k ≥ 6 and r ≥ 1 be fixed integers. For positive budgets with p³ ≤ r n
 
 The new argument works even when a projected competing chain visits the terminal many times. A reserved entrance lets the proof carry the order comparison across each visit. A counting argument chooses a common degree bound for all vertices. The earlier estimates at small cutoffs can give smaller losses. Constant retention and the starting averages remain open in general.
 
-[`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L56)
+[`TerminalSequence.copies_free`](OnlineReachabilityPreservers/TerminalSequence.lean#L115)
 · [`RankSchedule.select`](OnlineReachabilityPreservers/RankScheduleSelect.lean#L58)
-· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L34)
+· [`TerminalSequence.indexed`](OnlineReachabilityPreservers/TerminalScheduleOutput.lean#L113)
 · [`TerminalSequence.sublog`](OnlineReachabilityPreservers/TerminalScheduleRate.lean#L72)
 · [`TerminalSequence.uniform`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L43)
 · [`TerminalSequence.narrow`](OnlineReachabilityPreservers/TerminalScheduleMaximum.lean#L54)
+
+## A smaller loss at half cutoffs eleven through thirteen
+
+For 11 ≤ k ≤ 13, p ≥ 2 and p³ ≤ n² with n positive, the ratio of the distinct maximum to the cleaned mass is at most a constant times (log p)^(3/4) (1 + log log p). This improves the power of log p from 39/40 at eleven and twelve and 340/341 at thirteen. The four bounds use the **output averages**, and the output keeps the original half cutoff and fits both budgets. Constant retention remains open. The proof removes short cycles to reduce the number of scores, then sorts their offsets so that only an initial segment needs a detailed record.
+
+[`SortedTerminal.eleven_to_thirteen`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L50)
+· [`SortedTerminal.indexed_maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L15)
+· [`SortedTerminal.maximum`](OnlineReachabilityPreservers/SortedTerminalMaximum.lean#L28)
