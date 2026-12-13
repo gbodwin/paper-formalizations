@@ -16379,3 +16379,39 @@ Next project a bridge among path pieces to the copied paths. Its first and last 
 · [`Tests.legal`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L21)
 · [`half_frozen`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L37)
 · [`half_frozen_literal`](OnlineReachabilityPreservers/HalfCrossingFrozen.lean#L57)
+
+### Splitting vertices through half cutoff eight
+
+Start with p simple indexed paths on n > 0 vertices of total mass M ≥ n. At half cutoff seven one can keep at least M/200 mass. At eight one can keep at least M/409600. In each case the output excludes half bridges through the same cutoff, fits n vertices and p paths, and has maximum degree at most 4M/n. Each output path projects in order to a sublist of its original path. Two output paths meet in at most one vertex. Empty paths are allowed. This proves the **upper degree** part of Lemma 23. The two length bounds and the lower degree bound are still needed for general cleaning.
+
+Here is why a second copy of the terminal causes no new half bridge. At seven remove opposite intersections, losing a factor of at most two. At eight first eliminate cycles on at most three distinct paths, losing a factor of at most 4096. In either case let h be the cutoff minus six. Two visits to the same original vertex along distinct paths must now be at least h+2 steps apart. In a proposed bridge the first step cannot end at the projected terminal because it would be parallel to the river. So at most one internal visit remains. It is reached within three steps.
+
+At each incidence (i,v), consider every river into v for which some competing chain of at most three comparisons first enters v on path i. All the paths must be distinct, including the river. Reserve a witness for the latest possible river. A cut loses at most a factor of twelve and makes the reserved paths other than i inactive whenever the incidence survives. The suffix of the proposed bridge leaves v on a surviving path z, uses at most k−3 distinct paths and returns to v only at the end on a path earlier than its river R. Here k is seven or eight. The latest possible river for (z,v), if any, cannot be later than R. Otherwise splice its reserved entrance and the return by merging the two consecutive comparisons on z. The splice reaches v only at the end, on that same early path. At most two extra comparisons precede the merged step, so including the reserved river the size is at most 2+(k−3)+1 = k.
+
+Group surviving occurrences at v in arrival blocks of width D. Score each occurrence by the largest block rank of a possible river, using insertion ranks even for inactive paths and rank zero for an empty set. The proposed river rank lies between the scores of the departure and arrival paths. Keep a fifth of the incidences so that either all ranks equal their scores or the two sets of values are disjoint. In the first case use the arrival blocks. In the second case subdivide each score class into copies of size at most D. The two paths through the internal visit share a copy, so the river must join that copy or the disjointness fails.
+
+The copy count is at most n + 2⌊M/D⌋. Taking the n heaviest copies if necessary and setting D = ⌊4M/n⌋ gives the claimed bounds. The more general result allows any positive D and separate input and output cutoffs.
+
+[`Entrance`](OnlineReachabilityPreservers/TerminalCutReserve.lean#L13)
+· [`Possible`](OnlineReachabilityPreservers/TerminalCutReserve.lean#L18)
+· [`Reserved`](OnlineReachabilityPreservers/TerminalCutReserve.lean#L21)
+· [`reserve`](OnlineReachabilityPreservers/TerminalCutReserve.lean#L25)
+· [`upper`](OnlineReachabilityPreservers/TerminalCutWindow.lean#L12)
+· [`Separates`](OnlineReachabilityPreservers/TerminalCutWindow.lean#L45)
+· [`partition`](OnlineReachabilityPreservers/TerminalCutWindow.lean#L49)
+· [`segment`](OnlineReachabilityPreservers/TerminalCutInterval.lean#L11)
+· [`spacing`](OnlineReachabilityPreservers/TerminalCutInterval.lean#L32)
+· [`possible_of_visit`](OnlineReachabilityPreservers/TerminalCutInterval.lean#L48)
+· [`copies_free`](OnlineReachabilityPreservers/TerminalCutCollision.lean#L12)
+· [`unique_of_noCycle`](OnlineReachabilityPreservers/TerminalCutPack.lean#L12)
+· [`pack`](OnlineReachabilityPreservers/TerminalCutPack.lean#L26)
+· [`restrict_weighted`](OnlineReachabilityPreservers/TerminalCutBudget.lean#L11)
+· [`Budgeted`](OnlineReachabilityPreservers/TerminalCutBudget.lean#L40)
+· [`budgeted`](OnlineReachabilityPreservers/TerminalCutBudget.lean#L50)
+· [`seven_budget`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L10)
+· [`layers`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L29)
+· [`eight_budget`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L38)
+· [`UpperDegree`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L45)
+· [`upper_degree`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L53)
+· [`seven`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L83)
+· [`eight`](OnlineReachabilityPreservers/TerminalCutDegree.lean#L88)
