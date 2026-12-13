@@ -17076,3 +17076,105 @@ Erase the counted starts and split. The full projection theorem preserves the cu
 · [`ShortFull.Room.of_power`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L29)
 · [`ShortFull.maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L39)
 · [`ShortFull.indexed_maximum`](OnlineReachabilityPreservers/ShortFullMaximum.lean#L57)
+
+## When the last arc comes latest
+
+**Half cutoff six.** Let M be the total length of p simple indexed paths on n vertices. Assume n,p,M > 0 and exclude half bridges through six. A triangle consists of three distinct paths and comparisons
+
+    i: x → y,     j: y → z,     a: x → z.
+
+The direct path a must precede j by half exclusion. Call the triangle rising if i also precedes j. Use q ≥ 1 colors on the incidences. Require only that each rising triangle uses at least two colors on its six incidences. The colors may depend on both the path and the vertex.
+
+There is a simple indexed half-six-free output on at most n vertices and at most p paths with mass T and
+
+    T ≤ M ≤ q · (8 · 512²) · RowBand.loss(6,1) · T.
+
+All four factor-four bounds use the output averages. A distinct nonempty input with M ≥ n permits distinct nonempty output at an additional factor of 18. The result applies in particular when an exact maximizer has such a coloring. The one-color case allows transitive triangles whose first arc is latest. It also allows directed cycles. A general bound on the required number of colors has not been established.
+
+**Why only this order remains.** Use the heaviest color, retaining at least M/q. It contains no rising triangle. For this paragraph denote the mass of the remaining rows by m. If m < p the linear case suffices. Otherwise prune opposite intersections to obtain simple rows sharing at most one vertex per pair, with at least m/2 mass. Form consecutive blocks of width ⌊m/p⌋ on these rows. A return from an occurrence reaches an earlier block of its own path in at most two comparisons on distinct other paths. If positions without returns carry at least m/4, the existing splitting argument for those positions applies. Otherwise reserve a return at each of a selection of at least m/512 occurrences. The auxiliary rows used by the selected returns are inactive. Their landings avoid all retained vertices. Use the blocks fixed before this selection.
+
+Suppose a transitive triangle occurs among the retained incidences in the unsplit rows. If x and y are in one block of i, follow the reserved return from y, continue on i to x and use a to z. This competes with j and arrives on the earlier a. Thus the first arc must cross blocks. If y and z are in one block of j, follow a from x to z, the reserved return from z, then j to y. If j preceded i this would compete with i and arrive early. The bounds on the reserved rows and vertices justify shortening both walks.
+
+A new half bridge in the selected blocks has size six. A repeated parent in the competing chain at its second and fifth arcs would yield a transitive triangle whose first arc is an intact step. The same holds in the nonnested case with the river parent in the middle. Strict nesting is impossible for different consecutive blocks on one parent. Only a repetition at the first and fourth arcs remains. It uses a transitive triangle with first arc across blocks, last arc and direct comparison within blocks. The last arc therefore comes later than both other rows, contradicting the color choice. Sampling and trimming the safe pieces gives equal positive lengths, then the existing degree and density results give the output-average bounds.
+
+**A test equivalent to the open output-average question.** Fix any b ≥ 1 and r ≥ 2. Apply the earlier RowBand test to exact distinct nonempty maximizers at six in its middle range that resist the bounded sets of exceptional paths. Here M refers to the full input mass before any cuts. It suffices to test the following smaller class.
+
+* There exists a source of mass at least M/2 obtained by taking sublists, with pairwise intersections of size at most one, and a selection inside it of mass A ≥ M/512 with the reserved returns above. Use width ⌊M/p⌋ in the source. This pair is called a stage in the code.
+* For every such pair, take any further sublists of mass B ≥ A/r. Keep the source block boundaries fixed. Assign each incidence an arbitrary key in a finite set. At (i,y) consider the rising triangles with first arc on i ending at y across blocks, and the other sides each within a block. All six incidences must still be present. Call the occurrence covered if a set of at most b keys, excluding its own, hits one of the other five incidences of every such triangle. The set may depend on (i,y).
+* For every choice just described, strictly fewer than B/r occurrences are covered.
+
+If the last condition fails, a cut on keys retains at least a 1/(4b) fraction of the covered occurrences and removes every incidence whose key belongs to the set chosen for any retained occurrence. The reservation survives on these sublists. The split is now safe by exactly the same order argument. Consequently the remaining test asks only for an equal-length witness within the budgets, of mass at least a fixed fraction of M, on this smaller class. The two equivalences concern the existence of a uniform constant, which may change between statements.
+
+**Iterating the two obstructions.** With r ≥ 2 and 4d ≤ r, peel covered occurrences d times, using both the path index and the block number as separate tests in each round. All supporting comparisons must survive the preceding round. The two tests can use different triangles. At least A/2 occurrences survive. Every survivor lies at block index at least d(b+1) in its source path, starting at zero, and at least d(b+1) later paths of the selection contain its vertex. Otherwise b keys could cover the remaining earlier blocks or later paths left by induction. This is a necessary condition on the residual class. Neither its existence at every scale nor the unrestricted conclusion follows.
+
+**Proof sources**
+
+[`LastArc.Triangle.recOn`](OnlineReachabilityPreservers/LastArcOrder.lean#L12)
+· [`LastArc.Triangle`](OnlineReachabilityPreservers/LastArcOrder.lean#L12)
+· [`LastArc.Triangle.casesOn`](OnlineReachabilityPreservers/LastArcOrder.lean#L12)
+· [`LastArc.Triangle.rec`](OnlineReachabilityPreservers/LastArcOrder.lean#L12)
+· [`LastArc.Triangle.mk`](OnlineReachabilityPreservers/LastArcOrder.lean#L12)
+· [`LastArc.Triangle.ij`](OnlineReachabilityPreservers/LastArcOrder.lean#L13)
+· [`LastArc.Triangle.ai`](OnlineReachabilityPreservers/LastArcOrder.lean#L14)
+· [`LastArc.Triangle.aj`](OnlineReachabilityPreservers/LastArcOrder.lean#L15)
+· [`LastArc.Triangle.first`](OnlineReachabilityPreservers/LastArcOrder.lean#L16)
+· [`LastArc.Triangle.last`](OnlineReachabilityPreservers/LastArcOrder.lean#L17)
+· [`LastArc.Triangle.direct`](OnlineReachabilityPreservers/LastArcOrder.lean#L18)
+· [`LastArc.prior`](OnlineReachabilityPreservers/LastArcOrder.lean#L24)
+· [`LastArc.first_crosses`](OnlineReachabilityPreservers/LastArcOrder.lean#L31)
+· [`LastArc.last_later`](OnlineReachabilityPreservers/LastArcOrder.lean#L37)
+· [`LastArc.Rising`](OnlineReachabilityPreservers/LastArcSplit.lean#L13)
+· [`LastArc.Step`](OnlineReachabilityPreservers/LastArcSplit.lean#L16)
+· [`LastArc.split`](OnlineReachabilityPreservers/LastArcSplit.lean#L20)
+· [`LastArc.Exposed`](OnlineReachabilityPreservers/LastArcBlocks.lean#L16)
+· [`LastArc.legal`](OnlineReachabilityPreservers/LastArcBlocks.lean#L20)
+· [`LastArc.trim`](OnlineReachabilityPreservers/LastArcBlocks.lean#L48)
+· [`LastArc.flat`](OnlineReachabilityPreservers/LastArcBlocks.lean#L96)
+· [`LastArc.Covered`](OnlineReachabilityPreservers/LastArcCut.lean#L15)
+· [`LastArc.pool`](OnlineReachabilityPreservers/LastArcCut.lean#L21)
+· [`LastArc.restrict`](OnlineReachabilityPreservers/LastArcCut.lean#L25)
+· [`LastArc.cut`](OnlineReachabilityPreservers/LastArcCut.lean#L33)
+· [`LastArc.Stage`](OnlineReachabilityPreservers/LastArcSelection.lean#L17)
+· [`LastArc.Stage.recOn`](OnlineReachabilityPreservers/LastArcSelection.lean#L17)
+· [`LastArc.Stage.casesOn`](OnlineReachabilityPreservers/LastArcSelection.lean#L17)
+· [`LastArc.Stage.mk`](OnlineReachabilityPreservers/LastArcSelection.lean#L17)
+· [`LastArc.Stage.rec`](OnlineReachabilityPreservers/LastArcSelection.lean#L17)
+· [`LastArc.Stage.source`](OnlineReachabilityPreservers/LastArcSelection.lean#L18)
+· [`LastArc.Stage.one`](OnlineReachabilityPreservers/LastArcSelection.lean#L19)
+· [`LastArc.Stage.large`](OnlineReachabilityPreservers/LastArcSelection.lean#L20)
+· [`LastArc.Stage.kept`](OnlineReachabilityPreservers/LastArcSelection.lean#L21)
+· [`LastArc.Stage.active`](OnlineReachabilityPreservers/LastArcSelection.lean#L22)
+· [`LastArc.Stage.ready`](OnlineReachabilityPreservers/LastArcSelection.lean#L23)
+· [`LastArc.prepare`](OnlineReachabilityPreservers/LastArcSelection.lean#L25)
+· [`LastArc.Stage.lower`](OnlineReachabilityPreservers/LastArcSelection.lean#L53)
+· [`LastArc.price`](OnlineReachabilityPreservers/LastArcSelection.lean#L72)
+· [`LastArc.Stage.covered`](OnlineReachabilityPreservers/LastArcSelection.lean#L74)
+· [`LastArc.Separate`](OnlineReachabilityPreservers/LastArcColors.lean#L15)
+· [`LastArc.NoRise`](OnlineReachabilityPreservers/LastArcColors.lean#L19)
+· [`LastArc.pull`](OnlineReachabilityPreservers/LastArcColors.lean#L22)
+· [`LastArc.select_color`](OnlineReachabilityPreservers/LastArcColors.lean#L28)
+· [`LastArc.no_rise`](OnlineReachabilityPreservers/LastArcColors.lean#L57)
+· [`LastArc.flat_colored`](OnlineReachabilityPreservers/LastArcCleaning.lean#L14)
+· [`LastArc.cost`](OnlineReachabilityPreservers/LastArcCleaning.lean#L32)
+· [`LastArc.indexed`](OnlineReachabilityPreservers/LastArcCleaning.lean#L34)
+· [`LastArc.literal`](OnlineReachabilityPreservers/LastArcCleaning.lean#L47)
+· [`LastArc.Thick`](OnlineReachabilityPreservers/LastArcResidual.lean#L14)
+· [`LastArc.Stage.subcovered`](OnlineReachabilityPreservers/LastArcResidual.lean#L19)
+· [`LastArc.alternative`](OnlineReachabilityPreservers/LastArcResidual.lean#L37)
+· [`LastArc.Test`](OnlineReachabilityPreservers/LastArcResidual.lean#L54)
+· [`LastArc.test_iff`](OnlineReachabilityPreservers/LastArcResidual.lean#L61)
+· [`LastArc.literal_iff`](OnlineReachabilityPreservers/LastArcResidual.lean#L75)
+· [`LastArc.indexed_iff`](OnlineReachabilityPreservers/LastArcResidual.lean#L79)
+· [`LastArc.column`](OnlineReachabilityPreservers/LastArcLayers.lean#L16)
+· [`LastArc.peel`](OnlineReachabilityPreservers/LastArcLayers.lean#L19)
+· [`LastArc.charge`](OnlineReachabilityPreservers/LastArcLayers.lean#L23)
+· [`LastArc.level`](OnlineReachabilityPreservers/LastArcLayers.lean#L38)
+· [`LastArc.below`](OnlineReachabilityPreservers/LastArcLayers.lean#L42)
+· [`LastArc.Thick.retain`](OnlineReachabilityPreservers/LastArcLayers.lean#L48)
+· [`LastArc.Thick.half`](OnlineReachabilityPreservers/LastArcLayers.lean#L77)
+· [`LastArc.later`](OnlineReachabilityPreservers/LastArcDepth.lean#L15)
+· [`LastArc.drop`](OnlineReachabilityPreservers/LastArcDepth.lean#L18)
+· [`LastArc.rank`](OnlineReachabilityPreservers/LastArcDepth.lean#L27)
+· [`LastArc.column_val`](OnlineReachabilityPreservers/LastArcDepth.lean#L52)
+· [`LastArc.distance`](OnlineReachabilityPreservers/LastArcDepth.lean#L60)
+· [`LastArc.depth`](OnlineReachabilityPreservers/LastArcDepth.lean#L78)

@@ -20885,3 +20885,11 @@ The [starting-average result for distinct nonempty paths](OnlineReachabilityPres
 For the full-input version of Lemma 39, set k = h+5 ≥ 7. At positive budgets with 40,000(h+1)²p³ ≤ n², the [maximum over p distinct nonempty simple paths](OnlineReachabilityPreservers/ShortFullMaximum.lean#L39) has a full-k-bridge-free witness of mass between M/64 and M within both budgets. Here M is the exact full maximum. Every degree lies between M/(4n) and 4M/n, and every length lies between M/(4p) and 4M/p. The [indexed version](OnlineReachabilityPreservers/ShortFullMaximum.lean#L57) includes empty or repeated paths in the input convention.
 
 The [statement map](STATEMENT_MAP.md#full-exclusion-at-small-path-budgets) gives a slightly larger range. The argument uses the full maximum β. The comparison with the half maximum H printed in Lemma 39 is still open.
+
+## When the last arc comes latest
+
+**Lemma 23 at half cutoff six.** Use the given path order. Take three distinct paths with x before y on i, y before z on j, and x before z on a. Only triangles with both i and a earlier than j need attention. Color the incidences (path, vertex) with q colors, so the six incidences of each such triangle are not all one color.
+
+At positive budgets and positive mass there is a half-six-free witness within both budgets with the four factor-four bounds at its own averages. The loss is at most a fixed constant times q. This allows arbitrary directed cycles compatible with the input hypothesis. For q = 1 it suffices that in every transitive triangle the first arc comes later than the second. The [proof and residual test](STATEMENT_MAP.md#when-the-last-arc-comes-latest) explain why the conclusion is still partial.
+
+[`LastArc.Separate`](OnlineReachabilityPreservers/LastArcColors.lean#L15) · [`LastArc.indexed`](OnlineReachabilityPreservers/LastArcCleaning.lean#L34) · [`LastArc.literal`](OnlineReachabilityPreservers/LastArcCleaning.lean#L47) · [`LastArc.literal_iff`](OnlineReachabilityPreservers/LastArcResidual.lean#L75) · [`LastArc.depth`](OnlineReachabilityPreservers/LastArcDepth.lean#L78)
