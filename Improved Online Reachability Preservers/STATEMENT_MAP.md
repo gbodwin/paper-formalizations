@@ -17461,17 +17461,17 @@ Choose a common width D ≥ L. Either the fine classes suffice at L or a weighte
 · [`WindowPair.fine`](OnlineReachabilityPreservers/WindowPairScale.lean#L40)
 · [`WindowPair.short`](OnlineReachabilityPreservers/WindowPairWidths.lean#L9)
 · [`WindowPair.widths`](OnlineReachabilityPreservers/WindowPairWidths.lean#L28)
-· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
-· [`WindowPair.reserve_pair`](OnlineReachabilityPreservers/WindowPairReserve.lean#L11)
-· [`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L51)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L49)
+· [`WindowPair.reserve_pair`](OnlineReachabilityPreservers/WindowPairReserve.lean#L51)
+· [`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L57)
 · [`WindowPair.score`](OnlineReachabilityPreservers/WindowPairScore.lean#L15)
 · [`WindowPair.ordered`](OnlineReachabilityPreservers/WindowPairScore.lean#L19)
 · [`WindowPair.arrival`](OnlineReachabilityPreservers/WindowPairScore.lean#L28)
 · [`WindowPair.departure`](OnlineReachabilityPreservers/WindowPairScore.lean#L33)
-· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
-· [`WindowPair.pack`](OnlineReachabilityPreservers/WindowPairCopies.lean#L14)
+· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L104)
+· [`WindowPair.pack`](OnlineReachabilityPreservers/WindowPairCopies.lean#L128)
 · [`WindowPair.trim`](OnlineReachabilityPreservers/WindowPairBudget.lean#L11)
-· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L13)
+· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L73)
 · [`WindowPair.selectionLoss`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L15)
 · [`WindowPair.finalLoss`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L16)
 · [`WindowPair.cost`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L17)
@@ -17745,3 +17745,78 @@ Set R = r². Outside the linear case M ≥ n. The small-path inequality gives n�
 · [`Tail.fit_or_box`](OnlineReachabilityPreservers/TailAspect.lean#L14)
 · [`Tail.aspect`](OnlineReachabilityPreservers/TailAspect.lean#L30)
 · [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)
+
+## Two entrance lengths through cutoff ten
+
+**Lemma 23, output averages.** Let k = h+4 with 3 ≤ h ≤ 6. Start with p ordered simple lists on n vertices, n,p > 0, total length M > 0 and half exclusion through k. Indexed inputs can contain empty or repeated lists. For any positive integer r with p³ ≤ r n² there is an output of mass S with
+
+    0 < S ≤ M,    M/S = O((1 + √log p)(1 + log r)).
+
+It has v ≤ n vertices, q ≤ p paths, the same half exclusion and degrees in [S/(4v),4S/v] and lengths in [S/(4q),4S/q]. For M ≥ n, the first factor can be replaced by 1 + √log(1 + np²/M²). If the inputs are distinct and nonempty with M ≥ n, the outputs may also be required to be distinct and nonempty at a further factor of 18. These bounds apply at the corresponding exact maxima. For the distinct maximum require feasibility, which is automatic if p³ ≤ n².
+
+The estimate extends the small-path square-root logarithm from nine to ten. For seven and eight the earlier estimates are often stronger. One can always use r = 1 + ⌊p³/n²⌋. The unrestricted constant bound and the general starting-average claim are still open.
+
+### Exact parameters
+
+Use natural number division. Write
+
+    D = min(p, 6 + ⌊2p²/M⌋),
+    X = D / max(1, M / 262144 / n).
+
+Choose positive integers t,r with X < 2^(t²). Let A = 144(4h)² and P = 262144 · 16000t. Either test suffices.
+
+    p³ ≤ r n²,    (P · 64200 · 40A)⁴ n²p³ ≤ r M⁴.
+
+The exact bound on M/S is P times the maximum of 64200 · 40A and 192600 · spreadLoss(16 · 192600r), where spreadLoss(c) = 25600 · 2048 · (1 + ⌊log₂(32c)⌋). One can use t = 1 + ⌊√⌊log₂ X⌋⌋ with the Lean convention log₂ 0 = 0. The bounds X ≤ p and, for M ≥ n, X ≤ 524288(8 + 2⌊np²/M²⌋) give the stated rates.
+
+### Why two ranks suffice
+
+**Clip and reserve.** For degree d, the sum of d(d−1) is at most p(p−1) + 2M by half exclusion through three. Clip degrees at 6 + ⌊2p²/M⌋. Each discarded occurrence costs at least this threshold in that sum, so at least half the mass remains. At each occurrence through v on i reserve a latest direct label for each of two entrance lengths in the clipped family. An entrance uses a direct comparison x → v and a chain from x first reaching v on i. All labels, including the direct one, are distinct. The windows allow three and five comparisons including the last one. Deactivate the external labels of the chosen witnesses in one cut of cost 32 and remove cycles on at most three distinct paths at cost 4096. The resulting mass H satisfies M ≤ 262144 H.
+
+**Bound the internal visits.** For each vertex rank a label by its number of strict predecessors through that vertex in the remaining family. Use the two previous scores, now with the two windows just specified. Each takes the maximum direct rank over eligible entrances in the clipped family, defaulting to zero and capped by the incoming rank. The partition keeps any surviving label between the corresponding scores of two occurrences sharing a copy in that same copy.
+
+A projected competing chain has at most k−1 ≤ 9 comparisons. A first visit to its terminal requires at least two comparisons and visits are at least four comparisons apart. Two internal visits would require at least 2+4+4 = 10. For a late internal visit let j be the number of comparisons before its incoming step and l the number after that step, including the departure. Then j ≥ 1, l ≥ 4 and j+l ≤ k−2.
+
+Use parameter b = 2 when j ≤ 2 and b = 4 otherwise. We have j ≤ b ≤ j+1. The incoming step gives an entrance of at most b+1 comparisons with the competing direct label R. Any later direct label qualifying at the departure would splice its reserved entrance to the return. Merging the two comparisons on the departure label costs at most b+l+1 ≤ k labels including the direct one. The resulting earlier arrival contradicts half exclusion. Thus the chosen scores bracket the rank of R. The partition puts R at the internal copy, which contradicts distinct vertices. Removing loops in the remaining projected walk preserves its early final arrival.
+
+**Pay for long paths.** Each local degree divided by ⌊H/n⌋ is below 2^(t²) in the high-mass case. The two-rank partition yields mass U with M ≤ P U. Trimming to at most n vertices leaves K with U ≤ 64200 K. Use path width W = ⌊4Kr/p⌋. Only paths longer than W are eligible for a return to an earlier block, and K r ≤ pW in this case. Thus r times the number eligible is at most p. Either numerical test now pays for splitting by the count of all starts. The retained paths have mass at least K/3, at most U, and both upper loads times their respective support budgets are at most 4Ur. These bounds give the spread test with parameter 16 · 192600r. Applying the logarithmic spread lemma gives the four final bounds. For small initial mass the linear construction applies directly.
+
+**Proof sources**
+
+[`WindowPair.select_local`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+
+[`WindowPair.reserve_pair_at`](OnlineReachabilityPreservers/WindowPairReserve.lean#L11)
+
+[`WindowPair.copies_free_at`](OnlineReachabilityPreservers/WindowPairCollision.lean#L15)
+
+[`WindowPair.pack_at`](OnlineReachabilityPreservers/WindowPairCopies.lean#L14)
+
+[`WindowPair.fit_scale`](OnlineReachabilityPreservers/WindowPairSplit.lean#L15)
+
+[`WindowRange.ceiling`](OnlineReachabilityPreservers/WindowRangeClip.lean#L12)
+· [`WindowRange.clip`](OnlineReachabilityPreservers/WindowRangeClip.lean#L16)
+
+[`WindowRange.cut`](OnlineReachabilityPreservers/WindowRangeCut.lean#L11)
+· [`WindowRange.ratio`](OnlineReachabilityPreservers/WindowRangeCut.lean#L42)
+· [`WindowRange.ratio_le`](OnlineReachabilityPreservers/WindowRangeCut.lean#L44)
+· [`WindowRange.ratio_dense`](OnlineReachabilityPreservers/WindowRangeCut.lean#L47)
+
+[`WindowRange.thin`](OnlineReachabilityPreservers/WindowRangeSpread.lean#L12)
+· [`WindowRange.spread`](OnlineReachabilityPreservers/WindowRangeSpread.lean#L33)
+
+[`WindowRange.selection`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L12)
+· [`WindowRange.lastCost`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L13)
+· [`WindowRange.loss`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L14)
+· [`WindowRange.Room`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L17)
+· [`WindowRange.range`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L20)
+· [`WindowRange.indexed`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L53)
+
+[`WindowRange.Output`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L11)
+· [`WindowRange.literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L15)
+· [`WindowRange.scale`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L28)
+· [`WindowRange.scale_fit`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L30)
+· [`WindowRange.all`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L35)
+· [`WindowRange.all_literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L41)
+· [`WindowRange.indexed_maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L47)
+· [`WindowRange.maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L56)
+· [`WindowRange.narrow`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L67)

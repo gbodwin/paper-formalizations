@@ -8,20 +8,17 @@ variable {p L g m c t : ℕ} {s u : Finset (Fin p)} {a b : Fin p → ℕ}
 
 variable {n M : ℕ}
 
-theorem select (sets : Fin n → Finset (Fin p)) (A B : Fin n → Fin p → ℕ)
+theorem select_local (sets : Fin n → Finset (Fin p)) (A B : Fin n → Fin p → ℕ)
     (order : ∀ v, Ordered (sets v) (A v) (B v)) (hn : 0 < n)
     (dense : n ≤ M) (mass : (∑ i, (sets i).card) = M)
-    (ht : 0 < t) (size : p/(M/n) < 2^(t*t)) :
+    (ht : 0 < t) (size : ∀ i, (sets i).card/(M/n) < 2^(t*t)) :
     ∃ W ≥ M/n, ∃ m c : Fin n → ℕ,
       M ≤ 320*t*(∑ i, m i) ∧ (∑ i, c i) ≤ 640*(∑ i, m i) ∧
       ∀ i, Pack (sets i) (A i) (B i) W (m i) (c i) := by
   let L := M/n
   let d (i : Fin n) := (sets i).card
   have pos : 0 < L := Nat.div_pos dense hn
-  have limit (i : Fin n) : (sets i).card/L < 2^(t*t) := by
-    have upper : (sets i).card ≤ p := by simpa using card_le_univ (sets i)
-    exact (Nat.div_le_div_right upper).trans_lt size
-  choose u C F cover coarseOption fineOption using fun i => widths (order i) pos ht (limit i)
+  choose u C F cover coarseOption fineOption using fun i => widths (order i) pos ht (size i)
   have enough := sum_le_sum (s := univ) fun i _ => cover i
   rw [sum_add_distrib,← mul_sum,← mul_sum,mass] at enough
   by_cases good : M ≤ 2*(t*∑ i, F i)
@@ -48,5 +45,16 @@ theorem select (sets : Fin n → Finset (Fin p)) (A B : Fin n → Fin p → ℕ)
     simpa only [↓reduceIte] using coarseOption i
   simp only [e,↓reduceIte]
   exact Pack.empty ..
+
+theorem select (sets : Fin n → Finset (Fin p)) (A B : Fin n → Fin p → ℕ)
+    (order : ∀ v, Ordered (sets v) (A v) (B v)) (hn : 0 < n)
+    (dense : n ≤ M) (mass : (∑ i, (sets i).card) = M)
+    (ht : 0 < t) (size : p/(M/n) < 2^(t*t)) :
+    ∃ W ≥ M/n, ∃ m c : Fin n → ℕ,
+      M ≤ 320*t*(∑ i, m i) ∧ (∑ i, c i) ≤ 640*(∑ i, m i) ∧
+      ∀ i, Pack (sets i) (A i) (B i) W (m i) (c i) := by
+  refine select_local sets A B order hn dense mass ht (fun i => ?_)
+  have upper : (sets i).card ≤ p := by simpa using card_le_univ (sets i)
+  exact (Nat.div_le_div_right upper).trans_lt size
 
 end OnlineReachabilityPreservers.WindowPair

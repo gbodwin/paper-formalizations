@@ -20936,8 +20936,8 @@ The general rank test also permits many shorter returns. Its count uses the path
 
 The proof tracks the latest competing direct paths for entrances of up to three and up to four steps. A single partition controls both. The remaining question asks for a loss independent of p. Controlling the starting averages is a separate requirement.
 
-[`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
-· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+[`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L104)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L49)
 · [`WindowPair.indexed`](OnlineReachabilityPreservers/WindowPairCleaning.lean#L69)
 · [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
 · [`WindowPair.literal`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L17)
@@ -20993,3 +20993,15 @@ For any positive integer r with p³ ≤ r⁴n² **or** n²⁵ ≤ r⁶⁰p¹⁸,
 · [`Tail.indexed`](OnlineReachabilityPreservers/TailRatio.lean#L26)
 · [`Tail.aspect`](OnlineReachabilityPreservers/TailAspect.lean#L30)
 · [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)
+
+## Two entrance ranks through cutoff ten
+
+At half cutoffs nine and ten, let M > 0 be the total length of p simple indexed paths on n vertices. A competing chain that revisits its terminal twice before the end would need at least ten comparisons after short cycles have been removed. The proof handles one internal visit using entrances of at most three or five comparisons.
+
+For p³ ≤ r n² with integer r ≥ 1, the loss at the output averages is O((1 + √log p)(1 + log r)). In particular r = 1 gives a square-root logarithm at cutoff ten without an extra exclusion hypothesis. For M ≥ n one may replace p inside the first logarithm by 1 + np²/M². Both budgets and the half cutoff are preserved. Distinct nonempty inputs with M ≥ n allow distinct nonempty output. The general constant bound in Lemma 23 remains open.
+
+[`WindowPair.copies_free_at`](OnlineReachabilityPreservers/WindowPairCollision.lean#L15)
+· [`WindowPair.fit_scale`](OnlineReachabilityPreservers/WindowPairSplit.lean#L15)
+· [`WindowRange.indexed`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L53)
+· [`WindowRange.literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L15)
+· [`WindowRange.narrow`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L67)

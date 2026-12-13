@@ -14162,11 +14162,11 @@ The proof tests the positions of the original simple lists before any split. The
 
 This is a further partial result for Lemma 23. The proof on page 24 fixes averages before the operations. Here the factor-four inequalities refer to the final family. The bound O(1 + √log p) holds throughout p³ ≤ n² at half cutoff nine, even when the earlier sufficient configuration tests fail. The earlier constant bounds under their own hypotheses remain available. Neither a loss in this construction nor a failed split gives a counterexample to the existence statement.
 
-[`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L51)
-· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L13)
-· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L11)
+[`WindowPair.prepare`](OnlineReachabilityPreservers/WindowPairReserve.lean#L57)
+· [`WindowPair.copies_free`](OnlineReachabilityPreservers/WindowPairCollision.lean#L104)
+· [`WindowPair.select`](OnlineReachabilityPreservers/WindowPairSelection.lean#L49)
 · [`WindowPair.trim`](OnlineReachabilityPreservers/WindowPairBudget.lean#L11)
-· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L13)
+· [`WindowPair.fit_actual`](OnlineReachabilityPreservers/WindowPairSplit.lean#L73)
 · [`WindowPair.narrow`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L30)
 · [`WindowPair.maximum`](OnlineReachabilityPreservers/WindowPairMaximum.lean#L44)
 
@@ -14208,3 +14208,17 @@ The loss is a denominator in the lower bound for the retained mass. A smaller as
 · [`Tail.literal`](OnlineReachabilityPreservers/TailRatio.lean#L32)
 · [`Tail.fit_or_box`](OnlineReachabilityPreservers/TailAspect.lean#L14)
 · [`Tail.aspect_literal`](OnlineReachabilityPreservers/TailAspect.lean#L51)
+
+## The second entrance length at cutoff ten
+
+This supplements Lemma 23 in Appendix A.2 of arXiv:2410.20471v1. At cutoff ten a two-comparison entrance leaves at most seven comparisons for the return. A three-comparison entrance leaves at most six. The short window suffices for both. For an entrance of four or five comparisons there are at most five comparisons left in a chain of length nine. This permits the five-comparison window. The cutoff counts the competing direct label as well. At cutoff eleven the same spacing estimate allows two internal visits, and this proof stops.
+
+Only the intermediate upper caps are increased when the block width grows. After the final restriction both length and degree satisfy the four factor-four bounds at the new averages. The bound for cutoff ten uses neither a stronger input cutoff nor an acyclicity assumption. The argument does not validate unrestricted splitting, prove constant retention in general, or resolve the half versus full comparison in Lemma 39. Existing cutoff-nine specializations remain available.
+
+[`WindowPair.reserve_pair_at`](OnlineReachabilityPreservers/WindowPairReserve.lean#L11)
+· [`WindowPair.copies_free_at`](OnlineReachabilityPreservers/WindowPairCollision.lean#L15)
+· [`WindowRange.ratio_dense`](OnlineReachabilityPreservers/WindowRangeCut.lean#L47)
+· [`WindowRange.range`](OnlineReachabilityPreservers/WindowRangeOutput.lean#L20)
+· [`WindowRange.spread`](OnlineReachabilityPreservers/WindowRangeSpread.lean#L33)
+· [`WindowRange.all_literal`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L41)
+· [`WindowRange.maximum`](OnlineReachabilityPreservers/WindowRangeMaximum.lean#L56)

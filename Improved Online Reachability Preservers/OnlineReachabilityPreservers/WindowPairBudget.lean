@@ -6,15 +6,15 @@ set_option autoImplicit false
 namespace OnlineReachabilityPreservers.WindowPair
 open Finset TerminalCut
 local notation "Before" => SourceAudit.BeforeIn
-variable {n p D H : ℕ} {V : Type} [Fintype V] [LinearOrder V] {rows : Fin p → List V}
+variable {n p D H k : ℕ} {V : Type} [Fintype V] [LinearOrder V] {rows : Fin p → List V}
 
-theorem trim (ss : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 9)
+theorem trim (ss : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) k)
     (hn : 0 < n) (dense : n ≤ H) (wide : H/n ≤ D)
     (upper : (∑ i, (rows i).length) ≤ H)
     (cap : ∀ z, (occurrences (fun i => (rows i).toFinset) z).card ≤ D)
     (room : Fintype.card V * D ≤ 32100 * (∑ i, (rows i).length)) :
     ∃ A : Finset V, A.card ≤ n ∧ ∃ kept : Fin p → List A,
-      (∀ i, (kept i).Nodup) ∧ HalfBridgeFree (Before kept) 9 ∧
+      (∀ i, (kept i).Nodup) ∧ HalfBridgeFree (Before kept) k ∧
       (∑ i, (rows i).length) ≤ 64200 * ∑ i, (kept i).length ∧
       (∑ i, (kept i).length) ≤ ∑ i, (rows i).length ∧
       ∀ v, Fintype.card A * (occurrences (fun i => (kept i).toFinset) v).card ≤

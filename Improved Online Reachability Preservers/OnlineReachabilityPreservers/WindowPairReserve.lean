@@ -8,10 +8,10 @@ open Finset Detour TerminalCut
 local notation "Before" => SourceAudit.BeforeIn
 variable {p : ℕ} {V : Type} [LinearOrder V] [Fintype V] {rows : Fin p → List V}
 
-theorem reserve_pair (ss : ∀ i, (rows i).Nodup) :
+theorem reserve_pair_at (r : ℕ) (ss : ∀ i, (rows i).Nodup) :
     ∃ part : Fin p → List V, (∀ i, (part i).Sublist (rows i)) ∧
-      (∑ i, (rows i).length) ≤ 28*∑ i, (part i).length ∧
-      Reserved rows part 2 ∧ Reserved rows part 3 := by
+      (∑ i, (rows i).length) ≤ 4*(4+r)*∑ i, (part i).length ∧
+      Reserved rows part 2 ∧ Reserved rows part r := by
   classical
   have pick (t : ℕ) (i : Fin p) (v : V) : ∃ b : List (Fin p), i ∉ b ∧ b.length ≤ t+1 ∧
       ∀ R, Possible rows t v i R → ∃ S a, R ≤ S ∧ Entrance rows t v i S a ∧ b = S :: a := by
@@ -24,17 +24,17 @@ theorem reserve_pair (ss : ∀ i, (rows i).Nodup) :
     exact ⟨[],by simp,by simp,fun R good =>
       (ne ⟨R,mem_filter.mpr ⟨mem_univ _,good⟩⟩).elim⟩
   choose bad off size bound using pick
-  let both (i : Fin p) (v : V) := (bad 2 i v ++ bad 3 i v).toFinset
+  let both (i : Fin p) (v : V) := (bad 2 i v ++ bad r i v).toFinset
   have miss (i v) : i ∉ both i v := by simp [both,off]
-  have small (i v) : (both i v).card ≤ 7 := by
+  have small (i v) : (both i v).card ≤ 4+r := by
     refine (List.toFinset_card_le _).trans ?_
     rw [List.length_append]
     have := size 2 i v
-    have := size 3 i v
+    have := size r i v
     omega
-  obtain ⟨part,sub,mass,apart⟩ := cut_incidence Prod.fst ss (by decide : 0 < 7)
+  obtain ⟨part,sub,mass,apart⟩ := cut_incidence Prod.fst ss (by omega : 0 < 4+r)
     (fun a => both a.1 a.2) (fun a => miss _ _) (fun a => small _ _)
-  have good (t : ℕ) (either : t = 2 ∨ t = 3) : Reserved rows part t := by
+  have good (t : ℕ) (either : t = 2 ∨ t = r) : Reserved rows part t := by
     intro i v R hit possible
     obtain ⟨S,a,le,entry,eq⟩ := bound t i v R possible
     refine ⟨S,a,le,entry,fun j hj => List.eq_nil_iff_forall_not_mem.mpr (fun z hz => ?_)⟩
@@ -46,7 +46,13 @@ theorem reserve_pair (ss : ∀ i, (rows i).Nodup) :
     rcases either with rfl|rfl
     · exact .inl hj
     · exact .inr hj
-  exact ⟨part,sub,mass,good 2 (.inl rfl),good 3 (.inr rfl)⟩
+  exact ⟨part,sub,mass,good 2 (.inl rfl),good r (.inr rfl)⟩
+
+theorem reserve_pair (ss : ∀ i, (rows i).Nodup) :
+    ∃ part : Fin p → List V, (∀ i, (part i).Sublist (rows i)) ∧
+      (∑ i, (rows i).length) ≤ 28*∑ i, (part i).length ∧
+      Reserved rows part 2 ∧ Reserved rows part 3 :=
+  reserve_pair_at 3 ss
 
 theorem prepare (ss : ∀ i, (rows i).Nodup) (free : HalfBridgeFree (Before rows) 9) :
     ∃ kept : Fin p → List V, (∀ i, (kept i).Sublist (rows i)) ∧

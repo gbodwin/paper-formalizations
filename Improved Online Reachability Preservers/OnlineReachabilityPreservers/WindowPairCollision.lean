@@ -1,8 +1,10 @@
 import OnlineReachabilityPreservers.WindowPairReserve
 import OnlineReachabilityPreservers.TerminalCutInterval
 
-/-! Select the shorter window for entrances of two and three comparisons.
-Only four-comparison entrances need the second window. -/
+/-! The first window accepts entrances of up to three comparisons. A second
+window of length r+1 covers the rest when the gap between terminal visits
+is at least g+2. The two extra inequalities pay for the uniqueness of
+the internal visit and for the last possible arrival, respectively. -/
 set_option autoImplicit false
 namespace OnlineReachabilityPreservers.WindowPair
 open Detour Finset TerminalCut
@@ -10,16 +12,17 @@ local notation "Before" => SourceAudit.BeforeIn
 variable {p : ℕ} {V W : Type} [LinearOrder V] [LinearOrder W]
   {rows kept : Fin p → List V} {copies : Fin p → List W}
 
-theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
-    (free : HalfBridgeFree (Before rows) 9)
-    (two : Reserved rows kept 2) (three : Reserved rows kept 3)
-    (safe : NoCycle kept 2)
+theorem copies_free_at {K g r : ℕ} (range : K ≤ 2*g+6) (fit : K ≤ g+r+4)
+    (width : r ≤ 4) (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
+    (free : HalfBridgeFree (Before rows) K)
+    (two : Reserved rows kept 2) (long : Reserved rows kept r)
+    (safe : NoCycle kept g)
     (project : W → V) (steps : ∀ ⦃i x y⦄, Before copies i x y → Before kept i (project x) (project y))
     (force : ∀ ⦃R i z : Fin p⦄ ⦃x y : W⦄, x ∈ copies R → y ∈ copies i → y ∈ copies z →
-      project y = project x → R ≤ i → ∀ t, (t = 2 ∨ t = 3) →
+      project y = project x → R ≤ i → ∀ t, (t = 2 ∨ t = r) →
       Possible rows t (project x) i R →
       (∀ S, Possible rows t (project x) z S → S ≤ R) → x = y) :
-    HalfBridgeFree (Before copies) 9 := by
+    HalfBridgeFree (Before copies) K := by
   intro d small b early
   let v := project ∘ b.vertex
   let f := Fin.last d
@@ -75,14 +78,15 @@ theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist 
       obtain ⟨j,lo,_,e⟩ := use _ mem
       have : j.val = i.val+1 := congrArg Fin.val (b.distinctArcs e)
       omega
-    let t := max 2 i.val
-    have either : t = 2 ∨ t = 3 := by unfold t; omega
+    let t := if i.val ≤ 2 then 2 else r
+    have tt : i.val ≤ t ∧ t ≤ i.val+1 := by unfold t; split <;> omega
+    have either : t = 2 ∨ t = r := by unfold t; split <;> omega
     have cut : Reserved rows kept t := by rcases either with e|e <;> rw [e] <;> assumption
     have lower : Possible rows t w (b.arc i) b.river := by
       obtain ⟨a,len,rest⟩ := entrance
-      exact ⟨a,len.trans (le_max_right ..),rest⟩
+      exact ⟨a,len.trans tt.1,rest⟩
     have top (S) (r : Possible rows t w (b.arc z) S) : S ≤ b.river :=
-      upper ss sub free cut first back clean (by unfold t; omega) r
+      upper ss sub free cut first back clean (by omega) r
     have eq := force b.riverStep.2.1 (b.arcStep i).2.1 (b.arcStep z).1 hit
       (le_of_not_gt wrong) t either lower top
     have : d+1 = i.val+1 := congrArg Fin.val (b.distinctVertices eq)
@@ -94,7 +98,20 @@ theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist 
     obtain ⟨j,eq⟩ := List.mem_ofFn.mp mem
     exact b.river_ne_arc j eq.symm
   obtain ⟨m,le,bridge,eq,last⟩ := walk.bridge (List.nodup_ofFn.mpr b.distinctArcs)
-    absent river (by rw [List.length_ofFn]; omega : (List.ofFn b.arc).length+1 ≤ 9)
+    absent river (by rw [List.length_ofFn]; omega : (List.ofFn b.arc).length+1 ≤ K)
   exact free le bridge (by rw [eq]; exact last rfl)
+
+theorem copies_free (ss : ∀ i, (rows i).Nodup) (sub : ∀ i, (kept i).Sublist (rows i))
+    (free : HalfBridgeFree (Before rows) 9)
+    (two : Reserved rows kept 2) (three : Reserved rows kept 3)
+    (safe : NoCycle kept 2)
+    (project : W → V) (steps : ∀ ⦃i x y⦄, Before copies i x y → Before kept i (project x) (project y))
+    (force : ∀ ⦃R i z : Fin p⦄ ⦃x y : W⦄, x ∈ copies R → y ∈ copies i → y ∈ copies z →
+      project y = project x → R ≤ i → ∀ t, (t = 2 ∨ t = 3) →
+      Possible rows t (project x) i R →
+      (∀ S, Possible rows t (project x) z S → S ≤ R) → x = y) :
+    HalfBridgeFree (Before copies) 9 :=
+  copies_free_at (by decide) (by decide) (by decide) ss sub free two three safe project
+    @steps @force
 
 end OnlineReachabilityPreservers.WindowPair
