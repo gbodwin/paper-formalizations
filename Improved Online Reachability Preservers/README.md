@@ -20901,3 +20901,16 @@ At positive budgets and positive mass there is a half-six-free witness within bo
 If p³ ≤ n² and at least M/r occurrences miss an event, a further argument gives all four bounds at the output averages with loss depending only on r, for every M > 0. This includes the case with no full bridge through three, or with no closed walk of one to four comparisons on distinct paths. For distinct nonempty inputs of mass at least n one can also keep the output distinct and nonempty. The unrestricted claim at nine remains open.
 
 [`TerminalNine.Event`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L33) · [`TerminalNine.degree`](OnlineReachabilityPreservers/TerminalNineDegree.lean#L65) · [`TerminalNine.indexed`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L43) · [`TerminalNine.literal`](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L56) · [`TerminalNine.criterion`](OnlineReachabilityPreservers/TerminalNineMaximum.lean#L46)
+
+## Many size-ten bridges through one occurrence
+
+**Lemma 23 at half cutoff nine.** A size-ten half bridge has nine competing steps. Mark it at (i,v) only if the fourth step is on i, its endpoints strictly straddle v on i, and v is the terminal of the bridge. The mark is unique. Such a bridge is allowed at cutoff nine.
+
+Fix positive integers t,r. Use positive budgets with p³ ≤ n² and take simple indexed paths with half exclusion through nine and mass M > 0. It suffices to find ordered sublists of mass B ≥ M/r where at least B/r occurrences do not support the [grid](OnlineReachabilityPreservers/NineFanGrid.lean#L45) defined in the statement map. This gives all four bounds at the output averages and preserves a fraction depending only on t and r. In particular, fewer than t² marked bridges at each occurrence suffice. The result allows distinct nonempty paths when the input has that property and M ≥ n.
+
+[`NineFan.Grid.square`](OnlineReachabilityPreservers/NineFanSquare.lean#L16)
+· [`NineFan.Grid.rank`](OnlineReachabilityPreservers/NineFanOrder.lean#L64)
+· [`NineFan.few_marked`](OnlineReachabilityPreservers/NineFanMaximum.lean#L17)
+· [`NineFan.indexed`](OnlineReachabilityPreservers/NineFanCleaning.lean#L58)
+· [`NineFan.literal`](OnlineReachabilityPreservers/NineFanCleaning.lean#L71)
+· [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)

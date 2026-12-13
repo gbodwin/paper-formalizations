@@ -14134,3 +14134,14 @@ The vertex count uses the original budgets. The later conversion to the four fac
 · [`TerminalNine.Missing`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L41)
 · [`TerminalNine.arrival`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L44)
 · [`TerminalNine.departure`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L69)
+
+## Many size-ten bridges through one occurrence
+
+The mark and grid are auxiliary conditions for Lemma 23. They concern genuine bridges one above the input cutoff. They do not impose half exclusion through ten. The general same-cutoff result remains open. The reduction uses the half maximum H with the given arrival order and output averages. It does not address the comparison of H with the full maximum in Lemma 39.
+
+[`NineFan.splice`](OnlineReachabilityPreservers/NineFanSplice.lean#L31)
+· [`NineFan.Grid.square`](OnlineReachabilityPreservers/NineFanSquare.lean#L16)
+· [`NineFan.Good.alternate`](OnlineReachabilityPreservers/NineFanOrder.lean#L47)
+· [`NineFan.Grid.rank`](OnlineReachabilityPreservers/NineFanOrder.lean#L64)
+· [`NineFan.extract`](OnlineReachabilityPreservers/NineFanCut.lean#L18)
+· [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)

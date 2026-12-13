@@ -17255,3 +17255,79 @@ Thus R has to be in the internal copy, contradicting distinct vertices in the su
 · [`TerminalNine.Missing`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L41)
 · [`TerminalNine.arrival`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L44)
 · [`TerminalNine.departure`](OnlineReachabilityPreservers/TerminalNineWindow.lean#L69)
+
+## Many size-ten bridges through one occurrence
+
+**Where the extra step matters.** The four-event argument above tries to splice a four-step entrance into a six-step return at an occurrence (i,v). Two comparisons on i merge, giving nine competing steps. Together with the direct path this gives ten labels. Half exclusion through nine does not prohibit the splice. In fact it forces this particular chain to be simple when the labels are distinct and every arrival at v is earlier than the direct path. Any repeated vertex could be removed along with the intervening comparisons, leaving at most eight steps and a forbidden half bridge.
+
+A mark on a size-ten half bridge consists of its fourth competing path i and its terminal v, which must lie strictly between the endpoints of the fourth comparison on i. The chain visits v only at its end. For a positive integer t, a **grid** at (i,v) uses t groups of witnesses, called panels in Lean. All paths outside i are distinct within and across these groups. There is a common path index P. Each group supplies
+
+* an entrance ending on i in at most two steps with direct path A,
+* an entrance ending on i in four steps with direct path S ≥ P,
+* a six-step return starting on i with every subsequent arrival at v earlier than P, and
+* a four-step return starting on i with every subsequent arrival at v earlier than i.
+
+Every long entrance combines with **every** six-step return. The grid records a marked size-ten half bridge for each combination. Its direct path identifies the entrance group. Its last five labels identify the return group, so these t² bridges are all different. The short entrance and six-step return force a path j in that return that supports a forward comparison ending at v, with A < j < P. The long entrance and four-step return likewise force a path k supporting a forward comparison ending at v, with S < k < i. Otherwise a shorter splice would end early. Thus each group gives A < j < P ≤ S < k < i, and at least 4t earlier paths contain v.
+
+**Choosing a threshold.** Call an occurrence rich if each of three tests succeeds after excluding any set of at most 28t paths other than i. The tests ask for a short entrance, a four-step return with every subsequent arrival at v earlier in path order than i, and a pair as in the Six event above. The last test permits the two arms to overlap. For the extraction take the largest P such that even after excluding 14t paths there is an entrance of at most four steps with direct index at least P. For any set B of at most 14t excluded paths there is also a six-step return with all its subsequent arrivals at v earlier than P. Otherwise the pair test on the union of B with any other 14t excluded paths would give an entrance with index strictly above P, contradicting maximality.
+
+At the common threshold choose a long entrance and a six-step return, then the other two witnesses, excluding the external labels already chosen. Each group costs at most 4+5+3+2 = 14 such labels. This works t times. Each long entrance must use all four steps, since otherwise the splice would be forbidden. The trace argument keeps the exact labels, the step containing v, and both its endpoints.
+
+**The cost of erasing paths.** At each occurrence outside the grid class there is a failed test and a set of at most 28t paths witnessing the failure. Keep the most frequent of the three failure types. An incidence cut retains at least a 1/(112t) fraction of these positions and makes every associated excluded path empty. Failure of the first or third test now excludes Short or Six respectively. If the second fails at every position, rotate any putative four-step cycle to start on its latest path. Its remaining labels would all be earlier, a contradiction. Hence Four is absent in that case. The retained subfamily is light everywhere.
+
+**Quantifiers and budgets.** Assume half exclusion through nine, simple indexed paths, and positive t and r. Suppose some ordered sublists retain B ≥ M/r of the input mass M, with at least B/r positions outside the grid class recomputed in those sublists. Put C = 336tr². There is an everywhere-light subfamily of mass at least M/C. For n > 0 and M ≥ n the upper degree bound 4M/n costs a factor at most 2,184,534 C with no aspect restriction. For n,p > 0, p³ ≤ n² and M > 0 all four bounds at the output averages hold with loss C times [the loss for everywhere-light input](OnlineReachabilityPreservers/TerminalNineCleaning.lean#L15) (TerminalNine.loss 1). For distinct nonempty paths and M ≥ n the corresponding loss has an additional factor of 18. These are existence statements within the original budgets.
+
+For any fixed positive t,r, the output-average question for distinct nonempty maxima in this range is equivalent to its restriction to maximizers satisfying **both** the preceding four-event test Hard and the new test Saturated. In every ordered subfamily of mass B ≥ M/r, each test separately has fewer than B/r exceptions. One counts light occurrences and the other counts occurrences with no grid. No argument yet rules out these maximizers.
+
+[`NineFan.Need`](OnlineReachabilityPreservers/NineFanArms.lean#L19)
+· [`NineFan.Avoid`](OnlineReachabilityPreservers/NineFanArms.lean#L12)
+· [`NineFan.Has`](OnlineReachabilityPreservers/NineFanArms.lean#L27)
+· [`NineFan.Loop`](OnlineReachabilityPreservers/NineFanArms.lean#L14)
+· [`NineFan.Rich`](OnlineReachabilityPreservers/NineFanThreshold.lean#L12)
+· [`NineFan.Upper`](OnlineReachabilityPreservers/NineFanThreshold.lean#L15)
+· [`NineFan.Lower`](OnlineReachabilityPreservers/NineFanThreshold.lean#L19)
+· [`NineFan.Panel`](OnlineReachabilityPreservers/NineFanPanel.lean#L12)
+· [`NineFan.Panel.external`](OnlineReachabilityPreservers/NineFanPanel.lean#L20)
+· [`NineFan.Good`](OnlineReachabilityPreservers/NineFanPanel.lean#L23)
+· [`NineFan.Through`](OnlineReachabilityPreservers/NineFanSplice.lean#L24)
+· [`NineFan.Grid`](OnlineReachabilityPreservers/NineFanGrid.lean#L45)
+· [`NineFan.Marked`](OnlineReachabilityPreservers/NineFanSquare.lean#L12)
+· [`NineFan.outside`](OnlineReachabilityPreservers/NineFanCut.lean#L15)
+· [`NineFan.Saturated`](OnlineReachabilityPreservers/NineFanCleaning.lean#L16)
+· [`NineFan.Remaining`](OnlineReachabilityPreservers/NineFanMaximum.lean#L38)
+· [`NineFan.rate`](OnlineReachabilityPreservers/NineFanCut.lean#L12)
+· [`NineFan.cost`](OnlineReachabilityPreservers/NineFanCleaning.lean#L20)
+
+[`NineFan.raise_front`](OnlineReachabilityPreservers/NineFanArms.lean#L35)
+· [`NineFan.raise_back`](OnlineReachabilityPreservers/NineFanArms.lean#L48)
+· [`NineFan.lift_has`](OnlineReachabilityPreservers/NineFanArms.lean#L58)
+· [`NineFan.all_below`](OnlineReachabilityPreservers/NineFanArms.lean#L73)
+· [`NineFan.empty_avoid`](OnlineReachabilityPreservers/NineFanArms.lean#L80)
+· [`NineFan.sparse_of_avoid`](OnlineReachabilityPreservers/NineFanArms.lean#L82)
+· [`NineFan.weaken`](OnlineReachabilityPreservers/NineFanThreshold.lean#L23)
+· [`NineFan.threshold`](OnlineReachabilityPreservers/NineFanThreshold.lean#L27)
+· [`NineFan.prior`](OnlineReachabilityPreservers/NineFanThreshold.lean#L59)
+· [`NineFan.fixed`](OnlineReachabilityPreservers/NineFanTrace.lean#L78)
+· [`NineFan.join_clean`](OnlineReachabilityPreservers/NineFanSplice.lean#L13)
+· [`NineFan.splice`](OnlineReachabilityPreservers/NineFanSplice.lean#L31)
+· [`NineFan.Good.size`](OnlineReachabilityPreservers/NineFanPanel.lean#L33)
+· [`NineFan.combine`](OnlineReachabilityPreservers/NineFanPanel.lean#L41)
+· [`NineFan.enlarge`](OnlineReachabilityPreservers/NineFanPanel.lean#L55)
+· [`NineFan.assemble`](OnlineReachabilityPreservers/NineFanPanel.lean#L61)
+· [`NineFan.collect`](OnlineReachabilityPreservers/NineFanGrid.lean#L14)
+· [`NineFan.front_mem`](OnlineReachabilityPreservers/NineFanGrid.lean#L50)
+· [`NineFan.six_mem`](OnlineReachabilityPreservers/NineFanGrid.lean#L55)
+· [`NineFan.grid`](OnlineReachabilityPreservers/NineFanGrid.lean#L59)
+· [`NineFan.Grid.square`](OnlineReachabilityPreservers/NineFanSquare.lean#L16)
+· [`NineFan.Grid.count`](OnlineReachabilityPreservers/NineFanSquare.lean#L49)
+· [`NineFan.between`](OnlineReachabilityPreservers/NineFanOrder.lean#L23)
+· [`NineFan.Good.alternate`](OnlineReachabilityPreservers/NineFanOrder.lean#L47)
+· [`NineFan.Grid.rank`](OnlineReachabilityPreservers/NineFanOrder.lean#L64)
+· [`NineFan.extract`](OnlineReachabilityPreservers/NineFanCut.lean#L18)
+· [`NineFan.reduce`](OnlineReachabilityPreservers/NineFanCleaning.lean#L22)
+· [`NineFan.degree`](OnlineReachabilityPreservers/NineFanCleaning.lean#L37)
+· [`NineFan.indexed`](OnlineReachabilityPreservers/NineFanCleaning.lean#L58)
+· [`NineFan.literal`](OnlineReachabilityPreservers/NineFanCleaning.lean#L71)
+· [`NineFan.few_marked`](OnlineReachabilityPreservers/NineFanMaximum.lean#L17)
+· [`NineFan.missing`](OnlineReachabilityPreservers/NineFanMaximum.lean#L33)
+· [`NineFan.criterion`](OnlineReachabilityPreservers/NineFanMaximum.lean#L43)
