@@ -13885,3 +13885,68 @@ The [exact maxima](OnlineReachabilityPreservers/WideBudgetMaximum.lean#L65) are 
 These are additional results on the output-average reading of Lemma 23. The proof of the lemma on PDF page 23 fixes the two starting averages. The [small-budget theorem](OnlineReachabilityPreservers/NarrowBudgetMaximum.lean#L24) measures against the new averages, so it leaves the starting-average question open. All claims use simple paths. The half exclusion compares the final competing arc to the river, without an order restriction on the other arcs.
 
 The [counting argument](OnlineReachabilityPreservers/NarrowBudgetKey.lean#L37) fixes the initial vertex and the first path, then uses the last path as the key. One reversal suffices. For larger target cutoffs the [additional input hypothesis](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L10) pays for short-cycle elimination and the return budget needed before controlling the degrees. A sufficient input cutoff larger than the output cutoff gives a different assertion from the one in Lemma 23.
+
+## Counting all returns across path blocks
+
+The distinction between the original starts and those still visible after sampling matters for the starting averages in Lemma 23. First choose a return per original start. Remove opposite intersections on the lists of starts. Make two cuts to keep the auxiliary paths and the arrival vertices of the chosen returns outside the retained incidences. At least B/(2(4h)²) starts remain. The returns are still available in the original input.
+
+Fix a first block of a three-step chain on successively earlier paths. Its last path determines both intermediate vertices and the middle path. Order the landings of two proposed branches on the last path. A reserved return from one first landing, extended forward on its own path, reaches the other first landing without visiting the competing terminal. The alternative route then uses the other middle step and possibly a final step on the common last path. If the landings there coincide, compare the middle path labels directly. In both cases the route arrives earlier than the competing path and fits h+4. Unique intersections settle ties.
+
+For A retained starts, D = ⌊A/(12n)⌋ and L = ⌊A/(36p)⌋, the branching argument gives (DL)² ≤ q above the linear threshold. Indeed the last path itself contains a start and must be longer than W. This counts paths eligible at the original width even after a vertex repair, since sublists do not increase lengths.
+
+For the starting-average result, clipping or repairing vertices keeps at least 9M/10. Apply the bound with R = 20 at the width calculated from the starting mass to at most 2n labels and charge at most M/20 more. The existing two-budget trim and lower-cap extraction finish the proof. This does not justify arbitrary vertex splits in the paper.
+
+**Lean sources**
+
+[`AllCrossings.starts`](OnlineReachabilityPreservers/ReturnStartsReserve.lean#L15)
+· [`AllCrossings.mem_starts`](OnlineReachabilityPreservers/ReturnStartsReserve.lean#L19)
+· [`AllCrossings.Ready`](OnlineReachabilityPreservers/ReturnStartsReserve.lean#L24)
+· [`AllCrossings.choose_return`](OnlineReachabilityPreservers/ReturnStartsReserve.lean#L30)
+· [`AllCrossings.select`](OnlineReachabilityPreservers/ReturnStartsReserve.lean#L41)
+· [`AllCrossings.Ready.reverse`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L14)
+· [`AllCrossings.Landing.casesOn`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L34)
+· [`AllCrossings.Landing`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L34)
+· [`AllCrossings.Landing.mk`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L34)
+· [`AllCrossings.Landing.rec`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L34)
+· [`AllCrossings.Landing.recOn`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L34)
+· [`AllCrossings.Landing.early`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L35)
+· [`AllCrossings.Landing.prior`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L36)
+· [`AllCrossings.Landing.first`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L37)
+· [`AllCrossings.Landing.step`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L38)
+· [`AllCrossings.Landing.last`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L39)
+· [`AllCrossings.conflict`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L46)
+· [`AllCrossings.label`](OnlineReachabilityPreservers/ReturnStartsLabel.lean#L63)
+· [`AllCrossings.Within`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L17)
+· [`AllCrossings.eligible`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L20)
+· [`AllCrossings.eligible_le`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L23)
+· [`AllCrossings.eligible_mono`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L27)
+· [`AllCrossings.Ready.long`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L32)
+· [`AllCrossings.scaled_size`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L40)
+· [`AllCrossings.fan_bound`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L62)
+· [`AllCrossings.volume`](OnlineReachabilityPreservers/ReturnStartsCount.lean#L102)
+· [`AllCrossings.factor`](OnlineReachabilityPreservers/ReturnStartsBound.lean#L13)
+· [`AllCrossings.count`](OnlineReachabilityPreservers/ReturnStartsBound.lean#L15)
+· [`AllCrossings.encode`](OnlineReachabilityPreservers/ReturnStartsBound.lean#L34)
+· [`AllCrossings.split`](OnlineReachabilityPreservers/ReturnStartsSplit.lean#L17)
+· [`AllCrossings.charge`](OnlineReachabilityPreservers/ReturnStartsScale.lean#L15)
+· [`AllCrossings.split_loss`](OnlineReachabilityPreservers/ReturnStartsScale.lean#L45)
+· [`AllCrossings.narrow`](OnlineReachabilityPreservers/ReturnStartsScale.lean#L62)
+· [`AllCrossings.Range.mk`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L12)
+· [`AllCrossings.Range`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L12)
+· [`AllCrossings.Range.rec`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L12)
+· [`AllCrossings.Range.casesOn`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L12)
+· [`AllCrossings.Range.recOn`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L12)
+· [`AllCrossings.Range.large`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L13)
+· [`AllCrossings.Range.power`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L14)
+· [`AllCrossings.Range.tall`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L15)
+· [`AllCrossings.Range.wide`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L16)
+· [`AllCrossings.Range.of_size`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L18)
+· [`AllCrossings.Range.few`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L24)
+· [`AllCrossings.Range.small`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L34)
+· [`AllCrossings.Range.averages`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L45)
+· [`AllCrossings.Range.adjust`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L47)
+· [`AllCrossings.budget`](OnlineReachabilityPreservers/ReturnStartsBudget.lean#L60)
+· [`AllCrossings.Test`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L13)
+· [`AllCrossings.Test.bounded`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L17)
+· [`AllCrossings.indexed`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L27)
+· [`AllCrossings.literal`](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L74)

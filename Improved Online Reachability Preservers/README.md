@@ -20873,3 +20873,9 @@ The [output-average result for half exclusion](OnlineReachabilityPreservers/Wide
 When p³ ≤ n², the [exact half maximum](OnlineReachabilityPreservers/NarrowBudgetMaximum.lean#L24) at cutoff six, seven or eight has a distinct nonempty witness with the same exclusion, constant retention and all four bounds at its own averages. For simple indexed input of mass M ≥ p and every fixed half cutoff k ≥ 6, a [constant fraction at equal lengths](OnlineReachabilityPreservers/NarrowBudgetFlat.lean#L43) is possible in this region. The second result omits degree bounds. For larger target cutoffs the [stronger-input theorem](OnlineReachabilityPreservers/NarrowBudgetCutoff.lean#L24) also gives degree bounds.
 
 The [statement map](STATEMENT_MAP.md#cleaning-for-small-path-budgets) explains the count of final path labels. The middle range of budgets remains open.
+
+## Counting all returns across path blocks
+
+For Lemma 23 let p simple indexed paths on n vertices have total length M and exclude half bridges through k = h+4 ≥ 6. Suppose p³ ≤ n² and M ≥ p with positive budgets. For every positive integer R, if M ≥ 144R(4h)² n then [splitting into blocks](OnlineReachabilityPreservers/ReturnStartsScale.lean#L62) of width ⌊M/p⌋ keeps at least (1−1/R)M positions with the same exclusion. This estimate precedes trimming the block count to p. It requires no restriction on the degrees.
+
+The [starting-average result for distinct nonempty paths](OnlineReachabilityPreservers/ReturnStartsCaps.lean#L74) retains at least M/64 with all four bounds under a separate vertex test. The [statement map](STATEMENT_MAP.md#counting-all-returns-across-path-blocks) gives this test and the sharper count in terms of the number of paths longer than the block width. The unrestricted lemma remains open.
