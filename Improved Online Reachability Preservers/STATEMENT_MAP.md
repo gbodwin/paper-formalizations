@@ -18437,3 +18437,84 @@ The indexed result compares every simple half input with the indexed full maximu
 
 [`Comparison.Band.clean`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L11)
 · [`Comparison.Band.printed`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L43)
+
+## Short returns and earlier paths
+
+For Lemma 23 put k = h + 4. For Lemma 39 with a full input put k = h + 5. In both cases h ≥ 2, the paths are simple and their mass M is the sum of their lengths. A mark (i,x,y) means x precedes y on path i and a directed route goes from y back to x using at most h distinct other paths, each at most once. There is no arrival inequality on those paths. Count a mark only once regardless of the route witnessing it.
+
+* Choose positive integers D, L and T, a set B of marks and an exceptional set E of path-vertex incidences. Call (i,y) heavy if at least T distinct x give marks in B there. Every nonempty closed route of length at most h + 1 on distinct paths must touch an exceptional or heavy incidence. Both endpoints of a step count. At T = 1 and E empty, all marks suffice. It even suffices to mark only returns using paths **later** than i, by starting a cycle on its earliest path.
+* Count distinct pairs (x,a) for which some mark (i,x,y) in B has a continuation from y to z on j and z lies on a, with a < j < i. Write K for this count, at most np. The intermediate path j, the mark and the vertex z may vary.
+* Put F = n(4D + 6h + 8) + pL + |E| + ⌊(4h)² K / (T D² L)⌋. There are ordered sublists of mass at least M − F with all the specified short cycles removed.
+* For positive n,p and M ≥ max(n,p), if 7F ≤ 3M then some system within the original budgets retains between M/294 and M and satisfies all four bounds at the starting averages. This applies to either exclusion at its stated k. With half exclusion, a separate result uses the output averages. For positive integer r with M ≤ r(M − F) and M positive, the indexed version retains at least M/(392r). For distinct nonempty input paths and M ≥ n the literal output version retains at least M/(7056r). Both literal starting-average results keep the factor 294.
+
+The tests do not require path pairs to meet at most once. They are sufficient conditions. They do not establish that a suitable budget always exists. Neither version replaces the printed half maximum in Lemma 39 by definition.
+
+[`DescendingReturn.Record`](OnlineReachabilityPreservers/ZigzagReturn.lean#L13)
+· [`DescendingReturn.Record.casesOn`](OnlineReachabilityPreservers/ZigzagReturn.lean#L13)
+· [`DescendingReturn.Record.mk`](OnlineReachabilityPreservers/ZigzagReturn.lean#L13)
+· [`DescendingReturn.Record.rec`](OnlineReachabilityPreservers/ZigzagReturn.lean#L13)
+· [`DescendingReturn.Record.recOn`](OnlineReachabilityPreservers/ZigzagReturn.lean#L13)
+· [`DescendingReturn.Record.first`](OnlineReachabilityPreservers/ZigzagReturn.lean#L15)
+· [`DescendingReturn.Record.mid`](OnlineReachabilityPreservers/ZigzagReturn.lean#L16)
+· [`DescendingReturn.Record.on`](OnlineReachabilityPreservers/ZigzagReturn.lean#L17)
+· [`DescendingReturn.Record.down`](OnlineReachabilityPreservers/ZigzagReturn.lean#L18)
+· [`DescendingReturn.Record.endLt`](OnlineReachabilityPreservers/ZigzagReturn.lean#L19)
+· [`DescendingReturn.Record.back`](OnlineReachabilityPreservers/ZigzagReturn.lean#L20)
+· [`DescendingReturn.Record.simple`](OnlineReachabilityPreservers/ZigzagReturn.lean#L21)
+· [`DescendingReturn.Record.size`](OnlineReachabilityPreservers/ZigzagReturn.lean#L22)
+· [`DescendingReturn.Record.skip`](OnlineReachabilityPreservers/ZigzagReturn.lean#L23)
+· [`DescendingReturn.Record.clear`](OnlineReachabilityPreservers/ZigzagReturn.lean#L24)
+· [`DescendingReturn.Record.front`](OnlineReachabilityPreservers/ZigzagReturn.lean#L25)
+· [`DescendingReturn.Record.exitClear`](OnlineReachabilityPreservers/ZigzagReturn.lean#L26)
+· [`DescendingReturn.Record.miss`](OnlineReachabilityPreservers/ZigzagReturn.lean#L27)
+· [`DescendingReturn.Record.avoid`](OnlineReachabilityPreservers/ZigzagReturn.lean#L28)
+· [`DescendingReturn.same`](OnlineReachabilityPreservers/ZigzagReturn.lean#L34)
+· [`DescendingReturn.conflict`](OnlineReachabilityPreservers/ZigzagReturn.lean#L56)
+
+[`DescendingReturn.count`](OnlineReachabilityPreservers/ZigzagLabels.lean#L39)
+
+[`DescendingReturn.Supply`](OnlineReachabilityPreservers/ZigzagChoice.lean#L13)
+· [`DescendingReturn.choose`](OnlineReachabilityPreservers/ZigzagChoice.lean#L18)
+
+[`DescendingReturn.Loop`](OnlineReachabilityPreservers/ZigzagFan.lean#L13)
+· [`DescendingReturn.attach`](OnlineReachabilityPreservers/ZigzagFan.lean#L16)
+· [`DescendingReturn.pairs`](OnlineReachabilityPreservers/ZigzagFan.lean#L38)
+· [`DescendingReturn.keys`](OnlineReachabilityPreservers/ZigzagFan.lean#L43)
+· [`DescendingReturn.subset_bound`](OnlineReachabilityPreservers/ZigzagFan.lean#L48)
+· [`DescendingReturn.expand`](OnlineReachabilityPreservers/ZigzagFan.lean#L80)
+
+[`DescendingReturn.cost`](OnlineReachabilityPreservers/ZigzagPrune.lean#L75)
+· [`DescendingReturn.prune`](OnlineReachabilityPreservers/ZigzagPrune.lean#L77)
+· [`DescendingReturn.all_pairs`](OnlineReachabilityPreservers/ZigzagPrune.lean#L114)
+
+[`DescendingReturn.heavy`](OnlineReachabilityPreservers/ZigzagCover.lean#L16)
+· [`DescendingReturn.terminals`](OnlineReachabilityPreservers/ZigzagCover.lean#L22)
+· [`DescendingReturn.Cover.casesOn`](OnlineReachabilityPreservers/ZigzagCover.lean#L29)
+· [`DescendingReturn.Cover.rec`](OnlineReachabilityPreservers/ZigzagCover.lean#L29)
+· [`DescendingReturn.Cover.recOn`](OnlineReachabilityPreservers/ZigzagCover.lean#L29)
+· [`DescendingReturn.Cover.mk`](OnlineReachabilityPreservers/ZigzagCover.lean#L29)
+· [`DescendingReturn.Cover`](OnlineReachabilityPreservers/ZigzagCover.lean#L29)
+· [`DescendingReturn.Cover.valid`](OnlineReachabilityPreservers/ZigzagCover.lean#L31)
+· [`DescendingReturn.Cover.hit`](OnlineReachabilityPreservers/ZigzagCover.lean#L32)
+· [`DescendingReturn.paid`](OnlineReachabilityPreservers/ZigzagCover.lean#L35)
+· [`DescendingReturn.Cover.safe`](OnlineReachabilityPreservers/ZigzagCover.lean#L71)
+
+[`DescendingReturn.all_cover`](OnlineReachabilityPreservers/ZigzagCost.lean#L21)
+· [`DescendingReturn.loss`](OnlineReachabilityPreservers/ZigzagCost.lean#L34)
+· [`DescendingReturn.Cover.prune`](OnlineReachabilityPreservers/ZigzagCost.lean#L38)
+· [`DescendingReturn.terminals_bound`](OnlineReachabilityPreservers/ZigzagCost.lean#L60)
+
+[`DescendingReturn.rising`](OnlineReachabilityPreservers/ZigzagEarliest.lean#L12)
+· [`DescendingReturn.first_label`](OnlineReachabilityPreservers/ZigzagEarliest.lean#L29)
+· [`DescendingReturn.first_cover`](OnlineReachabilityPreservers/ZigzagEarliest.lean#L40)
+
+[`DescendingReturn.Within`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L13)
+· [`DescendingReturn.Cover.core`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L17)
+· [`DescendingReturn.half_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L34)
+· [`DescendingReturn.literal_half_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L44)
+· [`DescendingReturn.full_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L56)
+· [`DescendingReturn.literal_full_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L66)
+
+[`DescendingReturn.Enough`](OnlineReachabilityPreservers/ZigzagOutput.lean#L13)
+· [`DescendingReturn.half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L18)
+· [`DescendingReturn.literal_half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L52)

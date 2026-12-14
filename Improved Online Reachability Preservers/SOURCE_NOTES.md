@@ -14413,3 +14413,20 @@ Cap the indexed full witness at the smaller of its maximum and the literal half 
 · [`Comparison.Band.lower`](OnlineReachabilityPreservers/WindowScaleBound.lean#L16)
 · [`Comparison.Band.indexed`](OnlineReachabilityPreservers/WindowScaleBound.lean#L59)
 · [`Comparison.Band.clean`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L11)
+
+### Lemmas 23 and 39 · counting possible return landings
+
+The original splitting arguments in arXiv:2410.20471v1, Appendix A.2 and Appendix B, do not give the following estimate. It is a separate partial repair.
+
+First discard at most n(4D + 6h + 8) + pL incidences. Each remaining occurrence (i,y) now has enough earlier paths j through y to choose D of them, each with L later positions z and D earlier paths a through each z. Choices can avoid the labels and intermediate vertices of a specified return. Clearance is checked on the original lists. This is why the argument works even for multiple intersections.
+
+For a fixed landing x and last path a, compare two records by the order of z along a. A tie is settled by the order of j. If the second labels agree, a three-bridge argument and the clearance conditions recover the record. Otherwise follow one return, then the other record's first two steps and, as needed, one step on a. Two cuts keep the auxiliary paths disjoint from both competing labels. This produces a forbidden half bridge through h + 4. The proof gives |B'| D² L ≤ (4h)² K for any marked subset B' with surviving departure incidences. The return may use discarded paths and its landing need not survive. Deleting each remaining heavy incidence therefore costs at most the integer quotient in the statement map.
+
+This differs from counting one witness per occurrence or requiring all auxiliary paths to precede the parent. The new argument imposes arrival inequalities on the two continuation labels. The separate earliest-path construction tests the reverse arrival order on the return. The earlier boxed corrections and the outstanding general claims are unchanged.
+
+[`DescendingReturn.conflict`](OnlineReachabilityPreservers/ZigzagReturn.lean#L56)
+· [`DescendingReturn.count`](OnlineReachabilityPreservers/ZigzagLabels.lean#L39)
+· [`DescendingReturn.prune`](OnlineReachabilityPreservers/ZigzagPrune.lean#L77)
+· [`DescendingReturn.Cover.safe`](OnlineReachabilityPreservers/ZigzagCover.lean#L71)
+· [`DescendingReturn.Cover.prune`](OnlineReachabilityPreservers/ZigzagCost.lean#L38)
+· [`DescendingReturn.half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L18)

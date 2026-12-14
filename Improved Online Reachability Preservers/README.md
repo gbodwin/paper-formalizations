@@ -21125,3 +21125,15 @@ The same witness satisfies the earlier two-budget estimate and a sharper estimat
 [`Comparison.Band.loss`](OnlineReachabilityPreservers/WindowScaleBound.lean#L50)
 · [`Comparison.Band.values`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L46)
 · [`Comparison.Band.printed`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L43)
+
+### Short returns with arbitrary arrival order
+
+A new sufficient condition applies to Lemma 23 at half cutoffs from six and to the full-input version of Lemma 39 at full cutoffs from seven. For example, mark only the returns that start on the earliest path of a short cycle. Charge each possible pair of a landing vertex and an earlier terminal path once, even when many cycles contribute it. The resulting loss test is stated in the [statement map](STATEMENT_MAP.md#short-returns-and-earlier-paths). It applies at the original cutoff and original averages. A separate version uses the output averages.
+
+The proof counts all possible landing vertices after a small deletion, even if reaching them uses paths discarded by that deletion. The general numerical bound needed to cover all inputs remains open. The full result compares to the given full input. The printed comparison against the half maximum remains separate.
+
+[`DescendingReturn.all_pairs`](OnlineReachabilityPreservers/ZigzagPrune.lean#L114)
+· [`DescendingReturn.first_cover`](OnlineReachabilityPreservers/ZigzagEarliest.lean#L40)
+· [`DescendingReturn.literal_half_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L44)
+· [`DescendingReturn.literal_full_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L66)
+· [`DescendingReturn.literal_half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L52)
