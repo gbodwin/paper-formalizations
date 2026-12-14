@@ -14674,3 +14674,18 @@ to the paper.
 · [`Crag.middle_clear`](OnlineReachabilityPreservers/CragPeak.lean#L15)
 · [`Crag.pin`](OnlineReachabilityPreservers/CragPeak.lean#L32)
 · [`Crag.detect`](OnlineReachabilityPreservers/CragIndependent.lean#L27)
+
+### Lemma 39 and shared colors on short walks
+
+The 51/50 test is an additional partial result for the full benchmark
+at the original averages. It places no global bound on the number of
+length classes meeting a vertex. The input to the contact test uses
+the chosen sublists before coloring, and lengths in the ratio are
+measured before any deletions. Only the walking steps must be unmarked.
+A walk with repetitions need not yield a forbidden bridge. This is
+why the test remains an extra hypothesis. No new correction follows.
+
+[`Raffle.together`](OnlineReachabilityPreservers/RafflePairs.lean#L30)
+· [`Raffle.propagate`](OnlineReachabilityPreservers/RaffleReturn.lean#L46)
+· [`Raffle.same`](OnlineReachabilityPreservers/RaffleGap.lean#L29)
+· [`Raffle.charge`](OnlineReachabilityPreservers/RaffleBudget.lean#L20)

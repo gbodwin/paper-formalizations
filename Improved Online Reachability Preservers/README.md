@@ -21314,3 +21314,17 @@ The unrestricted statement remains open.
 [`Crag.greatest`](OnlineReachabilityPreservers/CragPeak.lean#L56)
 · [`Crag.necessary`](OnlineReachabilityPreservers/CragCleaning.lean#L50)
 · [`Crag.literal`](OnlineReachabilityPreservers/CragCleaning.lean#L58)
+
+### Which paths need compatible lengths?
+
+For the full benchmark in Lemma 39, short returns give a local test
+at the starting averages. Compare an original long path with each
+long path used on a short walk back along it. If the larger length
+is at most 1.02 times the smaller in every such comparison, cleaning
+retains at least 1/104 of the mass within both budgets. Paths may
+have widely different lengths at a shared vertex. The test even allows
+some erasures and marked comparisons. The general case remains open.
+
+[`Raffle.indexed`](OnlineReachabilityPreservers/RaffleObstruction.lean#L31)
+· [`Raffle.necessary`](OnlineReachabilityPreservers/RaffleObstruction.lean#L56)
+· [`Raffle.literal`](OnlineReachabilityPreservers/RaffleObstruction.lean#L71)

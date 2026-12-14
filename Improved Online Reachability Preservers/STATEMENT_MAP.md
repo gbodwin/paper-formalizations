@@ -19679,3 +19679,141 @@ out such cores has been established.
 · [`Crag.indexed`](OnlineReachabilityPreservers/CragCleaning.lean#L24)
 · [`Crag.necessary`](OnlineReachabilityPreservers/CragCleaning.lean#L50)
 · [`Crag.literal`](OnlineReachabilityPreservers/CragCleaning.lean#L58)
+
+### A local length test along short returns
+
+Use positive vertex and path budgets n and p, simple indexed lists,
+full bridge exclusion through k ≥ 2 and mass M ≥ max(n,p). Write
+L = ⌊4M/p⌋ and keep track of paths of original length dᵢ > L.
+Choose an ordered sublist of length bᵢ on each such path and any
+finite family of marks (j,x,y) with x ≠ y and j a long path. Set
+
+- D = ∑ᵢ max(0,dᵢ − L − bᵢ)
+- P = ∑ over marks of 1/⌊dⱼ/L⌋.
+
+A choice is affordable if 9D + 10P ≤ 11M/160. The first L deletions
+on each long path are free. Repeated marks cost repeatedly. Lean clears
+denominators by p! since 1 ≤ ⌊dⱼ/L⌋ ≤ p by dⱼ ≤ M and
+4M < p(L+1) ≤ 2pL.
+
+Use a directed edge for each unmarked earlier-to-later comparison in
+the chosen sublists. A contact from i to l consists of a before b on
+i and a walk from b to a of length at most k−3 using an unmarked
+comparison on l. The closing comparison on i can itself be marked.
+Steps can reuse paths and vertices. A shared vertex alone imposes no test.
+
+If one affordable choice has max(dᵢ,dₗ) ≤ (51/50) min(dᵢ,dₗ) on
+every contact, there are simple output paths within both budgets
+with the same full exclusion and mass between M/104 and M. Degrees
+are between M/(4n) and 4M/n, lengths between M/(4p) and 4M/p.
+Distinct nonempty inputs admit distinct nonempty outputs. Thus failure
+of the indexed conclusion forces a strict violation after **every**
+affordable choice. This is a sufficient condition for the full benchmark
+at the starting averages. The unrestricted case and the printed
+comparison to the half benchmark remain open.
+
+**Why the local test suffices.** By the earlier separation theorem
+we need only treat M > 8 max(n,p) and excess A = ∑ᵢ(dᵢ−L) > 7M/15.
+Group lengths by the integer part of their logarithm to base 51/50.
+Remove one residue modulo 32 of these scales at cost at most A/32
+in excess. Surviving contacts have equal or adjacent scales, hence
+stay together between successive gaps. For each band take the maximum
+original length t, including paths discarded at its lower boundary.
+Give each path there qᵢ = ⌊t/L⌋ colors. Since (51/50)³² < 1.9,
+10L ∑ᵢ qᵢ ≤ 19M and pL > 4M−p, so at most p/2 pieces are needed.
+Let S be the sum of min(qᵢL,bᵢ) after emptying the removed paths.
+Then S+D ≥ 31A/32 because qᵢL ≥ dᵢ−L. The identity
+9 · (31/32) · (7/15) = 4 + 11/160 gives 9S ≥ 4M + 10P.
+
+Give each vertex one seed modulo p! and read it modulo qᵢ on path i.
+Trim each path to its contribution to S. Choose seeds successively to
+minimize the aggregate load in affected colors, including ten copies
+of each marked pair in its own path's colors. The sum of squared loads
+is bounded by the sum of m + m(m−1)/q over all these sets of size m
+and quota q. A marked pair contributes 2 plus twice its collision
+indicator per copy. The clipping estimate with parameter 5 and L ≥ 30
+now pays jointly for clipping each color to L and deleting the first
+endpoint of each colliding mark on its path. At least
+9S/10 − ∑ over marks of 1/qⱼ ≥ 2M/5 incidences survive.
+
+Each color gives a subsequence. A return in the pieces uses only
+unmarked steps. On every such short return, equality of each step's
+colors implies equality in the closing path's colors. It cannot link
+two different pieces of that path backwards. The disjoint split lemma
+therefore preserves full exclusion, and the length-capped cleaning
+theorem finishes. The more general packing proof only needs balanced
+seed projections with that implication on contacts.
+
+[`Raffle.Balanced`](OnlineReachabilityPreservers/RaffleSeed.lean#L11)
+· [`Raffle.Balanced.sum`](OnlineReachabilityPreservers/RaffleSeed.lean#L15)
+· [`Raffle.Balanced.size`](OnlineReachabilityPreservers/RaffleSeed.lean#L25)
+· [`Raffle.choose`](OnlineReachabilityPreservers/RaffleSeed.lean#L28)
+
+[`Raffle.partial_sum`](OnlineReachabilityPreservers/RaffleMoment.lean#L12)
+
+[`Raffle.pair`](OnlineReachabilityPreservers/RafflePairs.lean#L11)
+· [`Raffle.hits`](OnlineReachabilityPreservers/RafflePairs.lean#L27)
+· [`Raffle.together`](OnlineReachabilityPreservers/RafflePairs.lean#L30)
+
+[`Raffle.tenth`](OnlineReachabilityPreservers/RaffleQuota.lean#L14)
+· [`Raffle.clipped`](OnlineReachabilityPreservers/RaffleQuota.lean#L35)
+
+[`Raffle.quota`](OnlineReachabilityPreservers/RaffleErase.lean#L14)
+
+[`Raffle.Allowed`](OnlineReachabilityPreservers/RaffleReturn.lean#L15)
+· [`Raffle.graph`](OnlineReachabilityPreservers/RaffleReturn.lean#L19)
+· [`Raffle.edge`](OnlineReachabilityPreservers/RaffleReturn.lean#L22)
+· [`Raffle.Contact`](OnlineReachabilityPreservers/RaffleReturn.lean#L26)
+· [`Raffle.Compatible`](OnlineReachabilityPreservers/RaffleReturn.lean#L30)
+· [`Raffle.extend`](OnlineReachabilityPreservers/RaffleReturn.lean#L35)
+· [`Raffle.propagate`](OnlineReachabilityPreservers/RaffleReturn.lean#L46)
+
+[`Raffle.pieces`](OnlineReachabilityPreservers/RaffleSplit.lean#L17)
+· [`Raffle.mem`](OnlineReachabilityPreservers/RaffleSplit.lean#L22)
+· [`Raffle.legal`](OnlineReachabilityPreservers/RaffleSplit.lean#L26)
+· [`Raffle.lengths`](OnlineReachabilityPreservers/RaffleSplit.lean#L61)
+· [`Raffle.count`](OnlineReachabilityPreservers/RaffleSplit.lean#L73)
+
+[`Raffle.capacity`](OnlineReachabilityPreservers/RaffleCleaning.lean#L15)
+· [`Raffle.clean`](OnlineReachabilityPreservers/RaffleCleaning.lean#L18)
+
+[`Raffle.residue`](OnlineReachabilityPreservers/RaffleResidue.lean#L15)
+· [`Raffle.uniform`](OnlineReachabilityPreservers/RaffleResidue.lean#L18)
+· [`Raffle.balanced`](OnlineReachabilityPreservers/RaffleResidue.lean#L35)
+· [`Raffle.compatible`](OnlineReachabilityPreservers/RaffleResidue.lean#L48)
+
+[`Raffle.Above`](OnlineReachabilityPreservers/RaffleScale.lean#L9)
+· [`Raffle.above_mono`](OnlineReachabilityPreservers/RaffleScale.lean#L11)
+· [`Raffle.exists_scale`](OnlineReachabilityPreservers/RaffleScale.lean#L20)
+· [`Raffle.scale`](OnlineReachabilityPreservers/RaffleScale.lean#L34)
+· [`Raffle.lower`](OnlineReachabilityPreservers/RaffleScale.lean#L36)
+· [`Raffle.upper`](OnlineReachabilityPreservers/RaffleScale.lean#L45)
+· [`Raffle.near`](OnlineReachabilityPreservers/RaffleScale.lean#L49)
+· [`Raffle.close`](OnlineReachabilityPreservers/RaffleScale.lean#L59)
+
+[`Raffle.gap`](OnlineReachabilityPreservers/RaffleBands.lean#L10)
+· [`Raffle.band`](OnlineReachabilityPreservers/RaffleBands.lean#L12)
+· [`Raffle.agree`](OnlineReachabilityPreservers/RaffleBands.lean#L14)
+· [`Raffle.cheap`](OnlineReachabilityPreservers/RaffleBands.lean#L23)
+· [`Raffle.top`](OnlineReachabilityPreservers/RaffleBands.lean#L33)
+· [`Raffle.fit`](OnlineReachabilityPreservers/RaffleBands.lean#L36)
+· [`Raffle.slots`](OnlineReachabilityPreservers/RaffleBands.lean#L49)
+
+[`Raffle.strip`](OnlineReachabilityPreservers/RaffleGap.lean#L17)
+· [`Raffle.part`](OnlineReachabilityPreservers/RaffleGap.lean#L21)
+· [`Raffle.Near`](OnlineReachabilityPreservers/RaffleGap.lean#L25)
+· [`Raffle.same`](OnlineReachabilityPreservers/RaffleGap.lean#L29)
+· [`Raffle.missing`](OnlineReachabilityPreservers/RaffleGap.lean#L50)
+· [`Raffle.remaining`](OnlineReachabilityPreservers/RaffleGap.lean#L54)
+
+[`Raffle.Affordable`](OnlineReachabilityPreservers/RaffleBudget.lean#L16)
+· [`Raffle.charge`](OnlineReachabilityPreservers/RaffleBudget.lean#L20)
+· [`Raffle.bands`](OnlineReachabilityPreservers/RaffleBudget.lean#L25)
+
+[`Raffle.longRows`](OnlineReachabilityPreservers/RaffleObstruction.lean#L10)
+· [`Raffle.lengthsOf`](OnlineReachabilityPreservers/RaffleObstruction.lean#L13)
+· [`Raffle.Test`](OnlineReachabilityPreservers/RaffleObstruction.lean#L16)
+· [`Raffle.excess_eq`](OnlineReachabilityPreservers/RaffleObstruction.lean#L23)
+· [`Raffle.indexed`](OnlineReachabilityPreservers/RaffleObstruction.lean#L31)
+· [`Raffle.necessary`](OnlineReachabilityPreservers/RaffleObstruction.lean#L56)
+· [`Raffle.literal`](OnlineReachabilityPreservers/RaffleObstruction.lean#L71)
