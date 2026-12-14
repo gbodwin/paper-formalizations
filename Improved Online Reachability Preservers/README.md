@@ -21397,3 +21397,18 @@ of q-step run. The general case at six remains open.
 [`Shore.indexed`](OnlineReachabilityPreservers/ShoreCleaning.lean#L17)
 · [`Shore.literal`](OnlineReachabilityPreservers/ShoreCleaning.lean#L45)
 · [`Shore.obstruction`](OnlineReachabilityPreservers/ShoreObstruction.lean#L56)
+
+### Lemma 39 · Counting partial blocks at both ends
+
+For full exclusion through eight the original averages now work whenever
+a restriction to simple paths with pairwise intersections of size at most
+one and no directed comparison triangle keeps at least 771/796 of the
+original mass M, and every nonempty retained path has length at least
+⌊4M/p⌋/3. Here p counts the original paths. The last blocks may have
+arbitrary lengths. The proof keeps at least M/512 within both budgets.
+A more precise length test also allows shorter paths. Both tests use
+the full benchmark. The general case remains open.
+
+[`Quay.indexed`](OnlineReachabilityPreservers/QuayCleaning.lean#L14)
+· [`Quay.literal`](OnlineReachabilityPreservers/QuayCleaning.lean#L31)
+· [`Quay.wide`](OnlineReachabilityPreservers/QuayCleaning.lean#L56)

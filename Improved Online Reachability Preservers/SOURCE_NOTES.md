@@ -14797,3 +14797,20 @@ splitting in the proof.
 · [`Shore.Active.conflict`](OnlineReachabilityPreservers/ShoreOverlap.lean#L36)
 · [`Shore.short_cover`](OnlineReachabilityPreservers/ShoreRuns.lean#L47)
 · [`Shore.budget`](OnlineReachabilityPreservers/ShoreBudget.lean#L17)
+
+### Why the last occupied block matters in Lemma 39
+
+The charge counts nonempty blocks in the restricted row before assigning
+the three classes. For a row of length 2W−1 with W ≥ 2, the class that
+both receives and sends returns cannot use either block. The class
+that only sends can use the second, and the remaining class can use
+both. Charging three slots keeps the entire last block in the mass
+calculation. This also works for exact multiples of W because the
+last occupied block is indexed by ⌊(d−1)/W⌋ for positive d.
+This is a sufficient condition for the original averages at full
+cutoff eight. It makes no change to the printed half benchmark.
+
+[`Quay.price`](OnlineReachabilityPreservers/QuayPrice.lean#L10)
+· [`Quay.charge`](OnlineReachabilityPreservers/QuaySlots.lean#L25)
+· [`Quay.middle`](OnlineReachabilityPreservers/QuayEnds.lean#L34)
+· [`Quay.joint`](OnlineReachabilityPreservers/QuayJoint.lean#L13)

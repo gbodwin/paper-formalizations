@@ -20467,3 +20467,68 @@ force 4^q ≤ ⌊n/W⌋. No bound on q independent of the budgets is proved.
 · [`Shore.power`](OnlineReachabilityPreservers/ShoreObstruction.lean#L24)
 · [`Shore.many`](OnlineReachabilityPreservers/ShoreObstruction.lean#L53)
 · [`Shore.obstruction`](OnlineReachabilityPreservers/ShoreObstruction.lean#L56)
+
+### Lemma 39 · A single length test for three classes
+
+Take p simple indexed paths on n vertices excluding full bridges through
+eight. Write M for their total length and assume n,p positive and
+M ≥ max(n,p). Keep any row-wise sublists with at most one common vertex
+between any two rows and no directed comparison triangle. Use W = ⌊4M/p⌋
+throughout. For a retained length d put a = ⌈d/W⌉, zero for an empty row.
+Count the following slots, where subtraction stops at zero.
+
+    b(d) = max(a−2,0) + max(a−1,0) + a
+
+Let S be the sum of the retained lengths. The sufficient test is
+
+    771M + 68W ∑ b(d) ≤ 1000S.
+
+The output uses at most n vertices and p paths and has mass between
+M/512 and M. Full exclusion through eight persists. Degrees lie in
+[M/(4n),4M/n] and lengths in [M/(4p),4M/p]. For distinct nonempty
+inputs the output can also be distinct and nonempty.
+
+**Counting slots.** A departure goes to an earlier block on the same
+path by three steps on other paths. A landing receives such a return
+from a later block. The class with both properties misses the first
+and last occupied blocks on each row. The class with only a departure
+misses the first. Positions with no departure can use all a blocks.
+Each class separately gives a legal split. The last block need not be
+full for the first class to miss it.
+
+**Combining the costs.** For M above the linear regime, a legal class
+of mass K occupying q slots succeeds if 257M + 68qW ≤ 1000K and
+2qW ≤ 7M. The test implies this last cap even for the total slot
+count, since S ≤ M. Adding three strict failures contradicts the test.
+Above 8 max(n,p) one class suffices. For M ≤ 8 max(n,p) use the
+separate linear construction.
+
+For d > W, its charge Wb(d) = 3W⌊(d−1)/W⌋ is at most 3d.
+For 0 < d ≤ W the charge is W. Thus if every positive d satisfies
+W ≤ 3d, the single condition 771M ≤ 796S suffices. This includes
+incomplete final blocks of arbitrary size. The result compares to a
+full input. The unrestricted original averages and the comparison to
+the printed half maximum are separate open questions.
+
+[`Quay.price`](OnlineReachabilityPreservers/QuayPrice.lean#L10)
+
+[`Quay.clean`](OnlineReachabilityPreservers/QuayTrim.lean#L12)
+
+[`Quay.count`](OnlineReachabilityPreservers/QuaySlots.lean#L11)
+· [`Quay.charge`](OnlineReachabilityPreservers/QuaySlots.lean#L25)
+
+[`Quay.blocks`](OnlineReachabilityPreservers/QuayEnds.lean#L12)
+· [`Quay.bill`](OnlineReachabilityPreservers/QuayEnds.lean#L14)
+· [`Quay.place`](OnlineReachabilityPreservers/QuayEnds.lean#L18)
+· [`Quay.first`](OnlineReachabilityPreservers/QuayEnds.lean#L24)
+· [`Quay.last`](OnlineReachabilityPreservers/QuayEnds.lean#L28)
+· [`Quay.middle`](OnlineReachabilityPreservers/QuayEnds.lean#L34)
+
+[`Quay.cost`](OnlineReachabilityPreservers/QuayJoint.lean#L10)
+· [`Quay.joint`](OnlineReachabilityPreservers/QuayJoint.lean#L13)
+
+[`Quay.Test`](OnlineReachabilityPreservers/QuayCleaning.lean#L11)
+· [`Quay.indexed`](OnlineReachabilityPreservers/QuayCleaning.lean#L14)
+· [`Quay.literal`](OnlineReachabilityPreservers/QuayCleaning.lean#L31)
+· [`Quay.row`](OnlineReachabilityPreservers/QuayCleaning.lean#L45)
+· [`Quay.wide`](OnlineReachabilityPreservers/QuayCleaning.lean#L56)
