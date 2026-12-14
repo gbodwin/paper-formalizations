@@ -20615,3 +20615,107 @@ classes therefore admit the same joint count as before.
 [`Bay.joint`](OnlineReachabilityPreservers/BayCleaning.lean#L12)
 · [`Bay.indexed`](OnlineReachabilityPreservers/BayCleaning.lean#L44)
 · [`Bay.literal`](OnlineReachabilityPreservers/BayCleaning.lean#L61)
+
+### Lemma 23 · Disjoint returns at different distances
+
+For simple indexed paths with half exclusion through k ≥ 6 and mass
+M ≥ p > 0, set W = ⌊M/p⌋. Keep this width throughout. Use the order
+of the given paths. On any ordered sublists, write U for their mass.
+Call x and y on path i a return pair when x precedes y in an earlier
+block and y can reach x in at most k−4 comparisons on distinct paths
+other than i. A band t means that the block index difference lies in
+[2^t,2^(t+1)). Count a pair at both ends.
+
+At a position maximize the number of such routes with different bands
+and pairwise disjoint external path sets. If there are at most b in
+the packing, their union names at most b(k−4) other paths. Every
+incident route uses one of those paths or one of the b bands, since
+otherwise the packing extends. The packing allows routes entering
+and leaving that position together.
+
+**Two selections.** Ask for one of three residues at every named band t.
+A position in block j requests ⌊j/2^t⌋ modulo three. The two ends of
+a return in band t differ by one or two in that quotient. Choose one
+residue per band to retain at least a 3^(−b) fraction of positions with
+packing number at most b. Then retain at least a further 1/(4b(k−4))
+fraction while excluding the external paths named at every surviving
+position. Keep the original sublist of each active path for defining
+blocks. Use only the selected positions in each block for comparisons.
+If a return connected two survivors, neither endpoint could exclude
+one of its active paths, so both must have requested different residues
+at the same band. This proves the separation needed to project a
+bridge. Intersections need no restriction.
+
+**Iteration.** Delete the positions with packing number at most b on
+all paths at once. Recompute the blocks starting at index zero and
+the returns on the survivors, always with width W. Write U_d for the
+mass after d rounds. For any positive b,r,d, if r(U−U_d) ≥ dM then
+some round removes at least M/r positions. Capacity trimming gives
+positive equal path lengths within both budgets, with mass at least
+M/F for F = 8(r · 3^b · 4b(k−4))². If this conclusion fails, the strict
+reverse inequality holds for every starting restriction and every d.
+
+At 6 ≤ k ≤ 8 the indexed output has mass between M/C and M and both
+lengths and degrees within a factor of four of the corresponding output
+averages, with C = max(2,F) · RowBand.loss k 1. Assume n,p,M positive.
+For M < p the indexed conclusion uses the linear construction. For
+distinct nonempty input with M ≥ n the distinct nonempty version costs
+18C. At these cutoffs either uniform bound is equivalent to a uniform
+equal-length bound just for exact distinct nonempty maximizers satisfying
+RowBand.Hard and the strict persistence inequalities, with b,r fixed
+arbitrarily in advance. The equivalence leaves that last case open.
+
+[`Cove.Return`](OnlineReachabilityPreservers/CoveSplit.lean#L13)
+· [`Cove.Apart`](OnlineReachabilityPreservers/CoveSplit.lean#L17)
+· [`Cove.Apart.split`](OnlineReachabilityPreservers/CoveSplit.lean#L20)
+
+[`Cove.trim`](OnlineReachabilityPreservers/CoveFlat.lean#L9)
+· [`Cove.Apart.flat`](OnlineReachabilityPreservers/CoveFlat.lean#L56)
+
+[`Cove.Hit`](OnlineReachabilityPreservers/CoveCover.lean#L14)
+· [`Cove.Cover.recOn`](OnlineReachabilityPreservers/CoveCover.lean#L18)
+· [`Cove.Cover.casesOn`](OnlineReachabilityPreservers/CoveCover.lean#L18)
+· [`Cove.Cover.mk`](OnlineReachabilityPreservers/CoveCover.lean#L18)
+· [`Cove.Cover.rec`](OnlineReachabilityPreservers/CoveCover.lean#L18)
+· [`Cove.Cover`](OnlineReachabilityPreservers/CoveCover.lean#L18)
+· [`Cove.Cover.sub`](OnlineReachabilityPreservers/CoveCover.lean#L21)
+· [`Cove.Cover.off`](OnlineReachabilityPreservers/CoveCover.lean#L22)
+· [`Cove.Cover.size`](OnlineReachabilityPreservers/CoveCover.lean#L23)
+· [`Cove.Cover.few`](OnlineReachabilityPreservers/CoveCover.lean#L24)
+· [`Cove.Cover.guard`](OnlineReachabilityPreservers/CoveCover.lean#L25)
+· [`Cove.Cover.select`](OnlineReachabilityPreservers/CoveCover.lean#L31)
+
+[`Cove.Band`](OnlineReachabilityPreservers/CoveBand.lean#L12)
+· [`Cove.Return.band`](OnlineReachabilityPreservers/CoveBand.lean#L16)
+· [`Cove.Incident`](OnlineReachabilityPreservers/CoveBand.lean#L35)
+· [`Cove.Mask`](OnlineReachabilityPreservers/CoveBand.lean#L39)
+· [`Cove.shade`](OnlineReachabilityPreservers/CoveBand.lean#L43)
+· [`Cove.cover_of_masks`](OnlineReachabilityPreservers/CoveBand.lean#L46)
+
+[`Cove.Packed`](OnlineReachabilityPreservers/CoveFan.lean#L12)
+· [`Cove.Fan`](OnlineReachabilityPreservers/CoveFan.lean#L17)
+· [`Cove.Packed.extend`](OnlineReachabilityPreservers/CoveFan.lean#L20)
+· [`Cove.mask_of_no_fan`](OnlineReachabilityPreservers/CoveFan.lean#L45)
+
+[`Cove.thin`](OnlineReachabilityPreservers/CoveThin.lean#L13)
+· [`Cove.thin_cover`](OnlineReachabilityPreservers/CoveThin.lean#L16)
+· [`Cove.fee`](OnlineReachabilityPreservers/CoveThin.lean#L33)
+· [`Cove.flat`](OnlineReachabilityPreservers/CoveThin.lean#L35)
+
+[`Cove.peel`](OnlineReachabilityPreservers/CovePeel.lean#L12)
+· [`Cove.step`](OnlineReachabilityPreservers/CovePeel.lean#L18)
+· [`Cove.earlier`](OnlineReachabilityPreservers/CovePeel.lean#L23)
+· [`Cove.balance`](OnlineReachabilityPreservers/CovePeel.lean#L29)
+· [`Cove.persistence`](OnlineReachabilityPreservers/CovePeel.lean#L48)
+
+[`Cove.Persistent`](OnlineReachabilityPreservers/CoveCleaning.lean#L11)
+· [`Cove.reduce`](OnlineReachabilityPreservers/CoveCleaning.lean#L15)
+· [`Cove.price`](OnlineReachabilityPreservers/CoveCleaning.lean#L21)
+· [`Cove.indexed`](OnlineReachabilityPreservers/CoveCleaning.lean#L23)
+· [`Cove.literal`](OnlineReachabilityPreservers/CoveCleaning.lean#L35)
+
+[`Cove.Remaining`](OnlineReachabilityPreservers/CoveBoundary.lean#L12)
+· [`Cove.Remaining.restrict`](OnlineReachabilityPreservers/CoveBoundary.lean#L17)
+· [`Cove.literal_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L26)
+· [`Cove.indexed_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L35)
+· [`Cove.obstruction`](OnlineReachabilityPreservers/CoveBoundary.lean#L39)

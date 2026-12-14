@@ -21431,3 +21431,31 @@ every input.
 · [`Bay.literal`](OnlineReachabilityPreservers/BayCleaning.lean#L61)
 · [`Bay.WideMeet`](OnlineReachabilityPreservers/BayTrace.lean#L11)
 · [`Bay.WideSafe`](OnlineReachabilityPreservers/BayTrace.lean#L16)
+
+### When do returns survive repeated deletions?
+
+**Lemma 23, half exclusion through k = 6, 7 or 8.** Let M be the total
+length of p simple paths on n vertices, with n,p,M positive. When M ≥ p,
+take any ordered sublists and split each into blocks of width ⌊M/p⌋,
+allowing a short last block. A return runs from a later to an earlier
+block of the same path using at most k−4 forward comparisons on distinct
+other paths. A position can be at either end. Group block distances into
+[1,2), [2,4), [4,8), and so on.
+
+Fix positive integers b and r. Keep a position only when it has b+1
+returns in different distance bands using pairwise disjoint sets of
+other paths. Delete the other positions simultaneously. Recompute the
+blocks and all comparisons on the remaining paths, using the same width.
+If some choice of sublists loses at least dM/r incidences in d positive
+rounds, cleaning at the **output averages** follows with constant loss
+depending only on k,b,r. Thus even a single band with arbitrarily many
+returns can be cheap. No bound on pairwise intersections is required.
+
+The indexed conclusion also covers M < p directly. For distinct nonempty
+paths assume M ≥ n. The general assertion remains open from six, as does
+the separate question at the starting averages.
+
+[`Cove.indexed`](OnlineReachabilityPreservers/CoveCleaning.lean#L23)
+· [`Cove.literal`](OnlineReachabilityPreservers/CoveCleaning.lean#L35)
+· [`Cove.Persistent`](OnlineReachabilityPreservers/CoveCleaning.lean#L11)
+· [`Cove.obstruction`](OnlineReachabilityPreservers/CoveBoundary.lean#L39)

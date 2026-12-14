@@ -14836,3 +14836,19 @@ criterion without claiming that a restriction meeting it always exists.
 · [`Bay.contact`](OnlineReachabilityPreservers/BayContact.lean#L11)
 · [`Bay.opposite`](OnlineReachabilityPreservers/BayOpposite.lean#L17)
 · [`Bay.split`](OnlineReachabilityPreservers/BaySplit.lean#L11)
+
+### Lemma 23 · What a failure would require
+
+The fan argument is an additional sufficient condition for cleaning at
+the output averages. For example, take r = 8 and d = 4. On a resistant
+input, starting with all paths must leave more than half the mass after
+four rounds. Each surviving position qualified before the fourth deletion
+using paths present after the third. Its witnesses can disappear in the
+fourth. This argument gives neither a permanent core nor a family violating
+the paper. The order of all path labels is retained, and the new calculation
+makes no change to the recorded corrections.
+
+[`Cove.mask_of_no_fan`](OnlineReachabilityPreservers/CoveFan.lean#L45)
+· [`Cove.Cover.select`](OnlineReachabilityPreservers/CoveCover.lean#L31)
+· [`Cove.persistence`](OnlineReachabilityPreservers/CovePeel.lean#L48)
+· [`Cove.literal_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L26)
