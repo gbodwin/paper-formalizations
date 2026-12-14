@@ -14630,3 +14630,17 @@ in Lemma 39 remains separate. No new paper correction follows.
 · [`Sluice.trim`](OnlineReachabilityPreservers/SluiceRows.lean#L17)
 · [`Sluice.color`](OnlineReachabilityPreservers/SluiceColor.lean#L10)
 · [`Sluice.peel`](OnlineReachabilityPreservers/SluicePeel.lean#L20)
+
+### Lemma 23 • directional restrictions on split paths
+
+The arc and river cases of the size-six obstruction use opposite orders
+of the scores. The new test uses strict changes in block numbers. The
+same mixed position must participate in both chains inside one surviving
+set. This gives a sufficient criterion for the output-average statement
+at six. No universal bound on the chain parameter is asserted. This
+argument adds no paper correction.
+
+[`Incline.oriented`](OnlineReachabilityPreservers/InclineOriented.lean#L24)
+· [`Incline.dichotomy`](OnlineReachabilityPreservers/InclineDepth.lean#L57)
+· [`Incline.near`](OnlineReachabilityPreservers/InclineNear.lean#L10)
+· [`Incline.assemble`](OnlineReachabilityPreservers/InclineAssemble.lean#L18)

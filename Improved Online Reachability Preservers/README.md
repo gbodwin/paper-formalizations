@@ -21273,3 +21273,17 @@ cleaning. The unrestricted questions remain open.
 [`Sluice.literal`](OnlineReachabilityPreservers/SluiceCleaning.lean#L61)
 · [`Sluice.exactTest`](OnlineReachabilityPreservers/SluiceDual.lean#L40)
 · [`Sluice.failure`](OnlineReachabilityPreservers/SluiceFailure.lean#L38)
+
+### Lemma 23 • two chains through the same position
+
+At half cutoff six, if the output-average bound fails, every qualifying
+repair contains a collection of cores covering more than M/40 positions.
+Each position in a core belongs to both types of chain within that core.
+The two chains use opposite directions of change. Each contributing
+path needs at least h² different pairs of score blocks. The positive
+integer h determines the explicit retention bound. A uniform choice that
+works for arbitrary inputs is still open.
+
+[`Incline.literal`](OnlineReachabilityPreservers/InclineCleaning.lean#L60)
+· [`Incline.sparse`](OnlineReachabilityPreservers/InclineGrid.lean#L48)
+· [`Incline.failure`](OnlineReachabilityPreservers/InclineCleaning.lean#L54)

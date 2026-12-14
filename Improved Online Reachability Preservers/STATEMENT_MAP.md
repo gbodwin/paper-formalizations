@@ -19324,3 +19324,130 @@ The cut equivalence concerns the selection step alone.
 [`Sluice.singles`](OnlineReachabilityPreservers/SluiceFailure.lean#L10)
 · [`Sluice.cover`](OnlineReachabilityPreservers/SluiceFailure.lean#L14)
 · [`Sluice.failure`](OnlineReachabilityPreservers/SluiceFailure.lean#L38)
+
+### Two chains through each surviving position at half cutoff six
+
+Take simple indexed paths in arrival order, positive budgets n,p and
+mass M ≥ max(n,p). Assume half-bridge exclusion through six. Set L =
+⌊M/p⌋. Work with any repair by sublists with unique pairwise intersections
+(at most one vertex), no shared departure in the sense of the endpoint
+repair lemma, and mass at least (M + number of nonempty input paths)/10.
+Such a repair exists. Compute all positions and both scores on this repair.
+
+**The two orders.** At position z of a repaired path, A is the latest
+qualifying arc start, and B is the latest landing of a two-step return
+closing on a path earlier than the given path. Use index zero for an empty
+set. Divide each score by L and round down to get blocks a and b. Work on
+mixed positions, meaning both scores are nonzero and their blocks differ.
+There a < b and b is at most the position block.
+
+* In the first order, positions increase, b is fixed and a strictly decreases.
+* In the second, positions increase, a is fixed and b strictly increases.
+
+For any positive integer h a core on a path is a subset of its mixed
+positions where every member belongs to a chain of at least h members in
+each order, both chains inside this subset. Count positions once. A large
+core across the family has total size strictly greater than M/40. The
+definition permits empty contributions on individual paths.
+
+**Conclusion.** If some qualifying repair has no large core, there is a
+simple half-six-free output within both budgets satisfying all four
+factor-four bounds at its own averages, with mass from M/C to M. Write
+
+    F = 625 (160h)²
+    C = 768000 max(4 (10 · 5 · 20 · 3 · 6)², 12 F²).
+
+For distinct nonempty input the output can be distinct and nonempty with
+loss 18C. Failure of the indexed conclusion forces a large core in every
+qualifying repair. A nonempty contribution has at least h different a
+values by the first order. Each has at least h different b values by the
+second. Hence a sufficient test is that the total number of mixed
+positions on paths using at least h² distinct mixed block pairs is at most
+M/40. The h sets of second coordinates may differ.
+
+**Proof.** A projected obstruction from sibling pieces uses steps x < y
+and z < w of the same parent. The two possible arc cases require
+A(w) ≤ x < y ≤ A(z). The river case requires B(z) ≤ x < y ≤ B(w).
+Thus the directions matter even if pieces interleave. Repeatedly remove
+a mixed position missing one of the two chains. Positions removed for a
+given reason contain no chain of that kind of length h, by considering the
+first member removed. Longest predecessor chains split them into at most
+h independent levels. Choose the largest level across both reasons, with
+the choice made separately on every row.
+
+In a level of the first kind use b as the key. Separate position blocks
+from arc blocks by a cut. In the second kind use a when the position
+blocks avoid the return blocks. For the remaining case the return block
+equals the position block, so a determines b by the absence of rises.
+Each b then has capacity L. Keep the largest a class at each b. On s such
+positions Cauchy–Schwarz retains at least s²/(d+L) on a row of length d.
+Now b determines a too, so the first method applies. After the cuts and
+the key packing, a level of size s gives pieces of mass K satisfying
+s² ≤ 625(d+L)K. Sum the linearized estimates across rows and use the
+earlier capacity sample. If compatible positions already cover M/20,
+the previous compatible-endpoint theorem suffices.
+
+This leaves open the unrestricted assertion for half cutoff six and
+above. It concerns output averages. The starting-average question is
+separate.
+
+[`Incline.Clear`](OnlineReachabilityPreservers/InclineOriented.lean#L11)
+· [`Incline.arcRank`](OnlineReachabilityPreservers/InclineOriented.lean#L18)
+· [`Incline.riverRank`](OnlineReachabilityPreservers/InclineOriented.lean#L21)
+· [`Incline.oriented`](OnlineReachabilityPreservers/InclineOriented.lean#L24)
+
+[`Incline.Chain`](OnlineReachabilityPreservers/InclineCore.lean#L10)
+· [`Incline.Through`](OnlineReachabilityPreservers/InclineCore.lean#L13)
+· [`Incline.Core`](OnlineReachabilityPreservers/InclineCore.lean#L16)
+· [`Incline.Short`](OnlineReachabilityPreservers/InclineCore.lean#L19)
+· [`Incline.restore`](OnlineReachabilityPreservers/InclineCore.lean#L22)
+· [`Incline.peel`](OnlineReachabilityPreservers/InclineCore.lean#L30)
+
+[`Incline.Independent`](OnlineReachabilityPreservers/InclineDepth.lean#L10)
+· [`Incline.Strict`](OnlineReachabilityPreservers/InclineDepth.lean#L13)
+· [`Incline.levels`](OnlineReachabilityPreservers/InclineDepth.lean#L16)
+· [`Incline.extract`](OnlineReachabilityPreservers/InclineDepth.lean#L45)
+· [`Incline.dichotomy`](OnlineReachabilityPreservers/InclineDepth.lean#L57)
+
+[`Incline.reverseKey`](OnlineReachabilityPreservers/InclineFibers.lean#L10)
+
+[`Incline.Key`](OnlineReachabilityPreservers/InclineKeys.lean#L10)
+· [`Incline.loc`](OnlineReachabilityPreservers/InclineKeys.lean#L12)
+· [`Incline.a`](OnlineReachabilityPreservers/InclineKeys.lean#L15)
+· [`Incline.b`](OnlineReachabilityPreservers/InclineKeys.lean#L19)
+· [`Incline.fall`](OnlineReachabilityPreservers/InclineKeys.lean#L23)
+· [`Incline.rise`](OnlineReachabilityPreservers/InclineKeys.lean#L26)
+· [`Incline.orders`](OnlineReachabilityPreservers/InclineKeys.lean#L29)
+· [`Incline.mixed`](OnlineReachabilityPreservers/InclineKeys.lean#L36)
+· [`Incline.Safe`](OnlineReachabilityPreservers/InclineKeys.lean#L38)
+· [`Incline.away`](OnlineReachabilityPreservers/InclineKeys.lean#L45)
+· [`Incline.byReturn`](OnlineReachabilityPreservers/InclineKeys.lean#L60)
+
+[`Incline.near`](OnlineReachabilityPreservers/InclineNear.lean#L10)
+· [`Incline.byArc`](OnlineReachabilityPreservers/InclineNear.lean#L34)
+· [`Incline.chooseKey`](OnlineReachabilityPreservers/InclineNear.lean#L44)
+
+[`Incline.Slots`](OnlineReachabilityPreservers/InclinePieces.lean#L10)
+· [`Incline.Packed`](OnlineReachabilityPreservers/InclinePieces.lean#L12)
+· [`Incline.pieces`](OnlineReachabilityPreservers/InclinePieces.lean#L20)
+
+[`Incline.factor`](OnlineReachabilityPreservers/InclineCharge.lean#L11)
+· [`Incline.linearize`](OnlineReachabilityPreservers/InclineCharge.lean#L13)
+· [`Incline.Large`](OnlineReachabilityPreservers/InclineCharge.lean#L28)
+· [`Incline.charge`](OnlineReachabilityPreservers/InclineCharge.lean#L32)
+
+[`Incline.Result`](OnlineReachabilityPreservers/InclineAssemble.lean#L13)
+· [`Incline.assemble`](OnlineReachabilityPreservers/InclineAssemble.lean#L18)
+
+[`Incline.mass`](OnlineReachabilityPreservers/InclineCleaning.lean#L12)
+· [`Incline.Repair`](OnlineReachabilityPreservers/InclineCleaning.lean#L14)
+· [`Incline.repair`](OnlineReachabilityPreservers/InclineCleaning.lean#L20)
+· [`Incline.loss`](OnlineReachabilityPreservers/InclineCleaning.lean#L25)
+· [`Incline.indexed`](OnlineReachabilityPreservers/InclineCleaning.lean#L29)
+· [`Incline.failure`](OnlineReachabilityPreservers/InclineCleaning.lean#L54)
+· [`Incline.literal`](OnlineReachabilityPreservers/InclineCleaning.lean#L60)
+
+[`Incline.cells`](OnlineReachabilityPreservers/InclineGrid.lean#L11)
+· [`Incline.columns`](OnlineReachabilityPreservers/InclineGrid.lean#L14)
+· [`Incline.square`](OnlineReachabilityPreservers/InclineGrid.lean#L30)
+· [`Incline.sparse`](OnlineReachabilityPreservers/InclineGrid.lean#L48)
