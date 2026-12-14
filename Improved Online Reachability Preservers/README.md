@@ -21221,3 +21221,16 @@ fractions of the two budgets. This condition does not compare the two maxima.
 [`SharedBins.indexed`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L28)
 · [`SharedBins.literal_concentrated`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L79)
 · [`SharedBins.no_capacity_groups`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L43)
+
+### Lemma 23 along a curve of constant product
+
+At half cutoffs six, seven and eight, double the vertex scale at each step
+and halve the path scale. For s ≥ 5, at least 12s of a specified 53s consecutive
+steps give entire rectangles of budgets with constant retention and all four
+bounds at output averages. The rectangles lie strictly between the two power
+thresholds P³ = N² and P¹⁸ = N²⁵. A separate count keeps a fixed band of path
+budgets while doubling the vertex scale.
+
+[`Falling.rectangles`](OnlineReachabilityPreservers/FallingRange.lean#L38)
+· [`Falling.three_tenths`](OnlineReachabilityPreservers/FallingBands.lean#L39)
+· [`Falling.weighted`](OnlineReachabilityPreservers/FallingCount.lean#L11)

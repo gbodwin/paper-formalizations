@@ -19052,3 +19052,77 @@ in general from cutoff three.
 [`SharedBins.support_moment`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L13)
 · [`SharedBins.obstruction`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L27)
 · [`SharedBins.no_capacity_groups`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L43)
+
+### Lemma 23 with opposite changes in the two budgets
+
+Use half exclusion through k ∈ {6,7,8}. Call (n,p) successful if one family
+within n vertices and p paths works for every integer budget pair (N,P)
+in [2n,4n] × [2p,4p]. It satisfies the same half exclusion and has simple, distinct, nonempty paths. All four
+factor-four bounds use its own averages. At each pair, some admissible
+family of exactly P distinct nonempty simple paths on N vertices has at
+least its mass, and every indexed family at that pair has mass at most
+Strip.loss(k) times its mass. This is the existing Strip.Box predicate.
+
+**Opposite changes.** Fix any integer s ≥ 5. For 26s < i ≤ 79s put
+
+    n = 2^(100s+6+i),    q = 2^(200s−i).
+
+Then nq = 2^(300s+6). At least 12s of these 53s indices have success for
+every integer p in [4q,145q]. The witness may depend on i and p. Throughout
+each rectangle N² < P³ and P¹⁸ < N²⁵, including all endpoints.
+
+**Fixed path band.** Fix integers a,q with 2^(2a) ≤ q ≤ 2^(2a+1).
+Take indices 1 ≤ i ≤ l where l+3 ≤ 3a. For n = 2^(a+6+i), count i when
+every integer p from 2q through 145q is successful. The count g satisfies
+15l ≤ 480 + 47g. In particular at least 30 percent work for l ≥ 570.
+
+**The general estimate.** Let Q₀,…,Q_l be positive integers with Q₀ ≥ 2^c,
+Q_l ≤ 2^b, b ≤ 2(a+l) and a+l ≤ 2b+1. Choose nonnegative integers r_i with
+Q_(i−1) ≤ 2^r_i Q_i. At step i set n = 2^(a+i). Count i in S if every p
+from 2 max(Q_(i−1),Q_i) to 145 Q_i with 16p ≤ n² is successful. Then
+
+    48c + 47l ≤ 256 + 32(a+l+b) + ∑_{i∈S} (47+48r_i).
+
+The general statement counts empty bands vacuously. Both applications
+above have nonempty bands at every step. These are counts of scales.
+Universal half cleaning at the same cutoff and the general claims about
+starting averages remain open.
+
+[`Falling.peak`](OnlineReachabilityPreservers/FallingPeak.lean#L10)
+· [`Falling.attain`](OnlineReachabilityPreservers/FallingPeak.lean#L15)
+· [`Falling.shrink`](OnlineReachabilityPreservers/FallingPeak.lean#L24)
+· [`Falling.jump`](OnlineReachabilityPreservers/FallingPeak.lean#L32)
+
+[`Falling.rise`](OnlineReachabilityPreservers/FallingPower.lean#L10)
+· [`Falling.finish`](OnlineReachabilityPreservers/FallingPower.lean#L16)
+
+[`Falling.Good`](OnlineReachabilityPreservers/FallingAccount.lean#L12)
+· [`Falling.wins`](OnlineReachabilityPreservers/FallingAccount.lean#L16)
+· [`Falling.debt`](OnlineReachabilityPreservers/FallingAccount.lean#L19)
+· [`Falling.advance`](OnlineReachabilityPreservers/FallingAccount.lean#L22)
+· [`Falling.step`](OnlineReachabilityPreservers/FallingAccount.lean#L31)
+· [`Falling.account`](OnlineReachabilityPreservers/FallingAccount.lean#L50)
+
+[`Falling.weighted`](OnlineReachabilityPreservers/FallingCount.lean#L11)
+· [`Falling.count`](OnlineReachabilityPreservers/FallingCount.lean#L20)
+
+[`Falling.Band`](OnlineReachabilityPreservers/FallingBands.lean#L11)
+· [`Falling.room`](OnlineReachabilityPreservers/FallingBands.lean#L14)
+· [`Falling.fixed`](OnlineReachabilityPreservers/FallingBands.lean#L22)
+· [`Falling.vertical`](OnlineReachabilityPreservers/FallingBands.lean#L25)
+· [`Falling.three_tenths`](OnlineReachabilityPreservers/FallingBands.lean#L39)
+
+[`Falling.paths`](OnlineReachabilityPreservers/FallingArea.lean#L11)
+· [`Falling.Across`](OnlineReachabilityPreservers/FallingArea.lean#L12)
+· [`Falling.area`](OnlineReachabilityPreservers/FallingArea.lean#L15)
+· [`Falling.halves`](OnlineReachabilityPreservers/FallingArea.lean#L18)
+· [`Falling.product`](OnlineReachabilityPreservers/FallingArea.lean#L22)
+· [`Falling.of_win`](OnlineReachabilityPreservers/FallingArea.lean#L26)
+· [`Falling.falling`](OnlineReachabilityPreservers/FallingArea.lean#L36)
+
+[`Falling.middle`](OnlineReachabilityPreservers/FallingMiddle.lean#L11)
+· [`Falling.remove_prefix`](OnlineReachabilityPreservers/FallingMiddle.lean#L14)
+· [`Falling.twelve`](OnlineReachabilityPreservers/FallingMiddle.lean#L26)
+
+[`Falling.interior`](OnlineReachabilityPreservers/FallingRange.lean#L11)
+· [`Falling.rectangles`](OnlineReachabilityPreservers/FallingRange.lean#L38)

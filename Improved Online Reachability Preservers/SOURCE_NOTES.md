@@ -14562,3 +14562,27 @@ passes the test.
 · [`SharedBins.estimate`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L40)
 · [`SharedBins.select`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L43)
 · [`SharedBins.budget`](OnlineReachabilityPreservers/SharedBinsBudget.lean#L25)
+
+### Why falling path budgets can still force successful scales
+
+For 6 ≤ k ≤ 8, track the indexed half maximum B at the auxiliary budgets
+(2^(a+i),Q_i). If a single eligible p fails at a step, use the maximum M
+at that vertex count and p paths. The existing concentration alternative
+with parameter 145 forces the present B to be at least 144M/145.
+At half the vertex count and max(Q_(i−1),Q_i) paths the upper estimate
+is 73M/145. Padding yields the same upper bound for the previous B.
+Thus a failure increases the 48th power by at least 2^47.
+
+At a simultaneous success, keeping the heaviest paths permits a drop
+by at most 2^r_i in B. Multiply these estimates and use the half-three
+cubic or linear bound at the endpoint. Along the curve where the product
+stays fixed the endpoint bound is independent of the step count. With
+a vertex exponent of 100s+6 at step zero, the first 79s steps yield
+47 · 79s ≤ 448 + 95g. Even after discarding the first 26s this leaves
+at least 12s successes when s ≥ 5. No version of the faulty arbitrary
+split from the paper is assumed here.
+
+[`Falling.jump`](OnlineReachabilityPreservers/FallingPeak.lean#L32)
+· [`Falling.account`](OnlineReachabilityPreservers/FallingAccount.lean#L50)
+· [`Falling.finish`](OnlineReachabilityPreservers/FallingPower.lean#L16)
+· [`Falling.interior`](OnlineReachabilityPreservers/FallingRange.lean#L11)
