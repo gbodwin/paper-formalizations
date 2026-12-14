@@ -18822,3 +18822,49 @@ The variable loss still leaves the general constant comparison open. These estim
 · [`Comparison.Aspect.all_sizes`](OnlineReachabilityPreservers/ZAspectOutput.lean#L69)
 
 [`Comparison.Aspect.cubes`](OnlineReachabilityPreservers/ZAspectExample.lean#L9)
+
+### Fixed positions and return packings in Lemma 23
+
+For positive n and p let M be the positive mass of p indexed simple paths on n vertices excluding half bridges through k. Fix positive r with 2r + 6 ≤ k, and parameters b, C and d. Select a sublist on each path so any two resulting paths meet at most once. Mark some positions S on these sublists. Require at least M/C marks and, for each vertex, at most dM divided by the number of distinct marked vertices in marked occurrences. A parent is active if it has any mark. For M ≥ p, partition each sublist into consecutive blocks of width ⌊M/p⌋, allowing a short last block.
+
+At each marked point, consider forward routes along distinct other active parents returning to **any** strictly earlier block of that point's parent. Keep only those of length r+1 through k−4 for which no return of length at most r from that point uses a subset of the route's labels in any order. Require that no b+1 of the remaining routes have pairwise disjoint label sets. Under these hypotheses the output uses at most n vertices and p paths, excludes half bridges through k and has mass between M/denom and M. It meets all four bounds at its own averages. For M < p the linear construction suffices even without the test.
+
+The indexed proof allows empty and repeated paths. For positive budgets admitting distinct nonempty paths, a passing distinct maximizer for each budget pair gives a distinct nonempty output with an additional factor 18. This is a conditional result at the original cutoff. Neither the existence of passing marks nor a bound at the starting averages follows.
+
+[`FixedReturn.Seen`](OnlineReachabilityPreservers/ZFixedReserve.lean#L13)
+· [`FixedReturn.Quiet`](OnlineReachabilityPreservers/ZFixedReserve.lean#L15)
+· [`FixedReturn.Stock`](OnlineReachabilityPreservers/ZFixedReserve.lean#L18)
+· [`FixedReturn.cost`](OnlineReachabilityPreservers/ZFixedReserve.lean#L23)
+· [`FixedReturn.split`](OnlineReachabilityPreservers/ZFixedReserve.lean#L25)
+
+[`FixedReturn.reflect`](OnlineReachabilityPreservers/ZFixedLeg.lean#L13)
+· [`FixedReturn.leg`](OnlineReachabilityPreservers/ZFixedLeg.lean#L21)
+
+[`FixedReturn.volume`](OnlineReachabilityPreservers/ZFixedVolume.lean#L12)
+
+[`FixedReturn.replace`](OnlineReachabilityPreservers/ZFixedChoice.lean#L13)
+· [`FixedReturn.price`](OnlineReachabilityPreservers/ZFixedChoice.lean#L52)
+· [`FixedReturn.choice`](OnlineReachabilityPreservers/ZFixedChoice.lean#L54)
+
+[`FixedReturn.Uses`](OnlineReachabilityPreservers/ZFixedPacking.lean#L12)
+· [`FixedReturn.Long`](OnlineReachabilityPreservers/ZFixedPacking.lean#L16)
+· [`FixedReturn.Packing`](OnlineReachabilityPreservers/ZFixedPacking.lean#L22)
+· [`FixedReturn.cover`](OnlineReachabilityPreservers/ZFixedPacking.lean#L27)
+· [`FixedReturn.width`](OnlineReachabilityPreservers/ZFixedPacking.lean#L49)
+· [`FixedReturn.isolate`](OnlineReachabilityPreservers/ZFixedPacking.lean#L51)
+
+[`FixedReturn.Spread`](OnlineReachabilityPreservers/ZFixedBands.lean#L13)
+· [`FixedReturn.inherit_spread`](OnlineReachabilityPreservers/ZFixedBands.lean#L16)
+· [`FixedReturn.band`](OnlineReachabilityPreservers/ZFixedBands.lean#L35)
+· [`FixedReturn.charge`](OnlineReachabilityPreservers/ZFixedBands.lean#L36)
+· [`FixedReturn.regular`](OnlineReachabilityPreservers/ZFixedBands.lean#L38)
+
+[`FixedReturn.sample`](OnlineReachabilityPreservers/ZFixedSample.lean#L11)
+
+[`FixedReturn.active`](OnlineReachabilityPreservers/ZFixedActive.lean#L11)
+
+[`FixedReturn.Test`](OnlineReachabilityPreservers/ZFixedResult.lean#L13)
+· [`FixedReturn.denom`](OnlineReachabilityPreservers/ZFixedResult.lean#L19)
+· [`FixedReturn.indexed`](OnlineReachabilityPreservers/ZFixedResult.lean#L22)
+
+[`FixedReturn.literal`](OnlineReachabilityPreservers/ZFixedLiteral.lean#L11)

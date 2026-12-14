@@ -14507,3 +14507,14 @@ This additional partial comparison uses the restricted charge behind the Table 1
 · [`Comparison.Aspect.bounds`](OnlineReachabilityPreservers/ZAspectProfile.lean#L28)
 · [`Comparison.Aspect.cubes`](OnlineReachabilityPreservers/ZAspectExample.lean#L9)
 · [`Comparison.Aspect.clean_all`](OnlineReachabilityPreservers/ZAspectOutput.lean#L44)
+
+### Which returns are charged in the fixed-position test?
+
+This sufficient condition for Lemma 23 is an additional argument. Apply the short-return dichotomy twice. Two supplies of reserved routes permit reversal in the counting argument, yielding a full-exclusion replacement. Auxiliary thinning there does not move the original cuts. Otherwise a large set of marks survives with no short return on active labels. On those labels even a short substitute ending in a different earlier block would contradict that conclusion.
+
+A maximal disjoint packing of the remaining long routes supplies at most (k−4)b labels that hit them all at a given point. Thin the marks against these labels, discard whole inactive parents, then split. Pieces of one parent are disjoint, so sampling preserves the needed marked degree bound. At cutoffs eight and nine, r can only be one, and unique intersections already preclude one-step returns. For r = 2 and k = 10, the local test can allow arbitrarily many disjoint two-step returns. This observation concerns fixed marks only and gives no obstruction to choosing different marks.
+
+[`FixedReturn.Long`](OnlineReachabilityPreservers/ZFixedPacking.lean#L16)
+· [`FixedReturn.Packing`](OnlineReachabilityPreservers/ZFixedPacking.lean#L22)
+· [`FixedReturn.choice`](OnlineReachabilityPreservers/ZFixedChoice.lean#L54)
+· [`FixedReturn.isolate`](OnlineReachabilityPreservers/ZFixedPacking.lean#L51)

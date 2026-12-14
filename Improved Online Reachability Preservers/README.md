@@ -21185,3 +21185,11 @@ For feasible positive budgets and cutoff k ≥ 4, let H be the printed half maxi
 [`Comparison.Aspect.printed`](OnlineReachabilityPreservers/ZAspectOutput.lean#L9)
 · [`Comparison.Aspect.path_bound`](OnlineReachabilityPreservers/ZAspectOutput.lean#L31)
 · [`Comparison.Aspect.all_sizes`](OnlineReachabilityPreservers/ZAspectOutput.lean#L69)
+
+### Lemma 23 with many short returns
+
+A sufficient condition for cleaning at the **output** averages can ignore every short return. It also ignores a long return whenever a short one from the same point uses a subset of its path labels in any order. The cutoff stays at k. The test concerns selected positions on ordered sublists meeting pairwise at most once, and the distinct-path version needs only one passing maximizer per feasible budget pair. We do not know that such marks always exist.
+
+[`FixedReturn.Test`](OnlineReachabilityPreservers/ZFixedResult.lean#L13)
+· [`FixedReturn.indexed`](OnlineReachabilityPreservers/ZFixedResult.lean#L22)
+· [`FixedReturn.literal`](OnlineReachabilityPreservers/ZFixedLiteral.lean#L11)
