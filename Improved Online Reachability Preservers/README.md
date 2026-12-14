@@ -21145,3 +21145,11 @@ A return to a strictly earlier block must start on a path longer than the block 
 [`Slender.count`](OnlineReachabilityPreservers/SlenderCount.lean#L49)
 · [`Slender.literal_half_start`](OnlineReachabilityPreservers/SlenderHalf.lean#L62)
 · [`Slender.literal_full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L47)
+
+### Choosing which vertices to split in Lemma 23
+
+A vertex with a few excess occurrences can lose them all. At a vertex with many excess occurrences it may be cheaper to keep several copies and remove positions that allow a short return. The [degree test](STATEMENT_MAP.md#two-ways-to-pay-for-a-vertex) takes the smaller charge separately at each vertex. It can certify the repair needed by the preceding half-bridge result using only the input degrees and numerical parameters. The total loss condition is still required.
+
+[`VertexTrace.choose`](OnlineReachabilityPreservers/VertexChoice.lean#L35)
+· [`VertexTrace.repair_of_cost`](OnlineReachabilityPreservers/VertexFrozen.lean#L15)
+· [`VertexTrace.literal_half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L38)

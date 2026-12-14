@@ -14448,3 +14448,15 @@ For the cleaning applications, vertex clipping or copying cannot increase q or b
 · [`Slender.volume`](OnlineReachabilityPreservers/SlenderVolume.lean#L42)
 · [`Slender.split_loss`](OnlineReachabilityPreservers/SlenderCharge.lean#L52)
 · [`Slender.budget`](OnlineReachabilityPreservers/SlenderBudget.lean#L40)
+
+### Lemma 23 · bounding the cost of split vertices
+
+A bridge in the copied system need not project directly to a bridge. The proof tracks the last vertex. If its projection occurs earlier, that earlier place is at least two steps from the start, since the river has distinct endpoints and parallel comparisons on different paths are excluded. Thus a terminal return of length at most h+1 on distinct labels joins different copies of the same vertex x.
+
+On the clipping side both occurrences would be in block zero. On the other side, write the first step of the return as x to y on path i. The remaining route uses at most h distinct labels other than i. We delete (i,y) if such a return exists in the original lists, even if other steps disappear later. The [descending continuation count](STATEMENT_MAP.md#short-returns-and-earlier-paths) needs at most p terminal keys for this fixed x. Each continuation still has D choices of final label. Bounding the union of all those labels yields the second per-vertex charge. The original ranks are retained when pulling the surviving sublists back to copies. This argument gives a sufficient deletion bound for the repair step. It does not justify arbitrary splitting in the printed proof.
+
+[`VertexTrace.project_safe`](OnlineReachabilityPreservers/VertexTrace.lean#L21)
+· [`VertexTrace.Quiet.safe`](OnlineReachabilityPreservers/VertexCollision.lean#L14)
+· [`VertexTrace.block_zero`](OnlineReachabilityPreservers/VertexMask.lean#L47)
+· [`VertexTrace.screen_bound`](OnlineReachabilityPreservers/VertexPrice.lean#L28)
+· [`VertexTrace.repair`](OnlineReachabilityPreservers/VertexRepair.lean#L11)

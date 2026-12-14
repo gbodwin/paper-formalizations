@@ -18574,3 +18574,47 @@ The conclusion in each case is an output on at most n vertices and p paths with 
 
 [`Slender.full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L13)
 · [`Slender.literal_full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L47)
+
+## Two ways to pay for a vertex
+
+Start with p indexed simple paths on n vertices of total mass M and half exclusion through h+4, with h ≥ 2. For each vertex x write d(x) for its degree. For positive integers D,L put
+
+    w = ⌊4M/n⌋,    R = ⌊(4h)²p/(D²L)⌋,
+    loss = n(4D + 6h + 8) + pL + ∑ₓ min(max(d(x) − w, 0), R).
+
+If 10 loss ≤ M then the ordinary vertex copies at width w admit ordered sublists of total mass at least 9M/10 with the same half exclusion through h+4. This proves the repair alternative in the [long-path test](#two-factors-of-the-long-path-count). The first two terms pay once for the initial pruning. At each vertex we can then keep just the first block, or keep copies while removing positions that permit a return to that vertex. The sum takes the cheaper bound separately for each vertex.
+
+For positive n,p assume also the three numerical conditions on the original path lengths in the long-path test. The conclusion at **starting averages** is a half-free system at the same cutoff on at most n vertices and p paths, of mass between M/64 and M. Its vertex degrees are in [M/(4n), 4M/n] and path lengths in [M/(4p), 4M/p]. The distinct nonempty version preserves those two additional properties of the input. The numerical conditions need not hold on arbitrary inputs. This leaves the unrestricted starting-average claim of Lemma 23 open.
+
+[`VertexTrace.Safe`](OnlineReachabilityPreservers/VertexTrace.lean#L12)
+· [`VertexTrace.project_safe`](OnlineReachabilityPreservers/VertexTrace.lean#L21)
+
+[`VertexTrace.Quiet`](OnlineReachabilityPreservers/VertexCollision.lean#L11)
+· [`VertexTrace.Quiet.safe`](OnlineReachabilityPreservers/VertexCollision.lean#L14)
+
+[`VertexTrace.labels`](OnlineReachabilityPreservers/VertexMask.lean#L10)
+· [`VertexTrace.late`](OnlineReachabilityPreservers/VertexMask.lean#L13)
+· [`VertexTrace.mask`](OnlineReachabilityPreservers/VertexMask.lean#L16)
+· [`VertexTrace.excess`](OnlineReachabilityPreservers/VertexMask.lean#L19)
+· [`VertexTrace.late_bound`](OnlineReachabilityPreservers/VertexMask.lean#L22)
+· [`VertexTrace.mask_bound`](OnlineReachabilityPreservers/VertexMask.lean#L44)
+· [`VertexTrace.block_zero`](OnlineReachabilityPreservers/VertexMask.lean#L47)
+
+[`VertexTrace.repair`](OnlineReachabilityPreservers/VertexRepair.lean#L11)
+
+[`VertexTrace.land`](OnlineReachabilityPreservers/VertexPrice.lean#L12)
+· [`VertexTrace.terminals_cap`](OnlineReachabilityPreservers/VertexPrice.lean#L15)
+· [`VertexTrace.screen`](OnlineReachabilityPreservers/VertexPrice.lean#L23)
+· [`VertexTrace.toll`](OnlineReachabilityPreservers/VertexPrice.lean#L26)
+· [`VertexTrace.screen_bound`](OnlineReachabilityPreservers/VertexPrice.lean#L28)
+· [`VertexTrace.caught`](OnlineReachabilityPreservers/VertexPrice.lean#L37)
+
+[`VertexTrace.capped`](OnlineReachabilityPreservers/VertexChoice.lean#L12)
+· [`VertexTrace.selected`](OnlineReachabilityPreservers/VertexChoice.lean#L15)
+· [`VertexTrace.split_cost`](OnlineReachabilityPreservers/VertexChoice.lean#L18)
+· [`VertexTrace.choose`](OnlineReachabilityPreservers/VertexChoice.lean#L35)
+
+[`VertexTrace.FitsDegrees`](OnlineReachabilityPreservers/VertexFrozen.lean#L11)
+· [`VertexTrace.repair_of_cost`](OnlineReachabilityPreservers/VertexFrozen.lean#L15)
+· [`VertexTrace.half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L24)
+· [`VertexTrace.literal_half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L38)
