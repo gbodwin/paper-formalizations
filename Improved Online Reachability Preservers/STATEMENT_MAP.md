@@ -18868,3 +18868,57 @@ The indexed proof allows empty and repeated paths. For positive budgets admittin
 · [`FixedReturn.indexed`](OnlineReachabilityPreservers/ZFixedResult.lean#L22)
 
 [`FixedReturn.literal`](OnlineReachabilityPreservers/ZFixedLiteral.lean#L11)
+
+### Reducing the input cutoff for Lemma 23
+
+Take k ≥ 6 and put g = max(2, ⌊(k−5)/2⌋) and K = max(g(g+1)+1, 2k−2). Any positive-mass family of simple indexed paths excluding half bridges through K admits an output within both budgets, excluding half bridges through k. All four caps refer to the output averages. With M the original mass and L = ShiftWidth.loss k g, the output mass is in [M/L, M]. For distinct nonempty paths and positive budgets the output can also be distinct and nonempty with mass in [M/(18L), M]. This includes M < n. No spread or packing condition is required.
+
+For a maximizing input, retention is measured against H(n,p,K). The special regime p³ ≤ n² has separate bounds that can require less input exclusion. Across all budget ratios the cutoff is at most the one in OrderedExpansion.inputCutoff. The displayed formula improves at nine targets. At target nine the old transfer already works with g = 3, h = 5 and r = 2. At the other eight targets the new cutoff is strictly smaller than every K allowed by the earlier transfer, for any choice of its parameters.
+
+| Target k | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Earlier named formula | 18 | 22 | 24 | 28 | 30 | 34 | 36 | 40 | 46 |
+| Optimized earlier transfer | 16 | 20 | 22 | 26 | 30 | 32 | 36 | 40 | 46 |
+| New sufficient K | 16 | 18 | 20 | 22 | 24 | 26 | 31 | 31 | 43 |
+
+Take W = ⌊M/p⌋ for M ≥ p. Test returns through k−4 with first blocks of width ⌊W/2⌋+1. This uses at most 3p blocks. The two supplies of reserved routes either give a full-exclusion replacement or leave many marks without such returns on the active parents. On the surviving marks, prune cycles and split high-degree vertices, keeping half exclusion through k. Projecting a copied row gives an ordered sublist of the old one.
+
+Now cut the copies into blocks of width W. Retain the first block and positions with zero-based offset at least ⌊W/2⌋ in later blocks. Every discarded position moves injectively to a retained one by subtracting ⌊W/2⌋. A return from a retained point to any earlier block would span an index gap greater than ⌊W/2⌋. Projection cannot shrink that gap, so the return would already have crossed the first cuts. Sampling therefore applies. For M < p use the linear construction. For distinct inputs with M < n one can use M as the vertex budget in that construction.
+
+This comparison does not prove Lemma 23 at the same cutoff or at the starting averages.
+
+[`ShiftWidth.Safe`](OnlineReachabilityPreservers/ZShiftMask.lean#L11)
+· [`ShiftWidth.shift`](OnlineReachabilityPreservers/ZShiftMask.lean#L13)
+· [`ShiftWidth.count`](OnlineReachabilityPreservers/ZShiftMask.lean#L28)
+· [`ShiftWidth.gap`](OnlineReachabilityPreservers/ZShiftMask.lean#L46)
+
+[`ShiftWidth.protect`](OnlineReachabilityPreservers/ZShiftPoints.lean#L10)
+· [`ShiftWidth.protect_size`](OnlineReachabilityPreservers/ZShiftPoints.lean#L13)
+
+[`ShiftWidth.projected_index`](OnlineReachabilityPreservers/ZShiftProject.lean#L10)
+· [`ShiftWidth.index_sublist`](OnlineReachabilityPreservers/ZShiftProject.lean#L21)
+· [`ShiftWidth.gap_sublist`](OnlineReachabilityPreservers/ZShiftProject.lean#L37)
+
+[`ShiftWidth.project_gap`](OnlineReachabilityPreservers/ZShiftRoute.lean#L14)
+· [`ShiftWidth.project_route`](OnlineReachabilityPreservers/ZShiftRoute.lean#L22)
+· [`ShiftWidth.quiet`](OnlineReachabilityPreservers/ZShiftRoute.lean#L32)
+
+[`ShiftWidth.copied`](OnlineReachabilityPreservers/ZShiftCopy.lean#L11)
+
+[`ShiftWidth.degree`](OnlineReachabilityPreservers/ZShiftDegree.lean#L11)
+
+[`ShiftWidth.expense`](OnlineReachabilityPreservers/ZShiftLimit.lean#L11)
+· [`ShiftWidth.limit`](OnlineReachabilityPreservers/ZShiftLimit.lean#L13)
+
+[`ShiftWidth.slots`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L11)
+· [`ShiftWidth.payment`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L29)
+· [`ShiftWidth.loss`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L30)
+· [`ShiftWidth.transfer`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L33)
+
+[`ShiftWidth.cutoff`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L12)
+· [`ShiftWidth.compare`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L15)
+· [`ShiftWidth.strict`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L19)
+· [`ShiftWidth.indexed`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L25)
+· [`ShiftWidth.literal`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L35)
+
+[`ShiftWidth.strict_transfer`](OnlineReachabilityPreservers/ZShiftCompare.lean#L8)

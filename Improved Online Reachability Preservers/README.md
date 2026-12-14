@@ -21193,3 +21193,11 @@ A sufficient condition for cleaning at the **output** averages can ignore every 
 [`FixedReturn.Test`](OnlineReachabilityPreservers/ZFixedResult.lean#L13)
 · [`FixedReturn.indexed`](OnlineReachabilityPreservers/ZFixedResult.lean#L22)
 · [`FixedReturn.literal`](OnlineReachabilityPreservers/ZFixedLiteral.lean#L11)
+
+### Cleaning with two block widths
+
+For the output-average interpretation of Lemma 23, suppose the input excludes half bridges through K and we want exclusion through k. At k = 10 it suffices to take K = 18, improving on 20 after optimizing the earlier transfer. The argument improves the earlier all-budget bound for targets 10 through 16 and 18. It still needs stronger exclusion on the input.
+
+[`ShiftWidth.strict`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L19)
+· [`ShiftWidth.indexed`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L25)
+· [`ShiftWidth.literal`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L35)

@@ -14518,3 +14518,12 @@ A maximal disjoint packing of the remaining long routes supplies at most (k−4)
 · [`FixedReturn.Packing`](OnlineReachabilityPreservers/ZFixedPacking.lean#L22)
 · [`FixedReturn.choice`](OnlineReachabilityPreservers/ZFixedChoice.lean#L54)
 · [`FixedReturn.isolate`](OnlineReachabilityPreservers/ZFixedPacking.lean#L51)
+
+### Why the order of the two splits matters
+
+The paper's proof of Lemma 23 keeps the starting averages fixed. The comparison here uses output averages and assumes stronger input exclusion. It is a separate partial result. Degree copies can move the subsequent path cuts. Protecting the second half of every later block pays for this movement. The input cutoff must support the initial volume count and cycle pruning. The degree split needs to preserve only the final cutoff because the protected positions let the path split use the earlier return test.
+
+[`ShiftWidth.Safe`](OnlineReachabilityPreservers/ZShiftMask.lean#L11)
+· [`ShiftWidth.gap`](OnlineReachabilityPreservers/ZShiftMask.lean#L46)
+· [`ShiftWidth.quiet`](OnlineReachabilityPreservers/ZShiftRoute.lean#L32)
+· [`ShiftWidth.transfer`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L33)
