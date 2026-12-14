@@ -14776,3 +14776,24 @@ failure of automatic splitting remains a proof-step issue.
 · [`Fjord.protected_step`](OnlineReachabilityPreservers/FjordWalk.lean#L11)
 · [`Fjord.partition`](OnlineReachabilityPreservers/FjordPartition.lean#L16)
 · [`Fjord.third`](OnlineReachabilityPreservers/FjordPartition.lean#L48)
+
+### Two directions of travel in the half-six test
+
+The two-step returns in this argument are measured on the chosen
+sublists before the two sampling cuts. An auxiliary path can then
+be absent from the retained family while still participating in a
+contradiction to half exclusion on the sublists. In the transitive
+triangle x → y → z with direct path x → z, the direct path must
+precede the path from y to z. This order is what makes a short
+competing route ending on the direct path forbidden.
+
+The test concerns changes in the base-two indices, so a shift by
+two levels can mean less than a fourfold change in distance.
+The run criterion leaves the unconditional case and the starting
+averages unresolved. The earlier counterexample concerns automatic
+splitting in the proof.
+
+[`Shore.distances`](OnlineReachabilityPreservers/ShoreContest.lean#L33)
+· [`Shore.Active.conflict`](OnlineReachabilityPreservers/ShoreOverlap.lean#L36)
+· [`Shore.short_cover`](OnlineReachabilityPreservers/ShoreRuns.lean#L47)
+· [`Shore.budget`](OnlineReachabilityPreservers/ShoreBudget.lean#L17)

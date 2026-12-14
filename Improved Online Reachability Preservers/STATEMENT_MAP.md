@@ -20328,3 +20328,142 @@ half-free maximum with a full-free maximum.
 [`Fjord.trim`](OnlineReachabilityPreservers/FjordTrim.lean#L12)
 
 [`regularization_list_output_average_full_eight_thirds`](OnlineReachabilityPreservers/FjordConstant.lean#L11)
+
+### Lemma 23 · How fast can return distances change?
+
+Take p simple indexed paths on n vertices with half exclusion through
+six and total length M. Assume positive budgets and mass. When M ≥ p,
+choose any row-wise sublists with pairwise intersections of size at
+most one. Measure all distances on those sublists using consecutive
+blocks of width W = ⌊M/p⌋, with the original M and p.
+
+A return goes from a later to an earlier block on one row, by two
+forward comparisons on distinct other rows. For each position record
+the greatest distance in blocks of any departing return and of any
+arriving return. An absent return contributes zero. Replace each
+distance d by ⌊log₂(max(1,d))⌋. These two indices use the same
+restriction throughout the argument.
+
+A run uses q+1 positions in increasing order within one block on the
+same row. All must have departing returns. Either the departure index
+increases by at least two at every step, or the arrival index decreases
+by at least two at every step. The direction is fixed within the run.
+Positions need not be consecutive.
+
+For positive integers q and r it suffices that at least M/r positions
+start neither sort of run. The output uses at most n vertices and p
+paths, preserves half exclusion through six, and has mass K with
+
+    K ≤ M ≤ max(2, 8(2r q² · 9 · 16)²) · RowBand.loss 6 1 · K.
+
+All four factor-four caps use the output averages. For distinct
+nonempty inputs with M ≥ n the distinct nonempty conclusion costs
+a further factor of 18. The indexed case M < p uses a separate
+linear-mass construction.
+
+**Why the test works.** Positions without departures can be used
+separately. On the others choose one pair of remaining run lengths,
+losing a factor q². For two retained positions in order in a block,
+the departure index can now increase by at most one and the arrival
+index can decrease by at most one. At each scale s independently
+choose one residue modulo three for the block number divided by 2^s
+and rounded down. A position tests its two indices and survives with
+probability at least 1/9. A further restriction of cost 16 reserves
+up to four auxiliary path labels per surviving occurrence.
+
+In the problematic split, a transitive triangle and a two-step
+return join the same two blocks. The triangle gives lower bounds on
+the block separation in both directions, using the reserved returns.
+The actual return gives upper bounds. Consequently the scale of the
+separation is tested by some retained endpoint in each block.
+The two quotients at that scale differ by one or two, so cannot
+agree modulo three. This rules out the obstruction.
+
+For r = 4 failure would imply a linear restriction retaining at least
+half of M with more than M/4 positions starting runs. It would also
+force 4^q ≤ ⌊n/W⌋. No bound on q independent of the budgets is proved.
+
+[`Shore.tint`](OnlineReachabilityPreservers/ShorePalette.lean#L11)
+· [`Shore.different`](OnlineReachabilityPreservers/ShorePalette.lean#L13)
+· [`Shore.hit`](OnlineReachabilityPreservers/ShorePalette.lean#L24)
+· [`Shore.choose_tints`](OnlineReachabilityPreservers/ShorePalette.lean#L36)
+
+[`Shore.Jump`](OnlineReachabilityPreservers/ShoreRange.lean#L11)
+· [`Shore.Reach`](OnlineReachabilityPreservers/ShoreRange.lean#L14)
+· [`Shore.Fits.mk`](OnlineReachabilityPreservers/ShoreRange.lean#L18)
+· [`Shore.Fits.casesOn`](OnlineReachabilityPreservers/ShoreRange.lean#L18)
+· [`Shore.Fits`](OnlineReachabilityPreservers/ShoreRange.lean#L18)
+· [`Shore.Fits.recOn`](OnlineReachabilityPreservers/ShoreRange.lean#L18)
+· [`Shore.Fits.rec`](OnlineReachabilityPreservers/ShoreRange.lean#L18)
+· [`Shore.Fits.left`](OnlineReachabilityPreservers/ShoreRange.lean#L19)
+· [`Shore.Fits.right`](OnlineReachabilityPreservers/ShoreRange.lean#L20)
+· [`Shore.Fits.leftCap`](OnlineReachabilityPreservers/ShoreRange.lean#L21)
+· [`Shore.Fits.rightCap`](OnlineReachabilityPreservers/ShoreRange.lean#L22)
+· [`Shore.Spare`](OnlineReachabilityPreservers/ShoreRange.lean#L25)
+· [`Shore.Backups.casesOn`](OnlineReachabilityPreservers/ShoreRange.lean#L28)
+· [`Shore.Backups.rec`](OnlineReachabilityPreservers/ShoreRange.lean#L28)
+· [`Shore.Backups.mk`](OnlineReachabilityPreservers/ShoreRange.lean#L28)
+· [`Shore.Backups.recOn`](OnlineReachabilityPreservers/ShoreRange.lean#L28)
+· [`Shore.Backups`](OnlineReachabilityPreservers/ShoreRange.lean#L28)
+· [`Shore.Backups.left`](OnlineReachabilityPreservers/ShoreRange.lean#L29)
+· [`Shore.Backups.right`](OnlineReachabilityPreservers/ShoreRange.lean#L30)
+· [`Shore.spares`](OnlineReachabilityPreservers/ShoreRange.lean#L32)
+· [`Shore.reserve_both`](OnlineReachabilityPreservers/ShoreRange.lean#L48)
+
+[`Shore.Spare.trail`](OnlineReachabilityPreservers/ShoreContest.lean#L10)
+· [`Shore.local_trail`](OnlineReachabilityPreservers/ShoreContest.lean#L28)
+· [`Shore.distances`](OnlineReachabilityPreservers/ShoreContest.lean#L33)
+
+[`Shore.Plan`](OnlineReachabilityPreservers/ShoreOverlap.lean#L11)
+· [`Shore.Keys`](OnlineReachabilityPreservers/ShoreOverlap.lean#L12)
+· [`Shore.Cover`](OnlineReachabilityPreservers/ShoreOverlap.lean#L16)
+· [`Shore.Active.rec`](OnlineReachabilityPreservers/ShoreOverlap.lean#L21)
+· [`Shore.Active.recOn`](OnlineReachabilityPreservers/ShoreOverlap.lean#L21)
+· [`Shore.Active.casesOn`](OnlineReachabilityPreservers/ShoreOverlap.lean#L21)
+· [`Shore.Active`](OnlineReachabilityPreservers/ShoreOverlap.lean#L21)
+· [`Shore.Active.mk`](OnlineReachabilityPreservers/ShoreOverlap.lean#L21)
+· [`Shore.Active.fit`](OnlineReachabilityPreservers/ShoreOverlap.lean#L22)
+· [`Shore.Active.back`](OnlineReachabilityPreservers/ShoreOverlap.lean#L23)
+· [`Shore.Active.cover`](OnlineReachabilityPreservers/ShoreOverlap.lean#L24)
+· [`Shore.Active.agree`](OnlineReachabilityPreservers/ShoreOverlap.lean#L25)
+· [`Shore.Active.remote`](OnlineReachabilityPreservers/ShoreOverlap.lean#L29)
+· [`Shore.Active.conflict`](OnlineReachabilityPreservers/ShoreOverlap.lean#L36)
+
+[`Shore.Active.split`](OnlineReachabilityPreservers/ShoreSplit.lean#L12)
+· [`Shore.Active.legal`](OnlineReachabilityPreservers/ShoreSplit.lean#L105)
+
+[`Shore.Cover.restrict`](OnlineReachabilityPreservers/ShoreSelection.lean#L11)
+· [`Shore.select`](OnlineReachabilityPreservers/ShoreSelection.lean#L15)
+· [`Shore.factor`](OnlineReachabilityPreservers/ShoreSelection.lean#L30)
+· [`Shore.flat`](OnlineReachabilityPreservers/ShoreSelection.lean#L32)
+
+[`Shore.Moves`](OnlineReachabilityPreservers/ShoreIndex.lean#L11)
+· [`Shore.moves_of_cross`](OnlineReachabilityPreservers/ShoreIndex.lean#L14)
+· [`Shore.Reach.bound`](OnlineReachabilityPreservers/ShoreIndex.lean#L31)
+· [`Shore.index`](OnlineReachabilityPreservers/ShoreIndex.lean#L39)
+· [`Shore.index_bounds`](OnlineReachabilityPreservers/ShoreIndex.lean#L43)
+· [`Shore.left`](OnlineReachabilityPreservers/ShoreIndex.lean#L58)
+· [`Shore.right`](OnlineReachabilityPreservers/ShoreIndex.lean#L61)
+· [`Shore.fits`](OnlineReachabilityPreservers/ShoreIndex.lean#L64)
+
+[`Shore.Run`](OnlineReachabilityPreservers/ShoreRuns.lean#L11)
+· [`Shore.rank`](OnlineReachabilityPreservers/ShoreRuns.lean#L15)
+· [`Shore.Shift`](OnlineReachabilityPreservers/ShoreRuns.lean#L35)
+· [`Shore.Short`](OnlineReachabilityPreservers/ShoreRuns.lean#L41)
+· [`Shore.ends`](OnlineReachabilityPreservers/ShoreRuns.lean#L44)
+· [`Shore.short_cover`](OnlineReachabilityPreservers/ShoreRuns.lean#L47)
+
+[`Shore.count`](OnlineReachabilityPreservers/ShoreBudget.lean#L12)
+· [`Shore.fee`](OnlineReachabilityPreservers/ShoreBudget.lean#L15)
+· [`Shore.budget`](OnlineReachabilityPreservers/ShoreBudget.lean#L17)
+
+[`Shore.price`](OnlineReachabilityPreservers/ShoreCleaning.lean#L11)
+· [`Shore.Test`](OnlineReachabilityPreservers/ShoreCleaning.lean#L13)
+· [`Shore.indexed`](OnlineReachabilityPreservers/ShoreCleaning.lean#L17)
+· [`Shore.necessary`](OnlineReachabilityPreservers/ShoreCleaning.lean#L34)
+· [`Shore.literal`](OnlineReachabilityPreservers/ShoreCleaning.lean#L45)
+
+[`Shore.Run.span`](OnlineReachabilityPreservers/ShoreObstruction.lean#L12)
+· [`Shore.power`](OnlineReachabilityPreservers/ShoreObstruction.lean#L24)
+· [`Shore.many`](OnlineReachabilityPreservers/ShoreObstruction.lean#L53)
+· [`Shore.obstruction`](OnlineReachabilityPreservers/ShoreObstruction.lean#L56)

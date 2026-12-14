@@ -21387,3 +21387,13 @@ its own mass. The unrestricted starting-average claim remains open.
 [`Fjord.frozen`](OnlineReachabilityPreservers/FjordFrozen.lean#L48)
 · [`Fjord.alternative`](OnlineReachabilityPreservers/FjordFrozen.lean#L29)
 · [`regularization_list_output_average_full_eight_thirds`](OnlineReachabilityPreservers/FjordConstant.lean#L11)
+
+**Lemma 23 at half cutoff six.** A new sufficient test uses changes in
+the distances of two-step returns, measured in blocks. For fixed q
+and r, it gives constant retention at the output averages if at least
+M/r positions on some linear restriction start neither of two kinds
+of q-step run. The general case at six remains open.
+
+[`Shore.indexed`](OnlineReachabilityPreservers/ShoreCleaning.lean#L17)
+· [`Shore.literal`](OnlineReachabilityPreservers/ShoreCleaning.lean#L45)
+· [`Shore.obstruction`](OnlineReachabilityPreservers/ShoreObstruction.lean#L56)
