@@ -20187,3 +20187,78 @@ from this argument.
 · [`Hinge.census`](OnlineReachabilityPreservers/HingeCleaning.lean#L25)
 · [`Hinge.necessary`](OnlineReachabilityPreservers/HingeCleaning.lean#L32)
 · [`Hinge.literal`](OnlineReachabilityPreservers/HingeCleaning.lean#L46)
+
+### One path coloring for both return counts
+
+Let n and p be positive, with p indexed simple paths on n vertices,
+positive total mass M and no half bridge through cutoff k. Fix an
+integer D ≥ 1. When M > 8 max(n,p), impose both tests from the
+preceding section. Each weighted sum must be
+at most DM/800. When M ≤ 8 max(n,p) there is no test.
+
+The vertex count uses quotas 1 + ⌊degree / ⌊4M/n⌋⌋. Count closed
+walks of one to k−3 forward comparisons with distinct path labels
+when the initial quota fails to divide some internal quota. Multiply
+the reciprocal quotas of the internal visits. The path count uses
+1 + ⌊length / ⌊4M/p⌋⌋. Count a closing comparison and a vertex-simple
+return walk of at most k−3 comparisons if the closing quota fails to
+divide a walking quota. Multiply the reciprocal walking quotas with
+multiplicity, excluding the closing comparison. The Lean statements
+clear the two denominators using the original coloring space sizes.
+
+There is a simple half-free output within both budgets of mass
+between M/C and M, with all four factor-four bounds at its own
+averages, where
+
+    C = max(8, 40D · 25600 · 1024 · (⌊log₂(2560D)⌋ + 1)).
+
+For k ≥ 2, distinct nonempty input paths and M ≥ n, the output
+can have distinct nonempty paths at loss 18C. The loss is independent
+of k for fixed D. No uniform bound on the two sums is known here.
+
+**Why a single coloring works.** Each counted vertex return has an
+internal visit, hence two distinct path labels. For a counted path
+return take its closing path and a walking label that fails the
+divisibility test. Color each path independently with D colors. Charge
+a return to a class when both designated labels have that color.
+Averaged over colorings, the sum over classes of either charge is at
+most M/800. For each class of mass U and charges X and Y, consider
+2U − 400(X+Y). The expected sum over classes is at least M. Some
+coloring and class therefore have 2U − 400(X+Y) ≥ M/D. This gives
+U ≥ M/(2D) and both charges at most U/200.
+
+**Keeping the original quotas.** Empty the other paths. Every return
+needing a certificate in the retained class was counted in the input
+and its two designated paths survived. The unchanged quotas still
+cover the loads. Split vertices and paths using the two bounds at U.
+The combined copies keep at least 4U/5, with each support at most
+63/50 of its budget. A rectangle in the original budgets retains at
+least a sixteenth of this, hence at least M/(40D). Its degree and
+length upper bounds still use 4M/n and 4M/p. Extract a block dense
+in both projections and apply the output-average cleaning theorem.
+The change of averages is essential to this last step.
+
+[`Orbit.pick`](OnlineReachabilityPreservers/OrbitChoice.lean#L12)
+
+[`Orbit.vertex_pair`](OnlineReachabilityPreservers/OrbitReturn.lean#L12)
+· [`Orbit.path_pair`](OnlineReachabilityPreservers/OrbitReturn.lean#L18)
+· [`Orbit.on_vertices`](OnlineReachabilityPreservers/OrbitReturn.lean#L25)
+· [`Orbit.on_paths`](OnlineReachabilityPreservers/OrbitReturn.lean#L40)
+
+[`Orbit.Small`](OnlineReachabilityPreservers/OrbitBudget.lean#L10)
+· [`Orbit.rectangle`](OnlineReachabilityPreservers/OrbitBudget.lean#L17)
+
+[`Orbit.finish`](OnlineReachabilityPreservers/OrbitCopies.lean#L14)
+
+[`Orbit.packing`](OnlineReachabilityPreservers/OrbitPacking.lean#L17)
+
+[`Orbit.density`](OnlineReachabilityPreservers/OrbitDensity.lean#L11)
+
+[`Orbit.thin`](OnlineReachabilityPreservers/OrbitThin.lean#L13)
+
+[`Orbit.price`](OnlineReachabilityPreservers/OrbitCleaning.lean#L13)
+· [`Orbit.Fits`](OnlineReachabilityPreservers/OrbitCleaning.lean#L15)
+· [`Orbit.indexed`](OnlineReachabilityPreservers/OrbitCleaning.lean#L19)
+· [`Orbit.census`](OnlineReachabilityPreservers/OrbitCleaning.lean#L34)
+· [`Orbit.necessary`](OnlineReachabilityPreservers/OrbitCleaning.lean#L41)
+· [`Orbit.literal`](OnlineReachabilityPreservers/OrbitCleaning.lean#L52)

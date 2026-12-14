@@ -21366,3 +21366,13 @@ The unrestricted starting-average claim remains open.
 [`Hinge.census`](OnlineReachabilityPreservers/HingeCleaning.lean#L25)
 · [`Hinge.necessary`](OnlineReachabilityPreservers/HingeCleaning.lean#L32)
 · [`Hinge.literal`](OnlineReachabilityPreservers/HingeCleaning.lean#L46)
+
+**Lemma 23 at the output averages.** For any half cutoff, each of the
+two weighted return counts may be bounded by any fixed multiple of
+the mass. One coloring of whole paths makes both costs small on a
+single class. Both budgets are preserved. This result is conditional
+and leaves the unrestricted claim open from cutoff six.
+
+[`Orbit.census`](OnlineReachabilityPreservers/OrbitCleaning.lean#L34)
+· [`Orbit.necessary`](OnlineReachabilityPreservers/OrbitCleaning.lean#L41)
+· [`Orbit.literal`](OnlineReachabilityPreservers/OrbitCleaning.lean#L52)

@@ -14737,3 +14737,20 @@ existence claim.
 · [`Hinge.layer`](OnlineReachabilityPreservers/HingeLayer.lean#L16)
 · [`Hinge.packing`](OnlineReachabilityPreservers/HingePacking.lean#L17)
 · [`Hinge.room`](OnlineReachabilityPreservers/HingeQuotas.lean#L13)
+
+### Two bounds with an arbitrary linear coefficient
+
+This is an additional sufficient condition for the output-average
+reading of Lemma 23. The argument extends the use of a whole-path
+coloring to both input counts and all half cutoffs. The earlier
+cutoff-six-to-eight result has a different path test and needs no
+vertex count. At the starting averages the earlier M/200 allowances
+and M/300 guarantee still apply. Arbitrarily large fixed coefficients do not
+give those starting-average bounds. The counterexample to automatic
+splitting concerns the printed proof step and does not disprove
+the existence statement.
+
+[`Orbit.pick`](OnlineReachabilityPreservers/OrbitChoice.lean#L12)
+· [`Orbit.packing`](OnlineReachabilityPreservers/OrbitPacking.lean#L17)
+· [`Orbit.thin`](OnlineReachabilityPreservers/OrbitThin.lean#L13)
+· [`Orbit.density`](OnlineReachabilityPreservers/OrbitDensity.lean#L11)
