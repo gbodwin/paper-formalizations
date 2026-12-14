@@ -20262,3 +20262,69 @@ The change of averages is essential to this last step.
 · [`Orbit.census`](OnlineReachabilityPreservers/OrbitCleaning.lean#L34)
 · [`Orbit.necessary`](OnlineReachabilityPreservers/OrbitCleaning.lean#L41)
 · [`Orbit.literal`](OnlineReachabilityPreservers/OrbitCleaning.lean#L52)
+
+### Lemma 39 · Returns at both ends of a comparison
+
+Take simple indexed paths with full exclusion through eight, positive
+budgets n and p, and total length M at least max(n,p). Pass to any
+row-wise sublists with pairwise intersections of size at most one
+and no directed comparison triangle. Keep the original M,n,p.
+Divide each row into consecutive blocks of width W = ⌊4M/p⌋.
+
+A position departs if a three-step return off its row goes from there
+to a strictly earlier block of that row. It receives a return if one
+lands there from a strictly later block. Let F count departures, D
+count positions that both receive and depart, and C be the total
+length of complete blocks. Count each row-position once per test,
+regardless of how many returns witness it.
+
+Any one of the following suffices for a full-eight output of mass
+between M/512 and M, using at most n vertices and p paths, with
+degrees and lengths between one quarter and four times M/n and
+M/p respectively.
+
+* 300D ≥ 97M
+* 150F ≥ 97M
+* 100C ≥ 97M
+
+The two departure classes have sizes D and F − D. Each can omit
+its empty initial slots. The nondepartures keep at least C − F
+positions after dropping the last partial slots. The three families
+are used separately. Failure forces each of the three retained counts
+below 97M/300 on every such restriction.
+
+At the output averages use width ⌊M/p⌋ on the restricted input
+with its own mass and keep the largest of the three classes before
+dropping slots. This gives loss 1,152 on the dense restricted case.
+Allowing a factor 50 to obtain the restriction, or using the linear
+mass case, gives loss 57,600 for all positive-mass full-eight inputs.
+Both statements use the full input benchmark. Neither compares a
+half-free maximum with a full-free maximum.
+
+[`Fjord.incoming`](OnlineReachabilityPreservers/FjordBypass.lean#L11)
+· [`Fjord.incompatible`](OnlineReachabilityPreservers/FjordBypass.lean#L46)
+
+[`Fjord.protected_step`](OnlineReachabilityPreservers/FjordWalk.lean#L11)
+
+[`Fjord.no_competitor`](OnlineReachabilityPreservers/FjordPieces.lean#L11)
+· [`Fjord.split`](OnlineReachabilityPreservers/FjordPieces.lean#L25)
+
+[`Fjord.Selection`](OnlineReachabilityPreservers/FjordPartition.lean#L11)
+· [`Fjord.partition`](OnlineReachabilityPreservers/FjordPartition.lean#L16)
+· [`Fjord.third`](OnlineReachabilityPreservers/FjordPartition.lean#L48)
+
+[`Fjord.spare`](OnlineReachabilityPreservers/FjordSpare.lean#L10)
+· [`Fjord.apply_spare`](OnlineReachabilityPreservers/FjordSpare.lean#L66)
+
+[`Fjord.selection_bound`](OnlineReachabilityPreservers/FjordTail.lean#L11)
+· [`Fjord.completeMass`](OnlineReachabilityPreservers/FjordTail.lean#L26)
+· [`Fjord.tail_bound`](OnlineReachabilityPreservers/FjordTail.lean#L29)
+
+[`Fjord.Barrier`](OnlineReachabilityPreservers/FjordFrozen.lean#L11)
+· [`Fjord.obstruction`](OnlineReachabilityPreservers/FjordFrozen.lean#L18)
+· [`Fjord.alternative`](OnlineReachabilityPreservers/FjordFrozen.lean#L29)
+· [`Fjord.frozen`](OnlineReachabilityPreservers/FjordFrozen.lean#L48)
+
+[`Fjord.trim`](OnlineReachabilityPreservers/FjordTrim.lean#L12)
+
+[`regularization_list_output_average_full_eight_thirds`](OnlineReachabilityPreservers/FjordConstant.lean#L11)

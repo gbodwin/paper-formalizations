@@ -14754,3 +14754,25 @@ the existence statement.
 · [`Orbit.packing`](OnlineReachabilityPreservers/OrbitPacking.lean#L17)
 · [`Orbit.thin`](OnlineReachabilityPreservers/OrbitThin.lean#L13)
 · [`Orbit.density`](OnlineReachabilityPreservers/OrbitDensity.lean#L11)
+
+### Why two returns help at full cutoff eight
+
+Consider a retained comparison from s to t within one block. A
+return leaving t for an earlier block ends before s. A return
+entering s from a later block starts after t. If a competing walk
+off this row has at most seven steps, its shortest possible length
+is seven. Full exclusion forces a repeat. The outgoing return forces
+the repeated row to occur at steps two and six, numbered from zero.
+The incoming return then gives a walk of at most six steps off the
+repeated row between two of its ordered vertices, a contradiction.
+
+This protects the class of positions that both receive and depart.
+For positions that only depart, a forced double turn would imply a
+landing. The remaining class has no departures. This argument gives
+sufficient conditions for the original scales in Lemma 39. The
+failure of automatic splitting remains a proof-step issue.
+
+[`Fjord.incoming`](OnlineReachabilityPreservers/FjordBypass.lean#L11)
+· [`Fjord.protected_step`](OnlineReachabilityPreservers/FjordWalk.lean#L11)
+· [`Fjord.partition`](OnlineReachabilityPreservers/FjordPartition.lean#L16)
+· [`Fjord.third`](OnlineReachabilityPreservers/FjordPartition.lean#L48)

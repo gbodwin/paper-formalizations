@@ -21376,3 +21376,14 @@ and leaves the unrestricted claim open from cutoff six.
 [`Orbit.census`](OnlineReachabilityPreservers/OrbitCleaning.lean#L34)
 · [`Orbit.necessary`](OnlineReachabilityPreservers/OrbitCleaning.lean#L41)
 · [`Orbit.literal`](OnlineReachabilityPreservers/OrbitCleaning.lean#L52)
+
+**Lemma 39 with full bridge exclusion at eight.** One of three
+classes keeps at least a third of the positions on a linear family
+without directed comparison triangles. This gives new sufficient
+tests at the starting averages. At the output averages, every
+positive-mass full-eight input now retains at least 1/57,600 of
+its own mass. The unrestricted starting-average claim remains open.
+
+[`Fjord.frozen`](OnlineReachabilityPreservers/FjordFrozen.lean#L48)
+· [`Fjord.alternative`](OnlineReachabilityPreservers/FjordFrozen.lean#L29)
+· [`regularization_list_output_average_full_eight_thirds`](OnlineReachabilityPreservers/FjordConstant.lean#L11)
