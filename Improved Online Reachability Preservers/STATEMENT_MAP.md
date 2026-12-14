@@ -18400,3 +18400,40 @@ The count uses equal weight per exponent. The earlier full intervals through the
 [`Above.count`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L10)
 · [`Above.many`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L28)
 · [`Above.logarithmic`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L59)
+
+## Lemma 39 · comparing the two maxima at arbitrary budget ratios
+
+Let n,p be positive integer budgets and k ≥ 4. Write A = max(n,p), b = min(n,p), d = 1/min(k,6) and γ = 661/4000 − (983/5000)d. For the exact maximum H over distinct nonempty simple paths excluding half bridges through k, assume only feasibility. There are distinct nonempty simple paths excluding full bridges through k on at most n vertices with at most p paths. Their mass T ≤ H satisfies
+
+    H ≤ C T min{n^(3483/25000), p^(5/37), A^γ, A^(0.29915−d) (A/b)^0.4017}.
+
+One absolute C works simultaneously for all k,n,p. The output degrees and lengths satisfy the four factor-four bounds at the output averages. Full exclusion through k is the conclusion here. The earlier two-budget estimate on its own also permits full exclusion at every size.
+
+The γ values are 0.1161 at four, 0.12593 at five and 7949/60000 from six. At equal budgets the last term has exponents 0.04915, 0.09915 and 7949/60000. The last term also applies as A/b grows. For example at k = 4, b = A^0.9, that exponent becomes 0.08932 independently of which budget is larger.
+
+The indexed result compares every simple half input with the indexed full maximum at the same cutoff. At k ≥ 6 the comparison works even against the maximum excluding all sizes. It requires neither literal feasibility nor p ≤ n². The proofs do not establish constant retention for the printed half benchmark or the starting-average bounds.
+
+[`Comparison.Band.moment`](OnlineReachabilityPreservers/WindowScaleMoment.lean#L12)
+· [`Comparison.Band.moment_rate`](OnlineReachabilityPreservers/WindowScaleMoment.lean#L53)
+
+[`Comparison.Band.iteration`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L10)
+· [`Comparison.Band.sorted`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L26)
+· [`Comparison.Band.slope`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L42)
+· [`Comparison.Band.exponent`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L44)
+· [`Comparison.Band.values`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L46)
+· [`Comparison.Band.range`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L53)
+· [`Comparison.Band.interpolate`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L61)
+
+[`Comparison.Band.factor`](OnlineReachabilityPreservers/WindowScaleRate.lean#L10)
+· [`Comparison.Band.one`](OnlineReachabilityPreservers/WindowScaleRate.lean#L13)
+· [`Comparison.Band.compare`](OnlineReachabilityPreservers/WindowScaleRate.lean#L19)
+· [`Comparison.Band.rate`](OnlineReachabilityPreservers/WindowScaleRate.lean#L42)
+
+[`Comparison.Band.monotone`](OnlineReachabilityPreservers/WindowScaleBound.lean#L11)
+· [`Comparison.Band.lower`](OnlineReachabilityPreservers/WindowScaleBound.lean#L16)
+· [`Comparison.Band.loss`](OnlineReachabilityPreservers/WindowScaleBound.lean#L50)
+· [`Comparison.Band.unit`](OnlineReachabilityPreservers/WindowScaleBound.lean#L53)
+· [`Comparison.Band.indexed`](OnlineReachabilityPreservers/WindowScaleBound.lean#L59)
+
+[`Comparison.Band.clean`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L11)
+· [`Comparison.Band.printed`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L43)

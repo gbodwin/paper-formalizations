@@ -14395,3 +14395,21 @@ A successful rectangle provides a full dyadic interval. Halving the budget then 
 · [`Above.growth`](OnlineReachabilityPreservers/WidePathHeavyGrowth.lean#L17)
 · [`Above.seed`](OnlineReachabilityPreservers/WidePathHeavySeed.lean#L12)
 · [`Above.count`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L10)
+
+### Lemma 39 · interpolating two lower bounds
+
+Use A = max(n,p), b = min(n,p), d = 1/min(k,6), k ≥ 4. A fixed iteration of Theorem 38 gives an upper bound by an absolute multiple of max(A, A^0.70085 b^0.5983). For a term with exponent a ≥ 0.70085 on one budget and 2−2a on the other, put the larger exponent on A. When A ≤ b² the result decreases as a increases. Otherwise it is bounded by A.
+
+For k = 4 or 5 choose a prime q with A ≤ q^k ≤ 2^k A. The balanced moment construction has mass q^(k+1). Partition its incidence array into rectangles fitting the budgets. At most 2^k blocks are needed along the larger budget and at most ⌊q^k/b⌋+1 along the smaller. Restriction preserves full exclusion. If B is the indexed full maximum, cancelling q^k gives qb ≤ 2^(k+1) B. In particular A^d b ≤ 64 B.
+
+When n ≥ 2 and p ≤ n² the lattice witnesses give A^(2/3) b^(1/2) ≤ 7077888 B. This also implies A^d b ≤ 7077888 B at k ≥ 6, even for full exclusion at every size. Weight the two bounds on the log scale by 0.8034 and 0.1966. The exponent on b becomes 0.5983 and cancels from the comparison. Using just the second bound gives the factor A^(0.29915−d) (A/b)^0.4017. The linear term is covered by B ≥ A. Outside the lattice range the elementary unbalanced estimate gives mass at most 3A.
+
+Cap the indexed full witness at the smaller of its maximum and the literal half maximum. At cutoffs four and five the full cleaning and distinct-path transfer cost at most 18·392. From six, select the indexed maximum excluding all sizes and use all-size cleaning before the transfer. This costs at most 18·523 = 9414. Hence the final constant is independent of the cutoff.
+
+[`Comparison.Band.moment`](OnlineReachabilityPreservers/WindowScaleMoment.lean#L12)
+· [`Comparison.Band.sorted`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L26)
+· [`Comparison.Band.interpolate`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L61)
+· [`Comparison.Band.rate`](OnlineReachabilityPreservers/WindowScaleRate.lean#L42)
+· [`Comparison.Band.lower`](OnlineReachabilityPreservers/WindowScaleBound.lean#L16)
+· [`Comparison.Band.indexed`](OnlineReachabilityPreservers/WindowScaleBound.lean#L59)
+· [`Comparison.Band.clean`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L11)

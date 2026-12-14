@@ -21109,3 +21109,19 @@ Fix full exclusion through k ≥ 4. At every sufficiently large vertex count v t
 [`Above.At`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L15)
 · [`Above.many`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L28)
 · [`Above.logarithmic`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L59)
+
+### Lemma 39 at arbitrary budget ratios
+
+Let A = max(n,p), b = min(n,p) for positive budgets with a feasible half maximum H over distinct nonempty simple paths. From cutoff four, one full witness of mass T ≤ H fits within both budgets and satisfies all four bounds at its own averages. For one absolute C, the ratio H/T is at most C times A raised to the exponent in the table.
+
+| Cutoff | Exponent |
+| --- | --- |
+| 4 | 0.1161 |
+| 5 | 0.12593 |
+| 6 or larger | 7949/60000 |
+
+The same witness satisfies the earlier two-budget estimate and a sharper estimate near equal budgets. At equality the exponents are 0.04915, 0.09915 and 7949/60000 respectively. These polynomial bounds leave the printed constant-factor comparison open.
+
+[`Comparison.Band.loss`](OnlineReachabilityPreservers/WindowScaleBound.lean#L50)
+· [`Comparison.Band.values`](OnlineReachabilityPreservers/WindowScaleLinear.lean#L46)
+· [`Comparison.Band.printed`](OnlineReachabilityPreservers/WindowScaleOutput.lean#L43)
