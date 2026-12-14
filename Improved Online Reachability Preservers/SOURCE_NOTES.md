@@ -14659,3 +14659,18 @@ to the paper.
 · [`Buttress.safeTrial`](OnlineReachabilityPreservers/ButtressTrial.lean#L18)
 · [`Buttress.resistant`](OnlineReachabilityPreservers/ButtressResistant.lean#L14)
 · [`Buttress.grow`](OnlineReachabilityPreservers/ButtressGrowth.lean#L43)
+
+### Lemma 23 and competition outside the selected lists
+
+This additional half-six argument is a proof reduction developed in
+the formalization. The return comparison uses the ordered half-bridge
+condition. It checks collisions with competing paths and with the
+interior of a return before applying the length-six obstruction.
+The competing peaks range over the whole linear repair. The result
+does not settle the starting-average version or supply a new correction
+to the paper.
+
+[`Crag.right_clear`](OnlineReachabilityPreservers/CragContacts.lean#L49)
+· [`Crag.middle_clear`](OnlineReachabilityPreservers/CragPeak.lean#L15)
+· [`Crag.pin`](OnlineReachabilityPreservers/CragPeak.lean#L32)
+· [`Crag.detect`](OnlineReachabilityPreservers/CragIndependent.lean#L27)

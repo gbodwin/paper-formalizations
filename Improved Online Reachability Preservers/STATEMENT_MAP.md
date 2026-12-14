@@ -19567,3 +19567,115 @@ starting averages or the comparison in Lemma 39.
 · [`Buttress.forest`](OnlineReachabilityPreservers/ButtressTree.lean#L17)
 · [`Buttress.treeTest`](OnlineReachabilityPreservers/ButtressTree.lean#L28)
 · [`Buttress.six`](OnlineReachabilityPreservers/ButtressTree.lean#L37)
+
+### Rigidity of common successors before restriction
+
+Fix simple indexed paths avoiding half bridges through six. A linear
+repair keeps sublists on the same ordered indices, retains at least half
+the mass and has at most one vertex in common between distinct paths.
+Such a repair exists. Work inside any one of them.
+
+For an ordered pair x,y, compare all peaks x → z on a and y → z on j
+with a < j. Suppose one peak admits z → v → m on two distinct paths
+outside a,j with m strictly before x on a. Then every competing peak
+x → t on b and y → t on c with b < c has c = j and t at or before z on j.
+Thus the maximum determines both incoming paths and its endpoint.
+The theorem concerns ordered peaks. It does not assert that all common
+successors coincide.
+
+If c differs from j, a shared left path is impossible by comparing
+z and t on that path. The two cross equalities violate linearity.
+Neither return path can be b. The first cannot be c, since it contains z.
+If the second were c, compare m with y. From m before y one gets
+m → x → t ending on b before c. From y before m one gets
+y → m → z ending on a before j. Both violate half freeness.
+An interior visit v = t gives the forbidden y → t → m → z.
+The remaining detour y → z → v → m → x → t ends on b before c
+and fits the cutoff exactly with its shortcut. Once c = j, any t later
+than z gives a detour z → v → m → x → t ending on b before j.
+
+Use the six triangle incidences of x → y on i, y → z on j and x → z
+on a, with i < j and a < j, together with the four incidences of the
+return steps and the landing on a. Only the greatest peak in the
+entire repair is eligible. Distinct return witnesses for it are allowed.
+Any sublists avoiding these sets admit equal-length extraction at loss
+8 · 512² relative to their own positive mass. To see this, apply the
+earlier LastArc selection to those sublists. In its active case a split
+obstruction exposes a triangle. A return to a block before z on a
+must land before x, since x and z share a block. Linearity forces two
+outside steps. Lift the entire witness to the repair, where the maximum
+test now applies even against competitors missing from the sublists.
+
+Take n,p positive, M positive and r,h,g positive integers. If indexed
+output-average cleaning fails at loss
+max(2, 2 · (2r · 16hg) · (8 · 512²)) · RowBand.loss 6 1,
+every linear repair as above contains a set of strictly more than half
+its incidences with the following property. At each member remove up
+to h other paths and g other vertices simultaneously. Inside the surviving
+part of the set there are r witnesses through the member, meeting pairwise
+only there. Indeed the mask argument otherwise extracts independent
+sublists at loss 2r · 16hg. The conversion to distinct nonempty lists
+uses distinct nonempty input and M ≥ n, with an extra factor of 18.
+This is a conditional output-average result. No universal bound ruling
+out such cores has been established.
+
+[`Crag.Peak.casesOn`](OnlineReachabilityPreservers/CragReturn.lean#L13)
+· [`Crag.Peak.recOn`](OnlineReachabilityPreservers/CragReturn.lean#L13)
+· [`Crag.Peak`](OnlineReachabilityPreservers/CragReturn.lean#L13)
+· [`Crag.Peak.rec`](OnlineReachabilityPreservers/CragReturn.lean#L13)
+· [`Crag.Peak.mk`](OnlineReachabilityPreservers/CragReturn.lean#L13)
+· [`Crag.Peak.left`](OnlineReachabilityPreservers/CragReturn.lean#L14)
+· [`Crag.Peak.right`](OnlineReachabilityPreservers/CragReturn.lean#L15)
+· [`Crag.Peak.early`](OnlineReachabilityPreservers/CragReturn.lean#L16)
+· [`Crag.Back.recOn`](OnlineReachabilityPreservers/CragReturn.lean#L20)
+· [`Crag.Back.rec`](OnlineReachabilityPreservers/CragReturn.lean#L20)
+· [`Crag.Back.casesOn`](OnlineReachabilityPreservers/CragReturn.lean#L20)
+· [`Crag.Back`](OnlineReachabilityPreservers/CragReturn.lean#L20)
+· [`Crag.Back.mk`](OnlineReachabilityPreservers/CragReturn.lean#L20)
+· [`Crag.Back.first`](OnlineReachabilityPreservers/CragReturn.lean#L22)
+· [`Crag.Back.next`](OnlineReachabilityPreservers/CragReturn.lean#L23)
+· [`Crag.Back.land`](OnlineReachabilityPreservers/CragReturn.lean#L24)
+· [`Crag.Back.de`](OnlineReachabilityPreservers/CragReturn.lean#L25)
+· [`Crag.Back.da`](OnlineReachabilityPreservers/CragReturn.lean#L26)
+· [`Crag.Back.ea`](OnlineReachabilityPreservers/CragReturn.lean#L27)
+· [`Crag.Back.dj`](OnlineReachabilityPreservers/CragReturn.lean#L28)
+· [`Crag.Back.ej`](OnlineReachabilityPreservers/CragReturn.lean#L29)
+· [`Crag.Reversible`](OnlineReachabilityPreservers/CragReturn.lean#L31)
+· [`Crag.reversible`](OnlineReachabilityPreservers/CragReturn.lean#L34)
+· [`Crag.exclude`](OnlineReachabilityPreservers/CragReturn.lean#L62)
+
+[`Crag.cross_labels`](OnlineReachabilityPreservers/CragContacts.lean#L15)
+· [`Crag.common_left`](OnlineReachabilityPreservers/CragContacts.lean#L23)
+· [`Crag.left_clear`](OnlineReachabilityPreservers/CragContacts.lean#L34)
+· [`Crag.right_clear`](OnlineReachabilityPreservers/CragContacts.lean#L49)
+
+[`Crag.middle_clear`](OnlineReachabilityPreservers/CragPeak.lean#L15)
+· [`Crag.pin`](OnlineReachabilityPreservers/CragPeak.lean#L32)
+· [`Crag.greatest`](OnlineReachabilityPreservers/CragPeak.lean#L56)
+
+[`Crag.Top`](OnlineReachabilityPreservers/CragWitness.lean#L15)
+· [`Crag.unique`](OnlineReachabilityPreservers/CragWitness.lean#L19)
+· [`Crag.footprint`](OnlineReachabilityPreservers/CragWitness.lean#L33)
+· [`Crag.edges`](OnlineReachabilityPreservers/CragWitness.lean#L36)
+· [`Crag.nonempty`](OnlineReachabilityPreservers/CragWitness.lean#L41)
+· [`Crag.Back.lift`](OnlineReachabilityPreservers/CragWitness.lean#L47)
+· [`Crag.certify`](OnlineReachabilityPreservers/CragWitness.lean#L52)
+
+[`Crag.contained`](OnlineReachabilityPreservers/CragIndependent.lean#L14)
+· [`Crag.Independent`](OnlineReachabilityPreservers/CragIndependent.lean#L24)
+· [`Crag.detect`](OnlineReachabilityPreservers/CragIndependent.lean#L27)
+· [`Crag.budget`](OnlineReachabilityPreservers/CragIndependent.lean#L37)
+· [`Crag.flat`](OnlineReachabilityPreservers/CragIndependent.lean#L39)
+· [`Crag.lift_mass`](OnlineReachabilityPreservers/CragIndependent.lean#L55)
+
+[`Crag.Core`](OnlineReachabilityPreservers/CragCore.lean#L17)
+· [`Crag.persistent`](OnlineReachabilityPreservers/CragCore.lean#L22)
+· [`Crag.factor`](OnlineReachabilityPreservers/CragCore.lean#L44)
+· [`Crag.extract`](OnlineReachabilityPreservers/CragCore.lean#L46)
+
+[`Crag.Repair`](OnlineReachabilityPreservers/CragCleaning.lean#L14)
+· [`Crag.cost`](OnlineReachabilityPreservers/CragCleaning.lean#L17)
+· [`Crag.exists_repair`](OnlineReachabilityPreservers/CragCleaning.lean#L19)
+· [`Crag.indexed`](OnlineReachabilityPreservers/CragCleaning.lean#L24)
+· [`Crag.necessary`](OnlineReachabilityPreservers/CragCleaning.lean#L50)
+· [`Crag.literal`](OnlineReachabilityPreservers/CragCleaning.lean#L58)

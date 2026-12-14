@@ -21300,3 +21300,17 @@ cutoff in either convention. Uniform bounds remain open.
 [`Buttress.distinctTest`](OnlineReachabilityPreservers/ButtressResistant.lean#L55)
 · [`Buttress.necessary`](OnlineReachabilityPreservers/ButtressResistant.lean#L49)
 · [`Buttress.six`](OnlineReachabilityPreservers/ButtressTree.lean#L37)
+
+### A common successor that survives comparison with the whole repair
+
+For Lemma 23 at half cutoff six, a possible obstruction now has a
+distinguished endpoint. Once its two starting vertices are known, the
+two incoming paths and the greatest endpoint among peaks with the left path earlier are determined
+in the full linear repair. An earlier endpoint can exist.
+Failure of the explicit output-average bound requires a majority of
+incidences supporting these witnesses even after bounded deletions.
+The unrestricted statement remains open.
+
+[`Crag.greatest`](OnlineReachabilityPreservers/CragPeak.lean#L56)
+· [`Crag.necessary`](OnlineReachabilityPreservers/CragCleaning.lean#L50)
+· [`Crag.literal`](OnlineReachabilityPreservers/CragCleaning.lean#L58)
