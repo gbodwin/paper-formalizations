@@ -19955,3 +19955,109 @@ complete the proof.
 
 [`Tangle.rates`](OnlineReachabilityPreservers/TangleExact.lean#L9)
 · [`Tangle.exact_division`](OnlineReachabilityPreservers/TangleExact.lean#L23)
+
+### Diluting return costs by coloring whole paths
+
+Take simple indexed lists on positive budgets n,p with positive
+total length M and no half bridge through k, 6 ≤ k ≤ 8. Fix a
+positive integer D. If M ≤ 8 max(n,p), the conclusion holds without
+a test. In the remaining case use the weighted sum from the preceding
+section. For each path longer than L = ⌊4M/p⌋ and each comparison
+a before b on it, consider vertex-simple walks from b to a of at
+most k−3 forward comparisons on long paths. Count only walks using
+a path whose original length differs from that of the closing path
+by more than 2% of the shorter length. Multiply 1/⌊d/L⌋ over the
+walking steps, using the original length d of each step's label.
+The closing comparison is excluded from the product.
+
+A sum at most DM/20 suffices. There is an output within both budgets,
+with half exclusion through the same k and all four factor-four
+bounds at its own averages. Its mass lies between M/C and M, where
+
+    C = max(8, 3D · RowBand.loss k (12D)).
+
+For distinct nonempty inputs with M ≥ n, distinct nonempty outputs
+are available with factor 18C. D can be any fixed positive integer,
+so the sum need only be bounded by a constant times M. This result
+gives no general bound on the sum. The unrestricted case at six and
+the starting-average problem remain open.
+
+**The more general test.** Only consider M > 8 max(n,p). As in
+the previous forest cover, first choose sublists of the long paths.
+Allow up to L deletions on each path and at most M/16 more in total.
+Each certificate specifies a forest, an incidence and a second path
+label different from the incidence's label. A covered walk must use
+both labels and the incidence, counting the closing comparison as
+part of the walk for these three requirements. The forest itself
+must be present among the walking steps. Require a cover of all
+exceptional simple returns with total forest weight at most DM/20.
+One may take the full walking steps of each exceptional return,
+designate the incidence of a on the closing path and use one of
+the discrepant walking labels as the second label. This proves the
+direct sum test. Failure of the indexed conclusion rules out even
+the more general cover.
+
+**Why a linear allowance works.** The sparse case uses the linear
+construction. If excess above L is at most 3M/5, cap every original
+path at L, retaining at least 2M/5. Otherwise the gap and band
+argument gives color quotas with total at most p and capacity at least
+
+    (31/32)(3M/5) − M/16 ≥ M/2.
+
+Now color whole paths with D colors, independently of the vertex
+seeds used later. A certificate needs two distinct labels in one
+color. The average sum of such charges across all colors is at
+most (DM/20)/D = M/20. All colors together have the same total
+capacity. Choose a coloring with at most that charge. Summing
+nine tenths of capacity less charges gives at least
+9M/20 − M/20 = 2M/5, so one color has at least 2M/(5D).
+Apply the seed construction on that color alone. Each covered
+walk there still has both labels of its certificate in the color.
+
+The disjoint split preserves the parent order by sorting the pieces
+first by their original path label. The argument for excluding
+backward returns therefore works for half bridges. The resulting
+mass is at least M/(3D), and length at most L is at most 12D times
+the new path average. RowBand then supplies all four bounds at the
+output averages.
+
+[`Dapple.legal`](OnlineReachabilityPreservers/DappleSplit.lean#L14)
+
+[`Dapple.penalty`](OnlineReachabilityPreservers/DapplePaint.lean#L11)
+· [`Dapple.fair`](OnlineReachabilityPreservers/DapplePaint.lean#L14)
+· [`Dapple.choose`](OnlineReachabilityPreservers/DapplePaint.lean#L26)
+· [`Dapple.cells`](OnlineReachabilityPreservers/DapplePaint.lean#L35)
+· [`Dapple.prices`](OnlineReachabilityPreservers/DapplePaint.lean#L39)
+
+[`Dapple.gain`](OnlineReachabilityPreservers/DappleChoice.lean#L10)
+· [`Dapple.gains`](OnlineReachabilityPreservers/DappleChoice.lean#L14)
+· [`Dapple.pick`](OnlineReachabilityPreservers/DappleChoice.lean#L19)
+
+[`Dapple.Two`](OnlineReachabilityPreservers/DappleRestriction.lean#L13)
+· [`Dapple.keep`](OnlineReachabilityPreservers/DappleRestriction.lean#L19)
+· [`Dapple.sub`](OnlineReachabilityPreservers/DappleRestriction.lean#L25)
+· [`Dapple.used`](OnlineReachabilityPreservers/DappleRestriction.lean#L29)
+· [`Dapple.lift`](OnlineReachabilityPreservers/DappleRestriction.lean#L34)
+· [`Dapple.restrict`](OnlineReachabilityPreservers/DappleRestriction.lean#L45)
+
+[`Dapple.pack`](OnlineReachabilityPreservers/DapplePieces.lean#L17)
+
+[`Dapple.thin`](OnlineReachabilityPreservers/DappleThin.lean#L14)
+
+[`Dapple.witness`](OnlineReachabilityPreservers/DappleCensus.lean#L13)
+· [`Dapple.certifies`](OnlineReachabilityPreservers/DappleCensus.lean#L24)
+· [`Dapple.strip_two`](OnlineReachabilityPreservers/DappleCensus.lean#L40)
+
+[`Dapple.bands`](OnlineReachabilityPreservers/DappleBands.lean#L12)
+
+[`Dapple.cap`](OnlineReachabilityPreservers/DappleLength.lean#L10)
+
+[`Dapple.Fits`](OnlineReachabilityPreservers/DappleOutput.lean#L10)
+· [`Dapple.fits`](OnlineReachabilityPreservers/DappleOutput.lean#L20)
+· [`Dapple.short`](OnlineReachabilityPreservers/DappleOutput.lean#L33)
+
+[`Dapple.price`](OnlineReachabilityPreservers/DappleCleaning.lean#L11)
+· [`Dapple.indexed`](OnlineReachabilityPreservers/DappleCleaning.lean#L13)
+· [`Dapple.census`](OnlineReachabilityPreservers/DappleCleaning.lean#L26)
+· [`Dapple.necessary`](OnlineReachabilityPreservers/DappleCleaning.lean#L32)
+· [`Dapple.literal`](OnlineReachabilityPreservers/DappleCleaning.lean#L41)

@@ -14704,3 +14704,17 @@ to that sum need not give forbidden bridges.
 · [`Tangle.shorten`](OnlineReachabilityPreservers/TangleShortcut.lean#L31)
 · [`Tangle.intercept`](OnlineReachabilityPreservers/TangleCover.lean#L33)
 · [`Tangle.exact_division`](OnlineReachabilityPreservers/TangleExact.lean#L23)
+
+### Lemma 23 and the two separate color choices
+
+The first coloring acts on path labels to reduce the contribution of
+exceptional returns. The second gives each vertex one seed. The
+first choice keeps only one group of paths, so its loss depends on D.
+The implication for the output averages uses the earlier RowBand
+theorem for cutoffs six through eight. This argument does not justify
+substituting the original averages after selecting one group.
+
+[`Dapple.fair`](OnlineReachabilityPreservers/DapplePaint.lean#L14)
+· [`Dapple.pick`](OnlineReachabilityPreservers/DappleChoice.lean#L19)
+· [`Dapple.legal`](OnlineReachabilityPreservers/DappleSplit.lean#L14)
+· [`Dapple.thin`](OnlineReachabilityPreservers/DappleThin.lean#L14)

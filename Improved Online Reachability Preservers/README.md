@@ -21341,3 +21341,17 @@ designated incidence. The unrestricted case remains open.
 [`Tangle.census`](OnlineReachabilityPreservers/TangleTotal.lean#L31)
 · [`Tangle.lower_bound`](OnlineReachabilityPreservers/TangleTotal.lean#L38)
 · [`Tangle.literal`](OnlineReachabilityPreservers/TangleObstruction.lean#L63)
+
+### A linear weight bound for half bridges at the output averages
+
+For half cutoffs six through eight in Lemma 23, any fixed linear
+bound on the total weight of exceptional simple returns now suffices
+for cleaning at the output averages. Assign whole paths to colors.
+A return using two specified different labels is charged only when
+they receive the same color. The loss depends on the chosen linear
+constant and the cutoff. Removing the weight assumption at six
+remains open.
+
+[`Dapple.census`](OnlineReachabilityPreservers/DappleCleaning.lean#L26)
+· [`Dapple.necessary`](OnlineReachabilityPreservers/DappleCleaning.lean#L32)
+· [`Dapple.literal`](OnlineReachabilityPreservers/DappleCleaning.lean#L41)
