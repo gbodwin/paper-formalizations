@@ -21355,3 +21355,14 @@ remains open.
 [`Dapple.census`](OnlineReachabilityPreservers/DappleCleaning.lean#L26)
 · [`Dapple.necessary`](OnlineReachabilityPreservers/DappleCleaning.lean#L32)
 · [`Dapple.literal`](OnlineReachabilityPreservers/DappleCleaning.lean#L41)
+
+**Lemma 23 at the starting averages.** For every half cutoff from two
+onward, two weighted sums on the input give a sufficient test for
+retaining at least 1/300 of the original mass. Both vertex degrees
+and path lengths may require splitting. The proof chooses the vertex
+copies first and checks the path split on the original vertices.
+The unrestricted starting-average claim remains open.
+
+[`Hinge.census`](OnlineReachabilityPreservers/HingeCleaning.lean#L25)
+· [`Hinge.necessary`](OnlineReachabilityPreservers/HingeCleaning.lean#L32)
+· [`Hinge.literal`](OnlineReachabilityPreservers/HingeCleaning.lean#L46)

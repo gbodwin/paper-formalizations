@@ -20061,3 +20061,129 @@ output averages.
 · [`Dapple.census`](OnlineReachabilityPreservers/DappleCleaning.lean#L26)
 · [`Dapple.necessary`](OnlineReachabilityPreservers/DappleCleaning.lean#L32)
 · [`Dapple.literal`](OnlineReachabilityPreservers/DappleCleaning.lean#L41)
+
+### Two tests on the original system for half exclusion
+
+Let n and p be positive. Take p indexed simple lists on n vertices
+with total length M ≥ max(n,p), and exclude half bridges through a
+cutoff k ≥ 2. We obtain at most p paths on at most n vertices, still
+simple and half-free through k, of total mass between M/300 and M.
+Every final degree is between M/(4n) and 4M/n and every final length
+between M/(4p) and 4M/p. Distinct nonempty inputs allow distinct
+nonempty outputs at the same loss.
+
+This conclusion holds without a test if M ≤ 8 max(n,p). Otherwise
+assign vertex v of degree d and path i of length l the quotas
+
+    q(v) = 1 + ⌊d / ⌊4M/n⌋⌋,      r(i) = 1 + ⌊l / ⌊4M/p⌋⌋.
+
+The following two sums must each be at most M/200. Comparisons
+are forward in their own list, with no adjacency requirement.
+
+* **Vertex sum.** Start at a vertex v and return to v in one to
+  k−3 forward comparisons with distinct path labels. Count this labeled
+  return if q(v) fails to divide the quota at some internal visit.
+  Multiply 1/q(w) over all internal visits w, with multiplicity.
+  No vertex simplicity is required. Designate the incidence of the starting vertex on the first path.
+* **Path sum.** Choose a closing comparison a before b on path i.
+  Walk from b to a by at most k−3 comparisons, with all visited
+  vertices distinct. Path labels may repeat. Count this labeled walk with its closing comparison
+  if r(i) fails to divide r(j) for some walking label j. Multiply
+  1/r(j) over all walking steps, omitting the closing comparison.
+
+For the more general test, cover each counted return by a certificate.
+For vertex returns select internal turns, meaning pairs of consecutive
+labels at their common vertex. For path returns select walking steps.
+Each certificate fixes an ordered forest of these constraints and
+one incidence used by the return. The incidence can be on the closing
+comparison in the path test. In forest order the two endpoints of
+each edge differ and its first endpoint occurs nowhere later. Charge
+the product only over the chosen constraints, once per certificate.
+The two certificate sums have the same M/200 allowances. Full turn
+chains on distinct labels and full walks on distinct vertices are
+forests, which gives the direct numerical tests.
+
+**Proof.** First give each original path its own random seed, reused
+at every vertex of that path. Read its residue modulo q(v) at v. Equal residues at every internal turn
+force equality at the two terminal visits whenever q(v) divides all
+internal quotas. Otherwise delete the designated incidence of a
+certificate whose constraints all hold. The forest makes the event
+probability exactly its product weight. Clip each vertex copy to
+⌊4M/n⌋ incidences. Only returns with distinct path labels matter
+when projecting a half bridge. This proves half exclusion at this
+stage. The integer proof multiplies probabilities by the number
+of seed assignments, using n! possible seeds per path.
+
+For the remaining incidences choose one seed from p! choices per
+original vertex. Use its residues modulo the path quotas. Clip each path piece to ⌊4M/p⌋
+vertices, and order the pieces first by parent path. An offending
+backward walk in the copies projects to the original vertex set.
+Shortening it preserves the relevant equalities, and the path test
+forces both endpoints into the same piece. Splitting the paths
+cannot increase any vertex copy's degree.
+
+Each selection retains at least nine tenths of its input mass less
+M/200. Together they keep at least four fifths of M. Each enlarged
+support fits within 63/50 of its original budget. The two budget
+reductions and the final pruning therefore retain at least M/300.
+The tests are sufficient. No general bound on these sums is known
+from this argument.
+
+[`Hinge.turns`](OnlineReachabilityPreservers/HingeChain.lean#L11)
+· [`Hinge.forest`](OnlineReachabilityPreservers/HingeChain.lean#L14)
+· [`Hinge.aligned`](OnlineReachabilityPreservers/HingeChain.lean#L29)
+
+[`Hinge.Cover`](OnlineReachabilityPreservers/HingeCover.lean#L14)
+· [`Hinge.intercept`](OnlineReachabilityPreservers/HingeCover.lean#L23)
+
+[`Hinge.legal`](OnlineReachabilityPreservers/HingeProjection.lean#L13)
+
+[`Hinge.layer`](OnlineReachabilityPreservers/HingeLayer.lean#L16)
+
+[`Hinge.trim`](OnlineReachabilityPreservers/HingeCopies.lean#L15)
+· [`Hinge.tag`](OnlineReachabilityPreservers/HingeCopies.lean#L16)
+· [`Hinge.copies`](OnlineReachabilityPreservers/HingeCopies.lean#L17)
+· [`Hinge.joint`](OnlineReachabilityPreservers/HingeCopies.lean#L18)
+· [`Hinge.source`](OnlineReachabilityPreservers/HingeCopies.lean#L22)
+· [`Hinge.to_source`](OnlineReachabilityPreservers/HingeCopies.lean#L26)
+· [`Hinge.copy_mem`](OnlineReachabilityPreservers/HingeCopies.lean#L32)
+· [`Hinge.copy_simple`](OnlineReachabilityPreservers/HingeCopies.lean#L38)
+· [`Hinge.under`](OnlineReachabilityPreservers/HingeCopies.lean#L41)
+· [`Hinge.joint_mem`](OnlineReachabilityPreservers/HingeCopies.lean#L45)
+
+[`Hinge.degree`](OnlineReachabilityPreservers/HingeCounts.lean#L14)
+· [`Hinge.trim_mass`](OnlineReachabilityPreservers/HingeCounts.lean#L33)
+
+[`Hinge.reserve`](OnlineReachabilityPreservers/HingeReserve.lean#L12)
+
+[`Hinge.Result`](OnlineReachabilityPreservers/HingeFinish.lean#L12)
+· [`Hinge.reduce`](OnlineReachabilityPreservers/HingeFinish.lean#L17)
+· [`Hinge.finish`](OnlineReachabilityPreservers/HingeFinish.lean#L39)
+
+[`Hinge.packing`](OnlineReachabilityPreservers/HingePacking.lean#L17)
+
+[`Hinge.quotas`](OnlineReachabilityPreservers/HingeQuotas.lean#L11)
+· [`Hinge.room`](OnlineReachabilityPreservers/HingeQuotas.lean#L13)
+· [`Hinge.refine_dvd`](OnlineReachabilityPreservers/HingeQuotas.lean#L44)
+
+[`Hinge.degrees`](OnlineReachabilityPreservers/HingeTest.lean#L12)
+· [`Hinge.lengths`](OnlineReachabilityPreservers/HingeTest.lean#L13)
+· [`Hinge.vq`](OnlineReachabilityPreservers/HingeTest.lean#L14)
+· [`Hinge.pq`](OnlineReachabilityPreservers/HingeTest.lean#L15)
+· [`Hinge.Vertices`](OnlineReachabilityPreservers/HingeTest.lean#L17)
+· [`Hinge.Paths`](OnlineReachabilityPreservers/HingeTest.lean#L23)
+· [`Hinge.test`](OnlineReachabilityPreservers/HingeTest.lean#L29)
+
+[`Hinge.LoopIndex`](OnlineReachabilityPreservers/HingeLoops.lean#L13)
+· [`Hinge.loops`](OnlineReachabilityPreservers/HingeLoops.lean#L16)
+· [`Hinge.chain`](OnlineReachabilityPreservers/HingeLoops.lean#L23)
+· [`Hinge.vertexCost`](OnlineReachabilityPreservers/HingeLoops.lean#L26)
+· [`Hinge.vertices_of_cost`](OnlineReachabilityPreservers/HingeLoops.lean#L28)
+· [`Hinge.walks`](OnlineReachabilityPreservers/HingeLoops.lean#L39)
+· [`Hinge.pathCost`](OnlineReachabilityPreservers/HingeLoops.lean#L45)
+· [`Hinge.paths_of_cost`](OnlineReachabilityPreservers/HingeLoops.lean#L48)
+
+[`Hinge.indexed`](OnlineReachabilityPreservers/HingeCleaning.lean#L12)
+· [`Hinge.census`](OnlineReachabilityPreservers/HingeCleaning.lean#L25)
+· [`Hinge.necessary`](OnlineReachabilityPreservers/HingeCleaning.lean#L32)
+· [`Hinge.literal`](OnlineReachabilityPreservers/HingeCleaning.lean#L46)

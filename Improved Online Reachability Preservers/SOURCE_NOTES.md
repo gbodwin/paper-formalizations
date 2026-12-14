@@ -14718,3 +14718,22 @@ substituting the original averages after selecting one group.
 · [`Dapple.pick`](OnlineReachabilityPreservers/DappleChoice.lean#L19)
 · [`Dapple.legal`](OnlineReachabilityPreservers/DappleSplit.lean#L14)
 · [`Dapple.thin`](OnlineReachabilityPreservers/DappleThin.lean#L14)
+
+### Two separate counts for Lemma 23
+
+This sufficient condition is an additional result. The paper does
+not impose a weighted return hypothesis. No implication from half
+exclusion alone to the two cost bounds is asserted. The important
+order of operations is to split vertices first. A terminal suffix of
+a putative half bridge still has distinct path labels at that stage,
+so its internal turns are a forest. After splitting paths, project
+any hazardous backward return to the original vertices and shorten
+it there. Equality of the two endpoint colors rules out the hazard.
+This uses only the two tests on the original lists. The known failure
+of automatic preservation under splitting does not refute the general
+existence claim.
+
+[`Hinge.legal`](OnlineReachabilityPreservers/HingeProjection.lean#L13)
+· [`Hinge.layer`](OnlineReachabilityPreservers/HingeLayer.lean#L16)
+· [`Hinge.packing`](OnlineReachabilityPreservers/HingePacking.lean#L17)
+· [`Hinge.room`](OnlineReachabilityPreservers/HingeQuotas.lean#L13)
