@@ -18731,3 +18731,54 @@ These are counts along individual sequences of exact integer budgets. The result
 [`BudgetWalk.weaker`](OnlineReachabilityPreservers/WalkDensity.lean#L11)
 · [`BudgetWalk.rays`](OnlineReachabilityPreservers/WalkDensity.lean#L15)
 · [`BudgetWalk.density`](OnlineReachabilityPreservers/WalkDensity.lean#L35)
+
+## Dyadic shells at the starting averages (Lemmas 23 and 39)
+
+Fix a cutoff k ≥ 2 and one rule. Take a maximum of mass divided by W(n,p) = n p^(1/7) + p n^(1/7) among all simple indexed systems within a finite rectangle of positive budgets. Write s for its score, n,p for the maximizing budgets, and M = s W(n,p). If s ≥ R ≥ 8 then M ≥ R max(n,p). The restriction to any subset of incidences inherits the rule. Its mass on v vertices and q rows is at most s W(v,q).
+
+**The shared clipping allowance.** For q rows above the cap D = floor(4M/p), their total excess is at most s W(n,q) − Dq. Use x^(1/7) ≤ 1/2 + (31/8)x for x ≥ 0, from the seventh-power tangent at 29/50. Since pD ≥ (31/8)M, the excess is at most s n p^(1/7)/2. Swapping the projections gives the complementary allowance s p n^(1/7)/2. The sum is at most M/2. The second tangent, at one, shows that deleting one row would have to lose at least M/(7p) > 1. Thus all rows have length at least two and half two-bridge exclusion makes them distinct. This one maximum works for both interpretations. The earlier sequential clipping and peeling theorem supplies a distinct nonempty output of mass between M/8 and M on at most n vertices and p rows, with all four bounds at the starting averages.
+
+**How often does this happen?** Put R = 2^(3+j) for j ≥ 0. Count a shell i once if some positive pair with 2^i < max(n,p) ≤ 2^(i+1) satisfies the conclusion including M ≥ R max(n,p). For w successful shells among 0 through t−1 the running score up to side 2^t is at most R 2^w. Above R, a new record requires a success. A doubling costs at most one bit because trimming to v = min(n,2^i), q = min(p,2^i) keeps at least vq/(np) of the mass and np W(v,q) ≤ 2vq W(n,p). The diagonal full construction in dimension one has mass at least (2^t)^(7/6)/8 and is allowed under either rule. The weight there is 2 (2^t)^(8/7). Hence t ≤ 42(7+j+w).
+
+The lower density is at least 1/42 for fixed j. Success only asks for one pair within a shell. It specifies neither the aspect ratio nor a pair common to different rules, cutoffs or thresholds. For comparison, dense_frozen_many_scales gives literal one-eighth rectangles with density 1/54 from cutoff three. FixedVertexFrozen gives full successes at weaker retention for every sufficiently large vertex budget. This count does not establish the all-budget claims or a comparison of a half maximum with a full maximum.
+
+[`Twin.root`](OnlineReachabilityPreservers/ZTwinRoot.lean#L11)
+· [`Twin.power`](OnlineReachabilityPreservers/ZTwinRoot.lean#L13)
+· [`Twin.tangent`](OnlineReachabilityPreservers/ZTwinRoot.lean#L16)
+· [`Twin.upper`](OnlineReachabilityPreservers/ZTwinRoot.lean#L22)
+· [`Twin.near`](OnlineReachabilityPreservers/ZTwinRoot.lean#L34)
+
+[`Twin.weight`](OnlineReachabilityPreservers/ZTwinWeight.lean#L10)
+· [`Twin.swap`](OnlineReachabilityPreservers/ZTwinWeight.lean#L12)
+· [`Twin.positive`](OnlineReachabilityPreservers/ZTwinWeight.lean#L14)
+· [`Twin.mono`](OnlineReachabilityPreservers/ZTwinWeight.lean#L18)
+· [`Twin.clip`](OnlineReachabilityPreservers/ZTwinWeight.lean#L22)
+· [`Twin.deletion`](OnlineReachabilityPreservers/ZTwinWeight.lean#L37)
+
+[`Twin.Envelope`](OnlineReachabilityPreservers/ZTwinFibers.lean#L10)
+· [`Twin.Envelope.excess`](OnlineReachabilityPreservers/ZTwinFibers.lean#L13)
+· [`Twin.Envelope.minimal`](OnlineReachabilityPreservers/ZTwinFibers.lean#L38)
+
+[`Twin.Bound`](OnlineReachabilityPreservers/ZTwinRecord.lean#L10)
+· [`Twin.Record`](OnlineReachabilityPreservers/ZTwinRecord.lean#L15)
+· [`Twin.Record.projections`](OnlineReachabilityPreservers/ZTwinRecord.lean#L24)
+· [`Twin.Record.loss`](OnlineReachabilityPreservers/ZTwinRecord.lean#L46)
+· [`Twin.Record.literal`](OnlineReachabilityPreservers/ZTwinRecord.lean#L63)
+
+[`Twin.Works`](OnlineReachabilityPreservers/ZTwinClean.lean#L11)
+· [`Twin.Record.works`](OnlineReachabilityPreservers/ZTwinClean.lean#L23)
+
+[`Twin.maximum`](OnlineReachabilityPreservers/ZTwinMaximum.lean#L10)
+· [`Twin.large`](OnlineReachabilityPreservers/ZTwinMaximum.lean#L35)
+
+[`Twin.scale`](OnlineReachabilityPreservers/ZTwinScale.lean#L12)
+· [`Twin.Bound.double`](OnlineReachabilityPreservers/ZTwinScale.lean#L25)
+
+[`Twin.Shell`](OnlineReachabilityPreservers/ZTwinCount.lean#L12)
+· [`Twin.wins`](OnlineReachabilityPreservers/ZTwinCount.lean#L15)
+· [`Twin.step`](OnlineReachabilityPreservers/ZTwinCount.lean#L18)
+· [`Twin.account`](OnlineReachabilityPreservers/ZTwinCount.lean#L24)
+
+[`Twin.diagonal`](OnlineReachabilityPreservers/ZTwinDensity.lean#L12)
+· [`Twin.density`](OnlineReachabilityPreservers/ZTwinDensity.lean#L39)
+· [`Twin.many`](OnlineReachabilityPreservers/ZTwinDensity.lean#L49)

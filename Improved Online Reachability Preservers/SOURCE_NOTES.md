@@ -14488,3 +14488,13 @@ The full lower construction is valid under either rule. Use dimension one for $X
 · [`BudgetWalk.smooth`](OnlineReachabilityPreservers/WalkPowers.lean#L58)
 · [`BudgetWalk.uniform`](OnlineReachabilityPreservers/WalkUniform.lean#L28)
 · [`BudgetWalk.count`](OnlineReachabilityPreservers/WalkExact.lean#L31)
+
+### Starting-average shell count
+
+The seventh-root weight argument is an additional partial result for Lemmas 23 and 39. The full case compares against the full maximum. The distinction matters for the printed comparison in Lemma 39. The half and full statements use the same proof separately. Neither gives a blanket starting-average theorem. The threshold controls both starting means, the loss is eight, and the density counts shells of the larger budget. The result adds no correction to the paper.
+
+[`Twin.Record.loss`](OnlineReachabilityPreservers/ZTwinRecord.lean#L46)
+· [`Twin.Record.literal`](OnlineReachabilityPreservers/ZTwinRecord.lean#L63)
+· [`Twin.Record.works`](OnlineReachabilityPreservers/ZTwinClean.lean#L23)
+· [`Twin.account`](OnlineReachabilityPreservers/ZTwinCount.lean#L24)
+· [`Twin.diagonal`](OnlineReachabilityPreservers/ZTwinDensity.lean#L12)

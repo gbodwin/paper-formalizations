@@ -21169,3 +21169,11 @@ At each cutoff from two on, including the open half case from six on, the four o
 [`BudgetWalk.Works`](OnlineReachabilityPreservers/WalkExact.lean#L11)
 · [`BudgetWalk.rays`](OnlineReachabilityPreservers/WalkDensity.lean#L15)
 · [`BudgetWalk.density`](OnlineReachabilityPreservers/WalkDensity.lean#L35)
+
+### One eighth at the original averages in selected dyadic shells
+
+For either rule at any cutoff k ≥ 2, fix j ≥ 0. Call shell i successful if some positive budgets n,p with 2^i < max(n,p) ≤ 2^(i+1) have a common indexed and distinct nonempty maximum M, both means at least 2^(3+j), and a distinct nonempty cleaned family within budget retaining at least M/8. All four caps use the starting means M/n and M/p. Among the first t shells at least t/42 − 7 − j succeed. The two rules may select different pairs. This leaves pointwise cleaning open.
+
+[`Twin.Works`](OnlineReachabilityPreservers/ZTwinClean.lean#L11)
+· [`Twin.Shell`](OnlineReachabilityPreservers/ZTwinCount.lean#L12)
+· [`Twin.density`](OnlineReachabilityPreservers/ZTwinDensity.lean#L39)
