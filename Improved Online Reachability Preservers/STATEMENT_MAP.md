@@ -20532,3 +20532,86 @@ the printed half maximum are separate open questions.
 · [`Quay.literal`](OnlineReachabilityPreservers/QuayCleaning.lean#L31)
 · [`Quay.row`](OnlineReachabilityPreservers/QuayCleaning.lean#L45)
 · [`Quay.wide`](OnlineReachabilityPreservers/QuayCleaning.lean#L56)
+
+### Lemma 39 · Short paths may meet repeatedly
+
+Assume full bridge exclusion through eight for p simple indexed paths
+on n vertices, n,p positive, with total length M ≥ max(n,p). Take any
+row-wise sublists of total length S. With W = ⌊4M/p⌋ impose the following
+conditions only on the retained paths.
+
+* Each path of length greater than W has at most one vertex in common
+  with each other path.
+* In every directed triangle of strict comparisons, all three comparisons
+  come from paths of length at most W. The path labels can repeat.
+* With a = ⌈d/W⌉ for each retained length d, including a = 0 for d = 0,
+  let b(d) = max(a−2,0) + max(a−1,0) + a.
+  Require 771M + 68W ∑ b(d) ≤ 1000S.
+
+Then there is a simple full-eight-free output within both original budgets
+with mass between M/512 and M. Each degree lies between M/(4n) and 4M/n
+and each path length between M/(4p) and 4M/p. The literal version assumes
+distinct nonempty input paths, derives M ≥ p and supplies distinct
+nonempty output paths. This is a sufficient condition for the original
+averages. The general full case from eight, the half case from six and
+the printed comparison are still separate questions.
+
+To check the nondepartures, retain every long path and only the comparison
+needed from each short path in a hypothetical bridge. Order the used
+vertices by bridge position. Every short comparison increases that order,
+so no short triangle or opposite pair remains. Full two-bridge exclusion
+forbids parallel pairs. The block numbers of all used pieces survive.
+
+A departure uses a long path. For the two departure classes, keep all
+long paths but choose the short comparisons of just the terminal return.
+A bridge would force a selected landing and a competing walk of seven
+long steps with equal labels at positions two and six, counted from zero.
+This rules out the class without landings. In the class with both kinds
+of return, keep the source return instead. All seven steps survive.
+The incoming return now contradicts the forced repetition. The three
+classes therefore admit the same joint count as before.
+
+[`Bay.WideMeet`](OnlineReachabilityPreservers/BayTrace.lean#L11)
+· [`Bay.WideSafe`](OnlineReachabilityPreservers/BayTrace.lean#L16)
+· [`Bay.Trace.rec`](OnlineReachabilityPreservers/BayTrace.lean#L20)
+· [`Bay.Trace.recOn`](OnlineReachabilityPreservers/BayTrace.lean#L20)
+· [`Bay.Trace.mk`](OnlineReachabilityPreservers/BayTrace.lean#L20)
+· [`Bay.Trace`](OnlineReachabilityPreservers/BayTrace.lean#L20)
+· [`Bay.Trace.casesOn`](OnlineReachabilityPreservers/BayTrace.lean#L20)
+· [`Bay.Trace.sub`](OnlineReachabilityPreservers/BayTrace.lean#L21)
+· [`Bay.Trace.keep`](OnlineReachabilityPreservers/BayTrace.lean#L22)
+· [`Bay.Trace.meet`](OnlineReachabilityPreservers/BayTrace.lean#L23)
+· [`Bay.Trace.safe`](OnlineReachabilityPreservers/BayTrace.lean#L24)
+· [`Bay.Trace.up`](OnlineReachabilityPreservers/BayTrace.lean#L26)
+· [`Bay.Trace.down`](OnlineReachabilityPreservers/BayTrace.lean#L30)
+· [`Bay.Trace.free`](OnlineReachabilityPreservers/BayTrace.lean#L36)
+· [`Bay.trace_of_steps`](OnlineReachabilityPreservers/BayTrace.lean#L40)
+
+[`Bay.trace_return`](OnlineReachabilityPreservers/BayReturn.lean#L11)
+· [`Bay.Trace.crossing`](OnlineReachabilityPreservers/BayReturn.lean#L52)
+
+[`Bay.slot_ext`](OnlineReachabilityPreservers/BaySlot.lean#L11)
+· [`Bay.slot_zero`](OnlineReachabilityPreservers/BaySlot.lean#L19)
+· [`Bay.project`](OnlineReachabilityPreservers/BaySlot.lean#L24)
+· [`Bay.slot`](OnlineReachabilityPreservers/BaySlot.lean#L30)
+· [`Bay.Trace.slot_val`](OnlineReachabilityPreservers/BaySlot.lean#L33)
+· [`Bay.Trace.slot_inj`](OnlineReachabilityPreservers/BaySlot.lean#L43)
+· [`Bay.Trace.preserve`](OnlineReachabilityPreservers/BaySlot.lean#L49)
+
+[`Bay.trace_bridge`](OnlineReachabilityPreservers/BayBridge.lean#L11)
+· [`Bay.plain`](OnlineReachabilityPreservers/BayBridge.lean#L50)
+
+[`Bay.contact`](OnlineReachabilityPreservers/BayContact.lean#L11)
+
+[`Bay.Trace.landing`](OnlineReachabilityPreservers/BayOpposite.lean#L11)
+· [`Bay.opposite`](OnlineReachabilityPreservers/BayOpposite.lean#L17)
+· [`Bay.Trace.move`](OnlineReachabilityPreservers/BayOpposite.lean#L36)
+
+[`Bay.split`](OnlineReachabilityPreservers/BaySplit.lean#L11)
+
+[`Bay.partition`](OnlineReachabilityPreservers/BayClasses.lean#L12)
+· [`Bay.middle`](OnlineReachabilityPreservers/BayClasses.lean#L33)
+
+[`Bay.joint`](OnlineReachabilityPreservers/BayCleaning.lean#L12)
+· [`Bay.indexed`](OnlineReachabilityPreservers/BayCleaning.lean#L44)
+· [`Bay.literal`](OnlineReachabilityPreservers/BayCleaning.lean#L61)

@@ -21412,3 +21412,22 @@ the full benchmark. The general case remains open.
 [`Quay.indexed`](OnlineReachabilityPreservers/QuayCleaning.lean#L14)
 · [`Quay.literal`](OnlineReachabilityPreservers/QuayCleaning.lean#L31)
 · [`Quay.wide`](OnlineReachabilityPreservers/QuayCleaning.lean#L56)
+
+### Lemma 39 · Relaxing both conditions on short paths
+
+At full cutoff eight, retain any sublists that pass the preceding length
+test. A path is long if its retained length exceeds W = ⌊4M/p⌋. Require
+each long path to meet every other path at most once and forbid directed
+comparison triangles involving any long path. Short paths may share
+several vertices with each other and form directed triangles among
+themselves. The full bridge condition on the input still applies.
+
+The same M/512 guarantee holds at the original averages. The 771/796
+sufficient condition still works when the nonempty retained lengths are
+at least W/3. Neither test is known to hold on a suitable restriction of
+every input.
+
+[`Bay.indexed`](OnlineReachabilityPreservers/BayCleaning.lean#L44)
+· [`Bay.literal`](OnlineReachabilityPreservers/BayCleaning.lean#L61)
+· [`Bay.WideMeet`](OnlineReachabilityPreservers/BayTrace.lean#L11)
+· [`Bay.WideSafe`](OnlineReachabilityPreservers/BayTrace.lean#L16)

@@ -14814,3 +14814,25 @@ cutoff eight. It makes no change to the printed half benchmark.
 · [`Quay.charge`](OnlineReachabilityPreservers/QuaySlots.lean#L25)
 · [`Quay.middle`](OnlineReachabilityPreservers/QuayEnds.lean#L34)
 · [`Quay.joint`](OnlineReachabilityPreservers/QuayJoint.lean#L13)
+
+### Why the two returns can be tested separately in Lemma 39
+
+The proof needs no single choice of short paths that works for all
+bridges. A three-comparison return from a long path to an earlier block has three distinct
+labels off that path and four distinct vertices. Consecutive equal labels
+would give a directed comparison triangle with the long path. Equal first
+and last labels would give two common vertices with it. The same
+intersection rule prevents either internal vertex from revisiting the
+opposite endpoint. Ranking the four vertices along the return therefore
+preserves the needed comparisons while eliminating short-path cycles.
+
+Once the terminal return fixes the repeated positions in a competing
+walk, all seven labels belong to long paths. They remain available when
+we change which short comparisons we keep. This extends the sufficient
+criterion without claiming that a restriction meeting it always exists.
+
+[`Bay.trace_bridge`](OnlineReachabilityPreservers/BayBridge.lean#L11)
+· [`Bay.trace_return`](OnlineReachabilityPreservers/BayReturn.lean#L11)
+· [`Bay.contact`](OnlineReachabilityPreservers/BayContact.lean#L11)
+· [`Bay.opposite`](OnlineReachabilityPreservers/BayOpposite.lean#L17)
+· [`Bay.split`](OnlineReachabilityPreservers/BaySplit.lean#L11)
