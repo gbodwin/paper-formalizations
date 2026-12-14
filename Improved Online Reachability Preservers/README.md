@@ -21093,3 +21093,11 @@ For either exclusion convention separately and any cutoff at least two, at least
 [`BudgetGrid.Box`](OnlineReachabilityPreservers/BudgetBox.lean#L16)
 · [`BudgetGrid.frequency`](OnlineReachabilityPreservers/BudgetSeed.lean#L47)
 · [`BudgetGrid.density`](OnlineReachabilityPreservers/BudgetCount.lean#L41)
+
+### Prescribing the vertex scale in Lemma 23
+
+At half cutoffs six, seven and eight one may prescribe the vertex scale. For each integer n between 2^m and 2^(m+1), m ≥ 1000, more than 77 percent of the path exponents from 0 through 2m−4 work. Each success supplies a single family at its output averages for all vertex budgets from 2n to 4n and a complete path interval. A separate bound still covers at least 65 percent of the exponents in long suffixes above the narrow range. This leaves the general half statement open.
+
+[`Strip.Box`](OnlineReachabilityPreservers/StripBox.lean#L16)
+· [`Strip.density`](OnlineReachabilityPreservers/StripCount.lean#L83)
+· [`Strip.suffix`](OnlineReachabilityPreservers/StripSuffix.lean#L45)

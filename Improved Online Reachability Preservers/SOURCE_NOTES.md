@@ -14367,3 +14367,15 @@ On an unsuccessful step either the mass is small or the ratio is bounded by 145/
 · [`BudgetGrid.account`](OnlineReachabilityPreservers/BudgetRay.lean#L15)
 · [`BudgetGrid.seed`](OnlineReachabilityPreservers/BudgetSeed.lean#L10)
 · [`BudgetGrid.count`](OnlineReachabilityPreservers/BudgetCount.lean#L29)
+
+### Lemma 23 · growth with the vertices held fixed
+
+Use half exclusion through six, seven or eight and write M for the indexed maximum at n,p. Suppose 16p ≤ n². A clean indexed output gives a single distinct witness throughout the doubled rectangle by completion on unused vertices and the rectangular upper bound. If this fails at the stated loss, the concentration theorem with parameter 145 places at least 144/145 of the mass on at most p/145 rows. Thus 144M ≤ 145B for the preceding indexed maximum B at n,p/2 when p is even.
+
+Raise the maxima to power 96. An unsuccessful doubling costs a factor at most two, since 145^96 ≤ 2 · 144^96. Any doubling costs at most 2^96 by restriction to half the rows. The cubic or linear upper bound controls the first term and the final path count bounds the last maximum from below. Count the narrow initial range separately for the overall estimate. For the suffix estimate subtract the count at its left endpoint, so those earlier successes are unnecessary.
+
+[`Strip.narrow`](OnlineReachabilityPreservers/StripBox.lean#L52)
+· [`Strip.slow`](OnlineReachabilityPreservers/StripBox.lean#L59)
+· [`Strip.account`](OnlineReachabilityPreservers/StripCount.lean#L11)
+· [`Strip.count`](OnlineReachabilityPreservers/StripCount.lean#L50)
+· [`Strip.interval`](OnlineReachabilityPreservers/StripSuffix.lean#L28)

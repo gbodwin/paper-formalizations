@@ -18325,3 +18325,36 @@ This is additional coverage for Lemma 23 at output averages. Neither universal h
 · [`BudgetGrid.total`](OnlineReachabilityPreservers/BudgetCount.lean#L17)
 · [`BudgetGrid.count`](OnlineReachabilityPreservers/BudgetCount.lean#L29)
 · [`BudgetGrid.density`](OnlineReachabilityPreservers/BudgetCount.lean#L41)
+
+## Lemma 23 · counting path intervals at a prescribed vertex scale
+
+Fix a half cutoff k in {6,7,8} and an integer n with 2^m ≤ n ≤ 2^(m+1). For an exponent i put p = 2^i. Count i if one family on at most n vertices and p distinct nonempty simple paths satisfies all four bounds at its own averages and works for every integer pair in [2n,4n] × [2p,4p]. At each pair an exact distinct nonempty competitor has at least the mass of this family, and no indexed competitor has more than a fixed multiple of that mass. Use the same half cutoff for all families.
+
+Write g for the count among exponents 0 through 2m−4. Then 442m ≤ 2740 + 285g. In particular g exceeds 77 percent of the number of exponents when m ≥ 1000. The lower bound counts dyadic path intervals equally at each fixed vertex scale. It does not bound the fraction of ordinary integer budgets.
+
+There is also a bound within the harder range. For m ≤ 2a+1 and a+l+4 ≤ 2m, write w for the count among a+1 through a+l. Then 63l ≤ 512 + 32(2m−a−l) + 95w. For a+l = 2m−4 and l ≥ 512 this gives at least 65 percent. One can start strictly beyond the old range p³ ≤ n² by choosing a at least the integer part of (2m+2)/3. These guarantees do not settle arbitrary budgets or the starting-average version.
+
+For a count strictly between the earlier pointwise regimes, put m = 36s, a = 25s and l = 24s with s ≥ 32. The interval inequality gives 776s ≤ 512 + 95w, so at least 8s of these 24s exponents work. The vertex budgets N lie between 2^(36s+1) and 2^(36s+3), and path budgets P between 2^(25s+2) and 2^(49s+2). Thus P³ > N² and P^18 < N^25 throughout. The claim follows by substitution in the interval theorem.
+
+[`Strip.price`](OnlineReachabilityPreservers/StripBox.lean#L13)
+· [`Strip.loss`](OnlineReachabilityPreservers/StripBox.lean#L14)
+· [`Strip.Box`](OnlineReachabilityPreservers/StripBox.lean#L16)
+· [`Strip.box`](OnlineReachabilityPreservers/StripBox.lean#L28)
+· [`Strip.narrow`](OnlineReachabilityPreservers/StripBox.lean#L52)
+· [`Strip.slow`](OnlineReachabilityPreservers/StripBox.lean#L59)
+
+[`Strip.scales`](OnlineReachabilityPreservers/StripScale.lean#L12)
+· [`Strip.initial`](OnlineReachabilityPreservers/StripScale.lean#L15)
+· [`Strip.begin_bound`](OnlineReachabilityPreservers/StripScale.lean#L28)
+· [`Strip.flat`](OnlineReachabilityPreservers/StripScale.lean#L55)
+· [`Strip.mark`](OnlineReachabilityPreservers/StripScale.lean#L62)
+
+[`Strip.account`](OnlineReachabilityPreservers/StripCount.lean#L11)
+· [`Strip.count`](OnlineReachabilityPreservers/StripCount.lean#L50)
+· [`Strip.frequency`](OnlineReachabilityPreservers/StripCount.lean#L73)
+· [`Strip.density`](OnlineReachabilityPreservers/StripCount.lean#L83)
+
+[`Strip.window`](OnlineReachabilityPreservers/StripSuffix.lean#L11)
+· [`Strip.split`](OnlineReachabilityPreservers/StripSuffix.lean#L14)
+· [`Strip.interval`](OnlineReachabilityPreservers/StripSuffix.lean#L28)
+· [`Strip.suffix`](OnlineReachabilityPreservers/StripSuffix.lean#L45)
