@@ -21234,3 +21234,17 @@ budgets while doubling the vertex scale.
 [`Falling.rectangles`](OnlineReachabilityPreservers/FallingRange.lean#L38)
 · [`Falling.three_tenths`](OnlineReachabilityPreservers/FallingBands.lean#L39)
 · [`Falling.weighted`](OnlineReachabilityPreservers/FallingCount.lean#L11)
+
+### Lemma 39 at the starting averages from a range of lengths
+
+For the full benchmark, put L = ⌊4M/p⌋. Choose x ≥ L. Charge the excess
+over L on paths shorter than x and the excess over 6x on all paths.
+If these charges total at most M/180, at least M/104 survives with the
+original four bounds and full exclusion at the same cutoff. The test
+allows arbitrary vertex degrees. Failure requires excess on both sides
+of a sixfold gap. The unrestricted case and the printed comparison
+with the half maximum remain open.
+
+[`Cascade.indexed`](OnlineReachabilityPreservers/CascadeCleaning.lean#L50)
+· [`Cascade.literal`](OnlineReachabilityPreservers/CascadeCleaning.lean#L66)
+· [`Cascade.two_tails`](OnlineReachabilityPreservers/CascadeResidual.lean#L66)

@@ -19126,3 +19126,49 @@ starting averages remain open.
 
 [`Falling.interior`](OnlineReachabilityPreservers/FallingRange.lean#L11)
 · [`Falling.rectangles`](OnlineReachabilityPreservers/FallingRange.lean#L38)
+
+## Lemma 39 at the original averages from a sixfold range of lengths
+
+Consider p simple indexed paths on n vertices, of total length M ≥ max(n,p), with positive budgets and full exclusion through k ≥ 2. Write L = ⌊4M/p⌋. The excess of a length d above a threshold t is max(d−t,0). Let T be the sum of excesses above L.
+
+**The test.** Choose an integer x ≥ L. Add the excesses above L on paths shorter than x and the excesses above 6x on all paths. A total at most M/180 guarantees an output within both budgets with mass between M/104 and M. The four bounds are at M/n and M/p. Full exclusion holds through the same k. For distinct nonempty input the paths can remain distinct and nonempty. There is no degree hypothesis. Taking x equal to the shortest overlong length shows that a sixfold range for all overlong lengths suffices, regardless of the shorter paths.
+
+**What a failure would imply.** For indexed output it would require M > 8 max(n,p) and T > 7M/15. For any nonnegative integers r,s with 83M + 180(r+s) ≤ 180T, there must be an integer x > L such that the excess over L on paths of length **at most** x exceeds r and the excess over 6x exceeds s. In particular both sums can simultaneously exceed M/360. Use the first x where the first sum exceeds r. The strict cut below x still costs at most r, including when several paths have length x. Neither the existence of such a separation nor failure of the sufficient test disproves the lemma.
+
+**Coloring and clipping.** For M > 8 max(n,p) choose any a paths and any positive q with 2aq ≤ p. If their lengths capped at qL sum to at least 4M/9, one common coloring of vertices into q parts retains at least nine tenths of that sum after clipping each path in each color at L. Within a color every piece has a different parent. Consequently full exclusion is preserved. This leaves at least 2M/5 mass in at most p/2 pieces. The earlier half-budget lemma now splits vertices and peels at the original averages. In particular, if cleaning fails, for every such selection of mass U and the b selected lengths above qL of mass V, one has 9(U+bqL) < 4M+9V.
+
+**Why the range works.** Low mass and T ≤ 7M/15 are already covered. Otherwise take the a lengths at least x. Their sum S after capping at 6x satisfies 180S ≥ 83M+180aL by subtracting the two charges from T. Put q = ⌊p/(2a)⌋ and D = qL. Then q is positive and 16(aD+aL) ≥ 31M. Write F for the sum capped at D instead, and b for the number above D. The two estimates
+
+    S + bD ≤ F + 6bx,     ax + bD ≤ F + bx
+
+give a(a−b)S + ab(a+5b)D ≤ a(a+5b)F. To show 9F ≥ 4M, split at 4b = a. For 4b ≤ a the lower bounds on S and aD leave the nonnegative quadratic 12a² − 537ab + 6975b². For a ≤ 4b use S ≤ M as well, giving 12a² − 925ab + 5035b² ≥ 0. This proves the test without a second-moment assumption.
+
+The result concerns the full benchmark used in Appendix B. It gives no general comparison with the half maximum printed in Lemma 39.
+
+**Proof sources**
+
+[`Cascade.Result`](OnlineReachabilityPreservers/CascadeQuota.lean#L11)
+· [`Cascade.capped`](OnlineReachabilityPreservers/CascadeQuota.lean#L16)
+· [`Cascade.quota`](OnlineReachabilityPreservers/CascadeQuota.lean#L19)
+
+[`Cascade.select`](OnlineReachabilityPreservers/CascadeSelection.lean#L9)
+· [`Cascade.exceed`](OnlineReachabilityPreservers/CascadeSelection.lean#L29)
+· [`Cascade.account`](OnlineReachabilityPreservers/CascadeSelection.lean#L32)
+· [`Cascade.tail`](OnlineReachabilityPreservers/CascadeSelection.lean#L39)
+
+[`Cascade.margin`](OnlineReachabilityPreservers/CascadeMargin.lean#L29)
+
+[`Cascade.width`](OnlineReachabilityPreservers/CascadeBand.lean#L11)
+· [`Cascade.band`](OnlineReachabilityPreservers/CascadeBand.lean#L37)
+
+[`Cascade.below`](OnlineReachabilityPreservers/CascadeCleaning.lean#L12)
+· [`Cascade.above`](OnlineReachabilityPreservers/CascadeCleaning.lean#L15)
+· [`Cascade.balance`](OnlineReachabilityPreservers/CascadeCleaning.lean#L18)
+· [`Cascade.interval`](OnlineReachabilityPreservers/CascadeCleaning.lean#L27)
+· [`Cascade.Fits`](OnlineReachabilityPreservers/CascadeCleaning.lean#L46)
+· [`Cascade.indexed`](OnlineReachabilityPreservers/CascadeCleaning.lean#L50)
+· [`Cascade.literal`](OnlineReachabilityPreservers/CascadeCleaning.lean#L66)
+
+[`Cascade.quantile`](OnlineReachabilityPreservers/CascadeResidual.lean#L10)
+· [`Cascade.separation`](OnlineReachabilityPreservers/CascadeResidual.lean#L36)
+· [`Cascade.two_tails`](OnlineReachabilityPreservers/CascadeResidual.lean#L66)

@@ -14586,3 +14586,18 @@ split from the paper is assumed here.
 · [`Falling.account`](OnlineReachabilityPreservers/FallingAccount.lean#L50)
 · [`Falling.finish`](OnlineReachabilityPreservers/FallingPower.lean#L16)
 · [`Falling.interior`](OnlineReachabilityPreservers/FallingRange.lean#L11)
+
+### Lemma 39 • two separated excesses
+
+The sixfold range is a sufficient condition for the original-average
+reading with the full benchmark. It uses a common vertex partition for
+path splitting, followed by the full-exclusion vertex split. For the
+sufficient test, paths of length x are credited in the band. The necessary
+separation uses paths of length at most x for the lower tail. The higher
+charge always counts just the amount above 6x. This adds no correction
+to the paper.
+
+[`Cascade.quota`](OnlineReachabilityPreservers/CascadeQuota.lean#L19)
+· [`Cascade.margin`](OnlineReachabilityPreservers/CascadeMargin.lean#L29)
+· [`Cascade.band`](OnlineReachabilityPreservers/CascadeBand.lean#L37)
+· [`Cascade.separation`](OnlineReachabilityPreservers/CascadeResidual.lean#L36)
