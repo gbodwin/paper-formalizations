@@ -21137,3 +21137,11 @@ The proof counts all possible landing vertices after a small deletion, even if r
 · [`DescendingReturn.literal_half_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L44)
 · [`DescendingReturn.literal_full_start`](OnlineReachabilityPreservers/ZigzagFrozen.lean#L66)
 · [`DescendingReturn.literal_half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L52)
+
+### Counting paths that can return to an earlier block
+
+A return to a strictly earlier block must start on a path longer than the block width. If q of the p paths are that long, the [new bound](STATEMENT_MAP.md#two-factors-of-the-long-path-count) uses q twice. At the width used for cleaning, the fourth-power bound on return starts improves from a constant times n²p²q to a constant times n²pq². The full-input result uses no degree test. The half result still needs a bound on excess degree or a repair of the vertex copies. Both are sufficient tests at the original averages.
+
+[`Slender.count`](OnlineReachabilityPreservers/SlenderCount.lean#L49)
+· [`Slender.literal_half_start`](OnlineReachabilityPreservers/SlenderHalf.lean#L62)
+· [`Slender.literal_full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L47)

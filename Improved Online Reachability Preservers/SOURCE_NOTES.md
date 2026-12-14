@@ -14430,3 +14430,21 @@ This differs from counting one witness per occurrence or requiring all auxiliary
 · [`DescendingReturn.Cover.safe`](OnlineReachabilityPreservers/ZigzagCover.lean#L71)
 · [`DescendingReturn.Cover.prune`](OnlineReachabilityPreservers/ZigzagCost.lean#L38)
 · [`DescendingReturn.half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L18)
+
+### Lemmas 23 and 39 · using whole paths in the middle of the count
+
+For each return start reserve a route on distinct other paths. The selection in AllCrossings.select retains a family of mass A ≥ B / (2(4h)²) with pairwise intersections of size at most one. The routes use the original paths. Their path labels and arrival vertices avoid the surviving lists.
+
+Put D = ⌊A/(8n)⌋ and L = ⌊A/(8q)⌋ in the large case. Two trimming rounds leave at least A − 2(qL+nD) positions. At each such position y on i there are D earlier paths j through y, then L later positions z along j, then D paths a through z earlier than j. All these labels belong to the q long paths.
+
+Fix a block of i. Every position in this selection has a return, including the positions used on the middle and final paths. For the collision argument only the return from the first path is used. The earlier label lemma recovers y, j and z from a. It compares the two starts within the fixed block using the reserved return. Its middle step along j need not stay in a single block. Thus the trimming rounds pay for q whole paths, even when there are many more blocks. The final labels also have only q possibilities. This gives
+
+    (A − 2(qL+nD)) D² L ≤ b q.
+
+For the cleaning applications, vertex clipping or copying cannot increase q or b. Full exclusion survives vertex copying. In the half case the separate vertex test deals with that step. The subsequent path split uses the loss bound with R = 20 on the modified lists at the original width and mass budget. The safe split for full exclusion gains one level over the half case. These are partial results for the original averages, independent of the printed splitting argument.
+
+[`Slender.block_bound`](OnlineReachabilityPreservers/SlenderBlock.lean#L15)
+· [`Slender.row_bound`](OnlineReachabilityPreservers/SlenderVolume.lean#L12)
+· [`Slender.volume`](OnlineReachabilityPreservers/SlenderVolume.lean#L42)
+· [`Slender.split_loss`](OnlineReachabilityPreservers/SlenderCharge.lean#L52)
+· [`Slender.budget`](OnlineReachabilityPreservers/SlenderBudget.lean#L40)

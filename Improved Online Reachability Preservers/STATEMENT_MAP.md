@@ -18518,3 +18518,59 @@ The tests do not require path pairs to meet at most once. They are sufficient co
 [`DescendingReturn.Enough`](OnlineReachabilityPreservers/ZigzagOutput.lean#L13)
 · [`DescendingReturn.half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L18)
 · [`DescendingReturn.literal_half_output`](OnlineReachabilityPreservers/ZigzagOutput.lean#L52)
+
+## Two factors of the long-path count
+
+Let h > 0 and take p indexed simple paths on n vertices with half exclusion through h+4. Choose a positive integer block width W. Count a position once if it can reach a strictly earlier block of its path in at most h forward comparisons on distinct other paths. The walk may revisit vertices. Write B for this count on the original system before any deletion.
+
+Let q count paths of length strictly greater than W. Add up ⌊length/W⌋ over these q paths to obtain b. This bounds the number of relevant blocks, since the first block has no earlier block. It may include an empty final block. If M is the total mass, b ≤ ⌊M/W⌋. With C = 32(4h)², one has
+
+    B ≤ C max(n,q)    or    B⁴ ≤ C⁴ n² b q².
+
+There is no bound on the total number of blocks in this result. If W = ⌊4M/p⌋ and M ≥ 8p > 0 then b ≤ p. The [previous estimate](#counting-all-returns-across-path-blocks) used n²p²q at this width. For a positive integer R, the two inequalities RC max(n,q) ≤ M and (RC)⁴ n² b q² ≤ M⁴ suffice to erase at most M/R positions and split at width W while preserving half exclusion through h+4, assuming h ≥ 2.
+
+### Consequences at the original averages
+
+Take n,p positive, h ≥ 2 and W = ⌊4M/p⌋. Compute b and q on the original lists. Assume
+
+    8p ≤ M,    40C max(n,q) ≤ M,    (40C)⁴ n² b q² ≤ M⁴.
+
+* For **full** exclusion through h+5 the numerical conditions suffice.
+* For **half** exclusion through h+4 also assume the degree excess above ⌊4M/n⌋ totals at most M/10, or that the vertex copies of this width admit ordered sublists with the same half exclusion and at least 9M/10 mass.
+
+The conclusion in each case is an output on at most n vertices and p paths with mass between M/64 and M. The same exclusion and cutoff hold. Degrees and lengths lie between one quarter and four times the two starting averages M/n and M/p respectively. The distinct nonempty versions require distinct nonempty input paths. The benchmark of the full theorem is the given full input mass. Neither the unrestricted starting-average results nor the printed comparison of maxima follows.
+
+[`Slender.Rich`](OnlineReachabilityPreservers/SlenderBlock.lean#L12)
+· [`Slender.block_bound`](OnlineReachabilityPreservers/SlenderBlock.lean#L15)
+
+[`Slender.row_bound`](OnlineReachabilityPreservers/SlenderVolume.lean#L12)
+· [`Slender.volume`](OnlineReachabilityPreservers/SlenderVolume.lean#L42)
+
+[`Slender.slots`](OnlineReachabilityPreservers/SlenderCount.lean#L12)
+· [`Slender.cost`](OnlineReachabilityPreservers/SlenderCount.lean#L15)
+· [`Slender.scale`](OnlineReachabilityPreservers/SlenderCount.lean#L25)
+· [`Slender.count`](OnlineReachabilityPreservers/SlenderCount.lean#L49)
+
+[`Slender.slots_mono`](OnlineReachabilityPreservers/SlenderCharge.lean#L15)
+· [`Slender.slots_le`](OnlineReachabilityPreservers/SlenderCharge.lean#L21)
+· [`Slender.charge`](OnlineReachabilityPreservers/SlenderCharge.lean#L31)
+· [`Slender.split_loss`](OnlineReachabilityPreservers/SlenderCharge.lean#L52)
+
+[`Slender.Fits.recOn`](OnlineReachabilityPreservers/SlenderBudget.lean#L14)
+· [`Slender.Fits`](OnlineReachabilityPreservers/SlenderBudget.lean#L14)
+· [`Slender.Fits.rec`](OnlineReachabilityPreservers/SlenderBudget.lean#L14)
+· [`Slender.Fits.casesOn`](OnlineReachabilityPreservers/SlenderBudget.lean#L14)
+· [`Slender.Fits.mk`](OnlineReachabilityPreservers/SlenderBudget.lean#L14)
+· [`Slender.Fits.wide`](OnlineReachabilityPreservers/SlenderBudget.lean#L15)
+· [`Slender.Fits.large`](OnlineReachabilityPreservers/SlenderBudget.lean#L16)
+· [`Slender.Fits.power`](OnlineReachabilityPreservers/SlenderBudget.lean#L17)
+· [`Slender.Fits.tall`](OnlineReachabilityPreservers/SlenderBudget.lean#L19)
+· [`Slender.Fits.adjust`](OnlineReachabilityPreservers/SlenderBudget.lean#L23)
+· [`Slender.cutoff`](OnlineReachabilityPreservers/SlenderBudget.lean#L38)
+· [`Slender.budget`](OnlineReachabilityPreservers/SlenderBudget.lean#L40)
+
+[`Slender.half_start`](OnlineReachabilityPreservers/SlenderHalf.lean#L12)
+· [`Slender.literal_half_start`](OnlineReachabilityPreservers/SlenderHalf.lean#L62)
+
+[`Slender.full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L13)
+· [`Slender.literal_full_start`](OnlineReachabilityPreservers/SlenderFull.lean#L47)
