@@ -19250,3 +19250,77 @@ This result constrains the distribution of labels at a possible obstruction to f
 · [`Terrace.outside`](OnlineReachabilityPreservers/TerraceTest.lean#L71)
 · [`Terrace.two`](OnlineReachabilityPreservers/TerraceTest.lean#L74)
 · [`Terrace.failure`](OnlineReachabilityPreservers/TerraceTest.lean#L85)
+
+### A cut test for the starting averages in Lemmas 23 and 39
+
+Use positive budgets n and p, simple indexed lists, total length M at least
+max(n,p), and either exclusion through k ≥ 2. For M ≤ 8 max(n,p) use the
+earlier sparse theorem. Otherwise choose vertex and path sets V and I,
+and positive integers r and q with r|V| ≤ n and q|I| ≤ p. Restrict to
+incidences between these sets. A vertex costs b = r⌊4M/n⌋ and a path
+costs a = q⌊4M/p⌋. Put
+
+    C = ⌊(M−1)/(4n)⌋ r|V| + ⌊(M−1)/(4p)⌋ q|I|.
+
+Choose an integer H with 4H > 5C. For every set X of vertices and Y of
+paths, require that b|X| + a|Y| plus the number of restricted incidences
+outside both X and Y be at least H. The formal cut takes T complementary
+to X. The condition is equivalent to selecting at least H incidences
+with degrees at most b and lengths at most a. For necessity, charge
+each selected incidence to one of the endpoints or pay one for it.
+
+For sufficiency, make b tokens per vertex and one token per incidence.
+Vertex tokens may use any of nb−H spare places or an incident place.
+An incidence token can use its own place or one of the a slots of its
+path. For any subset of tokens containing vertex tokens, use their
+vertex support T and the path support of its incidence tokens as Y.
+The cut inequality supplies Hall's bound after counting the incidence
+tokens' own places, the spare places and the path slots. With no vertex
+tokens, the own places suffice. The injection thus uses at least H
+incidence places for vertex tokens, displacing their owners into path
+slots and enforcing the second cap.
+
+Delete unselected entries. Color paths globally with r colors and
+vertices globally with q. Each side loses at most a tenth to clipping.
+The intersection retains at least four fifths, strictly more than C.
+A bridge in the common partition stays in one pair of colors, so the
+original exclusion applies even in half mode. The active copies fit
+both budgets. The positive rounded surplus gives mass in [M/8,M] at
+the original four bounds and the same cutoff. For distinct nonempty
+input there is also a distinct nonempty output. If the indexed conclusion
+fails, every affordable choice of supports and colors admits a cover
+costing at most ⌊5C/4⌋. This is a necessary condition for failure.
+The cut equivalence concerns the selection step alone.
+
+[`Sluice.across`](OnlineReachabilityPreservers/SluiceHall.lean#L15)
+· [`Sluice.Cuts`](OnlineReachabilityPreservers/SluiceHall.lean#L18)
+· [`Sluice.allowed`](OnlineReachabilityPreservers/SluiceHall.lean#L21)
+· [`Sluice.options`](OnlineReachabilityPreservers/SluiceHall.lean#L29)
+· [`Sluice.option`](OnlineReachabilityPreservers/SluiceHall.lean#L33)
+· [`Sluice.hall`](OnlineReachabilityPreservers/SluiceHall.lean#L38)
+
+[`Sluice.Within`](OnlineReachabilityPreservers/SluiceSlots.lean#L11)
+· [`Sluice.select`](OnlineReachabilityPreservers/SluiceSlots.lean#L14)
+
+[`Sluice.covered`](OnlineReachabilityPreservers/SluiceDual.lean#L12)
+· [`Sluice.necessary`](OnlineReachabilityPreservers/SluiceDual.lean#L21)
+· [`Sluice.exactTest`](OnlineReachabilityPreservers/SluiceDual.lean#L40)
+
+[`Sluice.edges`](OnlineReachabilityPreservers/SluiceRows.lean#L11)
+· [`Sluice.Test`](OnlineReachabilityPreservers/SluiceRows.lean#L14)
+· [`Sluice.trim`](OnlineReachabilityPreservers/SluiceRows.lean#L17)
+
+[`Sluice.color`](OnlineReachabilityPreservers/SluiceColor.lean#L10)
+
+[`Sluice.fee`](OnlineReachabilityPreservers/SluicePeel.lean#L13)
+· [`Sluice.Result`](OnlineReachabilityPreservers/SluicePeel.lean#L15)
+· [`Sluice.peel`](OnlineReachabilityPreservers/SluicePeel.lean#L20)
+
+[`Sluice.Fits`](OnlineReachabilityPreservers/SluiceCleaning.lean#L12)
+· [`Sluice.clean`](OnlineReachabilityPreservers/SluiceCleaning.lean#L19)
+· [`Sluice.indexed`](OnlineReachabilityPreservers/SluiceCleaning.lean#L44)
+· [`Sluice.literal`](OnlineReachabilityPreservers/SluiceCleaning.lean#L61)
+
+[`Sluice.singles`](OnlineReachabilityPreservers/SluiceFailure.lean#L10)
+· [`Sluice.cover`](OnlineReachabilityPreservers/SluiceFailure.lean#L14)
+· [`Sluice.failure`](OnlineReachabilityPreservers/SluiceFailure.lean#L38)

@@ -21261,3 +21261,15 @@ numerical test uses the frequency of every class at every vertex.
 [`Terrace.literal`](OnlineReachabilityPreservers/TerraceWidth.lean#L58)
 · [`Terrace.test`](OnlineReachabilityPreservers/TerraceTest.lean#L68)
 · [`Terrace.failure`](OnlineReachabilityPreservers/TerraceTest.lean#L85)
+
+### Lemma 23 and the full-input case of Lemma 39 by simultaneous quotas
+
+The cut test below works for cyclic families and either bridge exclusion.
+It prices vertex and path capacities on the same incidences. If it passes,
+the output keeps both budgets, the cutoff and at least one eighth of the
+input mass, using the original averages. The test is sufficient for
+cleaning. The unrestricted questions remain open.
+
+[`Sluice.literal`](OnlineReachabilityPreservers/SluiceCleaning.lean#L61)
+· [`Sluice.exactTest`](OnlineReachabilityPreservers/SluiceDual.lean#L40)
+· [`Sluice.failure`](OnlineReachabilityPreservers/SluiceFailure.lean#L38)

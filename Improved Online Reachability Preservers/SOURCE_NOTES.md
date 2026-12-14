@@ -14616,3 +14616,17 @@ correction.
 · [`Terrace.colored`](OnlineReachabilityPreservers/TerraceColor.lean#L9)
 · [`Terrace.combine`](OnlineReachabilityPreservers/TerracePartition.lean#L38)
 · [`Terrace.two`](OnlineReachabilityPreservers/TerraceTest.lean#L74)
+
+### Lemmas 23 and 39 • a joint capacity test
+
+This alternative to arbitrary splitting uses Hall's theorem on incidences
+before choosing the two global colorings. It allows either exclusion on
+the input and keeps that exclusion on the output. It supplies another
+sufficient condition for the starting averages, without any acyclicity
+hypothesis. The printed comparison with a half maximum for full exclusion
+in Lemma 39 remains separate. No new paper correction follows.
+
+[`Sluice.hall`](OnlineReachabilityPreservers/SluiceHall.lean#L38)
+· [`Sluice.trim`](OnlineReachabilityPreservers/SluiceRows.lean#L17)
+· [`Sluice.color`](OnlineReachabilityPreservers/SluiceColor.lean#L10)
+· [`Sluice.peel`](OnlineReachabilityPreservers/SluicePeel.lean#L20)
