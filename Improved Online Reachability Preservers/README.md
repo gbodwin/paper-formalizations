@@ -21177,3 +21177,11 @@ For either rule at any cutoff k ≥ 2, fix j ≥ 0. Call shell i successful if s
 [`Twin.Works`](OnlineReachabilityPreservers/ZTwinClean.lean#L11)
 · [`Twin.Shell`](OnlineReachabilityPreservers/ZTwinCount.lean#L12)
 · [`Twin.density`](OnlineReachabilityPreservers/ZTwinDensity.lean#L39)
+
+### Lemma 39 with fewer paths than vertices
+
+For feasible positive budgets and cutoff k ≥ 4, let H be the printed half maximum. A system excluding full bridges through k within the budgets has mass T ≤ H, meets all four caps at its own averages, and satisfies H ≤ C p^r T. One absolute C works with r = 1/8 at four, 319/2500 at five and 7949/60000 thereafter. The last exponent even allows a full output excluding bridges of every size for any input cutoff from four. The constant-factor comparison remains open.
+
+[`Comparison.Aspect.printed`](OnlineReachabilityPreservers/ZAspectOutput.lean#L9)
+· [`Comparison.Aspect.path_bound`](OnlineReachabilityPreservers/ZAspectOutput.lean#L31)
+· [`Comparison.Aspect.all_sizes`](OnlineReachabilityPreservers/ZAspectOutput.lean#L69)

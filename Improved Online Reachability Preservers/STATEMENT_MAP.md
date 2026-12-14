@@ -18782,3 +18782,43 @@ The lower density is at least 1/42 for fixed j. Success only asks for one pair w
 [`Twin.diagonal`](OnlineReachabilityPreservers/ZTwinDensity.lean#L12)
 · [`Twin.density`](OnlineReachabilityPreservers/ZTwinDensity.lean#L39)
 · [`Twin.many`](OnlineReachabilityPreservers/ZTwinDensity.lean#L49)
+
+### Lemma 39 • preserving the orientation of the two budgets
+
+The printed benchmark uses distinct nonempty simple paths and the ordered half condition. Assume positive n and p, feasibility at the exact budgets, and k ≥ 4. With H the literal half maximum, there exists a full witness of mass T ≤ H within both budgets. Its degree and length caps use its output averages. The ratio estimate is H ≤ C L T with a single absolute C.
+
+* For p ≥ n keep the earlier Box loss. For p < n take the minimum of that loss and exp(profile). The same witness satisfies all bounds on this minimum. In particular L ≤ p^r throughout. At four, five and from six respectively, r is 1/8, 319/2500 and 7949/60000, all below 5/37.
+* Put x = log n and y = log p. For p < n the profile is the positive part of the difference between max(3x/4 + y/2, 5983x/10000 + 14017y/20000) and max(x, 2x/3 + y/2, δx + y), where δ = 1/min(k,6). Its upper bounds include r y, max(0,(2y−x)/4) and u x, with u equal to 11881/120000, 2233/18750 and 7949/60000 in the three cases. For 0 ≤ t ≤ 1 the maximum of profile(k,1,t) is u. For 0 < t ≤ 1 the maximum of profile(k,1,t) divided by t is r. This sharpness statement concerns the analytic envelope alone.
+* On n = t³ and p = t² for integer t > 1 the entire previous Box loss equals t^(10/37). Here L ≤ t^(1/4). The improvement in the loss factor grows as at least t^(3/148).
+* Separately, allow a possibly different output excluding all full bridge sizes, even at input cutoff four. Use the profile with δ = 1/6 for p < n, dimension two for n ≤ p ≤ n² and the unbalanced bound beyond. This gives the indexed comparison with any full cutoff, with path exponent 7949/60000. For the literal witness cut a full indexed maximizer at cutoff p to the smaller mass, clean with all sizes excluded and enforce distinct nonempty paths through max(p,k). At most p paths survive, so that cutoff suffices.
+
+The variable loss still leaves the general constant comparison open. These estimates do not establish the starting-average variant.
+
+[`Comparison.Aspect.profile`](OnlineReachabilityPreservers/ZAspectProfile.lean#L11)
+· [`Comparison.Aspect.vertex`](OnlineReachabilityPreservers/ZAspectProfile.lean#L15)
+· [`Comparison.Aspect.path`](OnlineReachabilityPreservers/ZAspectProfile.lean#L18)
+· [`Comparison.Aspect.powers`](OnlineReachabilityPreservers/ZAspectProfile.lean#L21)
+· [`Comparison.Aspect.bounds`](OnlineReachabilityPreservers/ZAspectProfile.lean#L28)
+
+[`Comparison.Aspect.peak`](OnlineReachabilityPreservers/ZAspectExtrema.lean#L9)
+· [`Comparison.Aspect.shoulder`](OnlineReachabilityPreservers/ZAspectExtrema.lean#L19)
+
+[`Comparison.Aspect.rate`](OnlineReachabilityPreservers/ZAspectRate.lean#L12)
+· [`Comparison.Aspect.vertex_heavy`](OnlineReachabilityPreservers/ZAspectRate.lean#L40)
+
+[`Comparison.Aspect.loss`](OnlineReachabilityPreservers/ZAspectIndex.lean#L12)
+· [`Comparison.Aspect.loss_one`](OnlineReachabilityPreservers/ZAspectIndex.lean#L16)
+· [`Comparison.Aspect.previous`](OnlineReachabilityPreservers/ZAspectIndex.lean#L24)
+· [`Comparison.Aspect.small`](OnlineReachabilityPreservers/ZAspectIndex.lean#L30)
+· [`Comparison.Aspect.global_path`](OnlineReachabilityPreservers/ZAspectIndex.lean#L47)
+· [`Comparison.Aspect.combined`](OnlineReachabilityPreservers/ZAspectIndex.lean#L61)
+
+[`Comparison.Aspect.dimension_two`](OnlineReachabilityPreservers/ZAspectAll.lean#L11)
+· [`Comparison.Aspect.unrestricted`](OnlineReachabilityPreservers/ZAspectAll.lean#L19)
+
+[`Comparison.Aspect.printed`](OnlineReachabilityPreservers/ZAspectOutput.lean#L9)
+· [`Comparison.Aspect.path_bound`](OnlineReachabilityPreservers/ZAspectOutput.lean#L31)
+· [`Comparison.Aspect.clean_all`](OnlineReachabilityPreservers/ZAspectOutput.lean#L44)
+· [`Comparison.Aspect.all_sizes`](OnlineReachabilityPreservers/ZAspectOutput.lean#L69)
+
+[`Comparison.Aspect.cubes`](OnlineReachabilityPreservers/ZAspectExample.lean#L9)

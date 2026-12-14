@@ -14498,3 +14498,12 @@ The seventh-root weight argument is an additional partial result for Lemmas 23 a
 · [`Twin.Record.works`](OnlineReachabilityPreservers/ZTwinClean.lean#L23)
 · [`Twin.account`](OnlineReachabilityPreservers/ZTwinCount.lean#L24)
 · [`Twin.diagonal`](OnlineReachabilityPreservers/ZTwinDensity.lean#L12)
+
+### Lemma 39 and the three-quarter estimate
+
+This additional partial comparison uses the restricted charge behind the Table 1 proof on ordered lists. A finite iterate chosen independently of the budgets has second exponent at least 14017/20000. Keeping the vertex and path counts in their original roles gives a smaller loss when paths are fewer. The statement with all bridge sizes excluded is a separate witness guarantee. No new correction to the paper follows from the power loss or the equality examples for the analytic estimates.
+
+[`Comparison.Aspect.rate`](OnlineReachabilityPreservers/ZAspectRate.lean#L12)
+· [`Comparison.Aspect.bounds`](OnlineReachabilityPreservers/ZAspectProfile.lean#L28)
+· [`Comparison.Aspect.cubes`](OnlineReachabilityPreservers/ZAspectExample.lean#L9)
+· [`Comparison.Aspect.clean_all`](OnlineReachabilityPreservers/ZAspectOutput.lean#L44)
