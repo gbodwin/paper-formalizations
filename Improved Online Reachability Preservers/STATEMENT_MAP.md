@@ -18358,3 +18358,45 @@ For a count strictly between the earlier pointwise regimes, put m = 36s, a = 25s
 · [`Strip.split`](OnlineReachabilityPreservers/StripSuffix.lean#L14)
 · [`Strip.interval`](OnlineReachabilityPreservers/StripSuffix.lean#L28)
 · [`Strip.suffix`](OnlineReachabilityPreservers/StripSuffix.lean#L45)
+
+## Lemma 39 · whole intervals above the vertex budget
+
+There is an absolute threshold V. For every integer v ≥ V and every k ≥ 4 there is a finite set J of exponents with ⌊log₂ v⌋ ≤ 101 |J|. For every j in J and every pair of integers u,t with v ≤ u ≤ 129v/128 and 2^j ≤ t ≤ 2^(j+1), both u < t and t³ < u⁴ hold.
+
+At each such pair use full exclusion through k. For indexed simple paths and for distinct nonempty simple paths separately, the maximum H on exactly u available vertices and t paths is attained. Within those budgets a clean family of the same kind has mass between H/104 and H. Its vertex degrees lie between H/(4u) and 4H/u. Path lengths lie between H/(4t) and 4H/t. The maxima, starting averages and outputs can differ between the two conventions and between budget pairs. The interval set may depend on k and v.
+
+The count uses equal weight per exponent. The earlier full intervals through the vertex count and the large path result for t ≥ C(k)u^(4/3) did not supply this intermediate range. This is partial progress at the original averages from cutoff eight. It does not provide all budget pairs, or a full witness measured against the half maximum printed in Lemma 39.
+
+[`Above.Rows`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L12)
+· [`Above.mass`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L13)
+· [`Above.Valid`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L15)
+· [`Above.Distinct`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L18)
+· [`Above.complete`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L21)
+
+[`Above.Clean`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L11)
+· [`Above.At`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L15)
+· [`Above.of_clip`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L20)
+· [`Above.maximum`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L36)
+
+[`Above.Box`](OnlineReachabilityPreservers/WidePathHeavyDrop.lean#L11)
+· [`Above.reserve`](OnlineReachabilityPreservers/WidePathHeavyDrop.lean#L14)
+· [`Above.drop`](OnlineReachabilityPreservers/WidePathHeavyDrop.lean#L21)
+
+[`Above.diagonal`](OnlineReachabilityPreservers/WidePathHeavyRate.lean#L11)
+· [`Above.base_score`](OnlineReachabilityPreservers/WidePathHeavyRate.lean#L35)
+
+[`Above.Interval`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L11)
+· [`Above.scales`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L14)
+· [`Above.mem`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L17)
+· [`Above.mono`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L21)
+· [`Above.step`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L26)
+· [`Above.small`](OnlineReachabilityPreservers/WidePathHeavyIntervals.lean#L44)
+
+[`Above.room`](OnlineReachabilityPreservers/WidePathHeavyGrowth.lean#L10)
+· [`Above.growth`](OnlineReachabilityPreservers/WidePathHeavyGrowth.lean#L17)
+
+[`Above.seed`](OnlineReachabilityPreservers/WidePathHeavySeed.lean#L12)
+
+[`Above.count`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L10)
+· [`Above.many`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L28)
+· [`Above.logarithmic`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L59)

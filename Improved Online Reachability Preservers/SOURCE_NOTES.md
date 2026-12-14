@@ -14379,3 +14379,19 @@ Raise the maxima to power 96. An unsuccessful doubling costs a factor at most tw
 · [`Strip.account`](OnlineReachabilityPreservers/StripCount.lean#L11)
 · [`Strip.count`](OnlineReachabilityPreservers/StripCount.lean#L50)
 · [`Strip.interval`](OnlineReachabilityPreservers/StripSuffix.lean#L28)
+
+### Lemma 39 · counting with Theorem 43 and the lifted construction
+
+Put n = ⌊64v/65⌋. For 2^(400s+1) ≤ v ≤ 2^(400s+401), consider p up to 2^(532s). Measure mass M by M⁷/p². Through p ≤ 2n, Theorem 43 bounds the score by 2^(C+2824s) for an absolute C. At the upper endpoint the dimension-three lifted construction gives at least 2^(559s)/8 incidences after padding. Its score is at least 2^(2849s−21).
+
+Above 2n test the rectangle p through 4p paths and 257n/256 through 33n/32 vertices. On a failure, either the input mass is at most 160p or a violating maximum gives a strictly larger score with fewer paths. For the latter step discard the empty and singleton rows before completing on spare vertices. Each replacement pays for at least one removed incidence when needed. This makes the comparison valid also for distinct paths. Clipping at four times the original mean length must lose more than seven fifteenths of that maximum. Restrict the overlong paths back to n vertices and apply the seventh-power estimate.
+
+A successful rectangle provides a full dyadic interval. Halving the budget then costs at most a factor of 64 in the score and removes that interval from the smaller count. Thus 25s ≤ C + 21 + 6g for g successes. At sufficiently large s this gives at least 4s intervals and hence the integer logarithm bound. The construction gives existence of a threshold without a numerical value for it.
+
+[`Above.complete`](OnlineReachabilityPreservers/WidePathHeavyComplete.lean#L21)
+· [`Above.of_clip`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L20)
+· [`Above.drop`](OnlineReachabilityPreservers/WidePathHeavyDrop.lean#L21)
+· [`Above.base_score`](OnlineReachabilityPreservers/WidePathHeavyRate.lean#L35)
+· [`Above.growth`](OnlineReachabilityPreservers/WidePathHeavyGrowth.lean#L17)
+· [`Above.seed`](OnlineReachabilityPreservers/WidePathHeavySeed.lean#L12)
+· [`Above.count`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L10)

@@ -21101,3 +21101,11 @@ At half cutoffs six, seven and eight one may prescribe the vertex scale. For eac
 [`Strip.Box`](OnlineReachabilityPreservers/StripBox.lean#L16)
 · [`Strip.density`](OnlineReachabilityPreservers/StripCount.lean#L83)
 · [`Strip.suffix`](OnlineReachabilityPreservers/StripSuffix.lean#L45)
+
+### Lemma 39 above equal budgets
+
+Fix full exclusion through k ≥ 4. At every sufficiently large vertex count v there are at least ⌊log₂ v⌋/101 complete dyadic path intervals strictly above the vertex budget and below its 4/3 power. Each interval works simultaneously for every integer vertex count from v to 129v/128. At each pair both full maxima have witnesses at their own starting averages, with at least 1/104 of their mass. This extends the known range at cutoffs from eight on. The comparison to the printed half maximum remains open.
+
+[`Above.At`](OnlineReachabilityPreservers/WidePathHeavyPair.lean#L15)
+· [`Above.many`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L28)
+· [`Above.logarithmic`](OnlineReachabilityPreservers/WidePathHeavyCount.lean#L59)
