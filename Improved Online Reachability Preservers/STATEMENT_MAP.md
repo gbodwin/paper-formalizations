@@ -19172,3 +19172,81 @@ The result concerns the full benchmark used in Appendix B. It gives no general c
 [`Cascade.quantile`](OnlineReachabilityPreservers/CascadeResidual.lean#L10)
 · [`Cascade.separation`](OnlineReachabilityPreservers/CascadeResidual.lean#L36)
 · [`Cascade.two_tails`](OnlineReachabilityPreservers/CascadeResidual.lean#L66)
+
+## Lemma 39 from the length classes at each vertex
+
+**Scope.** Use simple indexed paths on n vertices with p path slots, positive budgets, M ≥ max(n,p) total incidences and full exclusion through k ≥ 2. The target is a family of mass between M/1024 and M within both budgets. It keeps full exclusion through k and all four bounds at the starting averages M/n and M/p. For distinct nonempty input there is also a distinct nonempty conclusion. The full benchmark is the one used by the Appendix B argument. The comparison with the printed half maximum remains open.
+
+**An input test.** Put L = ⌊4M/p⌋. Give a path of length d > 0 the label ⌈d/L⌉. Give an empty path label one. At vertex v let h(v,c) count incident paths of label c. Sum only over occupied pairs.
+
+    score = ∑ min(48M, 152n h(v,c)).
+
+A score strictly below 97Mn suffices. For example, assign sets of labels to vertices, with the sizes summing to at most 2n. The sets can differ even at neighboring vertices. It suffices if fewer than M/152 incidences have a path label outside the set at their vertex. In particular, at most two incident labels per vertex on average suffices without deleting anything. A failure to attain the indexed target requires a score at least 97Mn and at least M/152 missed incidences for every such assignment. Failing a sufficient test alone gives no counterexample.
+
+**Why the score is exact for the sublist test.** Keep any sublists of total mass K, always using the original labels. Let V count occupied vertex-label pairs after the deletions. The sufficient inequality is
+
+    48MV + 55Mn < 152nK.
+
+Pay 48M for keeping a pair, or 152n per incidence to delete the entire pair. Keeping only part of a pair saves nothing on its fixed charge. Minimizing over all sublists therefore gives exactly the score above after charging 152n(M−K) for losses. Lean proves the equivalence of these two tests. It makes no claim that a successful test is necessary for cleaning.
+
+**Finding one group.** For M ≤ 8 max(n,p) use the existing low-mass result. Otherwise partition the paths into groups. A group of a paths of initial mass S may use any positive integer q such that a(q−1)L ≤ S and each initial length is at most qL. Grouping by the labels above works. Write H for the group's retained mass and v for its number of retained vertices. The sum of v over the groups is V when counting group labels. If the sufficient inequality holds, at least one group satisfies
+
+    48Mpv + 39Mna + 16npS < 152npH.
+
+Indeed the group masses sum to M and K respectively and the path counts sum to p. Use just one profitable group. There is no need to make its coloring agree with a coloring in another group.
+
+**Paying for the split.** Write d₀ = M/(4n) and l₀ = M/(4p). The group inequality is d₀v + (13/16)l₀a + S/12 < 19H/24. If q = 1, it implies d₀v + l₀a < 7H/8 since H ≤ S. For q ≥ 2 the length bounds imply aq ≤ p and
+
+    l₀aq ≤ (13/16)l₀a + 19S/240.
+
+Here 15l₀ ≤ L and q−13/16 ≤ 19(q−1)/16. Thus d₀v + l₀aq < 63H/80. One common coloring of vertices into q classes, with clipping to L, keeps at least 9H/10. Full exclusion is preserved since every bridge would stay in one color. Both cases give length-capped paths of mass B with the vertex and path charges totaling less than 7B/8.
+
+**Fitting the vertices.** Put D = ⌊4M/n⌋. If v + ⌊B/D⌋ ≤ n, splitting degrees fits after removing unused vertices. The additional charge is at most B/15. This leaves a positive peeling margin and the earlier repetition lemma supplies constant mass. If B ≥ 8M/15 the earlier length-capped result applies directly. Otherwise, when the support estimate exceeds n, d₀v + B/15 ≥ M/4. This pays for using the entire vertex budget, and a quadratic trim costs at most B²/(12M). The remaining margin is at least M/1024.
+
+This result constrains the distribution of labels at a possible obstruction to full cleaning at the original averages from cutoff eight on. It leaves that general question open.
+
+**Proof sources**
+
+[`Terrace.Result`](OnlineReachabilityPreservers/TerraceCharge.lean#L10)
+· [`Terrace.fee`](OnlineReachabilityPreservers/TerraceCharge.lean#L15)
+· [`Terrace.pay`](OnlineReachabilityPreservers/TerraceCharge.lean#L17)
+· [`Terrace.price`](OnlineReachabilityPreservers/TerraceCharge.lean#L22)
+· [`Terrace.copies`](OnlineReachabilityPreservers/TerraceCharge.lean#L31)
+· [`Terrace.wide`](OnlineReachabilityPreservers/TerraceCharge.lean#L39)
+
+[`Terrace.fitting`](OnlineReachabilityPreservers/TerraceSupport.lean#L12)
+· [`Terrace.support`](OnlineReachabilityPreservers/TerraceSupport.lean#L51)
+
+[`Terrace.colored`](OnlineReachabilityPreservers/TerraceColor.lean#L9)
+
+[`Terrace.bill`](OnlineReachabilityPreservers/TerraceGroup.lean#L10)
+· [`Terrace.many`](OnlineReachabilityPreservers/TerraceGroup.lean#L18)
+· [`Terrace.group`](OnlineReachabilityPreservers/TerraceGroup.lean#L48)
+
+[`Terrace.fiber`](OnlineReachabilityPreservers/TerracePartition.lean#L10)
+· [`Terrace.used`](OnlineReachabilityPreservers/TerracePartition.lean#L12)
+· [`Terrace.loadSum`](OnlineReachabilityPreservers/TerracePartition.lean#L15)
+· [`Terrace.support_sum`](OnlineReachabilityPreservers/TerracePartition.lean#L18)
+· [`Terrace.combine`](OnlineReachabilityPreservers/TerracePartition.lean#L38)
+
+[`Terrace.label`](OnlineReachabilityPreservers/TerraceWidth.lean#L10)
+· [`Terrace.cover`](OnlineReachabilityPreservers/TerraceWidth.lean#L13)
+· [`Terrace.lower`](OnlineReachabilityPreservers/TerraceWidth.lean#L20)
+· [`Terrace.from_cut`](OnlineReachabilityPreservers/TerraceWidth.lean#L31)
+· [`Terrace.Fits`](OnlineReachabilityPreservers/TerraceWidth.lean#L43)
+· [`Terrace.indexed`](OnlineReachabilityPreservers/TerraceWidth.lean#L47)
+· [`Terrace.literal`](OnlineReachabilityPreservers/TerraceWidth.lean#L58)
+
+[`Terrace.tally`](OnlineReachabilityPreservers/TerraceTally.lean#L10)
+· [`Terrace.count`](OnlineReachabilityPreservers/TerraceTally.lean#L13)
+· [`Terrace.choose`](OnlineReachabilityPreservers/TerraceTally.lean#L27)
+· [`Terrace.tally_le`](OnlineReachabilityPreservers/TerraceTally.lean#L54)
+
+[`Terrace.score`](OnlineReachabilityPreservers/TerraceTest.lean#L10)
+· [`Terrace.incidences`](OnlineReachabilityPreservers/TerraceTest.lean#L13)
+· [`Terrace.fit_of_score`](OnlineReachabilityPreservers/TerraceTest.lean#L18)
+· [`Terrace.score_of_fit`](OnlineReachabilityPreservers/TerraceTest.lean#L39)
+· [`Terrace.test`](OnlineReachabilityPreservers/TerraceTest.lean#L68)
+· [`Terrace.outside`](OnlineReachabilityPreservers/TerraceTest.lean#L71)
+· [`Terrace.two`](OnlineReachabilityPreservers/TerraceTest.lean#L74)
+· [`Terrace.failure`](OnlineReachabilityPreservers/TerraceTest.lean#L85)

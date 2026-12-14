@@ -21248,3 +21248,16 @@ with the half maximum remain open.
 [`Cascade.indexed`](OnlineReachabilityPreservers/CascadeCleaning.lean#L50)
 · [`Cascade.literal`](OnlineReachabilityPreservers/CascadeCleaning.lean#L66)
 · [`Cascade.two_tails`](OnlineReachabilityPreservers/CascadeResidual.lean#L66)
+
+### Lemma 39 from the length classes at each vertex
+
+For the full benchmark and the starting averages, set L = ⌊4M/p⌋ and label
+a nonempty path by its length divided by L, rounded up. At each vertex choose
+some labels, using at most 2n choices in total. If fewer than M/152 incidences
+miss those choices, the same cutoff admits a cleaned family of mass at least
+M/1024. No global bound on the number of length classes is needed. A sharper
+numerical test uses the frequency of every class at every vertex.
+
+[`Terrace.literal`](OnlineReachabilityPreservers/TerraceWidth.lean#L58)
+· [`Terrace.test`](OnlineReachabilityPreservers/TerraceTest.lean#L68)
+· [`Terrace.failure`](OnlineReachabilityPreservers/TerraceTest.lean#L85)

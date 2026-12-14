@@ -14601,3 +14601,18 @@ to the paper.
 · [`Cascade.margin`](OnlineReachabilityPreservers/CascadeMargin.lean#L29)
 · [`Cascade.band`](OnlineReachabilityPreservers/CascadeBand.lean#L37)
 · [`Cascade.separation`](OnlineReachabilityPreservers/CascadeResidual.lean#L36)
+
+### Lemma 39 • counting the classes incident at a vertex
+
+The full-input result permits arbitrarily many groups and uses a single
+profitable group. Charges are summed before choosing it. Both the group
+labels and the scale for the degree and length bounds come from the input.
+The numerical criterion characterizes the sufficient sublist inequality.
+It does not characterize existence of a regular witness. This is a new
+partial result for the starting-average reading and introduces no paper
+correction.
+
+[`Terrace.support`](OnlineReachabilityPreservers/TerraceSupport.lean#L51)
+· [`Terrace.colored`](OnlineReachabilityPreservers/TerraceColor.lean#L9)
+· [`Terrace.combine`](OnlineReachabilityPreservers/TerracePartition.lean#L38)
+· [`Terrace.two`](OnlineReachabilityPreservers/TerraceTest.lean#L74)
