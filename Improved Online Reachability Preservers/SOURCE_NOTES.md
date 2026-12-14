@@ -14689,3 +14689,18 @@ why the test remains an extra hypothesis. No new correction follows.
 · [`Raffle.propagate`](OnlineReachabilityPreservers/RaffleReturn.lean#L46)
 · [`Raffle.same`](OnlineReachabilityPreservers/RaffleGap.lean#L29)
 · [`Raffle.charge`](OnlineReachabilityPreservers/RaffleBudget.lean#L20)
+
+### Lemma 39 and simultaneous collisions
+
+The weighted count is an additional sufficient condition for full
+exclusion. The two directions of a comparison cannot in general be
+charged as independent events. The formal proof deletes loops before
+testing walks and requires a fresh first endpoint at each stage of
+the product calculation. Labels may repeat. Failure of the stated
+cleaning bound requires a large weighted sum. The walks contributing
+to that sum need not give forbidden bridges.
+
+[`Tangle.count`](OnlineReachabilityPreservers/TangleForest.lean#L37)
+· [`Tangle.shorten`](OnlineReachabilityPreservers/TangleShortcut.lean#L31)
+· [`Tangle.intercept`](OnlineReachabilityPreservers/TangleCover.lean#L33)
+· [`Tangle.exact_division`](OnlineReachabilityPreservers/TangleExact.lean#L23)

@@ -21328,3 +21328,16 @@ some erasures and marked comparisons. The general case remains open.
 [`Raffle.indexed`](OnlineReachabilityPreservers/RaffleObstruction.lean#L31)
 · [`Raffle.necessary`](OnlineReachabilityPreservers/RaffleObstruction.lean#L56)
 · [`Raffle.literal`](OnlineReachabilityPreservers/RaffleObstruction.lean#L71)
+
+### Charging an entire short return
+
+In the full starting-average case of Lemma 39, a short return can
+use many different length scales. For each exceptional simple return,
+multiply the reciprocal quotas of its steps. If the sum is at most
+11M/1600, cleaning keeps at least M/104. The stronger test can charge
+many walks just once when they share a forest of comparisons and a
+designated incidence. The unrestricted case remains open.
+
+[`Tangle.census`](OnlineReachabilityPreservers/TangleTotal.lean#L31)
+· [`Tangle.lower_bound`](OnlineReachabilityPreservers/TangleTotal.lean#L38)
+· [`Tangle.literal`](OnlineReachabilityPreservers/TangleObstruction.lean#L63)

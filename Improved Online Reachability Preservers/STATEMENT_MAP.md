@@ -19817,3 +19817,141 @@ seed projections with that implication on contacts.
 · [`Raffle.indexed`](OnlineReachabilityPreservers/RaffleObstruction.lean#L31)
 · [`Raffle.necessary`](OnlineReachabilityPreservers/RaffleObstruction.lean#L56)
 · [`Raffle.literal`](OnlineReachabilityPreservers/RaffleObstruction.lean#L71)
+
+### A weighted count of simple returns
+
+Use simple indexed paths, positive budgets n and p, full bridge
+exclusion through k ≥ 2 and mass M ≥ max(n,p). Put L = ⌊4M/p⌋.
+Keep just the paths of original length dᵢ > L and set rᵢ = ⌊dᵢ/L⌋.
+
+For every closing comparison a before b on a long path i, count
+the labelled simple walks from b to a of length at most k−3 using
+forward comparisons on long paths. Count a walk only if at least one
+step uses a path l whose length differs from dᵢ by more than 2% of
+the shorter length. Its weight is the product of 1/rⱼ over its steps,
+where j is the path of that step. The closing comparison contributes
+no factor. Repeated labels are allowed. The walk has distinct vertices.
+
+If the sum over all these choices is at most 11M/1600, then there are
+simple output paths within both budgets with the same full exclusion
+and mass from M/104 to M. Degrees lie in [M/(4n),4M/n] and lengths in
+[M/(4p),4M/p]. Failure forces a strict lower bound on the sum.
+The general cover theorem also gives distinct nonempty outputs for
+distinct nonempty inputs. This is a partial result for the full
+benchmark. The printed half-to-full comparison remains open.
+
+**Grouping many walks.** As in the preceding test, take ordered
+sublists, charging D = ∑ᵢ max(0,dᵢ−L−bᵢ) for retained lengths bᵢ.
+A certificate consists of a list of labelled comparisons and one
+designated incidence (path,vertex). Order the list so the first vertex
+of each comparison is distinct from its second vertex and absent from
+all later comparisons. We call such a list a forest. It covers a return
+if the steps contain all the listed comparisons and the designated
+incidence occurs on any step or on the closing comparison. Require
+every exceptional simple return in the sublists to be covered. A
+certificate costs the product of the reciprocal rates above over its
+list. Charge a certificate just once for all the returns it covers.
+For total cost P, the same conclusion holds if 9D + 10P ≤ 11M/160.
+Taking each whole walk with the starting incidence of its closing
+comparison gives the direct sum test.
+
+**Counting simultaneous events.** The earlier band construction
+assigns qᵢ ≥ rᵢ colors to each path, using equal quotas on nearby
+surviving paths. Give each vertex one seed in a space of size p!,
+and read it modulo qᵢ. For example, two consecutive steps on three
+distinct vertices with quotas 2 and 3 both have equal endpoint colors
+on exactly 1/6 of the assignments. For a general forest, resample
+the first vertex while keeping all later comparisons fixed. Exactly
+one in qᵢ of its seeds agrees with the second vertex. Inducting gives
+the product rule even when labels repeat. The order restriction matters.
+Two opposite comparisons with the same projection test the same equality.
+All initial weights have exact denominators dividing (p!)ⁿ by the same
+counting argument with rᵢ in place of qᵢ.
+
+**Why this suffices.** Average both the clipping loss and the number
+of realized forests over all assignments. After pretrimming to the
+band capacity S, the mean sum of squared loads on a path of size m
+is at most m + m²/qᵢ. The clipping bound makes its average loss at
+most m/10. One assignment therefore loses at most S/10 + P, including
+one erasure of the designated incidence per realized forest. The band
+budget again leaves at least 2M/5 before final cleaning in the hard case.
+
+If a short backward walk connected different pieces of one path,
+erase loops to obtain a simple return using only surviving steps.
+On a nonexceptional walk equality of the closing colors propagates
+along all steps. On an exceptional one its covering forest is realized,
+so the designated incidence cannot have survived. These exhaust the
+cases. The disjoint split lemma and the length-capped cleaning theorem
+complete the proof.
+
+[`Tangle.exchange`](OnlineReachabilityPreservers/TangleResample.lean#L11)
+· [`Tangle.resample`](OnlineReachabilityPreservers/TangleResample.lean#L17)
+· [`Tangle.leaf`](OnlineReachabilityPreservers/TangleResample.lean#L23)
+
+[`Tangle.Step`](OnlineReachabilityPreservers/TangleForest.lean#L11)
+· [`Tangle.Avoids`](OnlineReachabilityPreservers/TangleForest.lean#L13)
+· [`Tangle.Forest`](OnlineReachabilityPreservers/TangleForest.lean#L16)
+· [`Tangle.event`](OnlineReachabilityPreservers/TangleForest.lean#L20)
+· [`Tangle.factor`](OnlineReachabilityPreservers/TangleForest.lean#L24)
+· [`Tangle.unchanged`](OnlineReachabilityPreservers/TangleForest.lean#L27)
+· [`Tangle.count`](OnlineReachabilityPreservers/TangleForest.lean#L37)
+
+[`Tangle.expand`](OnlineReachabilityPreservers/TangleLoads.lean#L11)
+· [`Tangle.second`](OnlineReachabilityPreservers/TangleLoads.lean#L24)
+
+[`Tangle.overflow`](OnlineReachabilityPreservers/TangleMean.lean#L11)
+· [`Tangle.cost`](OnlineReachabilityPreservers/TangleMean.lean#L23)
+· [`Tangle.mean`](OnlineReachabilityPreservers/TangleMean.lean#L25)
+
+[`Tangle.indicator`](OnlineReachabilityPreservers/TangleErase.lean#L11)
+· [`Tangle.clipped`](OnlineReachabilityPreservers/TangleErase.lean#L23)
+· [`Tangle.quota`](OnlineReachabilityPreservers/TangleErase.lean#L39)
+
+[`Tangle.Walk`](OnlineReachabilityPreservers/TangleWalk.lean#L12)
+· [`Tangle.Walk.nil`](OnlineReachabilityPreservers/TangleWalk.lean#L13)
+· [`Tangle.Walk.cons`](OnlineReachabilityPreservers/TangleWalk.lean#L14)
+· [`Tangle.Shows`](OnlineReachabilityPreservers/TangleWalk.lean#L17)
+· [`Tangle.Match`](OnlineReachabilityPreservers/TangleWalk.lean#L20)
+· [`Tangle.realize`](OnlineReachabilityPreservers/TangleWalk.lean#L24)
+· [`Tangle.trace`](OnlineReachabilityPreservers/TangleWalk.lean#L35)
+
+[`Tangle.suffix`](OnlineReachabilityPreservers/TangleShortcut.lean#L9)
+· [`Tangle.shorten`](OnlineReachabilityPreservers/TangleShortcut.lean#L31)
+
+[`Tangle.Cover`](OnlineReachabilityPreservers/TangleCover.lean#L13)
+· [`Tangle.Refines`](OnlineReachabilityPreservers/TangleCover.lean#L18)
+· [`Tangle.along`](OnlineReachabilityPreservers/TangleCover.lean#L23)
+· [`Tangle.intercept`](OnlineReachabilityPreservers/TangleCover.lean#L33)
+
+[`Tangle.legal`](OnlineReachabilityPreservers/TangleSplit.lean#L14)
+
+[`Tangle.clean`](OnlineReachabilityPreservers/TangleCleaning.lean#L16)
+
+[`Tangle.Similar`](OnlineReachabilityPreservers/TangleStrip.lean#L14)
+· [`Tangle.survive`](OnlineReachabilityPreservers/TangleStrip.lean#L17)
+· [`Tangle.restore`](OnlineReachabilityPreservers/TangleStrip.lean#L23)
+· [`Tangle.restrict`](OnlineReachabilityPreservers/TangleStrip.lean#L35)
+
+[`Tangle.seeds`](OnlineReachabilityPreservers/TangleBudget.lean#L11)
+· [`Tangle.Allow`](OnlineReachabilityPreservers/TangleBudget.lean#L13)
+· [`Tangle.cheaper`](OnlineReachabilityPreservers/TangleBudget.lean#L18)
+· [`Tangle.bands`](OnlineReachabilityPreservers/TangleBudget.lean#L28)
+
+[`Tangle.Passes`](OnlineReachabilityPreservers/TangleObstruction.lean#L10)
+· [`Tangle.indexed`](OnlineReachabilityPreservers/TangleObstruction.lean#L17)
+· [`Tangle.necessary`](OnlineReachabilityPreservers/TangleObstruction.lean#L42)
+· [`Tangle.literal`](OnlineReachabilityPreservers/TangleObstruction.lean#L63)
+
+[`Tangle.returns`](OnlineReachabilityPreservers/TangleCensus.lean#L13)
+· [`Tangle.recorded`](OnlineReachabilityPreservers/TangleCensus.lean#L21)
+· [`Tangle.simple`](OnlineReachabilityPreservers/TangleCensus.lean#L26)
+· [`Tangle.covers`](OnlineReachabilityPreservers/TangleCensus.lean#L29)
+
+[`Tangle.full`](OnlineReachabilityPreservers/TangleTotal.lean#L12)
+· [`Tangle.total`](OnlineReachabilityPreservers/TangleTotal.lean#L14)
+· [`Tangle.passes`](OnlineReachabilityPreservers/TangleTotal.lean#L18)
+· [`Tangle.census`](OnlineReachabilityPreservers/TangleTotal.lean#L31)
+· [`Tangle.lower_bound`](OnlineReachabilityPreservers/TangleTotal.lean#L38)
+
+[`Tangle.rates`](OnlineReachabilityPreservers/TangleExact.lean#L9)
+· [`Tangle.exact_division`](OnlineReachabilityPreservers/TangleExact.lean#L23)
