@@ -21287,3 +21287,16 @@ works for arbitrary inputs is still open.
 [`Incline.literal`](OnlineReachabilityPreservers/InclineCleaning.lean#L60)
 · [`Incline.sparse`](OnlineReachabilityPreservers/InclineGrid.lean#L48)
 · [`Incline.failure`](OnlineReachabilityPreservers/InclineCleaning.lean#L54)
+
+### Lemma 23 • a common set surviving path and vertex deletions
+
+For cleaning at the output averages, failure of the bound below forces a
+single set containing more than half the incidences. At each incidence,
+even after deleting any h other paths and g other vertices, r possible
+split obstructions must still be supported there inside the set, pairwise
+disjoint away from that incidence. The same criterion works at any
+cutoff in either convention. Uniform bounds remain open.
+
+[`Buttress.distinctTest`](OnlineReachabilityPreservers/ButtressResistant.lean#L55)
+· [`Buttress.necessary`](OnlineReachabilityPreservers/ButtressResistant.lean#L49)
+· [`Buttress.six`](OnlineReachabilityPreservers/ButtressTree.lean#L37)

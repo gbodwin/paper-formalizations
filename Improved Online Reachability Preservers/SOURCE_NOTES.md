@@ -14644,3 +14644,18 @@ argument adds no paper correction.
 · [`Incline.dichotomy`](OnlineReachabilityPreservers/InclineDepth.lean#L57)
 · [`Incline.near`](OnlineReachabilityPreservers/InclineNear.lean#L10)
 · [`Incline.assemble`](OnlineReachabilityPreservers/InclineAssemble.lean#L18)
+
+### Recomputing potential obstructions after deletions
+
+The common-set criterion strengthens the incidence-only obstruction
+by allowing entire paths and vertices to be excluded after the center
+is specified. Each trial forms its own family of split footprints.
+Only the final transfer from a more restrictive mask to the requested
+deletions uses monotonicity of those families. The argument concerns
+the output-average reading of Lemma 23 and supplies no new correction
+to the paper.
+
+[`Buttress.recover`](OnlineReachabilityPreservers/ButtressSample.lean#L22)
+· [`Buttress.safeTrial`](OnlineReachabilityPreservers/ButtressTrial.lean#L18)
+· [`Buttress.resistant`](OnlineReachabilityPreservers/ButtressResistant.lean#L14)
+· [`Buttress.grow`](OnlineReachabilityPreservers/ButtressGrowth.lean#L43)

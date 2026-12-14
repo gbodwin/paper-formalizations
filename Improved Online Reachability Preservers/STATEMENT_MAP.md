@@ -19451,3 +19451,119 @@ separate.
 · [`Incline.columns`](OnlineReachabilityPreservers/InclineGrid.lean#L14)
 · [`Incline.square`](OnlineReachabilityPreservers/InclineGrid.lean#L30)
 · [`Incline.sparse`](OnlineReachabilityPreservers/InclineGrid.lean#L48)
+
+### Lemma 23 under simultaneous deletion of paths and vertices
+
+Let the simple indexed lists have positive vertex and path budgets n,p
+and total length M ≥ max(n,p). Use the same cutoff k and the same
+exclusion rule throughout, either full or half. Fix positive integers
+r,h,g. An incidence is a pair consisting of a path index and a vertex
+on it. A footprint is the set of original incidences used by a forbidden
+bridge after some sublist deletions, restriction to a rectangle and
+splitting both sides at some widths. Each of its comparisons contributes
+two incidences. Different footprints can use different witnesses,
+widths and restrictions.
+
+**A necessary condition for failure.** Seek a simple admissible indexed
+output in both budgets with all four factor-four inequalities at its
+own averages and mass between M/(6272 r h g) and M. If no such output
+exists then one set S of more than M/2 incidences has this property.
+For every x in S delete any h or fewer paths other than its path and
+any g or fewer vertices other than its vertex, simultaneously. Recompute
+the footprint family on those shorter lists. Within the surviving part
+of S, at least r footprints through x meet pairwise only at x. The
+deletion sets can depend on x. If no such S exists, the indexed output
+exists. For distinct nonempty input already admissible at k ≥ 2 the
+output may be distinct and nonempty at an extra factor of 18.
+
+**Why the same set works.** More generally take a finite nonempty
+collection of trials, each a simple list system on the same indices
+of mass at most M. Fix a positive integer t. At a point of a candidate
+set count trials that include it but lack the required r footprints
+through it within the trial's intersection with the set. Remove a point
+if it misses in at least a 1/t fraction of all trials. Reverse these
+removals separately in each trial, restoring only the points counted
+there. One of r colors is available. Otherwise a blocking footprint for
+each color supplies r footprints meeting only at the point. If at least
+half the points were removed, averaging over trials and colors gives
+at least M/(2rt) incidences in one trial containing no entire footprint.
+Thus every rectangle and subsequent split is admissible on these
+sublists. Apply rectangle cleaning with reference mass the smaller of
+M and twice the recovered mass, or the linear bound if that reference
+mass is small. The resulting loss is 392rt.
+
+Use independent uniform labels from 2h choices per path and 2g choices
+per vertex. Keep incidences with both labels zero. At least a 1/(16hg)
+fraction of all trials keep x and omit every specified path and vertex.
+With t = 16hg, strict inequality for misses guarantees a successful trial
+for each such request. Its footprints remain available on the lists
+with only the requested deletions. Ordinary stars of pairwise disjoint
+incidences away from x need not avoid entire coordinate classes.
+
+**Recursive consequence.** For any integer d ≥ 0 take r = 1 and
+h = g = 1 + (2k−1)d, with natural subtraction. Start with any point
+of S. For d+1 steps choose any previously seen incidence as center.
+A new footprint can be attached there inside S without reusing any
+previous path or vertex other than the two coordinates of the center.
+Indeed forbid all other coordinates seen so far. Each step adds at
+most 2k−1 incidences. For linear half-six inputs with the original
+exclusion, each footprint has twelve incidences, so every step adds
+exactly eleven. This is a statement about possible footprints. It
+does not assert that a single split realizes the whole sequence.
+
+The argument gives a sufficient test for Lemma 23 at output averages.
+It leaves the unrestricted case open and does not settle the original
+starting averages or the comparison in Lemma 39.
+
+[`Buttress.misses`](OnlineReachabilityPreservers/ButtressSample.lean#L13)
+· [`Buttress.Stable`](OnlineReachabilityPreservers/ButtressSample.lean#L17)
+· [`Buttress.recover`](OnlineReachabilityPreservers/ButtressSample.lean#L22)
+
+[`Buttress.Large`](OnlineReachabilityPreservers/ButtressSelection.lean#L11)
+· [`Buttress.select`](OnlineReachabilityPreservers/ButtressSelection.lean#L14)
+
+[`Buttress.mass`](OnlineReachabilityPreservers/ButtressTrial.lean#L11)
+· [`Buttress.cells`](OnlineReachabilityPreservers/ButtressTrial.lean#L12)
+· [`Buttress.Frequent`](OnlineReachabilityPreservers/ButtressTrial.lean#L14)
+· [`Buttress.safeTrial`](OnlineReachabilityPreservers/ButtressTrial.lean#L18)
+
+[`Buttress.Result`](OnlineReachabilityPreservers/ButtressCleaning.lean#L12)
+· [`Buttress.indexed`](OnlineReachabilityPreservers/ButtressCleaning.lean#L17)
+· [`Buttress.failure`](OnlineReachabilityPreservers/ButtressCleaning.lean#L44)
+· [`Buttress.literal`](OnlineReachabilityPreservers/ButtressCleaning.lean#L51)
+
+[`Buttress.choices`](OnlineReachabilityPreservers/ButtressMasks.lean#L11)
+· [`Buttress.share`](OnlineReachabilityPreservers/ButtressMasks.lean#L14)
+· [`Buttress.Trial`](OnlineReachabilityPreservers/ButtressMasks.lean#L28)
+· [`Buttress.cleanMasks`](OnlineReachabilityPreservers/ButtressMasks.lean#L31)
+· [`Buttress.joint`](OnlineReachabilityPreservers/ButtressMasks.lean#L34)
+· [`Buttress.Active`](OnlineReachabilityPreservers/ButtressMasks.lean#L41)
+· [`Buttress.control`](OnlineReachabilityPreservers/ButtressMasks.lean#L44)
+
+[`Buttress.mask`](OnlineReachabilityPreservers/ButtressRestriction.lean#L12)
+· [`Buttress.mem_mask`](OnlineReachabilityPreservers/ButtressRestriction.lean#L15)
+· [`Buttress.restrict`](OnlineReachabilityPreservers/ButtressRestriction.lean#L19)
+· [`Buttress.liftFootprints`](OnlineReachabilityPreservers/ButtressRestriction.lean#L32)
+· [`Buttress.liftStar`](OnlineReachabilityPreservers/ButtressRestriction.lean#L38)
+· [`Buttress.avoid`](OnlineReachabilityPreservers/ButtressRestriction.lean#L47)
+· [`Buttress.Resistant`](OnlineReachabilityPreservers/ButtressRestriction.lean#L50)
+
+[`Buttress.Obstruction`](OnlineReachabilityPreservers/ButtressResistant.lean#L11)
+· [`Buttress.resistant`](OnlineReachabilityPreservers/ButtressResistant.lean#L14)
+· [`Buttress.masks`](OnlineReachabilityPreservers/ButtressResistant.lean#L31)
+· [`Buttress.test`](OnlineReachabilityPreservers/ButtressResistant.lean#L40)
+· [`Buttress.necessary`](OnlineReachabilityPreservers/ButtressResistant.lean#L49)
+· [`Buttress.distinctTest`](OnlineReachabilityPreservers/ButtressResistant.lean#L55)
+
+[`Buttress.Fresh`](OnlineReachabilityPreservers/ButtressGrowth.lean#L11)
+· [`Buttress.Fresh.meet`](OnlineReachabilityPreservers/ButtressGrowth.lean#L15)
+· [`Buttress.attach`](OnlineReachabilityPreservers/ButtressGrowth.lean#L22)
+· [`Buttress.Grow`](OnlineReachabilityPreservers/ButtressGrowth.lean#L38)
+· [`Buttress.grow`](OnlineReachabilityPreservers/ButtressGrowth.lean#L43)
+· [`Buttress.size`](OnlineReachabilityPreservers/ButtressGrowth.lean#L59)
+
+[`Buttress.loss`](OnlineReachabilityPreservers/ButtressTree.lean#L11)
+· [`Buttress.Forest`](OnlineReachabilityPreservers/ButtressTree.lean#L13)
+· [`Buttress.forest`](OnlineReachabilityPreservers/ButtressTree.lean#L17)
+· [`Buttress.treeTest`](OnlineReachabilityPreservers/ButtressTree.lean#L28)
+· [`Buttress.six`](OnlineReachabilityPreservers/ButtressTree.lean#L37)
