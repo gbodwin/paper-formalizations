@@ -21201,3 +21201,11 @@ For the output-average interpretation of Lemma 23, suppose the input excludes ha
 [`ShiftWidth.strict`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L19)
 · [`ShiftWidth.indexed`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L25)
 · [`ShiftWidth.literal`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L35)
+
+### Counting return starts with five choices
+
+For Lemma 39, let q count paths longer than the cutting width. Let b be the sum of their lengths divided by the width, rounding down on each path. At full cutoff h+5 with h ≥ 2, the [new sufficient test](STATEMENT_MAP.md#five-choices-at-one-vertex) replaces the p³ in a fifth-power density test by bq², with a different constant and linear conditions. It preserves the original averages as benchmarks, both budgets and the full cutoff. The comparison is to the given full input. Unrestricted cleaning and comparison with the half maximum remain open.
+
+[`LongFifth.count`](OnlineReachabilityPreservers/LongFifthCount.lean#L47)
+· [`LongFifth.literal_full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L47)
+· [`LongFifth.range_test`](OnlineReachabilityPreservers/LongFifthRange.lean#L29)

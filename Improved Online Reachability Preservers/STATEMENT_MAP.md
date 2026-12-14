@@ -18922,3 +18922,61 @@ This comparison does not prove Lemma 23 at the same cutoff or at the starting av
 · [`ShiftWidth.literal`](OnlineReachabilityPreservers/ZShiftCutoff.lean#L35)
 
 [`ShiftWidth.strict_transfer`](OnlineReachabilityPreservers/ZShiftCompare.lean#L8)
+
+### Five choices at one vertex
+
+Fix any positive integer width W and h ≥ 1. Count all positions on indexed simple paths that admit a return along at most h distinct other paths to a strictly earlier block on the same path. Write B for the count, q for the number of paths longer than W, and b for the sum of ⌊length/W⌋ on just those paths. For half exclusion through h+5 and C = 448h², either B ≤ C max(n,b) or B⁵ ≤ C⁵ n³ b q². The two inner choices of a later position and an earlier path use whole long paths. Only the first step must stay in one block. The earlier fourth-power estimate in Slender.count uses one less unit of exclusion.
+
+For a full input at h+5 with h ≥ 2, positive n and p, total mass M, and W = ⌊4M/p⌋, assume
+
+- 8p ≤ M,
+- 40C max(n,b) ≤ M, and
+- (40C)⁵ n³ b q² ≤ M⁵.
+
+The output has between M/64 and M incidences, at most n vertices and p paths, and the same full exclusion. Each degree lies between one quarter and four times M/n and each path length between one quarter and four times M/p. Distinct nonempty input paths also give distinct nonempty output paths. The result needs no separate hypothesis about high degrees or the order of arrivals.
+
+For t ≥ (40C)⁵, take n = b = t¹¹, p = 8t¹¹, M = 8t¹³ and q = t¹⁰. These numbers pass the new test, fail Slender.Fits and satisfy M⁵ < n³p³. They also fail LiftedPowerRange in every positive dimension. For n ≤ p that construction’s numerical test implies M⁶ ≤ 64p⁷, whereas these values give M⁶ > 64p⁷. This separates numerical conditions only. It does not exhibit full systems with those parameters or prove the printed half-to-full comparison.
+
+[`LongFifth.Start.mk`](OnlineReachabilityPreservers/LongFifthLabel.lean#L13)
+· [`LongFifth.Start.rec`](OnlineReachabilityPreservers/LongFifthLabel.lean#L13)
+· [`LongFifth.Start.casesOn`](OnlineReachabilityPreservers/LongFifthLabel.lean#L13)
+· [`LongFifth.Start`](OnlineReachabilityPreservers/LongFifthLabel.lean#L13)
+· [`LongFifth.Start.recOn`](OnlineReachabilityPreservers/LongFifthLabel.lean#L13)
+· [`LongFifth.Start.toLanding`](OnlineReachabilityPreservers/LongFifthLabel.lean#L14)
+· [`LongFifth.Start.lead`](OnlineReachabilityPreservers/LongFifthLabel.lean#L15)
+· [`LongFifth.Start.same`](OnlineReachabilityPreservers/LongFifthLabel.lean#L16)
+· [`LongFifth.miss`](OnlineReachabilityPreservers/LongFifthLabel.lean#L23)
+· [`LongFifth.middle`](OnlineReachabilityPreservers/LongFifthLabel.lean#L29)
+· [`LongFifth.conflict`](OnlineReachabilityPreservers/LongFifthLabel.lean#L42)
+· [`LongFifth.label`](OnlineReachabilityPreservers/LongFifthLabel.lean#L63)
+
+[`LongFifth.trim`](OnlineReachabilityPreservers/LongFifthTrim.lean#L12)
+
+[`LongFifth.tree`](OnlineReachabilityPreservers/LongFifthTree.lean#L10)
+
+[`LongFifth.volume`](OnlineReachabilityPreservers/LongFifthVolume.lean#L11)
+
+[`LongFifth.cost`](OnlineReachabilityPreservers/LongFifthCount.lean#L12)
+· [`LongFifth.scale`](OnlineReachabilityPreservers/LongFifthCount.lean#L22)
+· [`LongFifth.count`](OnlineReachabilityPreservers/LongFifthCount.lean#L47)
+
+[`LongFifth.charge`](OnlineReachabilityPreservers/LongFifthCharge.lean#L17)
+· [`LongFifth.split_loss`](OnlineReachabilityPreservers/LongFifthCharge.lean#L38)
+
+[`LongFifth.Fits`](OnlineReachabilityPreservers/LongFifthBudget.lean#L14)
+· [`LongFifth.Fits.recOn`](OnlineReachabilityPreservers/LongFifthBudget.lean#L14)
+· [`LongFifth.Fits.rec`](OnlineReachabilityPreservers/LongFifthBudget.lean#L14)
+· [`LongFifth.Fits.mk`](OnlineReachabilityPreservers/LongFifthBudget.lean#L14)
+· [`LongFifth.Fits.casesOn`](OnlineReachabilityPreservers/LongFifthBudget.lean#L14)
+· [`LongFifth.Fits.wide`](OnlineReachabilityPreservers/LongFifthBudget.lean#L15)
+· [`LongFifth.Fits.large`](OnlineReachabilityPreservers/LongFifthBudget.lean#L16)
+· [`LongFifth.Fits.power`](OnlineReachabilityPreservers/LongFifthBudget.lean#L17)
+· [`LongFifth.Fits.tall`](OnlineReachabilityPreservers/LongFifthBudget.lean#L19)
+· [`LongFifth.Fits.adjust`](OnlineReachabilityPreservers/LongFifthBudget.lean#L23)
+· [`LongFifth.budget`](OnlineReachabilityPreservers/LongFifthBudget.lean#L38)
+
+[`LongFifth.full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L13)
+· [`LongFifth.literal_full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L47)
+
+[`LongFifth.box_limit`](OnlineReachabilityPreservers/LongFifthRange.lean#L10)
+· [`LongFifth.range_test`](OnlineReachabilityPreservers/LongFifthRange.lean#L29)

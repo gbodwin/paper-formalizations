@@ -14527,3 +14527,14 @@ The paper's proof of Lemma 23 keeps the starting averages fixed. The comparison 
 · [`ShiftWidth.gap`](OnlineReachabilityPreservers/ZShiftMask.lean#L46)
 · [`ShiftWidth.quiet`](OnlineReachabilityPreservers/ZShiftRoute.lean#L32)
 · [`ShiftWidth.transfer`](OnlineReachabilityPreservers/ZShiftTransfer.lean#L33)
+
+### Lemma 39 and a single return
+
+The paper omits the full cleaning proof. Here we work with the mass of a full input and keep its original averages as the reference. At a fixed vertex choose a path, a later point in its block, an earlier path there, a later point anywhere on that path, and a still earlier path there. If two such routes end on the same path, order the two landing points there. From one first landing, a reserved return and a forward step take us to the common vertex. Following the other route now contradicts exclusion through h+5. Equal first paths use the earlier within-block uniqueness lemma. The reserve argument allows overlapping returns on the original paths.
+
+This gives a sufficient density test at the unchanged full cutoff. It adds no correction to the paper and leaves the printed H benchmark unresolved.
+
+[`LongFifth.label`](OnlineReachabilityPreservers/LongFifthLabel.lean#L63)
+· [`LongFifth.trim`](OnlineReachabilityPreservers/LongFifthTrim.lean#L12)
+· [`LongFifth.tree`](OnlineReachabilityPreservers/LongFifthTree.lean#L10)
+· [`LongFifth.full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L13)
