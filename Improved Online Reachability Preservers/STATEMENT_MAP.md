@@ -18669,3 +18669,65 @@ For $t≥4$ the budgets $(t^2,t^3)$ are feasible by the all-size full constructi
 [`Comparison.Box.feasible`](OnlineReachabilityPreservers/DimensionExample.lean#L11)
 · [`Comparison.Box.previous`](OnlineReachabilityPreservers/DimensionExample.lean#L20)
 · [`Comparison.Box.saving`](OnlineReachabilityPreservers/DimensionExample.lean#L44)
+
+### Lemma 23 — density on rounded power sequences
+
+Fix an accuracy $ε>0$. There are positive integers $s,T$ depending only on $ε$. For either half or full exclusion through any $k≥2$, count successes among the integers $i=1,…,t$ for $t≥T$. A success at $(N,P)$ gives a family of distinct nonempty simple paths on at most $N$ vertices and at most $P$ paths with the same exclusion. The degrees and lengths lie between one quarter and four times their respective output averages. An admissible family of exactly $P$ distinct nonempty simple paths on $N$ vertices exists with at least the output mass, and even the indexed maximum is at most $16·18·\mathrm{Joint.loss}(2,4s)$ times the output mass.
+
+* For $N=2^i$, $P=\lceil 2^{vi}\rceil$, where $2/3<y≤v≤1$, there are at least $(y/2-1/3-ε)t$ successes.
+* For $N=\lceil 2^{ui}\rceil$, $P=2^i$, where $1/2<x≤u≤1$, there are at least $((2x-1)^2/(4x+2)-ε)t$ successes.
+
+Taking $y=v$ and $x=u$ gives the individual rates. They agree at $1/6$ before slack on the diagonal. With smaller exponent $3/4$, they give $1/24$ and $1/20$ respectively before slack. Fixing lower endpoints strictly above the thresholds and choosing sufficiently small slack gives uniform positive fractions on both closed ranges. The successful indices may differ between sequences, cutoffs and exclusion rules.
+
+These are counts along individual sequences of exact integer budgets. The result extends coverage beyond the earlier diagonal and aggregate counts. It leaves open constant retention at every pair for half cutoffs from six, cleaning at the starting averages in general and the comparison between different exclusion rules in Lemma 39.
+
+[`BudgetWalk.loss`](OnlineReachabilityPreservers/WalkGrowth.lean#L10)
+· [`BudgetWalk.Box`](OnlineReachabilityPreservers/WalkGrowth.lean#L14)
+· [`BudgetWalk.growth`](OnlineReachabilityPreservers/WalkGrowth.lean#L26)
+
+[`BudgetWalk.slow`](OnlineReachabilityPreservers/WalkStep.lean#L11)
+· [`BudgetWalk.fast`](OnlineReachabilityPreservers/WalkStep.lean#L30)
+· [`BudgetWalk.Schedule`](OnlineReachabilityPreservers/WalkStep.lean#L37)
+· [`BudgetWalk.Schedule.start`](OnlineReachabilityPreservers/WalkStep.lean#L38)
+· [`BudgetWalk.Schedule.pos`](OnlineReachabilityPreservers/WalkStep.lean#L39)
+· [`BudgetWalk.Schedule.step`](OnlineReachabilityPreservers/WalkStep.lean#L40)
+· [`BudgetWalk.Schedule.cap`](OnlineReachabilityPreservers/WalkStep.lean#L42)
+· [`BudgetWalk.linear`](OnlineReachabilityPreservers/WalkStep.lean#L49)
+
+[`BudgetWalk.hits`](OnlineReachabilityPreservers/WalkAccount.lean#L11)
+· [`BudgetWalk.more`](OnlineReachabilityPreservers/WalkAccount.lean#L14)
+· [`BudgetWalk.account`](OnlineReachabilityPreservers/WalkAccount.lean#L20)
+
+[`BudgetWalk.powers`](OnlineReachabilityPreservers/WalkPowers.lean#L10)
+· [`BudgetWalk.scaled`](OnlineReachabilityPreservers/WalkPowers.lean#L37)
+· [`BudgetWalk.first`](OnlineReachabilityPreservers/WalkPowers.lean#L50)
+· [`BudgetWalk.smooth`](OnlineReachabilityPreservers/WalkPowers.lean#L58)
+
+[`BudgetWalk.Reaches`](OnlineReachabilityPreservers/WalkRates.lean#L10)
+· [`BudgetWalk.left`](OnlineReachabilityPreservers/WalkRates.lean#L13)
+· [`BudgetWalk.right`](OnlineReachabilityPreservers/WalkRates.lean#L15)
+· [`BudgetWalk.rates`](OnlineReachabilityPreservers/WalkRates.lean#L17)
+· [`BudgetWalk.vertices`](OnlineReachabilityPreservers/WalkRates.lean#L27)
+· [`BudgetWalk.paths`](OnlineReachabilityPreservers/WalkRates.lean#L33)
+
+[`BudgetWalk.ray`](OnlineReachabilityPreservers/WalkRay.lean#L10)
+· [`BudgetWalk.ray_schedule`](OnlineReachabilityPreservers/WalkRay.lean#L12)
+· [`BudgetWalk.ray_one`](OnlineReachabilityPreservers/WalkRay.lean#L25)
+· [`BudgetWalk.reduce`](OnlineReachabilityPreservers/WalkRay.lean#L29)
+· [`BudgetWalk.Schedule.reduce_ok`](OnlineReachabilityPreservers/WalkRay.lean#L31)
+· [`BudgetWalk.room`](OnlineReachabilityPreservers/WalkRay.lean#L42)
+· [`BudgetWalk.big`](OnlineReachabilityPreservers/WalkRay.lean#L47)
+· [`BudgetWalk.ray_reaches`](OnlineReachabilityPreservers/WalkRay.lean#L53)
+
+[`BudgetWalk.Works`](OnlineReachabilityPreservers/WalkExact.lean#L11)
+· [`BudgetWalk.wins`](OnlineReachabilityPreservers/WalkExact.lean#L22)
+· [`BudgetWalk.Box.works`](OnlineReachabilityPreservers/WalkExact.lean#L25)
+· [`BudgetWalk.count`](OnlineReachabilityPreservers/WalkExact.lean#L31)
+
+[`BudgetWalk.threshold`](OnlineReachabilityPreservers/WalkUniform.lean#L9)
+· [`BudgetWalk.absorb`](OnlineReachabilityPreservers/WalkUniform.lean#L23)
+· [`BudgetWalk.uniform`](OnlineReachabilityPreservers/WalkUniform.lean#L28)
+
+[`BudgetWalk.weaker`](OnlineReachabilityPreservers/WalkDensity.lean#L11)
+· [`BudgetWalk.rays`](OnlineReachabilityPreservers/WalkDensity.lean#L15)
+· [`BudgetWalk.density`](OnlineReachabilityPreservers/WalkDensity.lean#L35)

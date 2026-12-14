@@ -14472,3 +14472,19 @@ A fixed Theorem 38 iteration bounds half mass by a constant times $p\exp(u)$. Ta
 · [`Comparison.Box.Peak.sharp`](OnlineReachabilityPreservers/DimensionCurve.lean#L19)
 · [`Comparison.Box.previous`](OnlineReachabilityPreservers/DimensionExample.lean#L20)
 · [`Comparison.Box.feasible`](OnlineReachabilityPreservers/DimensionExample.lean#L11)
+
+### Lemma 23 — counting successful steps with both budgets changing
+
+This supplementary estimate uses the growth criterion at variable slack and the uniform lifted box lower bound. Write $M$ for the indexed maximum at a step, $B$ for the preceding one. The two budgets start at one and each grows by at most a factor two per step. If $M$ is at least eight times the larger budget and $4sM≥(4s+2)2B$, the growth proof yields one cleaned family working over the doubled to quadrupled rectangle. At a failed step above the linear threshold, $\log_2(M/B)≤1+1/s$. At any step the increase costs at most two bits. At a small maximum restart the bound from $M≤8·2^i$. Hence $g$ successful steps through time $t$ give $\log_2 M≤3+t(1+1/s)+g$.
+
+For an exact rounded budget $N$ use $\lceil N/4\rceil$ in this argument, and likewise for $P$. Rounding preserves the growth condition, and every exact budget after the initial step belongs to the corresponding interval. The two reductions cost at most four bits in the power estimate. The factor eight in the uniform full lower bound costs three more. With $X,Y$ the two target exponents at time $t$, for every integer $h≥1$ this gives
+
+    2X/(h+2) + hY/(h+1) ≤ 10 + t(1+1/s) + g.
+
+The full lower construction is valid under either rule. Use dimension one for $X=t$, and the smooth gain from optimizing the dimension for $Y=t$. Taking $s>2/ε$ and $T>20/ε$ absorbs the error. In Lean, hits counts rectangles and wins counts exact pairs, using index $i-1$ for step $i$.
+
+[`BudgetWalk.growth`](OnlineReachabilityPreservers/WalkGrowth.lean#L26)
+· [`BudgetWalk.account`](OnlineReachabilityPreservers/WalkAccount.lean#L20)
+· [`BudgetWalk.smooth`](OnlineReachabilityPreservers/WalkPowers.lean#L58)
+· [`BudgetWalk.uniform`](OnlineReachabilityPreservers/WalkUniform.lean#L28)
+· [`BudgetWalk.count`](OnlineReachabilityPreservers/WalkExact.lean#L31)

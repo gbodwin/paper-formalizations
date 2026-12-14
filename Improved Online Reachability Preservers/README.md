@@ -21161,3 +21161,11 @@ For the comparison with the half maximum, one full family now meets an infinite 
 [`Comparison.Box.printed`](OnlineReachabilityPreservers/DimensionOutput.lean#L9)
 · [`Comparison.Box.interval`](OnlineReachabilityPreservers/DimensionOutput.lean#L31)
 · [`Comparison.Box.saving`](OnlineReachabilityPreservers/DimensionExample.lean#L44)
+
+### Lemma 23 along rounded power sequences
+
+At each cutoff from two on, including the open half case from six on, the four output-average bounds hold with constant retention at a positive fraction of scales on each sequence below. Take one budget equal to $2^i$ and round the other up from $2^{zi}$. When the vertex budget is the larger one, take $2/3<z≤1$. When the path budget is larger, take $1/2<z≤1$. The result compares to the exact budgets at the counted indices. It leaves the uncounted pairs and the starting averages open in general.
+
+[`BudgetWalk.Works`](OnlineReachabilityPreservers/WalkExact.lean#L11)
+· [`BudgetWalk.rays`](OnlineReachabilityPreservers/WalkDensity.lean#L15)
+· [`BudgetWalk.density`](OnlineReachabilityPreservers/WalkDensity.lean#L35)
