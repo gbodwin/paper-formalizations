@@ -14852,3 +14852,20 @@ makes no change to the recorded corrections.
 · [`Cove.Cover.select`](OnlineReachabilityPreservers/CoveCover.lean#L31)
 · [`Cove.persistence`](OnlineReachabilityPreservers/CovePeel.lean#L48)
 · [`Cove.literal_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L26)
+
+### Lemma 23 · Two different deletion arguments
+
+For the mixed-position test at half cutoff six, keep all ranks, block
+boundaries and interval witnesses fixed. Delete a position only from
+the pool of six-position supports. The resulting set supports its own
+triangles, although the interval witnesses may still use deleted
+positions. This differs from the short-return test at six through eight
+that recomputes the comparison system after each round. The new argument
+narrows the remaining case for the double-logarithmic loss at six.
+Neither existence nor impossibility of a counterexample follows. This
+adds a partial result and leaves the recorded corrections unchanged.
+
+[`Inlet.peel`](OnlineReachabilityPreservers/InletPeel.lean#L26)
+· [`Inlet.Cover.select`](OnlineReachabilityPreservers/InletCut.lean#L11)
+· [`Inlet.Rich.fan`](OnlineReachabilityPreservers/InletFan.lean#L57)
+· [`Inlet.dichotomy`](OnlineReachabilityPreservers/InletCore.lean#L30)

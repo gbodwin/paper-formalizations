@@ -20719,3 +20719,75 @@ arbitrarily in advance. The equivalence leaves that last case open.
 · [`Cove.literal_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L26)
 · [`Cove.indexed_iff`](OnlineReachabilityPreservers/CoveBoundary.lean#L35)
 · [`Cove.obstruction`](OnlineReachabilityPreservers/CoveBoundary.lean#L39)
+
+### Lemma 23 · A large core of mixed positions at half cutoff six
+
+Use positive n,p and indexed simple paths of total length M ≥ max(n,p)
+with half bridges excluded through six. The repair takes ordered sublists
+of mass at least M/10, with at most one common vertex per pair of paths
+and no shared departure. All widths and ranks below use this repair,
+including when some positions have already been removed from consideration.
+
+Write L = ⌊M/p⌋, g(d) = log₂(log₂(⌊d/L⌋)) with natural number logs
+(including log₂ 0 = 0), and W(d) = L·2^(2^g(d)). A position on a path
+of length d is mixed if its arc-start rank is positive and in a strictly
+earlier W(d)-block than its early-start rank, which lies in the block
+of the position. Blocks use zero-based indices. Use the six positions
+of a directed triangle y → x → z → y on three distinct paths of equal
+width. The first comparison crosses blocks and the other two stay within
+their respective blocks. Require a full three-bridge using the return interval
+on the first path, exactly as in MixedBlock.Pattern. Only the six positions
+must belong to the selected set. The interval witness stays on the repair.
+
+Fix positive integers r,h. A position is rich in a set U if, for every
+list of at most h paths and every list of at most h vertices to avoid,
+there is such a triangle through it inside U avoiding both lists except
+for its own path and vertex. Peel a position failing this condition,
+assign its two lists to it and repeat. Among peeled positions, the first
+one removed from any triangle can block that triangle. Two incidence cuts
+retain at least 1/(4h)² of the peeled positions while avoiding all such
+triangles. If at least M/(40r) positions peel, choose a common width with
+the scaled mass and slot budgets and trim the resulting pieces.
+
+Set R = r(4h)². The indexed loss is the maximum of halfSixGridLoss
+and 768000·[320(g(n)+1)R]·[4·640R]. The distinct nonempty loss is
+18 times this maximum. These bound M divided by retained mass at
+the output averages, with no increase in either budget. If the indexed
+bound fails then PersistentPacking holds and every qualifying repair
+has more than M/20 mixed positions. Fewer than M/(40r) peel. More than
+M/40 remain in one set U of rich positions. At each pivot one can choose
+⌊h/2⌋+1 triangles there by avoiding the two other paths and two other
+vertices of each previous choice. The choices can depend on the pivot.
+The distinct result uses the same necessary condition for failure.
+
+[`Inlet.Slot`](OnlineReachabilityPreservers/InletPeel.lean#L9)
+· [`Inlet.Avoids`](OnlineReachabilityPreservers/InletPeel.lean#L11)
+· [`Inlet.Rich`](OnlineReachabilityPreservers/InletPeel.lean#L15)
+· [`Inlet.Cover`](OnlineReachabilityPreservers/InletPeel.lean#L19)
+· [`Inlet.Cover.recOn`](OnlineReachabilityPreservers/InletPeel.lean#L19)
+· [`Inlet.Cover.mk`](OnlineReachabilityPreservers/InletPeel.lean#L19)
+· [`Inlet.Cover.rec`](OnlineReachabilityPreservers/InletPeel.lean#L19)
+· [`Inlet.Cover.casesOn`](OnlineReachabilityPreservers/InletPeel.lean#L19)
+· [`Inlet.Cover.small`](OnlineReachabilityPreservers/InletPeel.lean#L21)
+· [`Inlet.Cover.hit`](OnlineReachabilityPreservers/InletPeel.lean#L22)
+· [`Inlet.peel`](OnlineReachabilityPreservers/InletPeel.lean#L26)
+
+[`Inlet.Cover.select`](OnlineReachabilityPreservers/InletCut.lean#L11)
+
+[`Inlet.other`](OnlineReachabilityPreservers/InletFan.lean#L9)
+· [`Inlet.bounds`](OnlineReachabilityPreservers/InletFan.lean#L12)
+· [`Inlet.avoid_iff`](OnlineReachabilityPreservers/InletFan.lean#L30)
+· [`Inlet.Fan`](OnlineReachabilityPreservers/InletFan.lean#L51)
+· [`Inlet.Rich.fan`](OnlineReachabilityPreservers/InletFan.lean#L57)
+
+[`Inlet.scaled`](OnlineReachabilityPreservers/InletWidth.lean#L11)
+· [`Inlet.choose_width`](OnlineReachabilityPreservers/InletWidth.lean#L13)
+· [`Inlet.output`](OnlineReachabilityPreservers/InletWidth.lean#L48)
+
+[`Inlet.Dense`](OnlineReachabilityPreservers/InletCore.lean#L13)
+· [`Inlet.Persistent`](OnlineReachabilityPreservers/InletCore.lean#L19)
+· [`Inlet.loss`](OnlineReachabilityPreservers/InletCore.lean#L27)
+· [`Inlet.dichotomy`](OnlineReachabilityPreservers/InletCore.lean#L30)
+
+[`Inlet.indexed`](OnlineReachabilityPreservers/InletOutput.lean#L10)
+· [`Inlet.literal`](OnlineReachabilityPreservers/InletOutput.lean#L45)

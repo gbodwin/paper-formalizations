@@ -21459,3 +21459,25 @@ the separate question at the starting averages.
 · [`Cove.literal`](OnlineReachabilityPreservers/CoveCleaning.lean#L35)
 · [`Cove.Persistent`](OnlineReachabilityPreservers/CoveCleaning.lean#L11)
 · [`Cove.obstruction`](OnlineReachabilityPreservers/CoveBoundary.lean#L39)
+
+### When must many triangles meet at every position?
+
+**Lemma 23, half exclusion through six.** Take p simple paths on n
+vertices with total length M ≥ max(n,p) and n,p positive. The earlier
+double-logarithmic cleaning bound could fail only if many disjoint
+six-position triangles survived every qualifying repair. There is
+a stronger requirement if the bound with the new loss factor fails.
+Fix positive integers r,h before computing that factor. In every such
+repair there must be a set of more than M/40 mixed positions, missing
+fewer than M/(40r) of the mixed positions, with the following property.
+
+At each position, at least ⌊h/2⌋+1 triangles lie entirely in the set.
+They can be chosen to share only the path and vertex of that position.
+The bound uses a constant depending on r,h. The same test works for
+distinct nonempty input and output paths, at an additional factor of 18.
+These are output averages. The constant-loss problem remains open.
+
+[`Inlet.indexed`](OnlineReachabilityPreservers/InletOutput.lean#L10)
+· [`Inlet.literal`](OnlineReachabilityPreservers/InletOutput.lean#L45)
+· [`Inlet.Persistent`](OnlineReachabilityPreservers/InletCore.lean#L19)
+· [`Inlet.Dense`](OnlineReachabilityPreservers/InletCore.lean#L13)
