@@ -18618,3 +18618,54 @@ For positive n,p assume also the three numerical conditions on the original path
 · [`VertexTrace.repair_of_cost`](OnlineReachabilityPreservers/VertexFrozen.lean#L15)
 · [`VertexTrace.half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L24)
 · [`VertexTrace.literal_half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L38)
+
+### Lemma 39 — optimizing the dimension in the printed comparison
+
+Fix positive budgets $n,p$, cutoff $k≥4$ and a feasible literal half problem. Write $H$ for the maximum mass of exactly $p$ distinct nonempty simple paths on $n$ vertices with half bridges excluded through $k$. One family of distinct nonempty simple paths within the budgets, with full bridges excluded through $k$, has mass $T≤H$, satisfies all four output-average caps and gives $H≤C L T$ for an absolute $C$. Here $L$ retains the entire earlier Band.loss and takes its minimum with the following additional factor when $n≤p≤n^2$.
+
+Put $X=\log n$, $Y=\log p$, $d=2X-Y$, $u=(5983/20000)d$ and $g_h=((h+1)d-Y)/((h+1)(h+2))$. For $d>0$ use $\exp(u-g_h)$ at $h=\lfloor 2Y/d\rfloor$. For $d=0$ use one. On the whole interval the same witness meets the estimates with every integer $h≥0$ and with the simpler loss $\exp(u-d^2/(4X+2Y))$, defined as one at $(1,1)$. The optimizing dimension is positive in the interior and maximizes the gain even against dimension zero. The smooth estimate agrees at every switch by the factored difference formula.
+
+For $t≥4$ the budgets $(t^2,t^3)$ are feasible by the all-size full construction. Dimensions five and six tie. The new loss is at most $t^{31881/140000}$ where the old one is $t^{3483/12500}$. The formal comparison proves a saving of at least $t^{1/20}$. These exponents describe guarantees. They give no lower bound on the actual ratio of maxima.
+
+[`Comparison.Box.power`](OnlineReachabilityPreservers/DimensionBound.lean#L10)
+
+[`Comparison.Box.gain`](OnlineReachabilityPreservers/DimensionLog.lean#L9)
+· [`Comparison.Box.gain_eq`](OnlineReachabilityPreservers/DimensionLog.lean#L12)
+· [`Comparison.Box.log_bound`](OnlineReachabilityPreservers/DimensionLog.lean#L18)
+· [`Comparison.Box.rate`](OnlineReachabilityPreservers/DimensionLog.lean#L29)
+
+[`Comparison.Box.Peak`](OnlineReachabilityPreservers/DimensionPeak.lean#L10)
+· [`Comparison.Box.pick`](OnlineReachabilityPreservers/DimensionPeak.lean#L13)
+· [`Comparison.Box.adjacent`](OnlineReachabilityPreservers/DimensionPeak.lean#L20)
+· [`Comparison.Box.Peak.best`](OnlineReachabilityPreservers/DimensionPeak.lean#L32)
+
+[`Comparison.Box.curve`](OnlineReachabilityPreservers/DimensionCurve.lean#L10)
+· [`Comparison.Box.difference`](OnlineReachabilityPreservers/DimensionCurve.lean#L12)
+· [`Comparison.Box.Peak.sharp`](OnlineReachabilityPreservers/DimensionCurve.lean#L19)
+· [`Comparison.Box.lower`](OnlineReachabilityPreservers/DimensionCurve.lean#L33)
+
+[`Comparison.Box.overhead`](OnlineReachabilityPreservers/DimensionRate.lean#L10)
+· [`Comparison.Box.gain_le`](OnlineReachabilityPreservers/DimensionRate.lean#L12)
+· [`Comparison.Box.online`](OnlineReachabilityPreservers/DimensionRate.lean#L20)
+
+[`Comparison.Box.price`](OnlineReachabilityPreservers/DimensionIndex.lean#L11)
+· [`Comparison.Box.logs`](OnlineReachabilityPreservers/DimensionIndex.lean#L14)
+· [`Comparison.Box.unit`](OnlineReachabilityPreservers/DimensionIndex.lean#L21)
+· [`Comparison.Box.indexed`](OnlineReachabilityPreservers/DimensionIndex.lean#L28)
+
+[`Comparison.Box.dimension`](OnlineReachabilityPreservers/DimensionOptimum.lean#L10)
+· [`Comparison.Box.optimum`](OnlineReachabilityPreservers/DimensionOptimum.lean#L13)
+· [`Comparison.Box.smooth`](OnlineReachabilityPreservers/DimensionOptimum.lean#L16)
+· [`Comparison.Box.choose`](OnlineReachabilityPreservers/DimensionOptimum.lean#L19)
+· [`Comparison.Box.optimal`](OnlineReachabilityPreservers/DimensionOptimum.lean#L26)
+
+[`Comparison.Box.loss`](OnlineReachabilityPreservers/DimensionCompare.lean#L11)
+· [`Comparison.Box.loss_one`](OnlineReachabilityPreservers/DimensionCompare.lean#L15)
+· [`Comparison.Box.combined`](OnlineReachabilityPreservers/DimensionCompare.lean#L23)
+
+[`Comparison.Box.printed`](OnlineReachabilityPreservers/DimensionOutput.lean#L9)
+· [`Comparison.Box.interval`](OnlineReachabilityPreservers/DimensionOutput.lean#L31)
+
+[`Comparison.Box.feasible`](OnlineReachabilityPreservers/DimensionExample.lean#L11)
+· [`Comparison.Box.previous`](OnlineReachabilityPreservers/DimensionExample.lean#L20)
+· [`Comparison.Box.saving`](OnlineReachabilityPreservers/DimensionExample.lean#L44)

@@ -21153,3 +21153,11 @@ A vertex with a few excess occurrences can lose them all. At a vertex with many 
 [`VertexTrace.choose`](OnlineReachabilityPreservers/VertexChoice.lean#L35)
 · [`VertexTrace.repair_of_cost`](OnlineReachabilityPreservers/VertexFrozen.lean#L15)
 · [`VertexTrace.literal_half_start`](OnlineReachabilityPreservers/VertexFrozen.lean#L38)
+
+### Lemma 39 with a dimension chosen from the budgets
+
+For the comparison with the half maximum, one full family now meets an infinite collection of estimates at once when $n≤p≤n^2$. The best lifted box dimension can grow without bound as $p$ approaches $n^2$. On $n=t^2,p=t^3$ with $t≥4$ the new loss saves a factor of at least $t^{1/20}$ over the previous general envelope. The comparison still has a loss and the four caps use output averages.
+
+[`Comparison.Box.printed`](OnlineReachabilityPreservers/DimensionOutput.lean#L9)
+· [`Comparison.Box.interval`](OnlineReachabilityPreservers/DimensionOutput.lean#L31)
+· [`Comparison.Box.saving`](OnlineReachabilityPreservers/DimensionExample.lean#L44)

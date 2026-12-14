@@ -14460,3 +14460,15 @@ On the clipping side both occurrences would be in block zero. On the other side,
 · [`VertexTrace.block_zero`](OnlineReachabilityPreservers/VertexMask.lean#L47)
 · [`VertexTrace.screen_bound`](OnlineReachabilityPreservers/VertexPrice.lean#L28)
 · [`VertexTrace.repair`](OnlineReachabilityPreservers/VertexRepair.lean#L11)
+
+### Lemma 39 — why a growing dimension is legitimate
+
+This is a supplementary quantitative estimate. The printed half benchmark still calls for a constant comparison. The proof starts with the finite lifted box inequality, so its constants are visible before the dimension is chosen. For the indexed full maximum $B$ at any cutoff, a target of $8B+1$ would contradict maximality. With $D=(h+1)(h+2)$ the cost $h^h≤2^D$ is absorbed uniformly, yielding $n^{2/(h+2)}p^{h/(h+1)}≤8B$ for every positive integer $h$. No fixed-dimension asymptotic bound is used with a variable parameter.
+
+A fixed Theorem 38 iteration bounds half mass by a constant times $p\exp(u)$. Take the best box power before applying the earlier cleaning argument once to the smaller benchmark. At $p=n^2$ use the linear bound directly. The result neither resolves the constant comparison for all budgets nor changes what is known at the starting averages.
+
+[`Comparison.Box.power`](OnlineReachabilityPreservers/DimensionBound.lean#L10)
+· [`Comparison.Box.Peak.best`](OnlineReachabilityPreservers/DimensionPeak.lean#L32)
+· [`Comparison.Box.Peak.sharp`](OnlineReachabilityPreservers/DimensionCurve.lean#L19)
+· [`Comparison.Box.previous`](OnlineReachabilityPreservers/DimensionExample.lean#L20)
+· [`Comparison.Box.feasible`](OnlineReachabilityPreservers/DimensionExample.lean#L11)
