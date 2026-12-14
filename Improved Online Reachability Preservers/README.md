@@ -21209,3 +21209,15 @@ For Lemma 39, let q count paths longer than the cutting width. Let b be the sum 
 [`LongFifth.count`](OnlineReachabilityPreservers/LongFifthCount.lean#L47)
 · [`LongFifth.literal_full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L47)
 · [`LongFifth.range_test`](OnlineReachabilityPreservers/LongFifthRange.lean#L29)
+
+### Cleaning when most incidences lie on small supports
+
+For either bridge definition at the same cutoff k ≥ 2, a test on degrees and lengths
+suffices for retention of at least one tenth at the starting averages. For example,
+on each side choose a set carrying at least eight ninths of all incidences, with
+maximum at most twice the mean on that set. The sets may occupy arbitrarily small
+fractions of the two budgets. This condition does not compare the two maxima.
+
+[`SharedBins.indexed`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L28)
+· [`SharedBins.literal_concentrated`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L79)
+· [`SharedBins.no_capacity_groups`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L43)

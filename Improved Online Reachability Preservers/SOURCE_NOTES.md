@@ -14538,3 +14538,27 @@ This gives a sufficient density test at the unchanged full cutoff. It adds no co
 · [`LongFifth.trim`](OnlineReachabilityPreservers/LongFifthTrim.lean#L12)
 · [`LongFifth.tree`](OnlineReachabilityPreservers/LongFifthTree.lean#L10)
 · [`LongFifth.full_start`](OnlineReachabilityPreservers/LongFifthFull.lean#L13)
+
+### Why shared colors suffice for two independent selections
+
+Trim each selected vertex to at most rD incident paths. Color the path labels
+once for the entire family. At each insertion choose the color having smallest
+total load across affected vertices. For trimmed sizes d and color loads x,
+this gives r times the sum of squared loads at most the sum of d² + rd.
+Center at min(d/r, D−5). Since D ≥ 30, the squared displacement from d/r
+costs at most d/r. The excess above D is at most the centered square divided
+by 20. Summing pays for all overflow with one tenth of the trimmed mass.
+Repeat with vertices and paths exchanged, starting from the original incidences.
+
+The intersection retains at least (9/10)(16M/9)−M = 3M/5 incidences.
+Tag vertices by path color and split paths by vertex color. Every bridge stays
+in one pair of colors, where it projects injectively with arrival order preserved.
+Counting only active copies respects both budgets. Removing short paths and
+low-degree vertices costs at most M/4 on each side. This argument bypasses
+the faulty unrestricted splitting step without asserting that every input
+passes the test.
+
+[`SharedBins.moment`](OnlineReachabilityPreservers/SharedBinsMoment.lean#L65)
+· [`SharedBins.estimate`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L40)
+· [`SharedBins.select`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L43)
+· [`SharedBins.budget`](OnlineReachabilityPreservers/SharedBinsBudget.lean#L25)

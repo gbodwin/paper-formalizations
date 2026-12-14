@@ -18980,3 +18980,75 @@ For t ≥ (40C)⁵, take n = b = t¹¹, p = 8t¹¹, M = 8t¹³ and q = t¹⁰. T
 
 [`LongFifth.box_limit`](OnlineReachabilityPreservers/LongFifthRange.lean#L10)
 · [`LongFifth.range_test`](OnlineReachabilityPreservers/LongFifthRange.lean#L29)
+
+### Shared colors for concentrated incidences
+
+For Lemmas 23 and 39 take positive budgets n and p, simple indexed paths of
+total length M ≥ max(n,p), and either half or full exclusion through k ≥ 2.
+The following test is needed only for M > 8 max(n,p). Choose a vertex set V,
+a path set I and positive integers r and q with r|V| ≤ n and q|I| ≤ p. Set
+D = ⌊4M/n⌋ and L = ⌊4M/p⌋. Sum min(degree, rD) on V and min(length, qL)
+on I. If the two sums together reach 16M/9, the output uses at most n vertices
+and p paths, retains between M/10 and M incidences, and has every degree
+between M/(4n) and 4M/n and every length between M/(4p) and 4M/p. The
+exclusion and cutoff are unchanged. Distinct nonempty input paths also
+give distinct nonempty output paths. In this case p ≤ M follows automatically.
+
+One sufficient condition chooses V and I independently. Each carries at least
+8M/9 incidences and each has maximum at most twice its own average.
+Taking the integer parts of n/|V| and p/|I| gives the test even with the
+rounding in D and L. No lower bound on the fraction of labels selected is needed.
+
+For comparison, at M > 12 max(n,p), the vertex fit and path room conditions of
+[whole-support grouping](OnlineReachabilityPreservers/CommonPartitionCleaning.lean#L393)
+already contradict the ordered-pair bound on the occupied supports.
+This comparison addresses only that sufficient test. The unrestricted starting
+claims from half cutoff six and full cutoff eight remain open. In Lemma 39
+the benchmark here is the full input, leaving the printed half benchmark open
+in general from cutoff three.
+
+[`SharedBins.load`](OnlineReachabilityPreservers/SharedBinsStep.lean#L10)
+· [`SharedBins.total`](OnlineReachabilityPreservers/SharedBinsStep.lean#L13)
+· [`SharedBins.squares`](OnlineReachabilityPreservers/SharedBinsStep.lean#L16)
+· [`SharedBins.increment`](OnlineReachabilityPreservers/SharedBinsStep.lean#L18)
+· [`SharedBins.update_out`](OnlineReachabilityPreservers/SharedBinsStep.lean#L42)
+
+[`SharedBins.choose_color`](OnlineReachabilityPreservers/SharedBinsMoment.lean#L10)
+· [`SharedBins.partial_moment`](OnlineReachabilityPreservers/SharedBinsMoment.lean#L20)
+· [`SharedBins.moment`](OnlineReachabilityPreservers/SharedBinsMoment.lean#L65)
+
+[`SharedBins.bin`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L10)
+· [`SharedBins.center`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L21)
+· [`SharedBins.waste`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L37)
+· [`SharedBins.estimate`](OnlineReachabilityPreservers/SharedBinsOverflow.lean#L40)
+
+[`SharedBins.clip`](OnlineReachabilityPreservers/SharedBinsQuota.lean#L10)
+· [`SharedBins.tenth`](OnlineReachabilityPreservers/SharedBinsQuota.lean#L37)
+· [`SharedBins.score`](OnlineReachabilityPreservers/SharedBinsQuota.lean#L47)
+· [`SharedBins.quota`](OnlineReachabilityPreservers/SharedBinsQuota.lean#L50)
+
+[`SharedBins.marks`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L10)
+· [`SharedBins.hits`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L11)
+· [`SharedBins.mass`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L12)
+· [`SharedBins.overlap`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L14)
+· [`SharedBins.select`](OnlineReachabilityPreservers/SharedBinsOverlap.lean#L43)
+
+[`SharedBins.room`](OnlineReachabilityPreservers/SharedBinsBudget.lean#L12)
+· [`SharedBins.Result`](OnlineReachabilityPreservers/SharedBinsBudget.lean#L20)
+· [`SharedBins.budget`](OnlineReachabilityPreservers/SharedBinsBudget.lean#L25)
+
+[`SharedBins.Fits`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L11)
+· [`SharedBins.clean`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L17)
+· [`SharedBins.indexed`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L28)
+· [`SharedBins.literal`](OnlineReachabilityPreservers/SharedBinsCleaning.lean#L45)
+
+[`SharedBins.Spread`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L11)
+· [`SharedBins.capacity`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L15)
+· [`SharedBins.credit`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L31)
+· [`SharedBins.fits_of_spread`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L63)
+· [`SharedBins.concentrated`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L72)
+· [`SharedBins.literal_concentrated`](OnlineReachabilityPreservers/SharedBinsConcentration.lean#L79)
+
+[`SharedBins.support_moment`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L13)
+· [`SharedBins.obstruction`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L27)
+· [`SharedBins.no_capacity_groups`](OnlineReachabilityPreservers/SharedBinsComparison.lean#L43)
