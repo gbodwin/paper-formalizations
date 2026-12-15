@@ -15022,3 +15022,21 @@ The first column of degree bounds pays for cleaning on the 5M/6 rectangle. The s
 · [`Birch.residual`](OnlineReachabilityPreservers/BirchRobust.lean#L27)
 · [`Birch.half_six_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L44)
 · [`Birch.full_eight_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L52)
+
+### Why combinations of path and vertex labels matter
+
+Color every path and vertex independently with q colors. At a position use the rectangle of labels matching its path color and its vertex color on the respective sides. For each fixed coloring and role, split the failing positions by the difference of the two colors modulo q. If a class had more than B positions it would contain a supported bridge. The common color difference forces a single vertex color along the chain and a single path color on all arcs and the river. Its position in that role could not have failed. Thus at most 4qB positions fail some role for each coloring.
+
+Double counting shows that at most 8qB positions fail on at least half the colorings. For every other position the mean weight in the matching rectangle is at most the requested cost. Indeed, matching h specified extra labels costs at most q⁻ʰ of the colorings by overwriting those colors, independently on both sides. A strict majority of successes and mean bill at most 1/2 give a success with bill below one. This works even when the specified patterns overlap. Iterate on the surviving set and read the levels backwards.
+
+**Local separation (informal).** Fix r ≥ 1 and m=2r+1. Start with a path R containing v. For each of the four roles make m triangles u→x→w with direct comparison u→w. Give the prescribed role to (R,v). Put the other endpoint of that comparison on R on the appropriate side of v. Put the two remaining comparisons on private two-vertex paths. Each triangle uses two fresh vertices besides v. Order private direct paths before R and private last arcs after R, so every direct path precedes its last arc.
+
+Pairs of paths meet at most once. Outside R the private pairs form separate two-edge paths attached at v. The only simple two-step chains of private comparisons with distinct ends on R stay in one triangle, since the other endpoint on R is two edges from v. A triangle entirely on private paths is impossible. Thus the family is half-free through three. For each role the m pairs of extra label sets are disjoint off the anchor. Blocking r other paths and r other vertices leaves a choice in every role. But for q=m, assigning weight one to all m pairs of a single role costs m/q⁴ < 1/2 and hits every joint answer. This separates the local requirements. No extremality is claimed.
+
+[`Comparison.Quill.chance`](OnlineReachabilityPreservers/QuillChance.lean#L12)
+· [`Comparison.Quill.choice`](OnlineReachabilityPreservers/QuillBill.lean#L27)
+· [`Comparison.Quill.missing`](OnlineReachabilityPreservers/QuillRegion.lean#L34)
+· [`Comparison.Quill.step`](OnlineReachabilityPreservers/QuillLayers.lean#L13)
+· [`Comparison.Quill.flexible`](OnlineReachabilityPreservers/QuillJoint.lean#L18)
+· [`Comparison.Quill.trade`](OnlineReachabilityPreservers/QuillFresh.lean#L21)
+· [`Comparison.Quill.supply`](OnlineReachabilityPreservers/QuillChain.lean#L25)

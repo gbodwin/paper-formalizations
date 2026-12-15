@@ -21852,3 +21852,105 @@ The unrestricted cutoff questions are open. These tests use the actual input mas
 · [`Birch.defects`](OnlineReachabilityPreservers/BirchWidth.lean#L21)
 · [`Birch.mono`](OnlineReachabilityPreservers/BirchWidth.lean#L24)
 · [`Birch.of_total`](OnlineReachabilityPreservers/BirchWidth.lean#L33)
+
+### Lemma 39. Joint rectangles at a chosen position
+
+Take positive budgets n,p. Write B for the maximum total length of p indexed simple paths on n labels excluding all bridges through cutoff k. The incidence argument works on any indexed simple input of mass M. The fourth-power corollary assumes half exclusion through k ≥ 2. The printed comparison uses the distinct nonempty half maximum and the four bounds at the **output averages**.
+
+**One request.** Choose a position e=(i,x) in a set of incidences. A label rectangle consists of a set of paths and a set of vertices. It answers a request if it supplies a bridge of size at most k in each of four roles for e. These are the two endpoints on the river, the source on the first arc and the target on the last arc. The four bridges may differ. Every comparison endpoint must be present in the permitted incidence set and both its labels must lie in the same answering rectangle.
+
+For a positive integer q, give finitely many pairs of label sets nonnegative rational weights. Omit i from the path sets and x from the vertex sets. The width h of a pair is the sum of its two cardinalities. Allow any request satisfying
+
+    ∑ weight / q^h ≤ 1/2.
+
+The answer must contain pairs of total weight strictly below one. Equivalently, every fractional cover of all answering rectangles costs strictly more than one half.
+
+**Depth j.** There are nested incidence sets A₀ ⊆ … ⊆ Aⱼ within the input, with |A₀| + 8jqB ≥ M. At each of the j steps every request at any position in the current set can be answered in the next set. Thus a later choice can depend on all earlier answers. The sets can be fixed in advance. The common rectangle may depend on the request.
+
+**Count.** In one fixed role, take the sets of paths and vertices of a supported bridge and erase the anchor labels. Count each resulting pair only once. If the input excludes all bridges through ℓ, then every such pair has width at least 2ℓ. At every eligible position there are more than q^(2ℓ)/2 pairs in every role. Half exclusion through k ≥ 2 gives ℓ=2. Even after forbidding s other labels in total, the count N of pairs avoiding those labels obeys
+
+    s/q + N/q^(2ℓ) > 1/2.
+
+The bound gives positive information for s ≤ q/2. The labels on the two sides are counted separately.
+
+**Reduction.** For k ≥ 3 fix q ≥ 1 and natural numbers j,t (positive j,t give the useful tests). The existence of a uniform constant in the printed comparison at output averages is equivalent to the existence of C bounding M by CB for the following families. They are distinct and nonempty, half-free through k, maximize mass even among indexed half-free inputs, satisfy the short-walk test and admit depth j with tM < t|A₀|+M. The short-walk test joins any two positions in at most 4u(u+1)(u+2) steps sharing a path or vertex, where u=⌊log₂ M⌋. Staying in place permits padding. For a distinct nonempty half maximizer without a depth-j chain from a starting set of the stated size, a full witness of mass T fits both budgets, meets all four output caps and satisfies
+
+    T ≤ M ≤ (8tjq+1) · 18 · fullFixedCutoffLoss(k) · T.
+
+The proof gives no constant bound on the remaining class. It does not resolve the comparison at the starting averages either.
+
+[`Comparison.Quill.Cheap`](OnlineReachabilityPreservers/QuillBill.lean#L12)
+· [`Comparison.Quill.Cheap.off`](OnlineReachabilityPreservers/QuillBill.lean#L13)
+· [`Comparison.Quill.Cheap.nonneg`](OnlineReachabilityPreservers/QuillBill.lean#L14)
+· [`Comparison.Quill.Cheap.low`](OnlineReachabilityPreservers/QuillBill.lean#L15)
+· [`Comparison.Quill.total`](OnlineReachabilityPreservers/QuillBill.lean#L17)
+· [`Comparison.Quill.choice`](OnlineReachabilityPreservers/QuillBill.lean#L27)
+
+[`Comparison.Quill.Chain`](OnlineReachabilityPreservers/QuillChain.lean#L12)
+· [`Comparison.Quill.extend`](OnlineReachabilityPreservers/QuillChain.lean#L17)
+· [`Comparison.Quill.supply`](OnlineReachabilityPreservers/QuillChain.lean#L25)
+· [`Comparison.Quill.respond`](OnlineReachabilityPreservers/QuillChain.lean#L32)
+· [`Comparison.Quill.poor`](OnlineReachabilityPreservers/QuillChain.lean#L40)
+
+[`Comparison.Quill.chance`](OnlineReachabilityPreservers/QuillChance.lean#L12)
+· [`Comparison.Quill.cost`](OnlineReachabilityPreservers/QuillChance.lean#L28)
+· [`Comparison.Quill.bill`](OnlineReachabilityPreservers/QuillChance.lean#L31)
+· [`Comparison.Quill.one`](OnlineReachabilityPreservers/QuillChance.lean#L34)
+
+[`Comparison.Quill.Mask`](OnlineReachabilityPreservers/QuillColors.lean#L11)
+· [`Comparison.Quill.Palette`](OnlineReachabilityPreservers/QuillColors.lean#L12)
+· [`Comparison.Quill.boxOf`](OnlineReachabilityPreservers/QuillColors.lean#L14)
+· [`Comparison.Quill.Away`](OnlineReachabilityPreservers/QuillColors.lean#L17)
+· [`Comparison.Quill.width`](OnlineReachabilityPreservers/QuillColors.lean#L19)
+· [`Comparison.Quill.fixing`](OnlineReachabilityPreservers/QuillColors.lean#L21)
+
+[`Comparison.Quill.Broad`](OnlineReachabilityPreservers/QuillComparison.lean#L13)
+· [`Comparison.Quill.charge`](OnlineReachabilityPreservers/QuillComparison.lean#L17)
+· [`Comparison.Quill.broad`](OnlineReachabilityPreservers/QuillComparison.lean#L19)
+· [`Comparison.Quill.witness`](OnlineReachabilityPreservers/QuillComparison.lean#L29)
+· [`Comparison.Quill.Test`](OnlineReachabilityPreservers/QuillComparison.lean#L50)
+· [`Comparison.Quill.short`](OnlineReachabilityPreservers/QuillComparison.lean#L57)
+· [`Comparison.Quill.printed_iff`](OnlineReachabilityPreservers/QuillComparison.lean#L64)
+
+[`Comparison.Quill.cost_bound`](OnlineReachabilityPreservers/QuillFresh.lean#L12)
+· [`Comparison.Quill.trade`](OnlineReachabilityPreservers/QuillFresh.lean#L21)
+· [`Comparison.Quill.fresh`](OnlineReachabilityPreservers/QuillFresh.lean#L54)
+· [`Comparison.Quill.remain`](OnlineReachabilityPreservers/QuillFresh.lean#L58)
+
+[`Comparison.Quill.Flexible`](OnlineReachabilityPreservers/QuillJoint.lean#L13)
+· [`Comparison.Quill.flexible`](OnlineReachabilityPreservers/QuillJoint.lean#L18)
+· [`Comparison.Quill.cover`](OnlineReachabilityPreservers/QuillJoint.lean#L27)
+· [`Comparison.Quill.many`](OnlineReachabilityPreservers/QuillJoint.lean#L35)
+
+[`Comparison.Quill.key`](OnlineReachabilityPreservers/QuillKeys.lean#L13)
+· [`Comparison.Quill.length`](OnlineReachabilityPreservers/QuillKeys.lean#L16)
+· [`Comparison.Quill.keys`](OnlineReachabilityPreservers/QuillKeys.lean#L31)
+· [`Comparison.Quill.off`](OnlineReachabilityPreservers/QuillKeys.lean#L36)
+· [`Comparison.Quill.wide`](OnlineReachabilityPreservers/QuillKeys.lean#L41)
+· [`Comparison.Quill.seen`](OnlineReachabilityPreservers/QuillKeys.lean#L49)
+· [`Comparison.Quill.number`](OnlineReachabilityPreservers/QuillKeys.lean#L56)
+· [`Comparison.Quill.fourth`](OnlineReachabilityPreservers/QuillKeys.lean#L61)
+
+[`Comparison.Quill.keep`](OnlineReachabilityPreservers/QuillLayers.lean#L10)
+· [`Comparison.Quill.step`](OnlineReachabilityPreservers/QuillLayers.lean#L13)
+· [`Comparison.Quill.level`](OnlineReachabilityPreservers/QuillLayers.lean#L40)
+· [`Comparison.Quill.prior`](OnlineReachabilityPreservers/QuillLayers.lean#L44)
+· [`Comparison.Quill.within`](OnlineReachabilityPreservers/QuillLayers.lean#L48)
+· [`Comparison.Quill.account`](OnlineReachabilityPreservers/QuillLayers.lean#L54)
+
+[`Comparison.Quill.failures`](OnlineReachabilityPreservers/QuillMiss.lean#L12)
+· [`Comparison.Quill.failed`](OnlineReachabilityPreservers/QuillMiss.lean#L15)
+· [`Comparison.Quill.sum_failure`](OnlineReachabilityPreservers/QuillMiss.lean#L37)
+
+[`Comparison.Quill.Can`](OnlineReachabilityPreservers/QuillRegion.lean#L12)
+· [`Comparison.Quill.Joint`](OnlineReachabilityPreservers/QuillRegion.lean#L17)
+· [`Comparison.Quill.wins`](OnlineReachabilityPreservers/QuillRegion.lean#L21)
+· [`Comparison.Quill.aligned`](OnlineReachabilityPreservers/QuillRegion.lean#L25)
+· [`Comparison.Quill.missing`](OnlineReachabilityPreservers/QuillRegion.lean#L34)
+
+[`Comparison.Quill.singles`](OnlineReachabilityPreservers/QuillShield.lean#L12)
+· [`Comparison.Quill.alone`](OnlineReachabilityPreservers/QuillShield.lean#L15)
+· [`Comparison.Quill.other`](OnlineReachabilityPreservers/QuillShield.lean#L18)
+· [`Comparison.Quill.limit`](OnlineReachabilityPreservers/QuillShield.lean#L27)
+· [`Comparison.Quill.Clear`](OnlineReachabilityPreservers/QuillShield.lean#L30)
+· [`Comparison.Quill.clear_iff`](OnlineReachabilityPreservers/QuillShield.lean#L32)

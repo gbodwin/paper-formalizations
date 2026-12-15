@@ -21628,3 +21628,14 @@ The conclusion retains between M/120 and M positions within both budgets with th
 · [`Birch.half_six`](OnlineReachabilityPreservers/BirchCases.lean#L41)
 · [`Birch.full_eight`](OnlineReachabilityPreservers/BirchCases.lean#L52)
 · [`Birch.necessary`](OnlineReachabilityPreservers/BirchObstruction.lean#L28)
+
+### Lemma 39. Four simultaneous roles and a fractional cover
+
+Fix k ≥ 3, a positive integer q and positive budgets n,p. Let B be the indexed full maximum through k and let M be the total length of simple indexed half-free paths through k. A position can be the initial or final endpoint on the direct path of a bridge, or the initial endpoint on its first arc or final endpoint on its last arc. In each role record the pair of sets of participating path and vertex labels with the two anchor labels removed. Count equal pairs once.
+
+At most 8qB positions have **any** role with at most q⁴/2 different pairs. A stronger test gives all four roles in one rectangle and permits fractional charges on combinations of labels. With fixed depth j, at most 8jqB starting positions need be discarded. The printed comparison at output averages reduces to a bound on the ratio to B for short simultaneous maximizers passing that test. The restricted ratio remains open.
+
+[`Comparison.Quill.printed_iff`](OnlineReachabilityPreservers/QuillComparison.lean#L64)
+· [`Comparison.Quill.witness`](OnlineReachabilityPreservers/QuillComparison.lean#L29)
+· [`Comparison.Quill.fourth`](OnlineReachabilityPreservers/QuillKeys.lean#L61)
+· [`Comparison.Quill.remain`](OnlineReachabilityPreservers/QuillFresh.lean#L58)
