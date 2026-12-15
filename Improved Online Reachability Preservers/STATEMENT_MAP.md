@@ -21780,3 +21780,75 @@ The balance identity on d equal-size edges gives this recurrence. At (q,d) = (3,
 · [`Larch.Trace.size`](OnlineReachabilityPreservers/LarchTrace.lean#L34)
 · [`Larch.record`](OnlineReachabilityPreservers/LarchTrace.lean#L44)
 · [`Larch.Trace.lift`](OnlineReachabilityPreservers/LarchTrace.lean#L51)
+
+### Lemmas 23 and 39. Count bridge supports on the split family
+
+Use positive budgets n,p and a simple indexed family of total length M ≥ max(n,p). Split each vertex in arrival order at width ⌊4M/n⌋, then split the resulting paths into consecutive blocks of width ⌊4M/p⌋. Choose at most n vertex copies and p path blocks. From their rectangle take any subset U of its occupied positions. For each forbidden bridge through cutoff k with all endpoints in U, retain the set of endpoint positions, with the path block attached to each endpoint. A bridge of size j uses exactly 2j positions. Equal sets count once. In half mode only bridges whose final arc arrives before the river count. In full mode every bridge counts.
+
+For v in U let Sᵥ be the family of retained sets containing v. The following inequality suffices.
+
+    120 ∑ᵥ ∫₀¹ ∏_{e ∈ Sᵥ} (1 − t^(|e|−1)) dt ≥ 61M.
+
+The indexed conclusion needs no prior exclusion. It gives simple paths within the budgets, with exclusion through k in the chosen mode, all four factor-four caps at the original averages and mass between M/120 and M. For distinct nonempty admissible input at k ≥ 2, distinct nonempty output is possible.
+
+**Direct counts.** One can always choose a rectangle carrying at least 5M/6. In the next tests count on the entire split family. For input rows meeting pairwise at most once, half exclusion through six on the input needs at most 25M/3 forbidden sets to pass the test. Full exclusion through eight on the input needs total set size at most 275M. If the split family has full exclusion through seven, at most 275M/6 forbidden sets through eight suffice without the intersection assumption.
+
+**Necessary conditions for failure.** If the indexed conclusion fails, some such rectangle of mass at least 5M/6 has the following property. After removing ANY set of at most M/30 positions, write K for its remaining mass. Then K ≥ 4M/5. Under the respective exclusion and intersection hypotheses above, the remaining sets number more than 6K, 12K or 30K respectively. Each set contributes one to this count.
+
+The unrestricted cutoff questions are open. These tests use the actual input mass in the specified mode, so they do not convert the half maximum into a full witness in Lemma 39.
+
+[`Birch.upper`](OnlineReachabilityPreservers/BirchCases.lean#L16)
+· [`Birch.half_safe`](OnlineReachabilityPreservers/BirchCases.lean#L26)
+· [`Birch.full_safe`](OnlineReachabilityPreservers/BirchCases.lean#L33)
+· [`Birch.half_six`](OnlineReachabilityPreservers/BirchCases.lean#L41)
+· [`Birch.full_eight`](OnlineReachabilityPreservers/BirchCases.lean#L52)
+· [`Birch.full_eight_after_seven`](OnlineReachabilityPreservers/BirchCases.lean#L62)
+
+[`Birch.cells`](OnlineReachabilityPreservers/BirchCells.lean#L12)
+· [`Birch.count`](OnlineReachabilityPreservers/BirchCells.lean#L16)
+· [`Birch.extract`](OnlineReachabilityPreservers/BirchCells.lean#L25)
+
+[`Birch.size`](OnlineReachabilityPreservers/BirchCorners.lean#L12)
+· [`Birch.corners`](OnlineReachabilityPreservers/BirchCorners.lean#L33)
+
+[`Birch.regularization_list_frozen_of_split_budget`](OnlineReachabilityPreservers/BirchFrozen.lean#L14)
+· [`Birch.regularization_list_frozen_of_split_budget_distinct`](OnlineReachabilityPreservers/BirchFrozen.lean#L33)
+
+[`Birch.DenseAfter`](OnlineReachabilityPreservers/BirchObstruction.lean#L13)
+· [`Birch.Clean`](OnlineReachabilityPreservers/BirchObstruction.lean#L21)
+· [`Birch.necessary`](OnlineReachabilityPreservers/BirchObstruction.lean#L28)
+· [`Birch.half_six_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L44)
+· [`Birch.full_eight_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L52)
+· [`Birch.after_seven_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L60)
+
+[`Birch.scaled`](OnlineReachabilityPreservers/BirchRates.lean#L11)
+· [`Birch.propagate`](OnlineReachabilityPreservers/BirchRates.lean#L34)
+· [`Birch.twelve`](OnlineReachabilityPreservers/BirchRates.lean#L44)
+· [`Birch.fourteen`](OnlineReachabilityPreservers/BirchRates.lean#L49)
+· [`Birch.sixteen`](OnlineReachabilityPreservers/BirchRates.lean#L54)
+· [`Birch.robust_twelve`](OnlineReachabilityPreservers/BirchRates.lean#L59)
+· [`Birch.robust_fourteen`](OnlineReachabilityPreservers/BirchRates.lean#L64)
+· [`Birch.robust_sixteen`](OnlineReachabilityPreservers/BirchRates.lean#L69)
+
+[`Birch.peel`](OnlineReachabilityPreservers/BirchRectangle.lean#L13)
+
+[`Birch.mean_after`](OnlineReachabilityPreservers/BirchRobust.lean#L13)
+· [`Birch.residual`](OnlineReachabilityPreservers/BirchRobust.lean#L27)
+
+[`Birch.Pays`](OnlineReachabilityPreservers/BirchScore.lean#L14)
+· [`Birch.mean`](OnlineReachabilityPreservers/BirchScore.lean#L17)
+· [`Birch.selection`](OnlineReachabilityPreservers/BirchScore.lean#L30)
+
+[`Birch.supports`](OnlineReachabilityPreservers/BirchSupports.lean#L12)
+· [`Birch.inside`](OnlineReachabilityPreservers/BirchSupports.lean#L18)
+· [`Birch.lengths`](OnlineReachabilityPreservers/BirchSupports.lean#L22)
+· [`Birch.avoid`](OnlineReachabilityPreservers/BirchSupports.lean#L35)
+
+[`Birch.loss`](OnlineReachabilityPreservers/BirchTrim.lean#L14)
+· [`Birch.trim`](OnlineReachabilityPreservers/BirchTrim.lean#L26)
+
+[`Birch.pieces`](OnlineReachabilityPreservers/BirchWidth.lean#L13)
+· [`Birch.Budget`](OnlineReachabilityPreservers/BirchWidth.lean#L17)
+· [`Birch.defects`](OnlineReachabilityPreservers/BirchWidth.lean#L21)
+· [`Birch.mono`](OnlineReachabilityPreservers/BirchWidth.lean#L24)
+· [`Birch.of_total`](OnlineReachabilityPreservers/BirchWidth.lean#L33)

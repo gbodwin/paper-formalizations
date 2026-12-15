@@ -21614,3 +21614,17 @@ These are sufficient conditions. The full case uses the full input mass. Unrestr
 · [`Larch.regularization_list_frozen_full_cycle_budget`](OnlineReachabilityPreservers/LarchFrozen.lean#L38)
 · [`Larch.triangles`](OnlineReachabilityPreservers/LarchBudget.lean#L37)
 · [`Larch.exponential`](OnlineReachabilityPreservers/LarchBudget.lean#L120)
+
+### Lemmas 23 and 39. Count forbidden bridges after splitting
+
+Let M ≥ max(n,p) be the mass of p simple paths on n vertices, with both budgets positive. Split vertices at width ⌊4M/n⌋ and then paths at width ⌊4M/p⌋. For every bridge forbidden by the chosen rule through the cutoff, record both endpoints on every participating path. Count equal sets of positions only once.
+
+* At half cutoff six, assume half exclusion on the input and pairwise intersections of size at most one. At most 25M/3 recorded sets suffice.
+* At full cutoff eight, assume full exclusion on the input and the same intersection bound. A sum of set sizes at most 275M suffices. If the split itself has full exclusion through seven, at most 275M/6 sets suffice without an intersection bound.
+
+The conclusion retains between M/120 and M positions within both budgets with the chosen exclusion and all four factor-four bounds at the **original averages**. The general test allows distinct nonempty output for distinct nonempty admissible input. The full statement uses full input mass. These are sufficient tests. The unrestricted claims and the comparison to the printed half maximum remain open.
+
+[`Birch.regularization_list_frozen_of_split_budget`](OnlineReachabilityPreservers/BirchFrozen.lean#L14)
+· [`Birch.half_six`](OnlineReachabilityPreservers/BirchCases.lean#L41)
+· [`Birch.full_eight`](OnlineReachabilityPreservers/BirchCases.lean#L52)
+· [`Birch.necessary`](OnlineReachabilityPreservers/BirchObstruction.lean#L28)

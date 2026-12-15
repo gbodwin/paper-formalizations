@@ -14998,3 +14998,27 @@ A mixed example for h = 2 has rows [0,1,2,3], [3,2,4,5] and [5,4,1,0]. The three
 · [`Larch.of_ten`](OnlineReachabilityPreservers/LarchBudget.lean#L33)
 · [`Larch.avoid_cycles`](OnlineReachabilityPreservers/LarchCycles.lean#L38)
 · [`Larch.core`](OnlineReachabilityPreservers/LarchBudget.lean#L48)
+
+### Why the split test has a separate obstruction bound
+
+Each trim loses at most M/12 by the quadratic bound and the rounded width capacity of at least 3M. Within a retained rectangle the mixed independence bound selects positions avoiding every forbidden support. A bridge on the resulting sublists would already give a counted support, since sublists preserve endpoint order. With at least 61M/120 positions selected, peeling at the two original lower bounds costs at most M/2. Both upper bounds already hold. This proves retention of at least M/120.
+
+For a minimum support size q+1 and mean number of sets per position at most d, the score per position on average is at least the product of iq/(iq+1) for i from 1 to d. Multiplying its q-th power by d gives a nondecreasing sequence. The exact calculation at d=5 gives the following bounds.
+
+| q | d giving at least 61/100 | d giving at least 61/96 |
+| ---: | ---: | ---: |
+| 11 | 120 | 72 |
+| 13 | 330 | 192 |
+| 15 | 880 | 480 |
+
+The first column of degree bounds pays for cleaning on the 5M/6 rectangle. The second works on any 4M/5 remaining cells. For half six the split is safe through five under unique intersections. For full eight the corresponding guarantee is through six. In the last row safety through seven is a separate assumption. Use at most twelve or sixteen positions per forbidden bridge to pass from total sizes to numbers of supports.
+
+**Example illustrating the difference from the earlier cycle test (informal).** For m ≥ 2 take p=8m+1, L=4(8m−1) and r=mL. Use two opposite paths on r labels and p−2 singleton paths on separate new labels. Then M=p(8m−1) and n=r+p−2. No vertex splits and the path blocks are aligned reversals of length L. Thus no forbidden bridge occurs, even in full mode. On the original family each long-path position belongs to r−1 opposite-pair supports. Its earlier cycle score is at most the degree-ten product for q=3, less than 1/2. Singletons account for only 1/p of the mass, so the mean is below 4/7. This separates the two direct tests. The example is sparse and does not separate the new conclusion from all other cleaning results.
+
+[`Birch.size`](OnlineReachabilityPreservers/BirchCorners.lean#L12)
+· [`Birch.trim`](OnlineReachabilityPreservers/BirchTrim.lean#L26)
+· [`Birch.selection`](OnlineReachabilityPreservers/BirchScore.lean#L30)
+· [`Birch.peel`](OnlineReachabilityPreservers/BirchRectangle.lean#L13)
+· [`Birch.residual`](OnlineReachabilityPreservers/BirchRobust.lean#L27)
+· [`Birch.half_six_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L44)
+· [`Birch.full_eight_obstruction`](OnlineReachabilityPreservers/BirchObstruction.lean#L52)
