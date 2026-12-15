@@ -15318,3 +15318,18 @@ then bounds the sum on the left by 1670pM. Charging at most 2pM/31 for the verte
 · [`Juniper.cut`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L22)
 · [`Juniper.halve`](OnlineReachabilityPreservers/ZoneJuniperChains.lean#L15)
 · [`Juniper.obstruction`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L36)
+
+### Lemma 23. Why at least one rectangle succeeds
+
+Use M,n,p,A,L as in the two tests at the original averages. Retain mass m ≥ 31M/32 with degrees at most 3A and lengths at most 3L. Let C and B be the heavy vertices and paths. Let H count incidences at C plus incidences on B, counting the intersection D twice. Here D denotes the mass of that intersection. Define U = A|C| + L|B| and Z = M(|C|/n + |B|/p). Then H ≤ 3U and 31Z ≤ 8U.
+
+If every test fails, ordinary clipping gives 2(m + U) ≤ M + 2H. For each rectangle, coloring costs at most one tenth of the rectangle mass per heavy side. The two rectangles with one heavy side give 9H ≤ 5M + 5Z + 18D. The rectangle with both sides heavy gives 16D ≤ 15Z. These inequalities are inconsistent for M > 0. Lean multiplies every quantity by np and proves this contradiction in natural numbers.
+
+Colors restrict existing paths to sublists. No splitting operation needs to preserve half exclusion. The upper bounds on the two projections are genuine hypotheses. The unrestricted claim remains open.
+
+[`Kestrel.Failure.cell`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L32)
+· [`Kestrel.Failure.grid`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L82)
+· [`Kestrel.Failure.cross`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L43)
+· [`Kestrel.Failure.contradiction`](OnlineReachabilityPreservers/ZoneKestrelCore.lean#L10)
+· [`Kestrel.impossible`](OnlineReachabilityPreservers/ZoneKestrelLedger.lean#L13)
+· [`Kestrel.removeLayer`](OnlineReachabilityPreservers/ZoneKestrelLayer.lean#L19)

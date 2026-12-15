@@ -21865,3 +21865,15 @@ The reference mass is from a full input. Neither the general starting-average co
 · [`HundredMean.of_ten`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L50)
 · [`Juniper.indexed`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L14)
 · [`Juniper.literal`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L25)
+
+### Lemma 23. Simultaneous degree and length bounds
+
+Let p simple paths on n vertices have total length M ≥ max(n,p), with both budgets positive. Fix k ≥ 2 and exclude half bridges through k. Vertex degrees may reach 12M/n and path lengths may reach 12M/p simultaneously. Under these upper bounds, a family within both budgets keeps between M/8 and M positions, excludes half bridges through the same k and has all four bounds at the starting averages. Distinct nonempty paths can stay distinct and nonempty. The same proof works for full exclusion when the input already has full exclusion.
+
+There is also a joint excess test allowing exceptional degrees and lengths. These conditions leave arbitrary half inputs from cutoff six open. They do not compare the half and full maxima.
+
+[`Kestrel.twelve`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L11)
+· [`Kestrel.twelveDistinct`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L33)
+· [`Kestrel.Tails`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L11)
+· [`Kestrel.indexed`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L15)
+· [`Kestrel.literal`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L39)

@@ -23530,7 +23530,7 @@ When M exceeds eight times both budgets, split vertices and retain at most n cop
 
 ### Lemma 39. Disjoint endpoint pairs at full cutoff eight
 
-A separate test assumes pairwise intersections of size at most one and no directed comparison triangle. Divide each path into consecutive blocks of width W. Consider two positions u before x in a later block and y before v in an earlier block. There must be a three-step return from x to y along other paths. Count the pair of incidences at x and y if the turn lacks at least one of two further routes, from u to a point strictly before v, or from a point strictly after u to v. Each route uses the three-step return predicate. Only the two counted incidences need to be disjoint across pairs.
+For this separate test take p simple paths on n vertices with full bridges excluded through eight, n,p positive and total length M ≥ max(n,p). Assume pairwise intersections of size at most one and no directed comparison triangle. Divide each path into consecutive blocks of width W = ⌊4M/p⌋. Consider two positions u before x in a later block and y before v in an earlier block. There must be a three-step return from x to y along other paths. Count the pair of incidences at x and y if the turn lacks at least one of two further routes, from u to a point strictly before v, or from a point strictly after u to v. Each route uses the three-step return predicate. Only the two counted incidences need to be disjoint across pairs.
 
 If every such collection has size at most 17M/100, the output keeps at least M/512 at the same starting averages and fits both budgets with the same full exclusion. A bipartite cover separates the two roles. A matching of the same size breaks into descending chains, so at least half the edges can avoid repetitions across both roles. This argument does not bound the largest collection in general.
 
@@ -23588,3 +23588,68 @@ If every such collection has size at most 17M/100, the output keeps at least M/5
 
 [`HundredMean.volume`](OnlineReachabilityPreservers/ZoneJuniperTrim.lean#L14)
 · [`HundredMean.trim`](OnlineReachabilityPreservers/ZoneJuniperTrim.lean#L24)
+
+### Lemma 23. Two tests at the original averages
+
+Fix a cutoff k ≥ 2 and choose the half or full exclusion predicate. Take p simple paths on n vertices, with n,p positive, M ≥ max(n,p) total positions and the chosen exclusion through k. Write A = ⌊4M/n⌋ and L = ⌊4M/p⌋. Either one of the following suffices.
+
+* Every vertex degree is at most 12M/n and every path length is at most 12M/p.
+* The sum of all degree excesses above 3A plus all path length excesses above 3L is at most M/32. An excess is the positive part of the difference.
+
+The output has at most n vertices and at most p paths. Its mass lies in [M/8,M], all degrees in [M/(4n),4M/n] and all lengths in [M/(4p),4M/p]. It preserves the chosen exclusion through k. There are indexed and distinct nonempty versions. The latter requires distinct nonempty input paths. This gives sufficient conditions in the open half range from six onward. It gives no conversion from half exclusion to full exclusion.
+
+For M ≤ 8 max(n,p) use the existing low-mass result. Otherwise first reduce both upper bounds to 3A and 3L while keeping at least 31M/32. Under the joint excess test clip both sides independently and intersect the retained incidences. Under the first test, color the incidences equitably with 32 colors and discard one least frequent color. At every label of count d the loss is at least ⌊d/32⌋, enough to absorb the two rounding errors simultaneously.
+
+In this reduced family, call a vertex heavy above A and a path heavy above L. Test ordinary clipping and the three rectangles where at least one side is heavy. To bound counts on a heavy side, color the opposite side with three colors. A light side needs just one opposite color. Each color pair gives a subfamily tested at the original averages. A successful test yields the output by peeling and taking disjoint copies within both budgets.
+
+[`Kestrel.box`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L10)
+· [`Kestrel.boxPart`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L13)
+· [`Kestrel.column`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L15)
+· [`Kestrel.row`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L20)
+· [`Kestrel.Failure.boxCost`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L25)
+· [`Kestrel.columns`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L43)
+· [`Kestrel.rowsSum`](OnlineReachabilityPreservers/ZoneKestrelBoxes.lean#L49)
+
+[`Kestrel.Tails`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L11)
+· [`Kestrel.indexed`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L15)
+· [`Kestrel.literal`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L39)
+
+[`Kestrel.spill`](OnlineReachabilityPreservers/ZoneKestrelClip.lean#L10)
+· [`Kestrel.clip`](OnlineReachabilityPreservers/ZoneKestrelClip.lean#L13)
+· [`Kestrel.Failure.plain`](OnlineReachabilityPreservers/ZoneKestrelClip.lean#L36)
+
+[`Kestrel.Failure.contradiction`](OnlineReachabilityPreservers/ZoneKestrelCore.lean#L10)
+
+[`Kestrel.Clean`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L11)
+· [`Kestrel.Failure`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L16)
+· [`Kestrel.Failure.ss`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L17)
+· [`Kestrel.Failure.legal`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L18)
+· [`Kestrel.Failure.upper`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L19)
+· [`Kestrel.Failure.hn`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L20)
+· [`Kestrel.Failure.hp`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L21)
+· [`Kestrel.Failure.dense`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L22)
+· [`Kestrel.Failure.long`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L23)
+· [`Kestrel.Failure.fail`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L24)
+· [`Kestrel.Failure.sub`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L26)
+· [`Kestrel.Failure.cell`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L32)
+· [`Kestrel.Failure.grid`](OnlineReachabilityPreservers/ZoneKestrelFee.lean#L82)
+
+[`Kestrel.heavy`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L13)
+· [`Kestrel.bulk`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L14)
+· [`Kestrel.splitBulk`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L16)
+· [`Kestrel.heavyBill`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L24)
+· [`Kestrel.ceiling`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L31)
+· [`Kestrel.light`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L38)
+· [`Kestrel.Failure.cross`](OnlineReachabilityPreservers/ZoneKestrelHeavy.lean#L43)
+
+[`Kestrel.afterDrop`](OnlineReachabilityPreservers/ZoneKestrelLayer.lean#L11)
+· [`Kestrel.removeLayer`](OnlineReachabilityPreservers/ZoneKestrelLayer.lean#L19)
+
+[`Kestrel.impossible`](OnlineReachabilityPreservers/ZoneKestrelLedger.lean#L13)
+
+[`Kestrel.chooseSide`](OnlineReachabilityPreservers/ZoneKestrelQuota.lean#L10)
+· [`Kestrel.massHits`](OnlineReachabilityPreservers/ZoneKestrelQuota.lean#L25)
+· [`Kestrel.Failure.cost`](OnlineReachabilityPreservers/ZoneKestrelQuota.lean#L31)
+
+[`Kestrel.twelve`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L11)
+· [`Kestrel.twelveDistinct`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L33)
