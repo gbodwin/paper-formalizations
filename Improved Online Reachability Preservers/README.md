@@ -21907,3 +21907,14 @@ Either condition yields a family with the same full exclusion through k, between
 · [`Mulberry.Wide`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L11)
 · [`Mulberry.Tail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L46)
 · [`Mulberry.bounded`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L44)
+
+### Lemma 39. A growing gain near the square-root threshold
+
+At cutoff three let a and b be the larger and smaller of the positive budgets n,p. Write M for the full indexed maximum. For positive integers q,s take a = q^(6s³) and b = q^(3s³ + 3s²). In either order of the budgets, **8M ≥ q^s a**. For fixed q ≥ 2 the gain over a grows without bound even as the exponent of b relative to a approaches 1/2. A second sequence separates the optimized modular test from the older lifted power test in every dimension and both budget orders. A general scale estimate below also bounds the ratio of the half mass to M. The printed constant-factor comparison remains open.
+
+[`Nectar.maximum`](OnlineReachabilityPreservers/ZoneNectarMaximum.lean#L20)
+· [`Nectar.indexed`](OnlineReachabilityPreservers/ZoneNectarRatio.lean#L34)
+· [`Nectar.literal`](OnlineReachabilityPreservers/ZoneNectarLiteral.lean#L10)
+· [`Nectar.gain`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L56)
+· [`Nectar.comparison`](OnlineReachabilityPreservers/ZoneNectarCompare.lean#L70)
+· [`Nectar.reference`](OnlineReachabilityPreservers/ZoneNectarMaximum.lean#L30)

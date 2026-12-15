@@ -23775,3 +23775,51 @@ The output consists of at most p simple paths on at most n vertices. The family 
 · [`Mulberry.Bad.select`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L27)
 
 [`Mulberry.trim`](OnlineReachabilityPreservers/ZoneMulberryTrim.lean#L13)
+
+### Lemma 39. Choose the dimension from the two budgets
+
+Work at cutoff three, n,p > 0, a = max(n,p) and b = min(n,p). Choose positive integers q,A,G with G ≤ A, a ≤ q^A and q^G a ≤ b². Write D = 4A² + 2G² and E = AG².
+
+* For a full indexed maximum M, **(9M)^D ≥ q^E a^D**. For a reference mass H ≥ 8a with H^D ≤ q^E a^D there is a distinct nonempty full system within both budgets, with mass between H/8 and H and degree and length bounds at H/n and H/p.
+* For any indexed half system of simple paths of mass H, **q^(3E) a^D H^(3D) ≤ b^(2D) (99M)^(3D)**. In ordinary ratio notation the loss is at most 99 times the cube root of b²/a divided by q^(E/D).
+* When an exact distinct nonempty half system is feasible, take H to be that convention’s maximum. A single distinct nonempty full system within the budgets has mass T ≤ H, caps at its output averages, and the same inequality with 18 · 392 · T in place of M. The choice of system precedes all the scale parameters.
+* For a = q^(6s³), b = q^(3s³ + 3s²) and positive integer s, take A = 6s³, G = 6s². Then E ≥ sD. Using the reference test directly when q^s ≥ 8 gives **8M ≥ q^s a**. For smaller q^s this follows from M ≥ a.
+
+The first sequence illustrates the scale formula. The older lifted power test also works on that example. For a strict separation take integers q ≥ 2 and s ≥ 4 and put
+
+* a = q^(128s⁴ − 32s³), b = q^(64s⁴ + 48s³),
+* H = q^(32s²) a and L = q^(32s² − s) a.
+
+With b vertices and a paths as upper budgets, a distinct nonempty full system exists with between H/8 and H positions and caps at the starting averages H/b and H/a. The earlier sufficient condition `LiftedPowerRange` fails even at L = H/q^s in both orientations, for every choice of dimension. This compares two tests. The modular construction itself is inherited from Prism.
+
+The growing gain is relative to a. The ratio estimate can still grow with the budgets. This leaves the printed Lemma 39 comparison unresolved and gives no counterexample.
+
+[`Nectar.stronger`](OnlineReachabilityPreservers/ZoneNectarCompare.lean#L13)
+· [`Nectar.outside`](OnlineReachabilityPreservers/ZoneNectarCompare.lean#L26)
+· [`Nectar.reverse`](OnlineReachabilityPreservers/ZoneNectarCompare.lean#L51)
+· [`Nectar.comparison`](OnlineReachabilityPreservers/ZoneNectarCompare.lean#L70)
+
+[`Nectar.costs`](OnlineReachabilityPreservers/ZoneNectarCosts.lean#L31)
+
+[`Nectar.growth`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L13)
+· [`Nectar.fixed`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L27)
+· [`Nectar.separation`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L46)
+· [`Nectar.gain`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L56)
+
+[`Nectar.literal`](OnlineReachabilityPreservers/ZoneNectarLiteral.lean#L10)
+
+[`Nectar.margin`](OnlineReachabilityPreservers/ZoneNectarMargin.lean#L13)
+· [`Nectar.obstruction`](OnlineReachabilityPreservers/ZoneNectarMargin.lean#L21)
+
+[`Nectar.orient`](OnlineReachabilityPreservers/ZoneNectarMaximum.lean#L11)
+· [`Nectar.maximum`](OnlineReachabilityPreservers/ZoneNectarMaximum.lean#L20)
+· [`Nectar.reference`](OnlineReachabilityPreservers/ZoneNectarMaximum.lean#L30)
+
+[`Nectar.factor`](OnlineReachabilityPreservers/ZoneNectarRatio.lean#L11)
+· [`Nectar.ratio`](OnlineReachabilityPreservers/ZoneNectarRatio.lean#L17)
+· [`Nectar.feasibleFactor`](OnlineReachabilityPreservers/ZoneNectarRatio.lean#L30)
+· [`Nectar.indexed`](OnlineReachabilityPreservers/ZoneNectarRatio.lean#L34)
+
+[`Nectar.round`](OnlineReachabilityPreservers/ZoneNectarRound.lean#L11)
+
+[`Nectar.scale`](OnlineReachabilityPreservers/ZoneNectarScale.lean#L28)

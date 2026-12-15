@@ -15363,3 +15363,22 @@ For the excess test, keep only the rows with positive gain at each of r = 12 and
 · [`Mulberry.Bad.envelope`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L12)
 · [`Mulberry.cover`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L40)
 · [`Mulberry.Bad.noTail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L48)
+
+### Rounding a dimension for both modular costs
+
+Use the earlier modular construction with the smaller budget b first. Put j = ⌊2A/G⌋ + 1 and h = j − 1. Then 2A ≤ jG ≤ 2A + G, so h is positive. With D = 4A² + 2G² and E = AG² the two required inequalities are
+
+* E(j² + 1) + AD ≤ GjD,
+* E(j + 2) ≤ GD.
+
+For the first, writing e = jG − 2A leaves slack A(G² − e²) + 2G²e. Raise the mass test to the relevant power and use a ≤ q^A and q^G a ≤ b². This bounds both possible costs of the prime modulus. The factor (2h)^h is absorbed using 2h ≤ 2^h. If 9 times the indexed maximum passed the mass test, retention of one eighth would contradict maximality.
+
+On the sequence a = q^(6s³), b = q^(3s³ + 3s²), every positive h below s fails the first sufficient fit inequality at any mass ≥ 8a with b first. This obstruction concerns that specific orientation and sufficient test. It imposes no upper bound on arbitrary full systems.
+
+For the second sequence put A = 128s⁴ − 32s³, G = 128s³. The margin E − 32s²D is 131072s⁸(4s − 9). With b first, the earlier lifted power test at L would require Gj + j(j + 1) ≥ A + (32s² − s)j(j + 1), since 2 ≤ q. The reverse strict inequality follows by completing a square with coefficient 32s² − 2s. With a first, b³ ≤ a² forces the mass in that test to be at most 2a.
+
+[`Nectar.round`](OnlineReachabilityPreservers/ZoneNectarRound.lean#L11)
+· [`Nectar.costs`](OnlineReachabilityPreservers/ZoneNectarCosts.lean#L31)
+· [`Nectar.scale`](OnlineReachabilityPreservers/ZoneNectarScale.lean#L28)
+· [`Nectar.fixed`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L27)
+· [`Nectar.separation`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L46)
