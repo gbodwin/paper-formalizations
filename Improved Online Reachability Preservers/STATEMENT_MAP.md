@@ -23209,3 +23209,82 @@ The intermediate reduction needs no inequality between n and p. Either M ≤ sta
 [`RankMesh.trim`](OnlineReachabilityPreservers/ZoneFrostTrim.lean#L11)
 
 [`RankMesh.witness`](OnlineReachabilityPreservers/ZoneFrostWitness.lean#L12)
+
+### Lemma 39. The tradeoff between the two powers at cutoff four
+
+Here H is the printed half maximum. Use positive budgets n,p and assume the distinct nonempty maximum is feasible. Write T for the mass of a full-four-free family of distinct nonempty simple paths within both budgets. It must satisfy the four factor-four bounds at the output averages and T ≤ H. The estimates below give H ≤ C n^a p^b T. The constant is independent of both budgets but may depend on the chosen exponents.
+
+* First keep the rational online exponent 14017/20000. One witness works for every nonnegative pair with 3a+2b ≥ 1/4 and 3a+4b ≥ 3983/10000, and retains the earlier Elm bound. Examples are (0.0339,0.07415) and the equal pair with a = b = 3983/70000. The bound in terms of the larger budget is 3983/40000 = 0.099575, improving on the separately stated uniform exponent 0.10627. The pointwise formulas already implied this rational bound when optimized.
+* Now let α be the root of 4α³−13α²+10α−2 in (0.7,0.701). For every nonnegative pair with 3a+2b ≥ 1/4 and 3a+4b > 9/5−2α, one fixed iteration on the second term of the online bound suffices. The first online exponent stays at 3/4. In terms of the larger budget any exponent strictly above (9/5−2α)/4 works. Since α > 0.70086 this includes 0.09957. No uniform control as the exponent approaches the endpoint is asserted.
+
+The mixed-power inequalities and the larger-budget thresholds are exact for the stated comparison of logarithmic estimates. The forcing examples test those estimates, without giving a lower bound on the true extremal ratio. The constant comparison in Lemma 39 remains open.
+
+[`FourFrontier.middle`](OnlineReachabilityPreservers/ZoneGlintBetween.lean#L13)
+· [`FourFrontier.apply_terms`](OnlineReachabilityPreservers/ZoneGlintBetween.lean#L32)
+
+[`FourFrontier.indexed`](OnlineReachabilityPreservers/ZoneGlintBound.lean#L12)
+· [`FourFrontier.printed`](OnlineReachabilityPreservers/ZoneGlintBound.lean#L43)
+
+[`FourFrontier.Above`](OnlineReachabilityPreservers/ZoneGlintCeiling.lean#L15)
+· [`FourFrontier.above`](OnlineReachabilityPreservers/ZoneGlintCeiling.lean#L19)
+· [`FourFrontier.Region`](OnlineReachabilityPreservers/ZoneGlintCeiling.lean#L27)
+· [`FourFrontier.bill`](OnlineReachabilityPreservers/ZoneGlintCeiling.lean#L30)
+· [`FourFrontier.pay`](OnlineReachabilityPreservers/ZoneGlintCeiling.lean#L33)
+
+[`FourFrontier.bounds`](OnlineReachabilityPreservers/ZoneGlintComparison.lean#L11)
+· [`FourFrontier.examples`](OnlineReachabilityPreservers/ZoneGlintComparison.lean#L31)
+
+[`FourFrontier.path_bound`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L11)
+· [`FourFrontier.charge`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L31)
+· [`FourFrontier.combined`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L33)
+· [`FourFrontier.cost`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L45)
+· [`FourFrontier.unit`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L48)
+· [`FourFrontier.mixed`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L56)
+· [`FourFrontier.ranges`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L65)
+
+[`FourFrontier.feasible`](OnlineReachabilityPreservers/ZoneGlintFeasible.lean#L13)
+· [`FourFrontier.coefficient`](OnlineReachabilityPreservers/ZoneGlintFeasible.lean#L25)
+
+[`FourFrontier.PaysAt`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L13)
+· [`FourFrontier.force`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L18)
+· [`FourFrontier.UniformAt`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L45)
+· [`FourFrontier.force_max`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L50)
+
+[`FourFrontier.Root`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L14)
+· [`FourFrontier.approach`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L16)
+· [`FourFrontier.iterations`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L27)
+· [`FourFrontier.larger`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L44)
+
+[`FourFrontier.online`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L13)
+· [`FourFrontier.boundary`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L16)
+· [`FourFrontier.terms`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L18)
+· [`FourFrontier.basic`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L21)
+· [`FourFrontier.wide`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L35)
+· [`FourFrontier.modest`](OnlineReachabilityPreservers/ZoneGlintMoving.lean#L48)
+
+[`FourFrontier.maximum_power`](OnlineReachabilityPreservers/ZoneGlintMovingPower.lean#L13)
+
+[`FourFrontier.rate`](OnlineReachabilityPreservers/ZoneGlintRate.lean#L12)
+
+[`FourFrontier.first`](OnlineReachabilityPreservers/ZoneGlintRays.lean#L11)
+· [`FourFrontier.second`](OnlineReachabilityPreservers/ZoneGlintRays.lean#L30)
+
+[`FourFrontier.Pays`](OnlineReachabilityPreservers/ZoneGlintSharp.lean#L14)
+· [`FourFrontier.necessary`](OnlineReachabilityPreservers/ZoneGlintSharp.lean#L19)
+· [`FourFrontier.sharp`](OnlineReachabilityPreservers/ZoneGlintSharp.lean#L44)
+
+[`FourFrontier.online_bound`](OnlineReachabilityPreservers/ZoneGlintTransfer.lean#L13)
+· [`FourFrontier.transfer`](OnlineReachabilityPreservers/ZoneGlintTransfer.lean#L27)
+
+[`FourFrontier.Uniform`](OnlineReachabilityPreservers/ZoneGlintUniform.lean#L11)
+· [`FourFrontier.uniform`](OnlineReachabilityPreservers/ZoneGlintUniform.lean#L16)
+· [`FourFrontier.diagonal`](OnlineReachabilityPreservers/ZoneGlintUniform.lean#L46)
+
+[`FourFrontier.large_vertex`](OnlineReachabilityPreservers/ZoneGlintUpper.lean#L11)
+· [`FourFrontier.large_path`](OnlineReachabilityPreservers/ZoneGlintUpper.lean#L23)
+· [`FourFrontier.control`](OnlineReachabilityPreservers/ZoneGlintUpper.lean#L44)
+
+[`FourFrontier.product`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L13)
+· [`FourFrontier.Guarantee`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L29)
+· [`FourFrontier.limit`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L35)
+· [`FourFrontier.concrete`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L51)

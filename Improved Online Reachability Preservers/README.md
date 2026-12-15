@@ -21808,3 +21808,14 @@ The same improvement to the general estimate holds for fixed k ≥ 11 and fixed 
 · [`RankMesh.maximum`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L25)
 · [`RankMesh.ten`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L57)
 · [`RankMesh.eleven_to_thirteen`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L47)
+
+### Lemma 39. What the known estimates give at cutoff four
+
+At positive budgets n,p where p distinct nonempty simple paths are feasible under half exclusion through four, let H be their exact maximum mass. There is a full-four-free witness with mass T ≤ H and H ≤ C max(n,p)^0.09957 T. It uses at most n vertices and p distinct nonempty simple paths. Lengths and degrees are within a factor four of their respective output averages. The comparison with a constant independent of both budgets is still open.
+
+[`FourFrontier.bounds`](OnlineReachabilityPreservers/ZoneGlintComparison.lean#L11)
+· [`FourFrontier.iterations`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L27)
+· [`FourFrontier.product`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L13)
+· [`FourFrontier.larger`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L44)
+· [`FourFrontier.limit`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L35)
+· [`FourFrontier.concrete`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L51)

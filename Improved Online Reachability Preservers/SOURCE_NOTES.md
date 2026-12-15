@@ -15242,3 +15242,24 @@ A nonempty high group costs at most 2⌊d/G⌋ + 2|u| in total slot capacity. Si
 · [`RankMesh.realize`](OnlineReachabilityPreservers/ZoneFrostCopies.lean#L15)
 · [`RankMesh.reduce`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L21)
 · [`RankMesh.choose_scale`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L16)
+
+### Appendix B, Lemma 39. Why two budget pairs control the comparison
+
+Set x = log n and y = log p. At one fixed online iteration with second exponent r, the upper estimate in logarithmic coordinates is the largest of x, y, 3x/4 + y/2 and (2−2r)x + ry, up to an additive constant. In the predicate FourFrontier.Above, z bounds each lower estimate from above. This includes the ordered quadratic tables in both directions, the cubic table, the elementary and balanced bounds, and 2x/(h+2) + hy/(h+1) for every positive integer h. If B is the indexed full-four maximum, z = log(7077888 B) works by the earlier constructions. Comparing the upper estimate with this z then cleaning at min(H,B) gives the required witness. An additive constant becomes a multiplicative constant.
+
+At (x,y) = (3u,2u), the lower estimates reach 3u, with dimension one optimal among the boxes. At (3u,4u), they reach 21u/5, with a tie at dimensions three and four. The first online term on the first ray and the second on the second ray give gaps u/4 and (9/5−2r)u. Both choices with u = log t are feasible for every integer t ≥ 2. Letting t grow removes any fixed additive slack. This forces both inequalities on a,b.
+
+For sufficiency when 14017/20000 ≤ r ≤ 701/1000, split at the two rays. On the left the gap is at most y/8. On the right use dimension four for the bound (9/5−2r)x/3. Between them weight the two constraints by 4x−3y and 3y−2x. The change of the second online term is exactly −(r−14017/20000)(2x−y). For a larger-budget bound use the separate estimate for n ≤ p in this middle interval. Each finite iterate lies strictly below α and the iterates approach it. This explains why the second limiting inequality is strict.
+
+This is supplementary quantitative work at output averages. It changes neither the scope of the cleaning lemma at the starting averages nor the distinction between half and full exclusion.
+
+[`FourFrontier.first`](OnlineReachabilityPreservers/ZoneGlintRays.lean#L11)
+· [`FourFrontier.second`](OnlineReachabilityPreservers/ZoneGlintRays.lean#L30)
+· [`FourFrontier.feasible`](OnlineReachabilityPreservers/ZoneGlintFeasible.lean#L13)
+· [`FourFrontier.control`](OnlineReachabilityPreservers/ZoneGlintUpper.lean#L44)
+· [`FourFrontier.combined`](OnlineReachabilityPreservers/ZoneGlintCost.lean#L33)
+· [`FourFrontier.rate`](OnlineReachabilityPreservers/ZoneGlintRate.lean#L12)
+· [`FourFrontier.maximum_power`](OnlineReachabilityPreservers/ZoneGlintMovingPower.lean#L13)
+· [`FourFrontier.force`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L18)
+· [`FourFrontier.approach`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L16)
+· [`FourFrontier.transfer`](OnlineReachabilityPreservers/ZoneGlintTransfer.lean#L27)
