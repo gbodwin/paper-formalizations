@@ -21954,3 +21954,102 @@ The proof gives no constant bound on the remaining class. It does not resolve th
 · [`Comparison.Quill.limit`](OnlineReachabilityPreservers/QuillShield.lean#L27)
 · [`Comparison.Quill.Clear`](OnlineReachabilityPreservers/QuillShield.lean#L30)
 · [`Comparison.Quill.clear_iff`](OnlineReachabilityPreservers/QuillShield.lean#L32)
+
+### Lemma 39. The cubic construction at full cutoff four
+
+Let q be an odd prime, K the field with q³ elements, f its q-power Frobenius and F its fixed field of size q. Write N(t)=t f(t) f²(t) and R(t)=(t,t²,N(t)). The group G=K × K × F has q⁷ elements.
+
+**The key dependence test.** Among at most four terms with coefficients in F, a relation with coefficient sum zero and weighted sum of R(t) zero cannot have a label appearing just once with nonzero coefficient. The other labels may repeat. Subtract the fourth label w and write the other three differences as u,v,s. The first two equations become
+
+    a u + b v + c s = 0,
+    a u² + b v² + c s² = 0.
+
+If the selected label differs from all the others and a ≠ 0, cancellation forces b, c and v to be nonzero. Eliminate s. Then u/v solves a quadratic with coefficients in F and nonzero linear coefficient 2ab. Frobenius permutes the roots and its third iterate is the identity, so it fixes u/v. It fixes s/v as well. Along that line the norm is a cubic with nonzero leading coefficient. Subtracting the contributions of the first two powers and the constant term leaves a third moment. The three equations force a u(u−v)(u−s)=0, a contradiction.
+
+**Two orientations.** In the first, every (a,c) in F × G gives the path of vertices (t,c+aR(t)) in a common arbitrary order of K. In the second, every (t,c) in K × G gives vertices (a,c+aR(t)) in the order of the residues 0 through q−1. In both families, a layer occurs once on a path. At a given vertex every value of the path parameter determines exactly one translation. Two paths with the same parameter cannot meet unless identical.
+
+Displacement along a chain of one, two or three arcs must equal displacement on its river. In the first orientation a bridge would give the impossible relation above at its distinct layers. In the second, take the first arc parameter. It differs from the next parameter and the river parameter. It can equal the third arc parameter, in which case the two corresponding gaps add to a strictly positive integer less than q. Combining these coefficients again gives an isolated nonzero term. This uses the specified residue order.
+
+**Arbitrary budgets.** Write X=max(n,p) and Y=min(n,p). Choose an odd prime above or at both X^(1/10) and Y^(1/8) and at most three times their maximum. Cover the large construction by rectangles with at most n vertex labels and p path labels. Each rectangle contributes at most the indexed full-four maximum B. Thus np ≤ 4q⁷ B. In particular B is at least an absolute constant times
+
+    min(X^(3/10) Y, X Y^(1/8)).
+
+**Loss.** Take x=log n, y=log p, u=max(x,y), v=min(x,y). The upper and lower estimates use
+
+    U = max(u, 3x/4 + y/2, 5983x/10000 + 14017y/20000),
+    D = max(u, 2u/3 + v/2, u/4 + v, min(3u/10 + v, u + v/8)).
+
+The last term in D is new. The remaining terms use linear mass, a lattice construction and the field moment bound. The half input uses the incidence estimate with first exponent 3/4. One witness attains the smaller of the previous loss factor and max(1,exp(U−D)), up to an absolute constant. For every positive feasible n,p its mass T is at most the literal half maximum H. The full output has distinct nonempty simple paths within both budgets, and both its degrees and lengths are between a quarter and four times their respective output averages.
+
+The new powers in the README bound this factor. For the new expression U−D alone, the ratios to u at log budgets (7,6) and (6,7) give exactly 402/4375 and 2983/28000. These are evaluations of the upper estimate. No matching lower bound on H/T is asserted. Lemma 39 remains partial.
+
+[`Cedar.cost`](OnlineReachabilityPreservers/CedarBound.lean#L12)
+· [`Cedar.ranges`](OnlineReachabilityPreservers/CedarBound.lean#L17)
+· [`Cedar.rate`](OnlineReachabilityPreservers/CedarBound.lean#L37)
+· [`Cedar.indexed`](OnlineReachabilityPreservers/CedarBound.lean#L66)
+· [`Cedar.printed`](OnlineReachabilityPreservers/CedarBound.lean#L97)
+
+[`Cedar.parallel`](OnlineReachabilityPreservers/CedarCubic.lean#L11)
+· [`Cedar.expansion`](OnlineReachabilityPreservers/CedarCubic.lean#L17)
+· [`Cedar.independent`](OnlineReachabilityPreservers/CedarCubic.lean#L27)
+
+[`Cedar.Fixed`](OnlineReachabilityPreservers/CedarFrame.lean#L11)
+· [`Cedar.Space`](OnlineReachabilityPreservers/CedarFrame.lean#L12)
+· [`Cedar.ray`](OnlineReachabilityPreservers/CedarFrame.lean#L15)
+· [`Cedar.ray_sub`](OnlineReachabilityPreservers/CedarFrame.lean#L18)
+· [`Cedar.ray_zero`](OnlineReachabilityPreservers/CedarFrame.lean#L22)
+· [`Cedar.ray_inj`](OnlineReachabilityPreservers/CedarFrame.lean#L25)
+· [`Cedar.isolate`](OnlineReachabilityPreservers/CedarFrame.lean#L32)
+
+[`Cedar.Grid`](OnlineReachabilityPreservers/CedarGrid.lean#L11)
+· [`Cedar.grid`](OnlineReachabilityPreservers/CedarGrid.lean#L17)
+
+[`Cedar.models`](OnlineReachabilityPreservers/CedarModels.lean#L9)
+
+[`Cedar.Period`](OnlineReachabilityPreservers/CedarOrbit.lean#L11)
+· [`Cedar.volume`](OnlineReachabilityPreservers/CedarOrbit.lean#L13)
+· [`Cedar.volume_fixed`](OnlineReachabilityPreservers/CedarOrbit.lean#L15)
+· [`Cedar.volume_unit`](OnlineReachabilityPreservers/CedarOrbit.lean#L19)
+· [`Cedar.quadratic`](OnlineReachabilityPreservers/CedarOrbit.lean#L23)
+· [`Cedar.ratio`](OnlineReachabilityPreservers/CedarOrbit.lean#L39)
+
+[`Cedar.tick`](OnlineReachabilityPreservers/CedarOrder.lean#L12)
+· [`Cedar.gap`](OnlineReachabilityPreservers/CedarOrder.lean#L14)
+· [`Cedar.pair`](OnlineReachabilityPreservers/CedarOrder.lean#L22)
+· [`Cedar.short`](OnlineReachabilityPreservers/CedarOrder.lean#L31)
+
+[`Cedar.step`](OnlineReachabilityPreservers/CedarPaths.lean#L11)
+· [`Cedar.Tests`](OnlineReachabilityPreservers/CedarPaths.lean#L13)
+· [`Cedar.Tests.one`](OnlineReachabilityPreservers/CedarPaths.lean#L14)
+· [`Cedar.Tests.two`](OnlineReachabilityPreservers/CedarPaths.lean#L15)
+· [`Cedar.Tests.three`](OnlineReachabilityPreservers/CedarPaths.lean#L17)
+· [`Cedar.walk`](OnlineReachabilityPreservers/CedarPaths.lean#L20)
+· [`Cedar.simple`](OnlineReachabilityPreservers/CedarPaths.lean#L25)
+· [`Cedar.member`](OnlineReachabilityPreservers/CedarPaths.lean#L28)
+· [`Cedar.apart`](OnlineReachabilityPreservers/CedarPaths.lean#L35)
+· [`Cedar.instBEqProdFin_onlineReachabilityPreservers`](OnlineReachabilityPreservers/CedarPaths.lean#L42)
+· [`Cedar.position`](OnlineReachabilityPreservers/CedarPaths.lean#L44)
+· [`Cedar.travel`](OnlineReachabilityPreservers/CedarPaths.lean#L52)
+· [`Cedar.legal`](OnlineReachabilityPreservers/CedarPaths.lean#L59)
+
+[`Cedar.lower`](OnlineReachabilityPreservers/CedarPrice.lean#L13)
+· [`Cedar.upper`](OnlineReachabilityPreservers/CedarPrice.lean#L16)
+· [`Cedar.price`](OnlineReachabilityPreservers/CedarPrice.lean#L19)
+· [`Cedar.estimate`](OnlineReachabilityPreservers/CedarPrice.lean#L21)
+· [`Cedar.left`](OnlineReachabilityPreservers/CedarPrice.lean#L66)
+· [`Cedar.right`](OnlineReachabilityPreservers/CedarPrice.lean#L77)
+· [`Cedar.values`](OnlineReachabilityPreservers/CedarPrice.lean#L88)
+
+[`Cedar.prime_cycle`](OnlineReachabilityPreservers/CedarPrime.lean#L12)
+· [`Cedar.prime_size`](OnlineReachabilityPreservers/CedarPrime.lean#L18)
+· [`Cedar.space_size`](OnlineReachabilityPreservers/CedarPrime.lean#L42)
+
+[`Cedar.root`](OnlineReachabilityPreservers/CedarRectangle.lean#L15)
+· [`Cedar.cover`](OnlineReachabilityPreservers/CedarRectangle.lean#L22)
+· [`Cedar.select`](OnlineReachabilityPreservers/CedarRectangle.lean#L41)
+· [`Cedar.floorLog`](OnlineReachabilityPreservers/CedarRectangle.lean#L64)
+· [`Cedar.floor_bound`](OnlineReachabilityPreservers/CedarRectangle.lean#L66)
+
+[`Cedar.ray_add`](OnlineReachabilityPreservers/CedarTurns.lean#L11)
+· [`Cedar.triangle`](OnlineReachabilityPreservers/CedarTurns.lean#L15)
+· [`Cedar.long`](OnlineReachabilityPreservers/CedarTurns.lean#L21)

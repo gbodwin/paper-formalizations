@@ -21639,3 +21639,19 @@ At most 8qB positions have **any** role with at most q⁴/2 different pairs. A s
 · [`Comparison.Quill.witness`](OnlineReachabilityPreservers/QuillComparison.lean#L29)
 · [`Comparison.Quill.fourth`](OnlineReachabilityPreservers/QuillKeys.lean#L61)
 · [`Comparison.Quill.remain`](OnlineReachabilityPreservers/QuillFresh.lean#L58)
+
+### Lemma 39 at cutoff four. A smaller polynomial loss
+
+For every odd prime q there are simple, distinct, full-four-free paths on q¹⁰ vertices with q⁸ paths of length q³ and constant degree q. A second construction swaps the budgets and the two widths. Each gives q¹¹ incidences. Both can be used at arbitrary positive budgets by covering the construction with rectangles.
+
+Let H be the maximum for distinct nonempty half-four-free paths, when feasible. One full-four-free output of size T ≤ H obeys the four output-average caps and the previous comparison, with the additional bounds
+
+- H/T ≤ C n^(402/4375) for p ≤ n,
+- H/T ≤ C p^(2983/28000) for n ≤ p.
+
+Here C is absolute. The corresponding previous upper exponents were 11881/120000 and 1161/10000. The constant-factor comparison is open.
+
+[`Cedar.models`](OnlineReachabilityPreservers/CedarModels.lean#L9)
+· [`Cedar.ranges`](OnlineReachabilityPreservers/CedarBound.lean#L17)
+· [`Cedar.indexed`](OnlineReachabilityPreservers/CedarBound.lean#L66)
+· [`Cedar.printed`](OnlineReachabilityPreservers/CedarBound.lean#L97)

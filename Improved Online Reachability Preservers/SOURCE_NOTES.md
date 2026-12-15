@@ -15040,3 +15040,17 @@ Pairs of paths meet at most once. Outside R the private pairs form separate two-
 · [`Comparison.Quill.flexible`](OnlineReachabilityPreservers/QuillJoint.lean#L18)
 · [`Comparison.Quill.trade`](OnlineReachabilityPreservers/QuillFresh.lean#L21)
 · [`Comparison.Quill.supply`](OnlineReachabilityPreservers/QuillChain.lean#L25)
+
+### Scope of the cubic lower bound for Lemma 39
+
+The two families and the comparison at cutoff four are additional arguments for the printed half benchmark. The paper does not state these powers. The construction avoids bridges through four, including the case of opposite coincident parameters. The uniform estimate still permits a growing loss.
+
+Here is an informal boundary check for the second orientation. For q=5, restrict t to the prime field. Then R(t)=(t,t²,t³). Use the four successive layer steps with parameters 1,2,3,4, choosing each translation to start at the previous endpoint. Starting at zero, the group coordinates modulo five are (0,0,0), (1,1,1), (3,0,4), (1,4,1), (0,0,0). The path with parameter and translation zero is a river from layer 0 to layer 4. This gives a five-bridge on five distinct vertices and paths. It limits this construction and does not refute the comparison at five.
+
+[`Cedar.independent`](OnlineReachabilityPreservers/CedarCubic.lean#L27)
+· [`Cedar.isolate`](OnlineReachabilityPreservers/CedarFrame.lean#L32)
+· [`Cedar.long`](OnlineReachabilityPreservers/CedarTurns.lean#L21)
+· [`Cedar.pair`](OnlineReachabilityPreservers/CedarOrder.lean#L22)
+· [`Cedar.short`](OnlineReachabilityPreservers/CedarOrder.lean#L31)
+· [`Cedar.floor_bound`](OnlineReachabilityPreservers/CedarRectangle.lean#L66)
+· [`Cedar.values`](OnlineReachabilityPreservers/CedarPrice.lean#L88)
