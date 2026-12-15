@@ -15115,3 +15115,16 @@ The formalization supplies a new sufficient condition and a necessary consequenc
 · [`Pine.law`](OnlineReachabilityPreservers/PineLaw.lean#L20)
 · [`Pine.all_sizes`](OnlineReachabilityPreservers/PineAllSizes.lean#L19)
 · [`Pine.count`](OnlineReachabilityPreservers/PineCounts.lean#L17)
+
+### Lemma 23. What a return tree certifies
+
+This refinement concerns output averages at half cutoff six. The nesting is between two steps of split pieces. The two backward routes themselves close disjoint intervals. The score order, the cut and the within-score grouping matter. General disjoint splits can fail, as the existing nested-river example demonstrates. The new argument uses a necessary pattern for failure of a particular packing, then derives a separate obstruction on the unsplit, filtered family. It does not assert that every such pattern causes failure. The existing boxed corrections still apply. The general constant-retention statements and the separate comparison of half and full maxima remain unresolved.
+
+[`Ash.available`](OnlineReachabilityPreservers/WillowAshScore.lean#L22)
+· [`Ash.batch`](OnlineReachabilityPreservers/WillowAshOrder.lean#L11)
+· [`Ash.backwards`](OnlineReachabilityPreservers/WillowAshCycles.lean#L13)
+· [`Ash.legal`](OnlineReachabilityPreservers/WillowAshSplit.lean#L15)
+· [`Ash.retained`](OnlineReachabilityPreservers/WillowAshView.lean#L26)
+· [`Ash.one`](OnlineReachabilityPreservers/WillowAshMasks.lean#L26)
+· [`Ash.grow`](OnlineReachabilityPreservers/WillowAshTree.lean#L19)
+· [`Ash.obstruction`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L69)

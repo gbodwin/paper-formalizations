@@ -21715,3 +21715,14 @@ At either exclusion rule and any cutoff k, start with p indexed simple paths on 
 · [`Pine.distinct`](OnlineReachabilityPreservers/PineFrozen.lean#L28)
 · [`Pine.necessary`](OnlineReachabilityPreservers/PineFrozen.lean#L41)
 · [`Pine.law`](OnlineReachabilityPreservers/PineLaw.lean#L20)
+
+### Lemma 23. A tree of nested returns at half cutoff six
+
+The output-average question at six reduces further. On a repaired family, mark any set S of incidences. Each incidence has a window of block numbers between triangle starts and two-step landings. Choose any score in each window. A surviving obstruction now needs two disjoint intervals of returns on the same row. Their four contacts read A, B, B, A in scores with A different from B. All four external comparisons must also match scores on their own rows.
+
+Fix positive integers r and h. Suppose for some d from 1 through h, at least dM/r marks fail the following test, where M is the original total length. Every rooted tree with d edges, numbered with parents before children, must occur starting at the mark. Each child uses a new score on that row and is reached by such a pair of returns. Prior tree vertices other than the parent are excluded from the witness. One can also exclude up to h other rows per edge. Then cleaning with a constant depending only on r and h follows, for indexed paths and for distinct nonempty paths under the stated density conditions. This leaves the case where the test succeeds at almost every mark.
+
+[`Ash.literal`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L53)
+· [`Ash.indexed`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L39)
+· [`Ash.grow`](OnlineReachabilityPreservers/WillowAshTree.lean#L19)
+· [`Ash.indexed_iff`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L101)

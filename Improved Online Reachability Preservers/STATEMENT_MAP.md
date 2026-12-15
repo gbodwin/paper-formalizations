@@ -22434,3 +22434,81 @@ To prove this, use the coefficients |D(e) ∩ s| / |D(e)| for s ⊆ e and zero o
 [`Pine.round`](OnlineReachabilityPreservers/PineRound.lean#L14)
 
 [`Pine.prices`](OnlineReachabilityPreservers/PineSeparation.lean#L13)
+
+### Lemma 23. Forcing arbitrary rooted trees of scored returns
+
+At half cutoff six, let M be the input mass, p the positive path budget and W = ⌊M/p⌋. The splitting argument uses M ≥ p. Work with any repair by sublists satisfying the earlier intersection and shared-departure conditions. Take an arbitrary subset S of its incidences and filter each path to that subset. The block of a vertex is its zero-based position on the repaired path before filtering, divided by W with rounding down.
+
+**Choosing scores.** On each path a score is an integer from zero through the path length divided by W, rounded down. At z the score must be at least the block of every ordered triangle start and at most the block of every home landing reachable from z by two external steps. The largest lower bound, defaulting to zero, always works by the row-order theorem. Any valid assignment stays valid after further filtering. Where the score reaches or exceeds the position block, the fork of the earlier test is impossible. If these marks account for at least half the mass of S, the earlier packing applies to their view.
+
+**Constructing pieces.** Otherwise keep the marks with scores strictly below their own blocks. On each row a cut retains at least a fifth of these marks with every retained position block different from every retained score there. Within each score class, sort by row position and take consecutive groups of size at most W. There are at most twice the number of whole width-W blocks plus one slots on each row. These slots fit the earlier total bounds of 5p paths and 3M capacity.
+
+**The only remaining identification.** The six-bridge split analysis rules out smaller bridges and reduces to two repeated-arc cases or the repeated river. In both arc cases a triangle start and an external return squeeze a position block to the common score of a different piece, contradicting the cut. For the repeated river let the river step be x to y and the middle arc be z to w on the same original path. The outside steps go from x through u to z and from w through v to y. The last step arrives before the home path. An external two-step contact starting with a paired step must run backwards between distinct home positions. Otherwise the transitive triangle either violates the half exclusion or puts the block of its starting position below or at the paired score, contradicting strict separation. Thus z precedes x, x precedes y, and y precedes w. The comparison z to w encloses the river. The two return intervals [z,x] and [y,w] are disjoint.
+
+The equal scores at z and w must differ from the equal scores at x and y. Otherwise the group containing z and w contains the intervening x as well. Both scores lie strictly below the block of z. Each of the four external steps also has equal endpoint scores strictly below its starting block on its own row. The nested-return predicate keeps these necessary conditions. It can admit witnesses that do not yield a forbidden bridge in a particular packing.
+
+**One round.** For each root protect its own score, vertex and row. Require a nest after any exclusion of at most h labels in each of these three coordinates in the current view. At roots failing this demand fix a blocking choice. The incidence selection bound extracts at least a fraction 1/(4h)³ of the failures with no nest supported on the extracted set. The preceding argument yields equal lengths if the failures have mass at least M/r. Otherwise repeat on the survivors with the same scores. Without the equal-length conclusion fewer than dM/r marks are lost in d positive rounds.
+
+**Trees.** For d ≤ h a surviving root works for every numbering with parent P(j) ≤ j for child j+1. First embed the first d−1 edges in the survivors of the first round. At the next parent forbid all the scores and names used so far, with protection of the current parent’s own score, vertex and row, and the specified at most h external rows. The first inner contact has score different from the parent, so it avoids all used scores. The witness avoids earlier tree vertices except the parent. Its support lies in the initial set. The theorem permits reuse of auxiliary vertices across witnesses and takes the row exclusions as given per edge. The tree is a system of such witnesses on a single row.
+
+**Boundary.** At fixed positive r and h the test asks for fewer than dM/r exceptional roots simultaneously for all repairs, subsets, admissible score functions and individual sizes 1 ≤ d ≤ h. Failure gives the output-average caps. The exact maximum in the remaining problem must satisfy this test together with all the earlier tests. No universal bound on those maxima follows here.
+
+[`Ash.convex_bins`](OnlineReachabilityPreservers/WillowAshBins.lean#L13)
+
+[`Ash.Rich`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L13)
+· [`Ash.Persistent`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L18)
+· [`Ash.persistence`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L25)
+· [`Ash.price`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L37)
+· [`Ash.indexed`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L39)
+· [`Ash.literal`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L53)
+· [`Ash.obstruction`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L69)
+· [`Ash.Remaining`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L82)
+· [`Ash.literal_iff`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L88)
+· [`Ash.indexed_iff`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L101)
+
+[`Ash.backwards`](OnlineReachabilityPreservers/WillowAshCycles.lean#L13)
+· [`Ash.Nest`](OnlineReachabilityPreservers/WillowAshCycles.lean#L30)
+· [`Ash.Nest.mono`](OnlineReachabilityPreservers/WillowAshCycles.lean#L39)
+· [`Ash.Nest.contact`](OnlineReachabilityPreservers/WillowAshCycles.lean#L47)
+
+[`Ash.charge`](OnlineReachabilityPreservers/WillowAshFlat.lean#L14)
+· [`Ash.flat`](OnlineReachabilityPreservers/WillowAshFlat.lean#L16)
+
+[`Ash.layers`](OnlineReachabilityPreservers/WillowAshLayers.lean#L12)
+· [`Ash.shrinking`](OnlineReachabilityPreservers/WillowAshLayers.lean#L18)
+· [`Ash.surviving`](OnlineReachabilityPreservers/WillowAshLayers.lean#L26)
+· [`Ash.Tree`](OnlineReachabilityPreservers/WillowAshLayers.lean#L55)
+· [`Ash.avoidance`](OnlineReachabilityPreservers/WillowAshLayers.lean#L63)
+
+[`Ash.key`](OnlineReachabilityPreservers/WillowAshMasks.lean#L13)
+· [`Ash.Strong`](OnlineReachabilityPreservers/WillowAshMasks.lean#L17)
+· [`Ash.step`](OnlineReachabilityPreservers/WillowAshMasks.lean#L21)
+· [`Ash.cost`](OnlineReachabilityPreservers/WillowAshMasks.lean#L24)
+· [`Ash.one`](OnlineReachabilityPreservers/WillowAshMasks.lean#L26)
+· [`Ash.choose_next`](OnlineReachabilityPreservers/WillowAshMasks.lean#L53)
+
+[`Ash.batch`](OnlineReachabilityPreservers/WillowAshOrder.lean#L11)
+
+[`Ash.pack`](OnlineReachabilityPreservers/WillowAshPack.lean#L13)
+
+[`Ash.Score`](OnlineReachabilityPreservers/WillowAshScore.lean#L11)
+· [`Ash.Window`](OnlineReachabilityPreservers/WillowAshScore.lean#L14)
+· [`Ash.Window.cap`](OnlineReachabilityPreservers/WillowAshScore.lean#L15)
+· [`Ash.Window.lo`](OnlineReachabilityPreservers/WillowAshScore.lean#L16)
+· [`Ash.Window.hi`](OnlineReachabilityPreservers/WillowAshScore.lean#L17)
+· [`Ash.left`](OnlineReachabilityPreservers/WillowAshScore.lean#L19)
+· [`Ash.available`](OnlineReachabilityPreservers/WillowAshScore.lean#L22)
+· [`Ash.Window.down`](OnlineReachabilityPreservers/WillowAshScore.lean#L32)
+· [`Ash.Window.near`](OnlineReachabilityPreservers/WillowAshScore.lean#L36)
+· [`Ash.Paired`](OnlineReachabilityPreservers/WillowAshScore.lean#L45)
+· [`Ash.Paired.down`](OnlineReachabilityPreservers/WillowAshScore.lean#L48)
+
+[`Ash.Compatible`](OnlineReachabilityPreservers/WillowAshSplit.lean#L11)
+· [`Ash.legal`](OnlineReachabilityPreservers/WillowAshSplit.lean#L15)
+
+[`Ash.shift`](OnlineReachabilityPreservers/WillowAshTree.lean#L13)
+· [`Ash.grow`](OnlineReachabilityPreservers/WillowAshTree.lean#L19)
+
+[`Ash.count`](OnlineReachabilityPreservers/WillowAshView.lean#L13)
+· [`Ash.loss`](OnlineReachabilityPreservers/WillowAshView.lean#L24)
+· [`Ash.retained`](OnlineReachabilityPreservers/WillowAshView.lean#L26)
