@@ -15348,3 +15348,18 @@ For the separate quota test, split the incidence mass by heavy vertices and long
 · [`Linden.spillBound`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L16)
 · [`Linden.cost`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L31)
 · [`Linden.contradiction`](OnlineReachabilityPreservers/ZoneLindenCore.lean#L10)
+
+### A quadratic loss for each selected group
+
+Fix a group of paths and truncate each to at most rL positions, making all other paths empty. Only then split vertices into copies of degree at most ⌊4M/n⌋. Full exclusion survives this operation. In the high mass case the selected mass S can be reduced to mass T within the vertex budget with 31M(S − T) ≤ 2S². The denominator still uses the original mass M. Each group may use its own vertex set.
+
+If no cleaned family exists, the r-color estimate gives 18pT ≤ 5(pM + rM|B|). Write u = pS, v = pT, P = pM and z = rM|B|. Bounding u² by its chord on [5P/18,P] gives 512u ≤ 145P + 155z. For smaller u this already holds. If 31z ≤ 16u, using the shorter interval [333P/1000,P] instead forces 1000u < 333P. In the high mass case, the paths of lengths in [rL/2,rL] meet that cost condition, so three such ranges cannot cover even 999M/1000 positions under failure.
+
+For the excess test, keep only the rows with positive gain at each of r = 12 and r = 34. Their two score bounds combine with the single-color estimate that the sum of lengths truncated to L is at most 259M/500 under failure. The pointwise inequality in Mulberry.cover uses coefficients 193 and 141 for the two gains. The contradiction only uses the truncated sums, so isolated longer paths are allowed. Low mass uses the earlier direct construction. The benchmark in this proof is a supplied full family.
+
+[`Mulberry.trim`](OnlineReachabilityPreservers/ZoneMulberryTrim.lean#L13)
+· [`Mulberry.Bad.select`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L27)
+· [`Mulberry.Bad.light`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L26)
+· [`Mulberry.Bad.envelope`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L12)
+· [`Mulberry.cover`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L40)
+· [`Mulberry.Bad.noTail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L48)

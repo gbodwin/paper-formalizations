@@ -23722,3 +23722,56 @@ These tests give partial results. They leave arbitrary half inputs from six and 
 [`Linden.Weak`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L13)
 · [`Linden.spillBound`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L16)
 · [`Linden.scaledSpill`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L29)
+
+### Lemma 39. Select and shorten paths before splitting vertices
+
+Take p simple paths on n vertices with n,p positive, M ≥ max(n,p) positions and full bridge exclusion through k ≥ 2. Let ℓᵢ denote the number of vertices on path i and L = ⌊4M/p⌋. Any one of the tests below suffices.
+
+* For some positive integer r and set B of path labels, let S be the sum over B of min(ℓᵢ,rL). Require 1000S ≥ 333M and 31rM|B| ≤ 16pS.
+* Paths carrying at least 999M/1000 positions have lengths in the union of three intervals [rL/2,rL]. Choose the three positive integers independently. There is no constraint on their ratios or on how often each interval is used.
+* The sum of the positive parts of ℓᵢ − 128M/p is at most M/128. In particular every length may reach 128 times the starting mean. This implies cleaning whenever the earlier bound on total excess above 100 times the mean by M/160 applies. The separate 50-mean test is still available.
+* For some positive integer r, sum the positive parts of 512p min(ℓᵢ,rL) − 155rM over the paths. The sum strictly exceeds 145pM.
+
+The output consists of at most p simple paths on at most n vertices. The family is fully bridge-free through the same k, with total mass in [M/8,M], degrees in [M/(4n),4M/n] and lengths in [M/(4p),4M/p]. The indexed theorem permits repeated paths. For distinct nonempty input paths, a distinct nonempty output is possible. The family need not be a subfamily of the input. General full inputs from cutoff eight and the printed comparison with the half maximum remain open.
+
+[`Mulberry.Wide`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L11)
+· [`Mulberry.inside`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L15)
+· [`Mulberry.instDecidableInside`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L16)
+· [`Mulberry.window`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L18)
+· [`Mulberry.Bad.noWide`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L21)
+· [`Mulberry.Bad.light`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L26)
+· [`Mulberry.Three`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L48)
+· [`Mulberry.Bad.noThree`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L54)
+
+[`Mulberry.Test`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L11)
+· [`Mulberry.indexed`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L15)
+· [`Mulberry.distinct`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L31)
+· [`Mulberry.bounded`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L44)
+· [`Mulberry.ofHundred`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L51)
+
+[`Mulberry.gain`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L10)
+· [`Mulberry.Bad.envelope`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L12)
+· [`Mulberry.Bad.short`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L33)
+· [`Mulberry.cover`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L40)
+· [`Mulberry.Tail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L46)
+· [`Mulberry.Bad.noTail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L48)
+
+[`Mulberry.chord`](OnlineReachabilityPreservers/ZoneMulberrySecant.lean#L13)
+· [`Mulberry.plain`](OnlineReachabilityPreservers/ZoneMulberrySecant.lean#L18)
+· [`Mulberry.colored`](OnlineReachabilityPreservers/ZoneMulberrySecant.lean#L26)
+· [`Mulberry.third`](OnlineReachabilityPreservers/ZoneMulberrySecant.lean#L35)
+
+[`Mulberry.Bad`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L11)
+· [`Mulberry.Bad.ss`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L12)
+· [`Mulberry.Bad.free`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L13)
+· [`Mulberry.Bad.size`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L14)
+· [`Mulberry.Bad.hn`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L15)
+· [`Mulberry.Bad.hp`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L16)
+· [`Mulberry.Bad.dense`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L17)
+· [`Mulberry.Bad.long`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L18)
+· [`Mulberry.Bad.fail`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L19)
+· [`Mulberry.bandMass`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L21)
+· [`Mulberry.Bad.pos`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L24)
+· [`Mulberry.Bad.select`](OnlineReachabilityPreservers/ZoneMulberrySelect.lean#L27)
+
+[`Mulberry.trim`](OnlineReachabilityPreservers/ZoneMulberryTrim.lean#L13)

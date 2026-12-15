@@ -21893,3 +21893,17 @@ Two further tests allow a selection of incidences of arbitrarily small positive 
 · [`Linden.Test`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L14)
 · [`Linden.indexed`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L20)
 · [`Linden.literal`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L43)
+
+### Lemma 39. Three ranges of path lengths
+
+Start with p simple paths on n vertices, n,p positive, total length M ≥ max(n,p), and full bridges excluded through k ≥ 2. Put L = ⌊4M/p⌋. One sufficient condition for cleaning is that paths carrying at least 999M/1000 positions have lengths in the union of three intervals [rL/2,rL], each with its own positive integer r. The intervals may be arbitrarily far apart. A separate sufficient condition is that the sum of excesses above 128M/p is at most M/128.
+
+Either condition yields a family with the same full exclusion through k, between M/8 and M positions, both original budgets and all four bounds at the starting averages. Distinct nonempty paths can remain distinct and nonempty. This is a result for a full input. The comparison to the half maximum printed in Lemma 39 remains open.
+
+[`Mulberry.Test`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L11)
+· [`Mulberry.indexed`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L15)
+· [`Mulberry.distinct`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L31)
+· [`Mulberry.Three`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L48)
+· [`Mulberry.Wide`](OnlineReachabilityPreservers/ZoneMulberryBand.lean#L11)
+· [`Mulberry.Tail`](OnlineReachabilityPreservers/ZoneMulberryEnvelope.lean#L46)
+· [`Mulberry.bounded`](OnlineReachabilityPreservers/ZoneMulberryClean.lean#L44)
