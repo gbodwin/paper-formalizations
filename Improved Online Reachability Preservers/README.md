@@ -21507,3 +21507,20 @@ maximum is assumed or proved by this argument.
 · [`Delta.literal`](OnlineReachabilityPreservers/DeltaClean.lean#L81)
 · [`Delta.Ordered.ready`](OnlineReachabilityPreservers/DeltaScores.lean#L68)
 · [`Delta.obstruction`](OnlineReachabilityPreservers/DeltaPacking.lean#L65)
+
+### Two tests for Lemma 39 at full cutoff eight
+
+On simple paths meeting pairwise at most once and with no directed
+comparison triangle, consider a return from a position to an earlier
+block in three steps on other paths. The exact number of positions
+lost by avoiding the previously defined double-turn pairs equals a maximum
+packing cost. There is also a separate test on the last label of
+returns into a terminal vertex. When two returns from the latest starting point
+have different last labels, they can rule out the candidate
+conflict. Each criterion can give retention M/512 at the original
+averages. The general case and the printed comparison remain open.
+
+[`Seat.indexed`](OnlineReachabilityPreservers/SeatClean.lean#L55)
+· [`Seat.literal`](OnlineReachabilityPreservers/SeatClean.lean#L66)
+· [`Seat.risk_indexed`](OnlineReachabilityPreservers/SeatRisk.lean#L80)
+· [`Seat.risk_literal`](OnlineReachabilityPreservers/SeatRisk.lean#L92)

@@ -14889,3 +14889,22 @@ corrections already recorded for the paper are unchanged.
 · [`Delta.split`](OnlineReachabilityPreservers/DeltaSplit.lean#L25)
 · [`Delta.legal`](OnlineReachabilityPreservers/DeltaTrace.lean#L66)
 · [`Delta.shield_iff`](OnlineReachabilityPreservers/DeltaScores.lean#L31)
+
+### Lemma 39 · Scope of the endpoint argument
+
+The equality for disjoint pairs and cycles concerns a fixed relation
+on positions with departures. It does not measure the minimum number
+of deletions needed for regularization. The second argument uses the
+last label of a three-step return. For a fixed repeated path the forced last
+label identifies at most one direct path at a given position, as
+proved by Contact.unique. The risk count conservatively asks for
+a marked landing and for a forced first path at the terminal. It does
+not require their labels to coincide. The two numerical tests are
+sufficient for the original averages, subject to the intersection
+and triangle assumptions. Neither is a comparison of the half and full
+maxima.
+
+[`Seat.exact_cost`](OnlineReachabilityPreservers/SeatExact.lean#L20)
+· [`Seat.contact`](OnlineReachabilityPreservers/SeatContact.lean#L66)
+· [`Seat.Contact.unique`](OnlineReachabilityPreservers/SeatContact.lean#L58)
+· [`Seat.many`](OnlineReachabilityPreservers/SeatRisk.lean#L46)

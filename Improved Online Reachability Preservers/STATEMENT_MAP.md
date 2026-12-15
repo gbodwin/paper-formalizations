@@ -20902,3 +20902,161 @@ For L = M this requires more than 17M/200 turns.
 · [`Delta.Bad.size`](OnlineReachabilityPreservers/DeltaPacking.lean#L20)
 · [`Delta.pack`](OnlineReachabilityPreservers/DeltaPacking.lean#L30)
 · [`Delta.obstruction`](OnlineReachabilityPreservers/DeltaPacking.lean#L65)
+
+### Lemma 39 · Exact cost of avoiding double-turn pairs at full cutoff eight
+
+Let n,p be positive, M the total length of the input with M ≥ max(n,p)
+and W = ⌊4M/p⌋. Use simple indexed paths with full exclusion through eight.
+Take ordered sublists with pairwise intersections of size at most one and
+no directed comparison triangle. Keep W and the averages of the original
+input. Number positions starting from zero in the sublists, with block
+index given by division by W.
+
+At vertex x take each path i for which there is a return from x to an
+earlier block of i in three forward comparisons on other paths. Draw
+i → j when every such return starts on j and its last two path labels,
+followed by i, also give a three-step return from a later block of j
+into x on j. Both i and j must belong to the set at x. There is at most
+one outgoing arrow per path, since any return determines its first label.
+
+Choose disjoint pairs joined by an arrow and disjoint directed cycles.
+All choices at the same vertex must be disjoint from one another. At
+different vertices a path may be reused. Charge one for a pair and
+⌈d/2⌉ for a cycle of d paths. The largest charge **equals** the
+smallest number of positions that must be deleted to avoid all arrows
+in this fixed relation. The return witnesses remain fixed. This
+optimality concerns the condition on arrows only.
+
+To see the lower bound, at most half of a cycle can be kept, and a
+pair loses at least one endpoint. For attainment keep a path with
+no predecessor. If it has a successor, remove the successor and charge
+the pair. Continue on the remaining paths. Whenever every path has
+a predecessor the relation is a permutation. Pick a minimal nonempty
+set with this property. It forms a cycle isolated from the rest.
+Deleting one path leaves a set where only pairs can be charged, so
+induction keeps at least ⌊d/2⌋. Charge the entire cycle and continue
+on its complement.
+
+Let L be the mass of the sublists and F the sum of the initial counts
+at the vertices. If indexed cleaning fails, every such restriction must
+admit a packing of charge K with
+
+    300F < 97M + 300K,        300L < 295M + 300K.
+
+Indeed, 97M/300 positions avoiding the arrows suffice by the earlier
+terminal-return result. The complementary construction gives
+50L < 33M + 50F in case of failure. For L = M this forces K > M/60.
+Thus on the input itself under the intersection and triangle conditions,
+a bound of M/60 on all packing charges suffices for mass between M/512
+and M, with both original budgets and all four factor-four bounds at the
+starting averages. Distinct nonempty inputs admit distinct nonempty
+outputs. The unrestricted case and comparison with the half maximum
+remain open.
+
+### Lemma 39 · Which terminal positions actually need attention?
+
+On the same restriction use the same blocks. A departure is a position
+allowing a three-step return into a strictly earlier block. A landing is
+one receiving a return from a strictly later block. For a path R at t to
+be counted, require all of the following.
+
+* R has a departure at t and an earlier departure in the same block
+  which is not a landing on R.
+* At t some path has both a departure and a landing.
+* For some path P, every departure from t on R starts along P. There
+  is a return on P into t ending along R, and every return into t on P
+  from a position at least as late as its starting position also ends
+  along R.
+
+The last test concerns returns using paths other than P. In particular,
+two farthest returns ending on different paths invalidate the test for
+that P. For each P at t at most one R can pass the last test.
+
+Keep all departures except the counted positions. In a forbidden split
+bridge, write s,t for the endpoints on its direct path R. The earlier
+two-sided argument rules out a landing at s on R. The terminal contact
+lemma supplies a marked landing at t and a seven-step competing walk
+repeating P at steps two and six, counted from zero. Write a for the
+entry to step two. Every departure from t on R starts on P and reaches
+a position u at or after a. The other two steps together with R give
+a return into t on P from u.
+
+Any return on P into t from a position b at or after a must end on R.
+Otherwise neither of its first two labels can be R, by the one-step
+and two-step intersection lemmas at t. Keep two steps of the competing
+walk, go from a to b on P if needed and take that return. This makes a
+walk of at most six steps avoiding R, which is impossible. This proves
+the third requirement even if b = a. The direct comparison would end
+at a deleted position.
+
+If the count is J on a restriction of mass L, failure requires
+
+    200L < 197M + 200J.
+
+Indeed, at least 13M/40 retained departures suffice by charging only the
+blocks after the first on each path. Combine this with 50L < 33M + 50F
+for failure of the complementary selection. On the full family the
+threshold for success is J ≤ 3M/200. The maximum packing calculation and
+this endpoint test are separate sufficient conditions.
+
+[`Seat.Single`](OnlineReachabilityPreservers/SeatTile.lean#L10)
+· [`Seat.Free`](OnlineReachabilityPreservers/SeatTile.lean#L13)
+· [`Seat.Closed`](OnlineReachabilityPreservers/SeatTile.lean#L16)
+· [`Seat.Ring`](OnlineReachabilityPreservers/SeatTile.lean#L19)
+· [`Seat.Tile`](OnlineReachabilityPreservers/SeatTile.lean#L22)
+· [`Seat.Pack`](OnlineReachabilityPreservers/SeatTile.lean#L27)
+· [`Seat.Pack.stop`](OnlineReachabilityPreservers/SeatTile.lean#L28)
+· [`Seat.Pack.step`](OnlineReachabilityPreservers/SeatTile.lean#L29)
+· [`Seat.Single.mono`](OnlineReachabilityPreservers/SeatTile.lean#L32)
+· [`Seat.Free.mono`](OnlineReachabilityPreservers/SeatTile.lean#L36)
+· [`Seat.Closed.perm`](OnlineReachabilityPreservers/SeatTile.lean#L39)
+· [`Seat.Tile.loss`](OnlineReachabilityPreservers/SeatTile.lean#L60)
+
+[`Seat.Pack.mono`](OnlineReachabilityPreservers/SeatBound.lean#L8)
+· [`Seat.Pack.bound`](OnlineReachabilityPreservers/SeatBound.lean#L15)
+· [`Seat.Pack.pairs`](OnlineReachabilityPreservers/SeatBound.lean#L30)
+· [`Seat.Closed.out`](OnlineReachabilityPreservers/SeatBound.lean#L44)
+· [`Seat.Closed.separate`](OnlineReachabilityPreservers/SeatBound.lean#L50)
+· [`Seat.Closed.ring`](OnlineReachabilityPreservers/SeatBound.lean#L68)
+
+[`Seat.extend`](OnlineReachabilityPreservers/SeatExact.lean#L8)
+· [`Seat.exact_cost`](OnlineReachabilityPreservers/SeatExact.lean#L20)
+
+[`Seat.single`](OnlineReachabilityPreservers/SeatColumn.lean#L11)
+· [`Seat.off`](OnlineReachabilityPreservers/SeatColumn.lean#L17)
+· [`Seat.dual`](OnlineReachabilityPreservers/SeatColumn.lean#L22)
+· [`Seat.Selection`](OnlineReachabilityPreservers/SeatColumn.lean#L28)
+· [`Seat.Loss`](OnlineReachabilityPreservers/SeatColumn.lean#L31)
+· [`Seat.bound`](OnlineReachabilityPreservers/SeatColumn.lean#L34)
+· [`Seat.attain`](OnlineReachabilityPreservers/SeatColumn.lean#L39)
+· [`Seat.enough`](OnlineReachabilityPreservers/SeatColumn.lean#L48)
+
+[`Seat.Obstruction`](OnlineReachabilityPreservers/SeatClean.lean#L11)
+· [`Seat.obstruction`](OnlineReachabilityPreservers/SeatClean.lean#L17)
+· [`Seat.alternative`](OnlineReachabilityPreservers/SeatClean.lean#L33)
+· [`Seat.Small`](OnlineReachabilityPreservers/SeatClean.lean#L52)
+· [`Seat.indexed`](OnlineReachabilityPreservers/SeatClean.lean#L55)
+· [`Seat.literal`](OnlineReachabilityPreservers/SeatClean.lean#L66)
+
+[`Seat.Loss.overlap_le`](OnlineReachabilityPreservers/SeatCompare.lean#L9)
+· [`Seat.Loss.pairs`](OnlineReachabilityPreservers/SeatCompare.lean#L25)
+· [`Seat.small_of_pairs`](OnlineReachabilityPreservers/SeatCompare.lean#L45)
+· [`Seat.small_of_overlap`](OnlineReachabilityPreservers/SeatCompare.lean#L51)
+
+[`Seat.forced_end`](OnlineReachabilityPreservers/SeatContact.lean#L15)
+· [`Seat.Last`](OnlineReachabilityPreservers/SeatContact.lean#L50)
+· [`Seat.Contact`](OnlineReachabilityPreservers/SeatContact.lean#L55)
+· [`Seat.Contact.unique`](OnlineReachabilityPreservers/SeatContact.lean#L58)
+· [`Seat.contact`](OnlineReachabilityPreservers/SeatContact.lean#L66)
+
+[`Seat.Guard`](OnlineReachabilityPreservers/SeatGuard.lean#L13)
+· [`Seat.split`](OnlineReachabilityPreservers/SeatGuard.lean#L19)
+· [`Seat.guarded_clean`](OnlineReachabilityPreservers/SeatGuard.lean#L41)
+
+[`Seat.Risk`](OnlineReachabilityPreservers/SeatRisk.lean#L11)
+· [`Seat.count`](OnlineReachabilityPreservers/SeatRisk.lean#L16)
+· [`Seat.prune`](OnlineReachabilityPreservers/SeatRisk.lean#L19)
+· [`Seat.many`](OnlineReachabilityPreservers/SeatRisk.lean#L46)
+· [`Seat.many_alternative`](OnlineReachabilityPreservers/SeatRisk.lean#L60)
+· [`Seat.risk_indexed`](OnlineReachabilityPreservers/SeatRisk.lean#L80)
+· [`Seat.risk_literal`](OnlineReachabilityPreservers/SeatRisk.lean#L92)
