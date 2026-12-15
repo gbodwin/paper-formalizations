@@ -15183,3 +15183,17 @@ The near-uniformity at the output in other reductions does not substitute for th
 · [`Detour.Beryl.reduce`](OnlineReachabilityPreservers/ZoneBerylProduct.lean#L44)
 · [`Detour.Beryl.fourth`](OnlineReachabilityPreservers/ZoneBerylVolume.lean#L13)
 · [`Detour.Beryl.overlap`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L55)
+
+### Lemma 39. Which exclusion is used in the new fifth-power argument
+
+This sufficient condition is an additional proof, with an absolute coefficient for the path exponent 4/3. The earlier bounds can give smaller constants at fixed cutoffs. Reserving continuations separately from terminal rows lets every return avoid both kinds of label regardless of its length. The step ruling out u before t on a repeated row uses **full** exclusion. The prefix reaching t does not come with a comparison between its final row and the river. No implication for the half rule or comparison of the two maxima is asserted.
+
+M is always the full input mass. All four caps use that mass and the original budgets. No new correction to the paper is claimed.
+
+[`Detour.Citrine.gain`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L23)
+· [`Detour.Citrine.reserve`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L43)
+· [`Detour.Citrine.shorten`](OnlineReachabilityPreservers/ZoneCitrineShortcut.lean#L26)
+· [`Detour.Citrine.Record.unique`](OnlineReachabilityPreservers/ZoneCitrineKey.lean#L34)
+· [`Detour.Citrine.count`](OnlineReachabilityPreservers/ZoneCitrineCount.lean#L43)
+· [`Detour.Citrine.dense`](OnlineReachabilityPreservers/ZoneCitrineDense.lean#L14)
+· [`Detour.Citrine.overlap`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L46)

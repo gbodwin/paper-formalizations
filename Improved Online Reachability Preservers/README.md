@@ -21766,3 +21766,12 @@ Let n and p be positive and let M be the total length of p simple paths on n ver
 · [`Detour.Beryl.clean`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L15)
 · [`Detour.Beryl.indexed_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L38)
 · [`Detour.Beryl.literal_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L48)
+
+### Lemma 39. A single path budget bound for all full cutoffs from seven on
+
+Let n and p be positive. Take p simple paths on n vertices with full bridge exclusion through k ≥ 7 and total length M ≥ p. If 2¹⁹² n⁴ ≤ p³, the output can meet all four bounds at the **starting averages** M/n and M/p, within the original budgets and with the same exclusion through k. Its mass is between M/294 and M. This includes indexed maxima and, when feasible, maxima over distinct nonempty paths with a distinct nonempty output. The coefficient in the sufficient condition is independent of k. The exponent 4/3 was already known here for each fixed cutoff. The result uses the full input mass, leaving the printed comparison with the half maximum open.
+
+[`Detour.Citrine.core_exists`](OnlineReachabilityPreservers/ZoneCitrineCore.lean#L16)
+· [`Detour.Citrine.clean`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L24)
+· [`Detour.Citrine.indexed_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L35)
+· [`Detour.Citrine.literal_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L44)

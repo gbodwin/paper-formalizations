@@ -22865,3 +22865,78 @@ The links below give the formal statements and their proof sources.
 
 [`Detour.Beryl.Eligible`](OnlineReachabilityPreservers/ZoneBerylWindow.lean#L13)
 · [`Detour.Beryl.window`](OnlineReachabilityPreservers/ZoneBerylWindow.lean#L16)
+
+### Lemma 39. Two reserves for the full-input fifth-power bound
+
+Take positive n and p, with simple indexed paths of total length M ≥ p, and assume full bridge exclusion through k = h + 5 with h ≥ 2. Start with M ≥ 16384n, M ≥ 128p and M⁵ ≥ 2⁵³ n³p³.
+
+1. Set D = ⌊M/(16384n)⌋, L = ⌊M/(128p)⌋ and T = D + 3. Choose a set of rows maximizing 64 times the sum of the reserved degrees capped at T, plus the mass outside the set. Its cost is at most 64nT by comparison with the empty set. For each unreserved row, testing the effect of adding that row shows that at most a sixty-fourth of its positions have fewer than T reserved neighbors. Discard reserved rows and those deficient positions on the other rows.
+2. Use this operation twice, first on the input and then on the prefixes that omit the last L positions of each surviving row, or all positions if shorter. The second reserve supplies D continuation rows j at each surviving incidence (i,y). Each such row has L choices z after y in the intermediate family. The first reserve supplies D terminal rows c at z. In each choice we can omit at most three exceptions to ensure the two successive rows meet only at the specified vertex. Neither j nor c can appear in a return on the final core.
+3. A bad incidence (i,y) admits x before y on i, at distance at least L in core positions, with a return from y to x on at most h distinct core rows excluding i. Fix one return for each bad incidence. Choose a start u among L positions from x inclusive to y exclusive. The key is (u,c).
+4. Suppose two keys agree. Write the second record as (a,w,b,v) for the offending row, terminal of its long step, continuation and landing. Order z and v so z comes first on c, allowing equality. To reach y from w, take the second return to its start x′, continue on a to u if needed, then go to y on i. If a = i, merge the last two steps. If the return already uses i at t → d, then u cannot precede t on i. Otherwise u → w on a followed by the prefix from w to t contradicts full exclusion with river i. Thus t precedes y and we can shorten directly at t.
+5. If j differs from b, append y → z on j and, for unequal landings, z → v on c. The resulting route from w to v has distinct rows, omits b and has length at most h + 4. Removing repeated vertices yields a forbidden bridge with river b. For j = b, different middle vertices give a forbidden three-bridge or violate the single-intersection property. The common middle determines the first row by uniqueness of a directed comparison. The landing is the unique intersection of j and c. This proves B L²D² ≤ np for the number B of bad incidences, with no disjointness condition on the returns.
+6. The fifth-power condition gives 128B ≤ M. Delete those incidences in a split of width ⌊4M/p⌋ and pay at most pL further deletions at block boundaries for shorter crossings. The two reserves, omitted tails and these deletions leave at least 9M/10. The existing trimming and regularization theorem then retains at least M/16 within both budgets, at the starting averages.
+7. If p ≤ M < 128p the same fifth-power test implies M⁴ ≥ 2²⁴ n³p², so the previous fourth-power result applies with retention 1/294. Under 2¹⁹² n⁴ ≤ p³ we have p ≥ 16384n. Below the fifth-power threshold, raising the threshold to the fourth power gives M²⁰ ≤ 2²⁰ n⁸p¹⁵, within the dimension-three construction. This proves the budget-only result with retention 1/294.
+
+This is a full-input theorem. Unrestricted starting-average cleaning from eight and the comparison of the printed half maximum with the full maximum remain open. The formal declarations follow.
+
+[`Detour.Citrine.bad`](OnlineReachabilityPreservers/ZoneCitrineCore.lean#L13)
+· [`Detour.Citrine.core_exists`](OnlineReachabilityPreservers/ZoneCitrineCore.lean#L16)
+
+[`Detour.Citrine.Exits`](OnlineReachabilityPreservers/ZoneCitrineCount.lean#L13)
+· [`Detour.Citrine.records`](OnlineReachabilityPreservers/ZoneCitrineCount.lean#L19)
+· [`Detour.Citrine.count`](OnlineReachabilityPreservers/ZoneCitrineCount.lean#L43)
+
+[`Detour.Citrine.dense`](OnlineReachabilityPreservers/ZoneCitrineDense.lean#L14)
+
+[`Detour.Citrine.initial`](OnlineReachabilityPreservers/ZoneCitrineExits.lean#L15)
+· [`Detour.Citrine.initial_sub`](OnlineReachabilityPreservers/ZoneCitrineExits.lean#L18)
+· [`Detour.Citrine.exits`](OnlineReachabilityPreservers/ZoneCitrineExits.lean#L21)
+
+[`Detour.Citrine.short`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L14)
+· [`Detour.Citrine.clean`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L24)
+· [`Detour.Citrine.Region`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L38)
+· [`Detour.Citrine.tall`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L40)
+· [`Detour.Citrine.overlap`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L46)
+
+[`Detour.Citrine.Record.ordered`](OnlineReachabilityPreservers/ZoneCitrineKey.lean#L13)
+· [`Detour.Citrine.Record.unique`](OnlineReachabilityPreservers/ZoneCitrineKey.lean#L34)
+
+[`Detour.Citrine.indexed`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L14)
+· [`Detour.Citrine.literal`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L24)
+· [`Detour.Citrine.indexed_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L35)
+· [`Detour.Citrine.literal_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L44)
+
+[`Detour.Citrine.near`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L12)
+· [`Detour.Citrine.score`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L15)
+· [`Detour.Citrine.poor`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L18)
+· [`Detour.Citrine.gain`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L23)
+· [`Detour.Citrine.reserve`](OnlineReachabilityPreservers/ZoneCitrinePotential.lean#L43)
+
+[`Detour.Citrine.Record`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L14)
+· [`Detour.Citrine.Record.active`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L16)
+· [`Detour.Citrine.Record.start`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L17)
+· [`Detour.Citrine.Record.last`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L18)
+· [`Detour.Citrine.Record.joint`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L19)
+· [`Detour.Citrine.Record.final`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L20)
+· [`Detour.Citrine.Record.landing`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L21)
+· [`Detour.Citrine.Record.idle`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L22)
+· [`Detour.Citrine.Record.quiet`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L23)
+· [`Detour.Citrine.Record.back`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L24)
+· [`Detour.Citrine.Record.same`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L27)
+· [`Detour.Citrine.Record.reach`](OnlineReachabilityPreservers/ZoneCitrineRecord.lean#L43)
+
+[`Detour.Citrine.Rich`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L13)
+· [`Detour.Citrine.Rich.sub`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L14)
+· [`Detour.Citrine.Rich.active`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L15)
+· [`Detour.Citrine.Rich.many`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L16)
+· [`Detour.Citrine.Rich.idle`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L18)
+· [`Detour.Citrine.clip`](OnlineReachabilityPreservers/ZoneCitrineReserve.lean#L24)
+
+[`Detour.Citrine.scale`](OnlineReachabilityPreservers/ZoneCitrineScale.lean#L13)
+· [`Detour.Citrine.charge`](OnlineReachabilityPreservers/ZoneCitrineScale.lean#L26)
+
+[`Detour.Citrine.split_at_row`](OnlineReachabilityPreservers/ZoneCitrineShortcut.lean#L14)
+· [`Detour.Citrine.shorten`](OnlineReachabilityPreservers/ZoneCitrineShortcut.lean#L26)
+
+[`Detour.Citrine.split`](OnlineReachabilityPreservers/ZoneCitrineSplit.lean#L12)
