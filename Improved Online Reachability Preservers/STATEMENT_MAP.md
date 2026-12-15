@@ -22313,3 +22313,61 @@ For positive budgets admitting a literal half family, a single full witness with
 
 [`Hazel.no_chain`](OnlineReachabilityPreservers/HazelTests.lean#L12)
 · [`Hazel.tests`](OnlineReachabilityPreservers/HazelTests.lean#L21)
+
+### Lemma 39. Order a square of layers to handle repeated slopes
+
+Use the same table as in the ordered quadratic construction at cutoff four. Work modulo an odd prime q. Again let Q(u,v) = u² − rv² for a nonsquare r. Put m = (q+1)/2. This time each path has a slope i and a translation in five dimensions. Its layers are plane points x with both coordinates in the integer range from 0 to m−1, in lexicographic order. The vertex visited at x consists of x and the translation plus (i x, i² x, i Q(x)). There are m²q⁵ vertices and q⁶ distinct paths, all of length m² and all vertices of degree q.
+
+**Opposite slope coincidences.** A competing chain of three steps uses four ordered layers x < y < z < w. Let i be the river slope and j,k,l the slopes along the chain. Consecutive slopes in cyclic order differ, since paths that share a vertex and slope are equal. Put a = j−i, b = k−j and c = l−k. Here a,b,c,a+b+c are nonzero. Separate the displacements by layers. With u,v,s the respective coordinates of x−w, y−w, z−w, the two centered equations are again
+
+    au + bv + cs = 0,
+    a²u + b(2a+b)v + c(2a+2b+c)s = 0.
+
+Subtract (2a+b) times the first from the second. This gives c(b+c)s = a(a+b)u in each coordinate. As x and z both differ from w, a+b vanishes exactly when b+c does. In this case a = c = −b, and the first equation forces u−v+s = 0. Otherwise use the earlier variance identity. The condition b+c ≠ 0 licenses the cancellation. Since Q(x−w) ≠ 0 we get a+c = 0. Now subtract (a+b) times the first equation from the second and cancel −ab. This also gives u−v+s = 0.
+
+**The role of the order.** In either case (y−x)+(w−z) is zero in the plane. Both first-coordinate gaps are nonnegative integers with sum at most 2(m−1) < q. They must both be zero. Then both second-coordinate gaps are positive, again with sum less than q. This is impossible. For two steps the middle slope gap is zero and the variance identity has four nonzero factors because the three slopes are distinct. For one step the first coordinate pair suffices. These three tests give full exclusion through four.
+
+**The new range.** With B the indexed full-four maximum, choose q at least both (4n)^(1/7) and p^(1/6) and at most three times their maximum. Then m²q⁵ ≥ q⁷/4 ≥ n and q⁶ ≥ p. Rectangular restriction gives np ≤ 4q⁵B. Thus up to a constant B is at least min(n^(2/7)p, np^(1/6)). For x = log n and y = log p, take the maximum of the earlier cubic lower estimate D and min(2x/7 + y, x + y/6). Subtract this from the same upper estimate U. When p ≤ n, the resulting logarithmic price is at most x/12. At n = t³ and p = t² this price equals x/12. For positive integer t at n = t⁷ and p = t⁶ the exponential of the price falls from t^(402/625) to t^(983/2500), a factor t^(1/4). The final loss takes the minimum of the earlier guarantee and the exponential of the new price floored at one. The estimates concern a single cleaned family. They give no growing lower bound on the ratio.
+
+[`Elm.Equations`](OnlineReachabilityPreservers/ElmAlternating.lean#L11)
+· [`Elm.cross`](OnlineReachabilityPreservers/ElmAlternating.lean#L14)
+· [`Elm.opposite`](OnlineReachabilityPreservers/ElmAlternating.lean#L18)
+
+[`Elm.indexed`](OnlineReachabilityPreservers/ElmBound.lean#L13)
+· [`Elm.printed`](OnlineReachabilityPreservers/ElmBound.lean#L44)
+
+[`Elm.layer`](OnlineReachabilityPreservers/ElmBox.lean#L11)
+· [`Elm.minor`](OnlineReachabilityPreservers/ElmBox.lean#L14)
+· [`Elm.tight`](OnlineReachabilityPreservers/ElmBox.lean#L24)
+· [`Elm.box`](OnlineReachabilityPreservers/ElmBox.lean#L31)
+· [`Elm.ordered`](OnlineReachabilityPreservers/ElmBox.lean#L40)
+
+[`Elm.cost`](OnlineReachabilityPreservers/ElmCost.lean#L12)
+· [`Elm.ranges`](OnlineReachabilityPreservers/ElmCost.lean#L17)
+· [`Elm.rate`](OnlineReachabilityPreservers/ElmCost.lean#L33)
+
+[`Elm.floorLog`](OnlineReachabilityPreservers/ElmEnvelope.lean#L11)
+· [`Elm.floor_bound`](OnlineReachabilityPreservers/ElmEnvelope.lean#L13)
+
+[`Elm.scale`](OnlineReachabilityPreservers/ElmGain.lean#L11)
+· [`Elm.rays`](OnlineReachabilityPreservers/ElmGain.lean#L19)
+
+[`Elm.alternating`](OnlineReachabilityPreservers/ElmGeometry.lean#L12)
+· [`Elm.two`](OnlineReachabilityPreservers/ElmGeometry.lean#L30)
+
+[`Elm.side`](OnlineReachabilityPreservers/ElmModel.lean#L9)
+· [`Elm.size`](OnlineReachabilityPreservers/ElmModel.lean#L11)
+· [`Elm.model`](OnlineReachabilityPreservers/ElmModel.lean#L13)
+
+[`Elm.price`](OnlineReachabilityPreservers/ElmPrice.lean#L13)
+· [`Elm.estimate`](OnlineReachabilityPreservers/ElmPrice.lean#L16)
+· [`Elm.left`](OnlineReachabilityPreservers/ElmPrice.lean#L21)
+· [`Elm.values`](OnlineReachabilityPreservers/ElmPrice.lean#L31)
+
+[`Elm.Match`](OnlineReachabilityPreservers/ElmProjection.lean#L12)
+· [`Elm.coordinates`](OnlineReachabilityPreservers/ElmProjection.lean#L15)
+· [`Elm.paired`](OnlineReachabilityPreservers/ElmProjection.lean#L26)
+
+[`Elm.select`](OnlineReachabilityPreservers/ElmRectangle.lean#L11)
+
+[`Elm.tests`](OnlineReachabilityPreservers/ElmTests.lean#L12)

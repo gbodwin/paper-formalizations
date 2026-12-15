@@ -15090,3 +15090,15 @@ This construction and comparison estimate supplement the printed proof. The full
 · [`Hazel.floor_bound`](OnlineReachabilityPreservers/HazelEnvelope.lean#L13)
 · [`Hazel.right`](OnlineReachabilityPreservers/HazelPrice.lean#L21)
 · [`Hazel.values`](OnlineReachabilityPreservers/HazelPrice.lean#L31)
+
+### Lemma 39. Why the transposed construction has fewer layers
+
+After transposition the slopes are arbitrary field elements. A sum of two slope gaps may vanish, and opposite slopes may coincide. The earlier disjoint-gap argument therefore does not apply directly. First force an alternating sum of layer positions to vanish. Then use the order on the square of side (q+1)/2. This new construction gives a quantitative comparison at cutoff four. The comparison requested in the paper would require a constant loss. The separate starting-average problem is unchanged.
+
+[`Elm.alternating`](OnlineReachabilityPreservers/ElmGeometry.lean#L12)
+· [`Elm.box`](OnlineReachabilityPreservers/ElmBox.lean#L31)
+· [`Elm.tests`](OnlineReachabilityPreservers/ElmTests.lean#L12)
+· [`Elm.select`](OnlineReachabilityPreservers/ElmRectangle.lean#L11)
+· [`Elm.floor_bound`](OnlineReachabilityPreservers/ElmEnvelope.lean#L13)
+· [`Elm.left`](OnlineReachabilityPreservers/ElmPrice.lean#L21)
+· [`Elm.values`](OnlineReachabilityPreservers/ElmPrice.lean#L31)

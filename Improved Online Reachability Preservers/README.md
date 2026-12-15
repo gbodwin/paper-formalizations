@@ -21697,3 +21697,12 @@ For every odd prime q there are q⁷ distinct paths on q⁶ vertices, each of le
 · [`Hazel.printed`](OnlineReachabilityPreservers/HazelBound.lean#L44)
 · [`Hazel.ranges`](OnlineReachabilityPreservers/HazelCost.lean#L17)
 · [`Hazel.rays`](OnlineReachabilityPreservers/HazelGain.lean#L19)
+
+### Lemma 39 at cutoff four when there are more vertices than paths
+
+The exponent on n improves from 402/4375 to 1/12 for positive feasible p ≤ n. For n ≤ p retain the exponent 10627/100000 on p. A single full witness with distinct nonempty simple paths at its own averages satisfies both estimates wherever they apply. Its mass is at most the maximum for distinct nonempty half-four-free paths and at least that maximum divided by a constant times the stated power. A uniform constant comparison remains open.
+
+[`Elm.model`](OnlineReachabilityPreservers/ElmModel.lean#L13)
+· [`Elm.printed`](OnlineReachabilityPreservers/ElmBound.lean#L44)
+· [`Elm.ranges`](OnlineReachabilityPreservers/ElmCost.lean#L17)
+· [`Elm.rays`](OnlineReachabilityPreservers/ElmGain.lean#L19)
