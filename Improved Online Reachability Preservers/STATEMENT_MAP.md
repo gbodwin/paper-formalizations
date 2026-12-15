@@ -23114,3 +23114,98 @@ For the same small-budget range, assume a half-free family through k of mass in 
 · [`Detour.Ember.thin`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L49)
 
 [`Detour.Ember.width`](OnlineReachabilityPreservers/ZoneEmberWidth.lean#L15)
+
+### Lemma 23. Counting reserved capacity after selection
+
+Write k = a + g + 4 with g ≥ 1, g(g+1)+1 ≤ k and q = ⌊(a−1)/2⌋ ≥ 1. Put E = 2^q. Fix a positive integer R. Let n,p be positive and suppose p³ ≤ R⁴n². All paths are simple. Exclude half bridges through k and let M be the sum of the path lengths. With M positive, the indexed statement gives a family of mass between M/B and M within the original budgets, with the same exclusion. Each output degree and path length is between one quarter and four times the corresponding output average. For distinct nonempty input paths with M ≥ n the output can be distinct and nonempty, at a further factor of 18.
+
+For integers T ≥ 1 the indexed loss is B = coefficient(a,g,R) T^(E−1). It suffices that ⌊p / max(1,⌊M/(start(a,g)n)⌋)⌋ < 2^(T^E), where start(a,g) is the product of the two initial restriction costs. For p ≥ 2 both exact maxima admit a loss B satisfying
+
+    B^E ≤ (18 loss(a,g,2,R))^E (⌊log₂ p⌋)^(E−1).
+
+This B can be chosen uniformly in n for each maximum. The distinct maximum requires feasibility, automatic for p³ ≤ n². At k = 11, 12, 13 take (a,g) = (5,2), (6,2), (6,3), respectively. Each has E = 4. The resulting estimate drops the iterated logarithm from SortedTerminal.Bound. The numerical constants can be larger. At nine and ten, WindowPair and WindowRange already give square-root loss for fixed R.
+
+The intermediate reduction needs no inequality between n and p. Either M ≤ start(a,g)n or there is a mass S with M ≤ scaleCost(a,g,T) S and S ≤ M. On at most n vertices and at most p paths, a witness of mass between S/(2 charge(q)) and S satisfies the same half exclusion and v times every degree is at most 4S, where v counts the witness vertices. Applying the upper-degree criterion with reference mass S keeps the final cost independent of T. This decreases the loss at the output averages. It does not settle constant retention, the bounds at the original averages or the comparison in Lemma 39.
+
+[`RankMesh.choose_paid`](OnlineReachabilityPreservers/ZoneFrostChoice.lean#L9)
+· [`RankMesh.budget`](OnlineReachabilityPreservers/ZoneFrostChoice.lean#L36)
+· [`RankMesh.ratio`](OnlineReachabilityPreservers/ZoneFrostChoice.lean#L37)
+· [`RankMesh.common`](OnlineReachabilityPreservers/ZoneFrostChoice.lean#L39)
+
+[`RankMesh.Code`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L10)
+· [`RankMesh.K`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L11)
+· [`RankMesh.index`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L12)
+· [`RankMesh.capacity`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L13)
+· [`RankMesh.fee`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L14)
+· [`RankMesh.count`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L18)
+· [`RankMesh.total`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L33)
+· [`RankMesh.group`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L56)
+· [`RankMesh.cover`](OnlineReachabilityPreservers/ZoneFrostCode.lean#L62)
+
+[`RankMesh.realize`](OnlineReachabilityPreservers/ZoneFrostCopies.lean#L15)
+
+[`RankMesh.Match`](OnlineReachabilityPreservers/ZoneFrostDigit.lean#L12)
+· [`RankMesh.encode_digit`](OnlineReachabilityPreservers/ZoneFrostDigit.lean#L18)
+
+[`RankMesh.LongCode`](OnlineReachabilityPreservers/ZoneFrostEncode.lean#L10)
+· [`RankMesh.level`](OnlineReachabilityPreservers/ZoneFrostEncode.lean#L11)
+· [`RankMesh.Fits`](OnlineReachabilityPreservers/ZoneFrostEncode.lean#L13)
+· [`RankMesh.encode`](OnlineReachabilityPreservers/ZoneFrostEncode.lean#L19)
+
+[`RankMesh.span`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L9)
+· [`RankMesh.pad`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L10)
+· [`RankMesh.factor`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L11)
+· [`RankMesh.power`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L12)
+· [`RankMesh.missing`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L14)
+· [`RankMesh.expanded`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L35)
+· [`RankMesh.shield`](OnlineReachabilityPreservers/ZoneFrostGap.lean#L53)
+
+[`RankMesh.advance`](OnlineReachabilityPreservers/ZoneFrostGrid.lean#L9)
+· [`RankMesh.close`](OnlineReachabilityPreservers/ZoneFrostGrid.lean#L19)
+· [`RankMesh.mesh`](OnlineReachabilityPreservers/ZoneFrostGrid.lean#L27)
+
+[`RankMesh.vacant`](OnlineReachabilityPreservers/ZoneFrostLocal.lean#L10)
+· [`RankMesh.local_cost`](OnlineReachabilityPreservers/ZoneFrostLocal.lean#L15)
+
+[`RankMesh.indexed_maximum`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L12)
+· [`RankMesh.maximum`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L25)
+· [`RankMesh.narrow`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L38)
+· [`RankMesh.eleven_to_thirteen`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L47)
+· [`RankMesh.ten`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L57)
+
+[`RankMesh.Metric`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L9)
+· [`RankMesh.Metric.mono`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L10)
+· [`RankMesh.Metric.refines`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L11)
+· [`RankMesh.Metric.size`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L12)
+· [`RankMesh.Metric.exact_on`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L13)
+· [`RankMesh.Clear`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L15)
+· [`RankMesh.Clear.restrict`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L21)
+· [`RankMesh.one`](OnlineReachabilityPreservers/ZoneFrostOffset.lean#L24)
+
+[`RankMesh.coefficient`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L12)
+· [`RankMesh.loss`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L14)
+· [`RankMesh.scale`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L16)
+· [`RankMesh.indexed`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L21)
+· [`RankMesh.literal`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L44)
+
+[`RankMesh.Price`](OnlineReachabilityPreservers/ZoneFrostPack.lean#L9)
+· [`RankMesh.Pack`](OnlineReachabilityPreservers/ZoneFrostPack.lean#L11)
+· [`RankMesh.pack`](OnlineReachabilityPreservers/ZoneFrostPack.lean#L16)
+
+[`RankMesh.E`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L12)
+· [`RankMesh.Bound`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L13)
+· [`RankMesh.choose_scale`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L16)
+· [`RankMesh.height_le`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L38)
+
+[`RankMesh.start`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L17)
+· [`RankMesh.scaleCost`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L18)
+· [`RankMesh.heightRatio`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L19)
+· [`RankMesh.reduce`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L21)
+
+[`RankMesh.cost`](OnlineReachabilityPreservers/ZoneFrostSelect.lean#L9)
+· [`RankMesh.charge`](OnlineReachabilityPreservers/ZoneFrostSelect.lean#L10)
+· [`RankMesh.select`](OnlineReachabilityPreservers/ZoneFrostSelect.lean#L13)
+
+[`RankMesh.trim`](OnlineReachabilityPreservers/ZoneFrostTrim.lean#L11)
+
+[`RankMesh.witness`](OnlineReachabilityPreservers/ZoneFrostWitness.lean#L12)

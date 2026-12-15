@@ -21796,3 +21796,15 @@ For **output averages**, fix R ≥ 1 and allow all positive masses and p³ ≤ R
 · [`Detour.Ember.literal`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L82)
 · [`Detour.Ember.uniform`](OnlineReachabilityPreservers/ZoneEmberFlat.lean#L46)
 · [`Detour.Ember.uniform_iff`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L34)
+
+### Lemma 23. A smaller loss at the output averages
+
+For example, take positive vertex and path budgets n,p with 2 ≤ p and p³ ≤ n². Suppose half bridges are excluded through k = 11, 12 or 13. One can retain a fraction at least 1/(C (log₂ p)^(3/4)) of the maximum while satisfying the same exclusion and all four degree and length bounds at the output averages, within both budgets. C is absolute for these three cutoffs. The earlier general estimate included an additional factor of 1 + log₂ log₂ p in the denominator.
+
+The same improvement to the general estimate holds for fixed k ≥ 11 and fixed integer R ≥ 1 with p³ ≤ R⁴n², using the exponent in the statement map. This approach also recovers the known square-root loss at nine and ten. The loss bound still grows with p. The constant-retention question remains open.
+
+[`RankMesh.indexed`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L21)
+· [`RankMesh.literal`](OnlineReachabilityPreservers/ZoneFrostOutput.lean#L44)
+· [`RankMesh.maximum`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L25)
+· [`RankMesh.ten`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L57)
+· [`RankMesh.eleven_to_thirteen`](OnlineReachabilityPreservers/ZoneFrostMaximum.lean#L47)

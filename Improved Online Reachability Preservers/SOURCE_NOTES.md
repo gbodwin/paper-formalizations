@@ -15224,3 +15224,21 @@ The three selections and the single upper degree criterion are additional argume
 · [`Detour.Ember.count`](OnlineReachabilityPreservers/ZoneEmberCount.lean#L57)
 · [`Detour.Ember.thin`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L49)
 · [`Detour.Ember.One.clean`](OnlineReachabilityPreservers/ZoneEmberDegree.lean#L24)
+
+### Appendix A.2, Lemma 23. Refining the terminal ranks
+
+The paper needs constant retention. The following partial result improves the dependence on p in the general output-average estimate. It uses the same input and output cutoff.
+
+Use the largest entrance score b and q smaller scores. Let L be the integer part of the current mean degree. For a vertex of degree d, write h = ⌊log₂⌊d/L⌋⌋, using zero at a zero argument. A width W = L 2^e is shared across vertices. At high vertices reserve a gap of D = 2^q T binary scales between the near offsets and the far offsets. Among q+1 consecutive bands of length D at least one contains none of the q offset scales. Subtract the padding (q+1)D before the sorted stopping argument. The padded digits increase the number of codes by a factor depending only on q. Small heights use a single copy at a width just above the degree.
+
+For G = 2^D and a selected group u, refine rank x by the sum of its cell number at width WG and the number of selected ranks below x divided down by W. This map is monotone and each cell holds at most W selected ranks. Across a near offset it advances by at most three. For a far offset use a coarser dyadic cell with a strictly positive shift of at most three. Each score admits a common offset after selection. A further cut removes conflicts at positive shifts. The highest score then assigns tags that separate every entrance score.
+
+A nonempty high group costs at most 2⌊d/G⌋ + 2|u| in total slot capacity. Since there are at most K(q) T^(E−1) codes and T^(E−1) ≤ G, the first terms sum to at most a constant times d. Each low vertex is charged at only one height. Averaging chooses a code with both the required mass and affordable overhead. The number of slots times their width is now bounded by a constant times the retained mass. This is why the later conversion to output averages introduces no extra logarithm.
+
+[`RankMesh.mesh`](OnlineReachabilityPreservers/ZoneFrostGrid.lean#L27)
+· [`RankMesh.pack`](OnlineReachabilityPreservers/ZoneFrostPack.lean#L16)
+· [`RankMesh.encode`](OnlineReachabilityPreservers/ZoneFrostEncode.lean#L19)
+· [`RankMesh.select`](OnlineReachabilityPreservers/ZoneFrostSelect.lean#L13)
+· [`RankMesh.realize`](OnlineReachabilityPreservers/ZoneFrostCopies.lean#L15)
+· [`RankMesh.reduce`](OnlineReachabilityPreservers/ZoneFrostReduction.lean#L21)
+· [`RankMesh.choose_scale`](OnlineReachabilityPreservers/ZoneFrostRate.lean#L16)
