@@ -21682,3 +21682,101 @@ For any integer t > 1 the five numerical tests admit x = t at (a,b) = (t^72,t^60
 [`Facets.relax`](OnlineReachabilityPreservers/FacetsWide.lean#L10)
 · [`Facets.Bands.wide`](OnlineReachabilityPreservers/FacetsWide.lean#L19)
 · [`Facets.Bands.wide_small`](OnlineReachabilityPreservers/FacetsWide.lean#L32)
+
+### Lemmas 23 and 39. A mixed-size independence bound at the original averages
+
+Let M be the sum of the lengths of p indexed simple paths on n vertices. Take n,p positive and M ≥ max(n,p). For h ≥ 1 assume either half exclusion through h+4 or full exclusion through h+5. The following test gives a family with the same exclusion and mass in [M/294,M] on at most n vertices and p paths. Every degree lies in [M/(4n),4M/n] and every length in [M/(4p),4M/p]. Distinct nonempty paths can remain distinct and nonempty.
+
+**What counts.** Let A consist of the M incidences (i,x) of vertices x on rows i. A closed sequence of j directed comparisons on j distinct rows, 2 ≤ j ≤ h+1, gives a subset of A by recording the two endpoints on each row. Intermediate vertices may repeat. This set has size 2j because the endpoints on each row differ and their row labels distinguish them from all other endpoints. Let F consist of the distinct sets obtained this way. Repeated descriptions of the same set have no effect.
+
+**The test.** At each v in A take Sᵥ to consist of the members of F containing v. Define
+
+    f(S) = ∫₀¹ ∏_{e ∈ S} (1 − t^(|e|−1)) dt.
+
+It suffices that ∑ᵥ f(Sᵥ) ≥ 4M/7. The following simpler conditions each suffice.
+
+* ∑_{e ∈ F} |e| ≤ 3M.
+* No two rows compare the same pair in opposite directions and ∑_{e ∈ F} |e| ≤ 10M. At half cutoff six only sets of size six then occur, so the count becomes 3|F| ≤ 5M.
+* More generally suppose there are no such cycles on at most r+1 distinct rows. Put q = 2r+3. If ∑_{e ∈ F} |e| ≤ dM, it suffices for a positive integer d that 4d · 4^q ≤ 7^q. The allowable mean degree thus grows exponentially with the excluded cycle length.
+
+**Independence.** The mixed-size argument uses a Caro–Tuza type potential. Each summand depends only on the edges meeting one vertex. For e in S let c(S,e) = f(S without e) − f(S). This equals the integral with the factor for e replaced by t^(|e|−1). It can only increase as other edges are removed. Thus the gain when several edges disappear is at least the sum of their original charges. Differentiate t times the product inside f and integrate from zero to one. The resulting identity is
+
+    f(S) = 1_{S empty} + ∑_{e ∈ S} (|e|−1)c(S,e).
+
+For each possible deletion x discard all edges containing x. At a fixed remaining v each charge for e appears for the |e|−1 choices x in e other than v. Summing the identity over v shows that some deletion leaves total score at least the original score, if we add one when x was isolated. Apply induction on the remaining vertices and put x back only in the isolated case. The resulting independent set has size at least the original score. The proof allows edges of different sizes with arbitrary intersections.
+
+**Mean degrees.** For edges of size at least q+1, the integrand at v is at least (1−t^q)^|Sᵥ|. At fixed t take the line through the powers at consecutive indices d and d+1. All integer powers lie on or above this line. Summing and using ∑ᵥ |Sᵥ| ≤ dM bounds the mean score below by
+
+    rate(q,d) = ∫₀¹ (1−t^q)^d dt = ∏_{i=1}^d qi/(qi+1).
+
+The balance identity on d equal-size edges gives this recurrence. At (q,d) = (3,3) the value is 81/140. At (5,10) it is 244140625/426392538. Both exceed 4/7. For d ≥ 1, Bernoulli’s inequality gives 4d · rate(q,d)^q ≥ 1. At d = 1 split q into two nearly equal parts, each giving a power at least one half. In passing from d to d+1 the qth power of the new factor is at least d/(d+1).
+
+**Transfer.** Erase the complement of the independent set. A surviving short cycle lifts to an original cycle on exactly the recorded incidences. This contradicts independence. At least 4M/7 incidences remain, so the earlier splitting and trimming argument applies at the original averages. For full exclusion this proof uses the mass of the full input. It gives no comparison with the half maximum.
+
+[`Larch.Budget`](OnlineReachabilityPreservers/LarchBudget.lean#L12)
+· [`Larch.of_mean`](OnlineReachabilityPreservers/LarchBudget.lean#L16)
+· [`Larch.of_three`](OnlineReachabilityPreservers/LarchBudget.lean#L30)
+· [`Larch.of_ten`](OnlineReachabilityPreservers/LarchBudget.lean#L33)
+· [`Larch.triangles`](OnlineReachabilityPreservers/LarchBudget.lean#L37)
+· [`Larch.core`](OnlineReachabilityPreservers/LarchBudget.lean#L48)
+· [`Larch.rate_nonneg`](OnlineReachabilityPreservers/LarchBudget.lean#L72)
+· [`Larch.power`](OnlineReachabilityPreservers/LarchBudget.lean#L97)
+· [`Larch.exponential`](OnlineReachabilityPreservers/LarchBudget.lean#L120)
+
+[`Larch.cycles`](OnlineReachabilityPreservers/LarchCycles.lean#L12)
+· [`Larch.inside`](OnlineReachabilityPreservers/LarchCycles.lean#L18)
+· [`Larch.lengths`](OnlineReachabilityPreservers/LarchCycles.lean#L22)
+· [`Larch.trivial_clear`](OnlineReachabilityPreservers/LarchCycles.lean#L31)
+· [`Larch.avoid_cycles`](OnlineReachabilityPreservers/LarchCycles.lean#L38)
+
+[`Larch.star`](OnlineReachabilityPreservers/LarchDebit.lean#L10)
+· [`Larch.avoid`](OnlineReachabilityPreservers/LarchDebit.lean#L11)
+· [`Larch.local_drop`](OnlineReachabilityPreservers/LarchDebit.lean#L13)
+· [`Larch.charge`](OnlineReachabilityPreservers/LarchDebit.lean#L28)
+· [`Larch.row_sum`](OnlineReachabilityPreservers/LarchDebit.lean#L40)
+
+[`Larch.rate`](OnlineReachabilityPreservers/LarchDegree.lean#L12)
+· [`Larch.pointwise`](OnlineReachabilityPreservers/LarchDegree.lean#L14)
+· [`Larch.average`](OnlineReachabilityPreservers/LarchDegree.lean#L33)
+
+[`Larch.smaller`](OnlineReachabilityPreservers/LarchDrop.lean#L12)
+· [`Larch.cheaper`](OnlineReachabilityPreservers/LarchDrop.lean#L18)
+· [`Larch.single`](OnlineReachabilityPreservers/LarchDrop.lean#L26)
+· [`Larch.drop`](OnlineReachabilityPreservers/LarchDrop.lean#L35)
+
+[`Larch.regularization_list_frozen_half_cycle_budget`](OnlineReachabilityPreservers/LarchFrozen.lean#L12)
+· [`Larch.regularization_list_frozen_half_cycle_budget_distinct`](OnlineReachabilityPreservers/LarchFrozen.lean#L24)
+· [`Larch.regularization_list_frozen_full_cycle_budget`](OnlineReachabilityPreservers/LarchFrozen.lean#L38)
+· [`Larch.regularization_list_frozen_full_cycle_budget_distinct`](OnlineReachabilityPreservers/LarchFrozen.lean#L50)
+
+[`Larch.value`](OnlineReachabilityPreservers/LarchGain.lean#L10)
+· [`Larch.sum_swap`](OnlineReachabilityPreservers/LarchGain.lean#L12)
+· [`Larch.gain`](OnlineReachabilityPreservers/LarchGain.lean#L20)
+
+[`Larch.independent`](OnlineReachabilityPreservers/LarchIndependent.lean#L10)
+
+[`Larch.w`](OnlineReachabilityPreservers/LarchIntegral.lean#L10)
+· [`Larch.survival`](OnlineReachabilityPreservers/LarchIntegral.lean#L12)
+· [`Larch.score`](OnlineReachabilityPreservers/LarchIntegral.lean#L14)
+· [`Larch.fee`](OnlineReachabilityPreservers/LarchIntegral.lean#L16)
+· [`Larch.cont`](OnlineReachabilityPreservers/LarchIntegral.lean#L20)
+· [`Larch.price`](OnlineReachabilityPreservers/LarchIntegral.lean#L24)
+· [`Larch.balance`](OnlineReachabilityPreservers/LarchIntegral.lean#L42)
+
+[`Larch.uniform`](OnlineReachabilityPreservers/LarchRate.lean#L12)
+· [`Larch.rate_succ`](OnlineReachabilityPreservers/LarchRate.lean#L19)
+· [`Larch.rate_zero`](OnlineReachabilityPreservers/LarchRate.lean#L47)
+· [`Larch.four`](OnlineReachabilityPreservers/LarchRate.lean#L49)
+· [`Larch.six`](OnlineReachabilityPreservers/LarchRate.lean#L51)
+
+[`Larch.tangent`](OnlineReachabilityPreservers/LarchTangent.lean#L10)
+· [`Larch.degree_sum`](OnlineReachabilityPreservers/LarchTangent.lean#L35)
+
+[`Larch.Trace`](OnlineReachabilityPreservers/LarchTrace.lean#L13)
+· [`Larch.Trace.nil`](OnlineReachabilityPreservers/LarchTrace.lean#L14)
+· [`Larch.Trace.cons`](OnlineReachabilityPreservers/LarchTrace.lean#L15)
+· [`Larch.Trace.route`](OnlineReachabilityPreservers/LarchTrace.lean#L18)
+· [`Larch.Trace.label`](OnlineReachabilityPreservers/LarchTrace.lean#L23)
+· [`Larch.Trace.size`](OnlineReachabilityPreservers/LarchTrace.lean#L34)
+· [`Larch.record`](OnlineReachabilityPreservers/LarchTrace.lean#L44)
+· [`Larch.Trace.lift`](OnlineReachabilityPreservers/LarchTrace.lean#L51)

@@ -14983,3 +14983,18 @@ The field constructions and the comparison of their two orientations give additi
 · [`Facets.Bands.windows`](OnlineReachabilityPreservers/FacetsInverse.lean#L24)
 · [`Facets.middle_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L10)
 · [`Facets.upper_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L25)
+
+### Lemmas 23 and 39 · The cycle-support test
+
+The integral proof is an additional sufficient condition for the cleaning step. It counts subsets of incidences, so the number of labels encountered on a cycle need not equal the number of distinct vertices. The product rate for uniform edge sizes is the Caro–Tuza bound. Lean proves the mixed-size form directly. No assertion is made that an extremizer meets the test or that its failure precludes cleaning by other means. There is no new correction to the paper.
+
+For example two opposite rows [0,1,2,3] and [3,2,1,0] have mass eight, with six four-element supports. They pass the 3M test at equality. They have twelve reversible pairs, too many for the direct 49E ≤ 51M test. This compares the input counts only. The broader existential Glade test permits preliminary deletion. In fact the sublists from the new proof lose at most 3M/7 and have no reversible pairs left. They certify that broader test.
+
+A mixed example for h = 2 has rows [0,1,2,3], [3,2,4,5] and [5,4,1,0]. The three opposite pairs give three supports of size four. A directed triangle chooses one vertex from each of {0,1}, {2,3} and {4,5}, giving eight supports of size six. Each incidence belongs to one support of size four and four of size six. The mean degree five is above three, and opposite pairs prevent use of the bound ten. Yet 12 times the integral of (1−t³)(1−t⁵)⁴ is 64375/8778, greater than 48/7. The separate finite checks in the evidence archive enumerate all supports and all competing routes for this example. The general bounds are proved in Lean.
+
+[`Larch.balance`](OnlineReachabilityPreservers/LarchIntegral.lean#L42)
+· [`Larch.independent`](OnlineReachabilityPreservers/LarchIndependent.lean#L10)
+· [`Larch.rate_succ`](OnlineReachabilityPreservers/LarchRate.lean#L19)
+· [`Larch.of_ten`](OnlineReachabilityPreservers/LarchBudget.lean#L33)
+· [`Larch.avoid_cycles`](OnlineReachabilityPreservers/LarchCycles.lean#L38)
+· [`Larch.core`](OnlineReachabilityPreservers/LarchBudget.lean#L48)

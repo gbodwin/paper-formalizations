@@ -21601,3 +21601,16 @@ The previous a^(1/16) and b^(5/49) bounds at K still apply everywhere. The new p
 · [`Facets.Bands.middle`](OnlineReachabilityPreservers/FacetsCombine.lean#L29)
 · [`Facets.Bands.wide`](OnlineReachabilityPreservers/FacetsWide.lean#L19)
 · [`Facets.Bands.compare`](OnlineReachabilityPreservers/FacetsInverse.lean#L34)
+
+### Lemmas 23 and 39. Count the positions in short cycles
+
+Let M ≥ max(n,p) be the total length of p simple paths on n vertices, with n,p positive. Fix h ≥ 1. Assume half exclusion through h+4, or full exclusion through h+5. A cycle here is a closed sequence of two to h+1 directed comparisons on distinct rows. Record both endpoint incidences of each comparison. Count equal sets of incidences just once.
+
+If the sum of the sizes of these sets is at most 3M, the same exclusion is possible within both budgets with mass between M/294 and M and all four factor-four bounds at the **original averages**. If no two rows compare a pair in opposite orders, the allowance is 10M. Thus at half cutoff six without opposite pairs it suffices to have at most 5M/3 distinct triangle supports. Distinct nonempty inputs allow distinct nonempty outputs. The more general test uses the cycle lengths at each position separately.
+
+These are sufficient conditions. The full case uses the full input mass. Unrestricted cleaning at the original averages remains open from half cutoff six and full cutoff eight. The comparison to the printed half maximum in Lemma 39 also remains open.
+
+[`Larch.regularization_list_frozen_half_cycle_budget`](OnlineReachabilityPreservers/LarchFrozen.lean#L12)
+· [`Larch.regularization_list_frozen_full_cycle_budget`](OnlineReachabilityPreservers/LarchFrozen.lean#L38)
+· [`Larch.triangles`](OnlineReachabilityPreservers/LarchBudget.lean#L37)
+· [`Larch.exponential`](OnlineReachabilityPreservers/LarchBudget.lean#L120)
