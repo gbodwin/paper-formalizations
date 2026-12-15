@@ -22940,3 +22940,85 @@ This is a full-input theorem. Unrestricted starting-average cleaning from eight 
 · [`Detour.Citrine.shorten`](OnlineReachabilityPreservers/ZoneCitrineShortcut.lean#L26)
 
 [`Detour.Citrine.split`](OnlineReachabilityPreservers/ZoneCitrineSplit.lean#L12)
+
+### Lemma 39. Uniform small-budget cleaning by two selections
+
+Assume 40000p ≤ n and 20000000p³ ≤ n², with positive n,p. Write k = h+5, h ≥ 2. Start with p simple indexed paths on n vertices, full exclusion through k, and mass M ≥ n. Below 8n use the existing low-mass construction. Otherwise put L = ⌊n/(40000p)⌋ ≥ 1, and W = ⌊4M/p⌋. We have 20p·2000L ≤ n and 2000p² ≤ ML.
+
+1. Retain the s vertices of degree at least four. At most 3(n−s) incidences are lost. Let R be the remaining mass. Color paths uniformly and independently with five colors. Remove the paths of color zero from the active family and reserve them for continuations, then delete the vertices lacking a reserved continuation with 2000L later positions. If d paths through a vertex have this room, the expected loss from their uncovered incidences is d(4/5)ᵈ ≤ 41/25. All others charge at most 2000Lp suffix positions altogether. Thus the total cost can be bounded by R/5 + 41s/25 + 2000Lp.
+2. Fix one reserved continuation at each surviving vertex. At each of 2000L later positions choose a terminal path meeting this continuation just there. Degree four suffices by the earlier exceptional-path bound. The terminal labels are distinct along this suffix. Divide them into 2L groups of 1000. Color the paths again with 100 colors. Set aside one color for the second reserve and remove those paths from the active family. The fraction of assignments missing a given group is (99/100)¹⁰⁰⁰ ≤ 1/10000. At each vertex, more than half the groups are missed for at most 1/5000 of the assignments. Including removal of the second reserve, one loses at most 51/5000 of the mass before this choice. The calculation does not require independence between groups or between vertices.
+3. The active mass K is at least 0.480M. It is at least 0.534M for 5s ≥ 3n and 0.556M for 20s ≥ 17n. Each active incidence at y has a reserved continuation j and L distinct reserved terminal labels c, each meeting j at a single point z after y.
+4. Mark a start w on path i when a route on distinct active paths other than i reaches x in an earlier width-W block of i within h steps. This route followed by the step on i reaches every y in the starting block. Charge a mark L times by its path, block and terminal label. For two charges with the same key, order the landings z and v on the terminal path, with z no later than v. Let the starts be y and w, and the continuations j and b. If j differs from b, go from w back to x, forward to y on i, on to z on j, then to v on the terminal path if necessary. The paths are distinct and omit b. Removing repeated vertices gives a forbidden bridge with river b. If j = b and the starts differ, take the earlier start on that continuation. Its return followed by i reaches the other start, again contradicting full exclusion. The terminal choices at a single start are distinct. There are at most 2p blocks and hence at most 2p² keys.
+5. Erasing the marks costs at most M/1000. The crossing split preserves the same full cutoff. Across the entire family of blocks before erasure, all but at most p have length W. Select at most p blocks by their lengths **before** erasure. The quadratic trim loses at most 2K²/(31M). After both costs, the three mass guarantees become 0.464M, 0.514M and 0.535M respectively.
+6. At 0.535M or above use the quadratic degree trim. Below that threshold, s is less than 17n/20 and the extra vertex copies use at most n/7 places. Charge the two lower bounds to the actual copy count and at most p paths, separating 5s < 3n from 5s ≥ 3n. Either way at least M/64 remains, at most M, with all four caps at the starting averages and within both budgets. The proof covers both full maxima. It leaves the comparison with the printed half maximum open.
+
+The constant is uniform in the cutoff. In particular 1600000000p³ ≤ n² implies both budget conditions. This does not supersede the earlier constants for every fixed cutoff. The exact Lean declarations follow.
+
+[`Detour.Dune.indexed`](OnlineReachabilityPreservers/ZoneDuneClean.lean#L16)
+
+[`Detour.Dune.perRow`](OnlineReachabilityPreservers/ZoneDuneCount.lean#L15)
+· [`Detour.Dune.count`](OnlineReachabilityPreservers/ZoneDuneCount.lean#L46)
+
+[`Detour.Dune.average`](OnlineReachabilityPreservers/ZoneDuneCover.lean#L14)
+· [`Detour.Dune.cover`](OnlineReachabilityPreservers/ZoneDuneCover.lean#L21)
+
+[`Detour.Dune.crop`](OnlineReachabilityPreservers/ZoneDuneCrop.lean#L14)
+
+[`Detour.Dune.Ready`](OnlineReachabilityPreservers/ZoneDuneFirst.lean#L13)
+· [`Detour.Dune.first`](OnlineReachabilityPreservers/ZoneDuneFirst.lean#L20)
+
+[`Detour.Dune.hits`](OnlineReachabilityPreservers/ZoneDuneGroups.lean#L14)
+· [`Detour.Dune.tail_failure`](OnlineReachabilityPreservers/ZoneDuneGroups.lean#L17)
+· [`Detour.Dune.groups`](OnlineReachabilityPreservers/ZoneDuneGroups.lean#L41)
+
+[`Detour.Dune.literal`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L18)
+· [`Detour.Dune.maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L31)
+· [`Detour.Dune.indexed_maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L49)
+
+[`Detour.Dune.miss`](OnlineReachabilityPreservers/ZoneDuneMiss.lean#L14)
+· [`Detour.Dune.peak`](OnlineReachabilityPreservers/ZoneDuneMiss.lean#L36)
+· [`Detour.Dune.missed_five`](OnlineReachabilityPreservers/ZoneDuneMiss.lean#L49)
+· [`Detour.Dune.missed_hundred`](OnlineReachabilityPreservers/ZoneDuneMiss.lean#L58)
+· [`Detour.Dune.reserved`](OnlineReachabilityPreservers/ZoneDuneMiss.lean#L67)
+
+[`Detour.Dune.transfer`](OnlineReachabilityPreservers/ZoneDunePaid.lean#L14)
+· [`Detour.Dune.Paid`](OnlineReachabilityPreservers/ZoneDunePaid.lean#L30)
+· [`Detour.Dune.paid`](OnlineReachabilityPreservers/ZoneDunePaid.lean#L34)
+
+[`Detour.Dune.places`](OnlineReachabilityPreservers/ZoneDunePlaces.lean#L14)
+
+[`Detour.Dune.reach`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L15)
+· [`Detour.Dune.Ticket`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L31)
+· [`Detour.Dune.Ticket.on`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L33)
+· [`Detour.Dune.Ticket.cross`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L34)
+· [`Detour.Dune.Ticket.step`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L35)
+· [`Detour.Dune.Ticket.terminal`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L36)
+· [`Detour.Dune.Ticket.single`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L37)
+· [`Detour.Dune.Ticket.idle`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L38)
+· [`Detour.Dune.Ticket.quiet`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L39)
+· [`Detour.Dune.Ticket.same`](OnlineReachabilityPreservers/ZoneDuneReach.lean#L43)
+
+[`Detour.Dune.richPart`](OnlineReachabilityPreservers/ZoneDuneRich.lean#L12)
+· [`Detour.Dune.tails`](OnlineReachabilityPreservers/ZoneDuneRich.lean#L46)
+
+[`Detour.Dune.Region`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L14)
+· [`Detour.Dune.region`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L16)
+· [`Detour.Dune.scale`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L26)
+· [`Detour.Dune.capacity`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L48)
+· [`Detour.Dune.Share`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L53)
+· [`Detour.Dune.share`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L57)
+
+[`Detour.Dune.score`](OnlineReachabilityPreservers/ZoneDuneScore.lean#L16)
+
+[`Detour.Dune.Supported`](OnlineReachabilityPreservers/ZoneDuneSecond.lean#L13)
+· [`Detour.Dune.second`](OnlineReachabilityPreservers/ZoneDuneSecond.lean#L17)
+
+[`Detour.Dune.Landing`](OnlineReachabilityPreservers/ZoneDuneSupply.lean#L13)
+· [`Detour.Dune.supply`](OnlineReachabilityPreservers/ZoneDuneSupply.lean#L16)
+
+[`Detour.Dune.trim`](OnlineReachabilityPreservers/ZoneDuneTrim.lean#L14)
+
+[`Detour.Dune.Ticket.ordered`](OnlineReachabilityPreservers/ZoneDuneUnique.lean#L15)
+· [`Detour.Dune.Ticket.unique`](OnlineReachabilityPreservers/ZoneDuneUnique.lean#L38)
+
+[`Detour.Dune.width`](OnlineReachabilityPreservers/ZoneDuneWidth.lean#L13)

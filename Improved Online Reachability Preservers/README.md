@@ -21775,3 +21775,12 @@ Let n and p be positive. Take p simple paths on n vertices with full bridge excl
 · [`Detour.Citrine.clean`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L24)
 · [`Detour.Citrine.indexed_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L35)
 · [`Detour.Citrine.literal_maximum`](OnlineReachabilityPreservers/ZoneCitrineMaximum.lean#L44)
+
+### Lemma 39. A uniform bound for small path budgets
+
+Suppose n and p are positive, 40000p ≤ n and 20000000p³ ≤ n². The single condition 1600000000p³ ≤ n² suffices. For p simple indexed paths on n vertices of total mass M ≥ n with full bridge exclusion through k ≥ 7, one can retain between M/64 and M incidences within both budgets, with the same full cutoff and all four bounds at the starting averages M/n and M/p. This includes the full maximum over indexed paths and the full maximum over distinct nonempty paths, in the latter case with distinct nonempty output. The constants are independent of k. The earlier result for fixed k may give better constants for small k. The full-input conclusion beyond these sufficient ranges and the printed comparison with the half maximum remain separate questions.
+
+[`Detour.Dune.region`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L16)
+· [`Detour.Dune.indexed`](OnlineReachabilityPreservers/ZoneDuneClean.lean#L16)
+· [`Detour.Dune.indexed_maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L49)
+· [`Detour.Dune.maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L31)

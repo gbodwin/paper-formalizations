@@ -15197,3 +15197,18 @@ M is always the full input mass. All four caps use that mass and the original bu
 · [`Detour.Citrine.count`](OnlineReachabilityPreservers/ZoneCitrineCount.lean#L43)
 · [`Detour.Citrine.dense`](OnlineReachabilityPreservers/ZoneCitrineDense.lean#L14)
 · [`Detour.Citrine.overlap`](OnlineReachabilityPreservers/ZoneCitrineFull.lean#L46)
+
+### Lemma 39. Why the small-budget count no longer depends on return length
+
+The earlier ShortFull count charges labels of the particular return. Instead choose two sets of paths before looking for returns and keep every active path outside both. In a collision the return can therefore use neither of the two reserved labels. If the continuation is the same in both records, its two possible starting vertices occur in one block. One precedes the other on the continuation. The earlier one can return to a previous block and go forward to the later one, contradicting full exclusion with the continuation as river. This argument allows the continuation and the active path to share several vertices in reverse order. It does not require any comparison between the last path of the route and the river.
+
+The uniform estimate concerns full exclusion and uses the starting mass of that input. It gives an additional sufficient condition, with no new correction to the paper. The general full statement from eight and the printed comparison with the half maximum are still open.
+
+[`Detour.Dune.cover`](OnlineReachabilityPreservers/ZoneDuneCover.lean#L21)
+· [`Detour.Dune.groups`](OnlineReachabilityPreservers/ZoneDuneGroups.lean#L41)
+· [`Detour.Dune.second`](OnlineReachabilityPreservers/ZoneDuneSecond.lean#L17)
+· [`Detour.Dune.Ticket.unique`](OnlineReachabilityPreservers/ZoneDuneUnique.lean#L38)
+· [`Detour.Dune.count`](OnlineReachabilityPreservers/ZoneDuneCount.lean#L46)
+· [`Detour.Dune.scale`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L26)
+· [`Detour.Dune.trim`](OnlineReachabilityPreservers/ZoneDuneTrim.lean#L14)
+· [`Detour.Dune.score`](OnlineReachabilityPreservers/ZoneDuneScore.lean#L16)
