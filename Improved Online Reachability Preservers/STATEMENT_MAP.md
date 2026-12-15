@@ -22761,3 +22761,107 @@ Rotate each passing triangle so its closing path is latest. The ordered pair of 
 · [`Amber.Regular.complete`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L26)
 · [`Amber.Screen.base`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L31)
 · [`Amber.edge`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L34)
+
+### Lemmas 23 and 39. Greedy cycle removal with reserved paths
+
+For positive budgets n,p and k ≥ 6, set h = k − 4. Work with simple indexed paths in arrival order. Count each occurrence of a vertex on a path as one incidence. The following argument only needs half exclusion through k to build the core.
+
+1. Set D = ⌊M/(128n)⌋ and L = ⌊M/(8p)⌋. At a vertex z on path j, an earlier path through z is clear if it avoids every successor of z on j. Call a position poor if fewer than D+1 clear predecessors have been reserved. Scan paths in order. Reserve a whole path if at least one seventh of its positions are poor. Otherwise discard just its poor positions. At most 2(D+1)+1 reserved paths are poor at any vertex, since each earlier path can fail clearance with at most one later path. This bounds the total cost of the reserve.
+2. In this intermediate family set aside the last L positions of each path. At each vertex also set aside the last D+1 paths with the vertex in the remaining prefix. This costs at most pL+n(D+1). Visit the candidate positions in order by path and then by position. Keep each unless it creates a directed cycle using at most h+1 distinct labels with no label repeated. A rejected y on i has a retained x before y on i and a route back from y to x on at most h earlier distinct paths. All its incidences remain in the final core.
+3. Pick D later paths j through y with a reserved terminal segment and clearance from i. One exceptional path can be skipped. For every terminal z among the last L positions on j choose D clear reserved predecessors r at z avoiding y. At most one of those predecessors contains y. Charge this choice to (x,r).
+4. When two records have the same key, compare their landings on r. On a shared exit path clearance already forces equal landings. For distinct exits and unequal landings follow the later landing’s return back to x, extend through the other rejection to the earlier landing and use r to reach the later one. A repeated starting label can be shortened because x was retained. Landing after x on that label would already close a forbidden cycle in the core. A repeated exit label can be shortened because its terminal lies beyond all retained positions. The reserved path is absent from the return. These shortcuts give a competing route with every arrival at the final vertex earlier than the direct path. The route has at most h+3 steps, contradicting half exclusion through h+4. For equal landings compare exit labels, then middle positions on the same exit. Clearance recovers the terminal for a shared exit. This proves injectivity and BD²L ≤ np for B rejections.
+5. Under M ≥ 1024n, M ≥ 8p and M⁴ ≥ 2²⁴ n³p², the last bound gives 32B ≤ M. At least 4M/7 remains after all costs. Apply the prior starting-average packing results, using the shorter cycle guarantee h−1 for the full rule. For p ≤ M ≤ 8p use the existing low-mass construction directly. These cases retain at least M/294. The result is relative to each input’s own exclusion rule.
+6. If 2³⁰⁰ n²⁵ ≤ p¹⁸ then 1024n ≤ p. Below the fourth-power threshold, raising it to power fifteen gives M⁶⁰ ≤ 2⁶⁰ n²⁰ p⁴⁸. Taking the square root gives the existing dimension-four construction. Thus the same budget region applies at every cutoff k ≥ 6. Outside it the earlier sufficient conditions still apply. The general starting-average statements and the comparison of half and full maxima remain unresolved.
+
+The links below give the formal statements and their proof sources.
+
+[`Detour.Beryl.Reject`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L11)
+· [`Detour.Beryl.Charge`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L14)
+· [`Detour.Beryl.Charge.skip`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L15)
+· [`Detour.Beryl.Charge.later`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L16)
+· [`Detour.Beryl.Charge.exit`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L17)
+· [`Detour.Beryl.Charge.tail`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L18)
+· [`Detour.Beryl.Early.mono`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L20)
+· [`Detour.Beryl.impossible`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L23)
+· [`Detour.Beryl.Charge.ordered`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L33)
+· [`Detour.Beryl.Charge.middle`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L54)
+· [`Detour.Beryl.Charge.unique`](OnlineReachabilityPreservers/ZoneBerylCharge.lean#L64)
+
+[`Detour.Beryl.clean`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L15)
+· [`Detour.Beryl.Region`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L47)
+· [`Detour.Beryl.tall`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L49)
+· [`Detour.Beryl.overlap`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L55)
+
+[`Detour.Beryl.Rich`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L14)
+· [`Detour.Beryl.Rich.sub`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L15)
+· [`Detour.Beryl.Rich.active`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L16)
+· [`Detour.Beryl.Rich.many`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L17)
+· [`Detour.Beryl.clip`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L19)
+
+[`Detour.Beryl.slots`](OnlineReachabilityPreservers/ZoneBerylCount.lean#L13)
+· [`Detour.Beryl.count`](OnlineReachabilityPreservers/ZoneBerylCount.lean#L34)
+
+[`Detour.Beryl.Record`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L13)
+· [`Detour.Beryl.Record.toCharge`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L14)
+· [`Detour.Beryl.Record.clear`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L15)
+· [`Detour.Beryl.Record.reserved`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L16)
+· [`Detour.Beryl.Record.on`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L17)
+· [`Detour.Beryl.Record.prev`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L18)
+· [`Detour.Beryl.Record.external`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L19)
+· [`Detour.Beryl.Record.absent`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L20)
+· [`Detour.Beryl.Record.out`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L22)
+· [`Detour.Beryl.Record.same`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L29)
+· [`Detour.Beryl.Safe`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L41)
+· [`Detour.Beryl.enter`](OnlineReachabilityPreservers/ZoneBerylEntry.lean#L43)
+
+[`Detour.Beryl.Reject.extend`](OnlineReachabilityPreservers/ZoneBerylGreedy.lean#L14)
+· [`Detour.Beryl.greedy`](OnlineReachabilityPreservers/ZoneBerylGreedy.lean#L21)
+
+[`Detour.Beryl.member`](OnlineReachabilityPreservers/ZoneBerylInsert.lean#L14)
+· [`Detour.Beryl.rank`](OnlineReachabilityPreservers/ZoneBerylInsert.lean#L17)
+· [`Detour.Beryl.away`](OnlineReachabilityPreservers/ZoneBerylInsert.lean#L20)
+· [`Detour.Beryl.add_last`](OnlineReachabilityPreservers/ZoneBerylInsert.lean#L31)
+
+[`Detour.Beryl.Core`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L11)
+· [`Detour.Beryl.Core.ss`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L12)
+· [`Detour.Beryl.Core.sub`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L13)
+· [`Detour.Beryl.Core.clean`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L14)
+· [`Detour.Beryl.Early`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L16)
+· [`Detour.Beryl.Early.tail`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L18)
+· [`Detour.Beryl.jump`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L21)
+· [`Detour.Beryl.Tail`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L51)
+· [`Detour.Beryl.to_tail`](OnlineReachabilityPreservers/ZoneBerylJump.lean#L54)
+
+[`Detour.Beryl.Record.through`](OnlineReachabilityPreservers/ZoneBerylKey.lean#L13)
+· [`Detour.Beryl.Record.strict`](OnlineReachabilityPreservers/ZoneBerylKey.lean#L41)
+· [`Detour.Beryl.Record.unique`](OnlineReachabilityPreservers/ZoneBerylKey.lean#L51)
+
+[`Detour.Beryl.indexed`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L14)
+· [`Detour.Beryl.literal`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L27)
+· [`Detour.Beryl.indexed_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L38)
+· [`Detour.Beryl.literal_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L48)
+
+[`Detour.Beryl.omit_one`](OnlineReachabilityPreservers/ZoneBerylPack.lean#L14)
+· [`Detour.Beryl.records`](OnlineReachabilityPreservers/ZoneBerylPack.lean#L23)
+· [`Detour.Beryl.pack`](OnlineReachabilityPreservers/ZoneBerylPack.lean#L51)
+
+[`Detour.Beryl.pool`](OnlineReachabilityPreservers/ZoneBerylPool.lean#L14)
+· [`Detour.Beryl.poor`](OnlineReachabilityPreservers/ZoneBerylPool.lean#L17)
+· [`Detour.Beryl.column`](OnlineReachabilityPreservers/ZoneBerylPool.lean#L20)
+
+[`Detour.Beryl.product`](OnlineReachabilityPreservers/ZoneBerylProduct.lean#L14)
+· [`Detour.Beryl.reduce`](OnlineReachabilityPreservers/ZoneBerylProduct.lean#L44)
+
+[`Detour.Beryl.size`](OnlineReachabilityPreservers/ZoneBerylPurge.lean#L13)
+· [`Detour.Beryl.purge`](OnlineReachabilityPreservers/ZoneBerylPurge.lean#L25)
+
+[`Detour.Beryl.deficit`](OnlineReachabilityPreservers/ZoneBerylReserve.lean#L14)
+· [`Detour.Beryl.unchanged`](OnlineReachabilityPreservers/ZoneBerylReserve.lean#L17)
+· [`Detour.Beryl.reserve`](OnlineReachabilityPreservers/ZoneBerylReserve.lean#L26)
+· [`Detour.Beryl.bill`](OnlineReachabilityPreservers/ZoneBerylReserve.lean#L50)
+
+[`Detour.Beryl.fourth`](OnlineReachabilityPreservers/ZoneBerylVolume.lean#L13)
+· [`Detour.Beryl.core_exists`](OnlineReachabilityPreservers/ZoneBerylVolume.lean#L38)
+
+[`Detour.Beryl.Eligible`](OnlineReachabilityPreservers/ZoneBerylWindow.lean#L13)
+· [`Detour.Beryl.window`](OnlineReachabilityPreservers/ZoneBerylWindow.lean#L16)

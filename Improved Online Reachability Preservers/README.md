@@ -21757,3 +21757,12 @@ One can impose this restriction on a linear family by keeping at least one incid
 · [`Amber.output_literal`](OnlineReachabilityPreservers/ZoneAmberOutput.lean#L34)
 · [`Amber.indexed_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L49)
 · [`Amber.literal_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L52)
+
+### Lemmas 23 and 39. A common range for all cutoffs from six on
+
+Let n and p be positive and let M be the total length of p simple paths on n vertices, with M ≥ p. Assume the input paths already satisfy the chosen half or full exclusion rule through cutoff k ≥ 6. If M ≥ 1024n and M⁴ ≥ 2²⁴ n³p², there is a family within both budgets obeying the same rule at the same cutoff, with mass between M/294 and M and all four caps at the **starting** averages. Combining this with the dimension-four construction gives the same conclusion throughout 2³⁰⁰ n²⁵ ≤ p¹⁸, without any condition on M beyond M ≥ p. This one region works simultaneously as a sufficient condition for every cutoff. The output may depend on the cutoff. The exact maxima in this region include the indexed case and, when feasible, distinct nonempty paths. The full result uses the full input mass. The printed comparison between half and full maxima in Lemma 39 remains open.
+
+[`Detour.Beryl.core_exists`](OnlineReachabilityPreservers/ZoneBerylVolume.lean#L38)
+· [`Detour.Beryl.clean`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L15)
+· [`Detour.Beryl.indexed_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L38)
+· [`Detour.Beryl.literal_maximum`](OnlineReachabilityPreservers/ZoneBerylMaximum.lean#L48)

@@ -15169,3 +15169,17 @@ This is an additional reduction for the output-average reading at cutoff six. Th
 · [`Amber.overlap`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L20)
 · [`Amber.prune`](OnlineReachabilityPreservers/ZoneAmberPrune.lean#L11)
 · [`Amber.reduction`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L38)
+
+### Lemmas 23 and 39. Greedy removal at the starting averages
+
+This is an additional sufficient condition, independent of k. It adds to the earlier ranges. In particular the absolute fourth-power threshold may be larger than the earlier threshold for small fixed k. The argument counts rejected positions against a final greedy core. Arbitrary deletions need not admit these witnesses. The proof uses two different counts. Counting by the starting and terminal vertices gives BDL ≤ n². For the fourth-power estimate the second coordinate must instead be a reserved path, giving BD²L ≤ np. Here B counts rejections after the preliminary restrictions.
+
+The near-uniformity at the output in other reductions does not substitute for the four caps at the starting averages. In this result the input sets the reference mass throughout. The full rule is applied to full inputs and the half rule to half inputs. No new discrepancy with the paper is claimed.
+
+[`Detour.Beryl.greedy`](OnlineReachabilityPreservers/ZoneBerylGreedy.lean#L21)
+· [`Detour.Beryl.purge`](OnlineReachabilityPreservers/ZoneBerylPurge.lean#L25)
+· [`Detour.Beryl.clip`](OnlineReachabilityPreservers/ZoneBerylClip.lean#L19)
+· [`Detour.Beryl.Record.unique`](OnlineReachabilityPreservers/ZoneBerylKey.lean#L51)
+· [`Detour.Beryl.reduce`](OnlineReachabilityPreservers/ZoneBerylProduct.lean#L44)
+· [`Detour.Beryl.fourth`](OnlineReachabilityPreservers/ZoneBerylVolume.lean#L13)
+· [`Detour.Beryl.overlap`](OnlineReachabilityPreservers/ZoneBerylClean.lean#L55)
