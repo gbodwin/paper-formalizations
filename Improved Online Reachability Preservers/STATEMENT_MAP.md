@@ -21413,3 +21413,96 @@ For any fixed b,h positive and r,m natural, a uniform output constant is equival
 · [`Crest.literal_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L24)
 · [`Crest.indexed_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L33)
 · [`Crest.obstruction`](OnlineReachabilityPreservers/CrestBoundary.lean#L37)
+
+### Lemma 23. Width selection from the occupied score levels
+
+Take simple indexed half-six-free paths with positive n,p and positive total length M. The theorem keeps the cutoff, both budgets, at most M incidences and all four factor-four caps measured at the output averages. For t defined below the loss denominator is 768000 · 32000 · 106 · t. Distinct nonempty input permits distinct nonempty output at an additional factor 18 when M ≥ n. Inputs of mass below max(n,p) use the linear construction. The selection proof uses L = ⌊M/p⌋ when M ≥ max(n,p).
+
+**What to count.** Work on any ordered sublists with pairwise intersections of size at most one and no shared departure. These restrictions are called repairs. There is one retaining at least M/10. Use positions on this repair before marking. Let H be ⌊log₂ ⌊d/L⌋⌋ on a row of length d. All logs at zero have value zero and natural division by zero gives zero. The arc score A and early-return score B at a position are the greatest qualifying start ranks, defaulting to zero, as in the two-score test. Give compatible positions exponent zero. At other positions take ⌊log₂(⌊B/L⌋ − ⌊A/L⌋)⌋. This is the earlier positive score level minus one. A gap of one block also gives exponent zero. Every exponent is at most H.
+
+**A test at any positive t.** Begin at threshold t. A step chooses a row with at least t distinct marked exponents strictly above the threshold, then replaces the threshold by that row’s H. A chain has t steps. Its ceilings increase strictly. A certificate uses one marked position per chosen exponent at each step. It has exactly t² positions with t² distinct exponents. If the output guarantee fails, both statements below hold for every repair.
+
+* Every marking of at least M/20 positions contains a chain.
+* There is a packing of certificates disjoint in positions covering all but strictly fewer than M/20 positions of the repair. On a small repair the packing may be empty.
+
+Use the least positive t at which this joint obstruction fails on some repair. This minimizes the test parameter only. For any marking of at least M/20 positions and any q ≥ 0, let m count distinct exponents strictly above q. Then t ≤ max(q,1 + ⌊√m⌋). Indeed a chain at that threshold needs more than m different exponents above q. At q = 0 we have m ≤ ⌊log₂ ⌊n/L⌋⌋. The resulting denominator times 605 is strictly below the explicit previous ambient denominator. This does not compare to every specialized estimate.
+
+**Why the width choice works.** If a large marking has no chain, list the starting threshold and repeatedly advance to the smallest ceiling among rows with t or more remaining levels above the last threshold. Each advance would add a step to a chain. At most t listed exponents suffice. Every row with H ≥ t gets a listed exponent j ≤ H with fewer than t marked exponents above j. Short rows take j = H. There are at most 2t choices in all. On a long row, the first two score classes at width L·2^j and at most t fine classes at width L cover the marks. The fine exponents are at least j, including j for rounding. The larger of the first two classes supplies the coarse target. Short rows need only the coarse option. Fine pieces cost a fraction 1/t of the length in overhead. The chosen classes can include unmarked positions.
+
+**Two capacity bounds.** Either the fine options carry enough mass at width L or averaging the coarse choices gives one common width W ≥ L. With N slots of this width and total selected length S, we have M ≤ 32000tS, NW ≤ 64100S and NW ≤ 8M + 100S. If M ≤ 100S the old capacity argument works with parameters 100 and 900. Otherwise NW < 9M ≤ 18pW. The logarithmic prefix estimate at 18 and 64100 costs only 106. Taking ordered prefixes and applying the controlled-row theorem gives the stated bound.
+
+A failure of uniform constant retention at six would force the certificate packing together with the earlier persistence conditions on an exact maximum for any fixed test parameters. This is a necessary condition. It does not establish that such a maximum exists.
+
+[`Rungs.Chain`](OnlineReachabilityPreservers/RungsSelection.lean#L11)
+· [`Rungs.Menu`](OnlineReachabilityPreservers/RungsSelection.lean#L17)
+· [`Rungs.strict_ceiling`](OnlineReachabilityPreservers/RungsSelection.lean#L21)
+· [`Rungs.choose_menu`](OnlineReachabilityPreservers/RungsSelection.lean#L28)
+· [`Rungs.Chain.supply`](OnlineReachabilityPreservers/RungsSelection.lean#L48)
+
+[`Rungs.ceiling`](OnlineReachabilityPreservers/RungsLevels.lean#L11)
+· [`Rungs.levels`](OnlineReachabilityPreservers/RungsLevels.lean#L16)
+· [`Rungs.bounded`](OnlineReachabilityPreservers/RungsLevels.lean#L20)
+· [`Rungs.candidates`](OnlineReachabilityPreservers/RungsLevels.lean#L34)
+· [`Rungs.few`](OnlineReachabilityPreservers/RungsLevels.lean#L38)
+· [`Rungs.options`](OnlineReachabilityPreservers/RungsLevels.lean#L42)
+
+[`Rungs.fits`](OnlineReachabilityPreservers/RungsCharge.lean#L10)
+· [`Rungs.at_top`](OnlineReachabilityPreservers/RungsCharge.lean#L20)
+· [`Rungs.coarse`](OnlineReachabilityPreservers/RungsCharge.lean#L48)
+· [`Rungs.fine`](OnlineReachabilityPreservers/RungsCharge.lean#L63)
+
+[`Rungs.exponent`](OnlineReachabilityPreservers/RungsPair.lean#L11)
+· [`Rungs.largest`](OnlineReachabilityPreservers/RungsPair.lean#L15)
+· [`Rungs.largest_fine`](OnlineReachabilityPreservers/RungsPair.lean#L23)
+· [`Rungs.pair`](OnlineReachabilityPreservers/RungsPair.lean#L38)
+
+[`Rungs.select_width`](OnlineReachabilityPreservers/RungsWidth.lean#L11)
+
+[`Rungs.loss`](OnlineReachabilityPreservers/RungsTrim.lean#L11)
+· [`Rungs.prefix_cost`](OnlineReachabilityPreservers/RungsTrim.lean#L13)
+· [`Rungs.trim`](OnlineReachabilityPreservers/RungsTrim.lean#L15)
+
+[`Rungs.output`](OnlineReachabilityPreservers/RungsOutput.lean#L14)
+
+[`Rungs.Chain.mono`](OnlineReachabilityPreservers/RungsWitness.lean#L10)
+· [`Rungs.score`](OnlineReachabilityPreservers/RungsWitness.lean#L18)
+· [`Rungs.Trace`](OnlineReachabilityPreservers/RungsWitness.lean#L21)
+· [`Rungs.Trace.mono`](OnlineReachabilityPreservers/RungsWitness.lean#L24)
+· [`Rungs.Trace.distinct`](OnlineReachabilityPreservers/RungsWitness.lean#L29)
+· [`Rungs.Trace.size`](OnlineReachabilityPreservers/RungsWitness.lean#L36)
+· [`Rungs.choose_positions`](OnlineReachabilityPreservers/RungsWitness.lean#L40)
+· [`Rungs.Trace.extract`](OnlineReachabilityPreservers/RungsWitness.lean#L58)
+
+[`Rungs.Packed`](OnlineReachabilityPreservers/RungsPacking.lean#L12)
+· [`Rungs.pack`](OnlineReachabilityPreservers/RungsPacking.lean#L18)
+· [`Rungs.forced`](OnlineReachabilityPreservers/RungsPacking.lean#L44)
+
+[`Rungs.Repair`](OnlineReachabilityPreservers/RungsCriterion.lean#L11)
+· [`Rungs.Repair.sub`](OnlineReachabilityPreservers/RungsCriterion.lean#L12)
+· [`Rungs.Repair.one`](OnlineReachabilityPreservers/RungsCriterion.lean#L13)
+· [`Rungs.Repair.safe`](OnlineReachabilityPreservers/RungsCriterion.lean#L14)
+· [`Rungs.repair`](OnlineReachabilityPreservers/RungsCriterion.lean#L16)
+· [`Rungs.Obstructed`](OnlineReachabilityPreservers/RungsCriterion.lean#L21)
+· [`Rungs.failure`](OnlineReachabilityPreservers/RungsCriterion.lean#L27)
+· [`Rungs.indexed`](OnlineReachabilityPreservers/RungsCriterion.lean#L46)
+· [`Rungs.literal`](OnlineReachabilityPreservers/RungsCriterion.lean#L51)
+
+[`Rungs.spectrum`](OnlineReachabilityPreservers/RungsSpectrum.lean#L10)
+· [`Rungs.cutoff`](OnlineReachabilityPreservers/RungsSpectrum.lean#L13)
+· [`Rungs.cutoff_pos`](OnlineReachabilityPreservers/RungsSpectrum.lean#L15)
+· [`Rungs.sparse`](OnlineReachabilityPreservers/RungsSpectrum.lean#L19)
+· [`Rungs.sparse_cutoff`](OnlineReachabilityPreservers/RungsSpectrum.lean#L27)
+· [`Rungs.range_bound`](OnlineReachabilityPreservers/RungsSpectrum.lean#L33)
+· [`Rungs.supplied`](OnlineReachabilityPreservers/RungsSpectrum.lean#L47)
+
+[`Rungs.Best`](OnlineReachabilityPreservers/RungsBound.lean#L11)
+· [`Rungs.Best.positive`](OnlineReachabilityPreservers/RungsBound.lean#L12)
+· [`Rungs.Best.works`](OnlineReachabilityPreservers/RungsBound.lean#L13)
+· [`Rungs.Best.minimal`](OnlineReachabilityPreservers/RungsBound.lean#L14)
+· [`Rungs.best_exists`](OnlineReachabilityPreservers/RungsBound.lean#L16)
+· [`Rungs.Best.compare`](OnlineReachabilityPreservers/RungsBound.lean#L25)
+· [`Rungs.Best.ambient`](OnlineReachabilityPreservers/RungsBound.lean#L31)
+· [`Rungs.Best.improvement`](OnlineReachabilityPreservers/RungsBound.lean#L40)
+· [`Rungs.uniform`](OnlineReachabilityPreservers/RungsBound.lean#L49)
+· [`Rungs.distinct`](OnlineReachabilityPreservers/RungsBound.lean#L56)
+· [`Rungs.obstruction`](OnlineReachabilityPreservers/RungsBound.lean#L68)

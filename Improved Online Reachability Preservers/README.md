@@ -21565,3 +21565,15 @@ If marked pieces of a legal half-free grid keep a 1/R share of the original mass
 · [`Crest.indexed`](OnlineReachabilityPreservers/CrestCleaning.lean#L24)
 · [`Crest.literal`](OnlineReachabilityPreservers/CrestCleaning.lean#L36)
 · [`Crest.literal_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L24)
+
+### Lemma 23 at half cutoff six. Count the score levels that occur
+
+For simple indexed half-six-free paths of positive mass M on positive budgets n,p, the new output has mass at least M divided by 768000 · 32000 · 106 · t and at most M. It fits both budgets and meets all four bounds at its own averages. The proof picks one t that works simultaneously against every marked repair below. Even after multiplication by **605**, the new denominator is below the earlier ambient halfSixSqrtLoss n p M. The comparison concerns proved guarantees. It makes no claim about the ratio of actual output sizes.
+
+Repair by ordered sublists with pairwise intersections of size at most one and no shared departure. Mark any M/20 or more incidences, counting positions across the whole repair. Such a repair and marks always exist. With L = ⌊M/p⌋ use the earlier arc and early-return scores in L-blocks. If m distinct positive binary gap exponents occur at the marks, t ≤ 1 + ⌊√m⌋, regardless of how far apart they are. A sharper test uses the order in which the rows can supply new levels. For distinct nonempty paths assume M ≥ n and multiply the denominator by 18. A uniform constant at six remains open.
+
+[`Rungs.uniform`](OnlineReachabilityPreservers/RungsBound.lean#L49)
+· [`Rungs.distinct`](OnlineReachabilityPreservers/RungsBound.lean#L56)
+· [`Rungs.Best.compare`](OnlineReachabilityPreservers/RungsBound.lean#L25)
+· [`Rungs.Best.improvement`](OnlineReachabilityPreservers/RungsBound.lean#L40)
+· [`Rungs.obstruction`](OnlineReachabilityPreservers/RungsBound.lean#L68)

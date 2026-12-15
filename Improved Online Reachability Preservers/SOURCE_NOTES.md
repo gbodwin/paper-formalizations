@@ -14949,3 +14949,14 @@ The logarithmic estimate, the disjoint harmonic example and the test with changi
 · [`Crest.persistence`](OnlineReachabilityPreservers/CrestPersistence.lean#L49)
 · [`Crest.distance`](OnlineReachabilityPreservers/CrestDistance.lean#L28)
 · [`Crest.obstruction`](OnlineReachabilityPreservers/CrestBoundary.lean#L37)
+
+### Lemma 23. Quantitative comparison at six
+
+The new factor compares with the previous Lean declaration halfSixSqrtLoss evaluated at the ambient vertex budget. It is a comparison of explicit denominators. Other constructions can have better constants on special inputs. The number of distinct levels can still grow, so no constant retention theorem follows in general. All scores use the fixed repaired sublists and the original width parameter M/p. Only the level counts are restricted to marks. This argument adds no correction to the paper and does not change the status of the starting-average problem.
+
+[`Rungs.choose_menu`](OnlineReachabilityPreservers/RungsSelection.lean#L28)
+· [`Rungs.pair`](OnlineReachabilityPreservers/RungsPair.lean#L38)
+· [`Rungs.trim`](OnlineReachabilityPreservers/RungsTrim.lean#L15)
+· [`Rungs.output`](OnlineReachabilityPreservers/RungsOutput.lean#L14)
+· [`Rungs.Trace.extract`](OnlineReachabilityPreservers/RungsWitness.lean#L58)
+· [`Rungs.forced`](OnlineReachabilityPreservers/RungsPacking.lean#L44)
