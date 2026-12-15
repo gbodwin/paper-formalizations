@@ -21819,3 +21819,17 @@ At positive budgets n,p where p distinct nonempty simple paths are feasible unde
 · [`FourFrontier.larger`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L44)
 · [`FourFrontier.limit`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L35)
 · [`FourFrontier.concrete`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L51)
+
+### Lemma 23. A square-root logarithm at cutoff seven
+
+Take n vertices and p paths with positive budgets. Let M be the positive total length of simple paths with half bridges excluded through seven. Choose an integer r ≥ 1 with p³ ≤ r⁴n² or n²⁵ ≤ r⁶⁰p¹⁸. There is an output within both budgets with the same half exclusion, total length T ≤ M and all four bounds at its own averages, satisfying
+
+**M ≤ C (1 + ⌊√⌊log₂ r⌋⌋) T**.
+
+The constant C is absolute. One may always take r = min(n,p). This improves the earlier logarithmic dependence at seven. It covers both the indexed maximum and every feasible maximum over distinct nonempty simple paths. In the latter case the output also has distinct nonempty paths. Constant retention for arbitrary budgets remains open, as do the general starting-average bounds.
+
+[`SevenRanks.clean`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L27)
+· [`SevenRanks.maximum`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L49)
+· [`SevenRanks.unrestricted`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L57)
+· [`SevenRanks.indexed`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L45)
+· [`SevenRanks.rate`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L42)

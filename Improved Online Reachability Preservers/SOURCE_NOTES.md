@@ -15263,3 +15263,21 @@ This is supplementary quantitative work at output averages. It changes neither t
 · [`FourFrontier.force`](OnlineReachabilityPreservers/ZoneGlintForcing.lean#L18)
 · [`FourFrontier.approach`](OnlineReachabilityPreservers/ZoneGlintLimits.lean#L16)
 · [`FourFrontier.transfer`](OnlineReachabilityPreservers/ZoneGlintTransfer.lean#L27)
+
+### Lemma 23. Why two scores suffice at seven
+
+This is an improvement to the partial output-average result. The paper's unconditional splitting argument still needs the correction described earlier. The proof below makes no common-order assumption on the vertices.
+
+Suppose a new half bridge appeared after splitting. Project its at most six competing steps onto their original paths. A repeat of the direct path must have at least two steps on each side. A two-step suffix is impossible. In one direction it would violate half exclusion, and in the other it would complete a directed triangle. This leaves exactly two steps in, the repeated step and three steps out. At the entry the second score is at most the original start position. At the exit it reaches at least the original terminal position. Separation excludes that terminal position on a different piece.
+
+For two competing steps with the same parent, adjacent steps would share a vertex between pieces. One intervening step contradicts unique intersections, while two intervening steps allow a forward jump by triangle exclusion. With three intervening steps there must be one exterior step, since the first and last path cannot agree. If the jump fails, this exterior step and the direct path certify a high first score at the first departure. The three-step route gives a low first score at the next position. This puts the other piece's start between the two scores, again contradicting separation. Jumping to the last occurrence of each parent now gives an original forbidden half bridge, with the last step still earlier than the direct path.
+
+The upper bounds use reserved paths so that splicing produces a chain with distinct path labels. Removing short cycles costs at most 4096 and reserving both scores costs at most 20. The subsequent common-width choice costs a factor proportional to one plus the square root of the binary logarithm of the length range. The final estimates use the existing tail and lattice arguments at the original cutoff.
+
+[`SevenRanks.reserve`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L46)
+· [`SevenRanks.Core.arcBound`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L20)
+· [`SevenRanks.Core.earlyBound`](OnlineReachabilityPreservers/ZoneHaloEarly.lean#L12)
+· [`SevenRanks.Trace.shortcut`](OnlineReachabilityPreservers/ZoneHaloRepeat.lean#L59)
+· [`SevenRanks.Core.split`](OnlineReachabilityPreservers/ZoneHaloSplit.lean#L21)
+· [`SevenRanks.choose_width`](OnlineReachabilityPreservers/ZoneHaloSort.lean#L49)
+· [`SevenRanks.Core.flat`](OnlineReachabilityPreservers/ZoneHaloFlat.lean#L18)

@@ -23288,3 +23288,130 @@ The mixed-power inequalities and the larger-budget thresholds are exact for the 
 · [`FourFrontier.Guarantee`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L29)
 · [`FourFrontier.limit`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L35)
 · [`FourFrontier.concrete`](OnlineReachabilityPreservers/ZoneGlintWitness.lean#L51)
+
+### Lemma 23. Separating two kinds of repeated path at half cutoff seven
+
+For positive n,p, use ordered lists without repeated vertices, allowing arbitrary orders and directed cycles. The indexed statement applies to any positive total length M. The distinct statement uses distinct nonempty paths and M ≥ n, which holds for the feasible distinct maximum. Exclude half bridges of every size from two through seven. For an integer r ≥ 1 with p³ ≤ r⁴n² or n²⁵ ≤ r⁶⁰p¹⁸, one can retain at least M divided by C times (1 + ⌊√⌊log₂ r⌋⌋), with an absolute C. The output fits the original budgets, has mass at most M and obeys the same exclusion through seven. Degrees and lengths lie between one quarter and four times their respective **output** averages. Setting r = min(n,p) always works. There is also an indexed estimate using the actual mass, with parameter 1 + ⌊√⌊n²p² min(n,p)/M⁴⌋⌋ in the explicit cost function.
+
+After deleting short cycles, two different paths meet at most once. Set aside paths supporting two scores at each surviving incidence. The first records an earlier position in a triangle with the arrival order needed for a competing step. The second records an earlier position reachable in three steps with the last path preceding the path under study. Both scores take the latest such position, with zero as fallback. Even interleaving pieces are safe if a score interval between two positions on one piece never contains a position of another piece of the same path.
+
+The common-width selection uses insertion ranks, so positions deleted by the reservation need no space. Sort each pair of scores, then keep the larger of the two orientation classes on each path after selection. Counting the capacity of the actual pieces permits taking equal positive prefixes with only constant extra loss. The earlier equal-length result handles degrees. The general constant-loss problem and the starting-average problem remain open.
+
+[`SevenRanks.Core`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L12)
+· [`SevenRanks.Core.toBase`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L12)
+· [`SevenRanks.Core.sub`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L13)
+· [`SevenRanks.Core.arc`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L14)
+· [`SevenRanks.Core.early`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L15)
+· [`SevenRanks.Core.lift`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L17)
+· [`SevenRanks.Core.arcBound`](OnlineReachabilityPreservers/ZoneHaloArc.lean#L20)
+
+[`SevenRanks.fee`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L15)
+· [`SevenRanks.height`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L17)
+· [`SevenRanks.capped`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L19)
+· [`SevenRanks.linear`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L21)
+· [`SevenRanks.prepare`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L26)
+· [`SevenRanks.cap`](OnlineReachabilityPreservers/ZoneHaloCap.lean#L38)
+
+[`SevenRanks.Arc`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L15)
+· [`SevenRanks.Early`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L20)
+· [`SevenRanks.Test`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L25)
+· [`SevenRanks.Saved`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L27)
+· [`SevenRanks.reserve`](OnlineReachabilityPreservers/ZoneHaloChoice.lean#L46)
+
+[`SevenRanks.Trace.outside`](OnlineReachabilityPreservers/ZoneHaloDirect.lean#L15)
+· [`SevenRanks.Trace.localRise`](OnlineReachabilityPreservers/ZoneHaloDirect.lean#L44)
+
+[`SevenRanks.Core.earlyBound`](OnlineReachabilityPreservers/ZoneHaloEarly.lean#L12)
+· [`SevenRanks.Base.two`](OnlineReachabilityPreservers/ZoneHaloEarly.lean#L32)
+· [`SevenRanks.Base.three`](OnlineReachabilityPreservers/ZoneHaloEarly.lean#L41)
+
+[`SevenRanks.fiber`](OnlineReachabilityPreservers/ZoneHaloFiber.lean#L15)
+· [`SevenRanks.mem`](OnlineReachabilityPreservers/ZoneHaloFiber.lean#L19)
+· [`SevenRanks.length`](OnlineReachabilityPreservers/ZoneHaloFiber.lean#L22)
+· [`SevenRanks.same`](OnlineReachabilityPreservers/ZoneHaloFiber.lean#L42)
+
+[`SevenRanks.flatCost`](OnlineReachabilityPreservers/ZoneHaloFlat.lean#L16)
+· [`SevenRanks.Core.flat`](OnlineReachabilityPreservers/ZoneHaloFlat.lean#L18)
+
+[`SevenRanks.near_min`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L16)
+· [`SevenRanks.clean`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L27)
+· [`SevenRanks.literal`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L32)
+· [`SevenRanks.indexed_maximum`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L42)
+· [`SevenRanks.maximum`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L49)
+· [`SevenRanks.unrestricted`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L57)
+
+[`SevenRanks.fixed`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L18)
+· [`SevenRanks.cost`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L21)
+· [`SevenRanks.output`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L23)
+· [`SevenRanks.indexed`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L45)
+· [`SevenRanks.aspect`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L50)
+
+[`SevenRanks.pos`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L14)
+· [`SevenRanks.cells`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L17)
+· [`SevenRanks.insertRank`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L20)
+· [`SevenRanks.monoRank`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L22)
+· [`SevenRanks.pos_val`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L25)
+· [`SevenRanks.Core.inj`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L28)
+· [`SevenRanks.Core.count`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L35)
+· [`SevenRanks.level`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L39)
+· [`SevenRanks.below`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L46)
+· [`SevenRanks.rank_pos`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L54)
+· [`SevenRanks.Core.value`](OnlineReachabilityPreservers/ZoneHaloPosition.lean#L59)
+
+[`SevenRanks.root`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L12)
+· [`SevenRanks.binary`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L14)
+· [`SevenRanks.constant`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L38)
+· [`SevenRanks.rate`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L42)
+
+[`SevenRanks.Trace.reduce`](OnlineReachabilityPreservers/ZoneHaloReduce.lean#L15)
+· [`SevenRanks.Trace.impossible`](OnlineReachabilityPreservers/ZoneHaloReduce.lean#L43)
+
+[`SevenRanks.Trace.far`](OnlineReachabilityPreservers/ZoneHaloRepeat.lean#L15)
+· [`SevenRanks.Trace.shortcut`](OnlineReachabilityPreservers/ZoneHaloRepeat.lean#L59)
+
+[`SevenRanks.Core.localPack`](OnlineReachabilityPreservers/ZoneHaloRow.lean#L15)
+
+[`SevenRanks.Mixed`](OnlineReachabilityPreservers/ZoneHaloSort.lean#L15)
+· [`SevenRanks.reorder`](OnlineReachabilityPreservers/ZoneHaloSort.lean#L20)
+· [`SevenRanks.choose_width`](OnlineReachabilityPreservers/ZoneHaloSort.lean#L49)
+
+[`SevenRanks.Avoid`](OnlineReachabilityPreservers/ZoneHaloSplit.lean#L14)
+· [`SevenRanks.Core.split`](OnlineReachabilityPreservers/ZoneHaloSplit.lean#L21)
+
+[`SevenRanks.Base`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L12)
+· [`SevenRanks.Base.simple`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L13)
+· [`SevenRanks.Base.free`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L14)
+· [`SevenRanks.Base.safe`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L15)
+· [`SevenRanks.Last`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L17)
+· [`SevenRanks.Base.ban`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L19)
+· [`SevenRanks.Base.noParallel`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L25)
+· [`SevenRanks.Base.one`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L29)
+· [`SevenRanks.Base.notOn`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L42)
+· [`SevenRanks.Base.triangle`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L46)
+· [`SevenRanks.score`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L51)
+· [`SevenRanks.score_ge`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L54)
+· [`SevenRanks.Saved.bound`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L58)
+· [`SevenRanks.apart`](OnlineReachabilityPreservers/ZoneHaloTools.lean#L68)
+
+[`SevenRanks.Trace.toCore`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L12)
+· [`SevenRanks.Trace.mk.noConfusion`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L12)
+· [`SevenRanks.Trace`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L12)
+· [`SevenRanks.Trace.noConfusion`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L12)
+· [`SevenRanks.Trace.l`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L13)
+· [`SevenRanks.Trace.short`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L14)
+· [`SevenRanks.Trace.v`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L15)
+· [`SevenRanks.Trace.r`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L16)
+· [`SevenRanks.Trace.R`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L17)
+· [`SevenRanks.Trace.inj`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L18)
+· [`SevenRanks.Trace.step`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L19)
+· [`SevenRanks.Trace.direct`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L20)
+· [`SevenRanks.Trace.last`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L21)
+· [`SevenRanks.Trace.adj`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L22)
+· [`SevenRanks.Trace.first`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L23)
+· [`SevenRanks.Trace.barArc`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L24)
+· [`SevenRanks.Trace.barEarly`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L27)
+· [`SevenRanks.Trace.old`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L34)
+· [`SevenRanks.Trace.river`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L37)
+· [`SevenRanks.Trace.skip`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L39)
+· [`SevenRanks.Trace.margin`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L46)
+· [`SevenRanks.Trace.back`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L63)
