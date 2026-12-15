@@ -15281,3 +15281,21 @@ The upper bounds use reserved paths so that splicing produces a chain with disti
 · [`SevenRanks.Core.split`](OnlineReachabilityPreservers/ZoneHaloSplit.lean#L21)
 · [`SevenRanks.choose_width`](OnlineReachabilityPreservers/ZoneHaloSort.lean#L49)
 · [`SevenRanks.Core.flat`](OnlineReachabilityPreservers/ZoneHaloFlat.lean#L18)
+
+### Lemma 23. Why the exterior terminal matters at eight
+
+The printed splitting step still needs the correction described above. The following partial result keeps the same half cutoff and uses output averages.
+
+In a projected violation there are at most seven competing steps. After removing cycles on up to three paths, two consecutive steps and two steps separated by just one step cannot have the same parent. A pair with two intervening steps admits a forward shortcut. In particular, a segment of at most four steps between positions on an unused path has distinct labels. Otherwise its shortcut would share both endpoints with that path.
+
+A repeated direct path needs two or three steps before the repeat and three or four after it. The entry score is at most the starting rank. A later landing would give a forbidden route of at most seven steps after splicing. The exit score reaches the original terminal, so separation forbids this repeat.
+
+For another repeated path, a gap of three or four steps leaves at most two exterior steps besides the direct path. If the combined comparison would go backwards, this exterior witnesses the score at the first departure. At the next position, a score above the start of the later comparison would create a route using the reserved prefix, the active gap, one step on the repeated path and the reserved suffix. The auxiliary paths are absent from the gap. The reserved terminal is absent too, so its first arrival still respects the required strict inequality. If the suffix is empty, the inequality is imposed on the repeated path itself. Separation thus forces the forward shortcut. Jumping to last occurrences eliminates all repeats and contradicts the original exclusion.
+
+[`EightRanks.reserve`](OnlineReachabilityPreservers/ZoneIrisReserve.lean#L42)
+· [`EightRanks.Core.arcBound`](OnlineReachabilityPreservers/ZoneIrisSplice.lean#L22)
+· [`EightRanks.Core.earlyBound`](OnlineReachabilityPreservers/ZoneIrisEntry.lean#L13)
+· [`EightRanks.Trace.shortcut`](OnlineReachabilityPreservers/ZoneIrisRepeat.lean#L45)
+· [`EightRanks.Core.split`](OnlineReachabilityPreservers/ZoneIrisSplit.lean#L14)
+· [`EightRanks.Trace.exterior`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L38)
+· [`EightRanks.Core.flat`](OnlineReachabilityPreservers/ZoneIrisFlat.lean#L20)

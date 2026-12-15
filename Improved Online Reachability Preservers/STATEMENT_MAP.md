@@ -23415,3 +23415,109 @@ The common-width selection uses insertion ranks, so positions deleted by the res
 · [`SevenRanks.Trace.skip`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L39)
 · [`SevenRanks.Trace.margin`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L46)
 · [`SevenRanks.Trace.back`](OnlineReachabilityPreservers/ZoneHaloTrace.lean#L63)
+
+### Lemma 23. Two scores and a reserved terminal at half cutoff eight
+
+For simple paths with positive total length M and half bridges excluded through eight, the output stays within the original positive budgets n,p and satisfies the same exclusion and all four caps at the output averages. Its total length T satisfies T ≤ M ≤ C (1 + ⌊√⌊log₂ r⌋⌋) T whenever the integer r ≥ 1 satisfies p³ ≤ r⁴n² or n²⁵ ≤ r⁶⁰p¹⁸. One may always take r = min(n,p). For distinct nonempty paths the result applies at a feasible maximum, with a further factor of 18. There is also a bound using the measured input mass in the cost function.
+
+Removing short cycles ensures that different paths meet at most once. Reserve the latest possible earlier position on the path for each of two tests. One test uses an exterior consisting of a direct path and at most two more comparisons. The other uses a return of at most four steps with an earlier final arrival. Set aside at most seven auxiliary paths per occurrence, then the terminal vertex of the chosen exterior. These cuts together cost at most a factor of 112 after removing short cycles. An active gap between repeated appearances of a path can now be inserted into the reserved exterior without revisiting that terminal.
+
+A common width and two insertion ranks yield disjoint pieces. Equal-length trimming and degree cleaning give the four output bounds. The result replaces the general logarithmic loss at eight. Earlier special-range bounds still apply. General constant retention and the starting-average question remain open.
+
+[`EightRanks.fee`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L18)
+· [`EightRanks.height`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L20)
+· [`EightRanks.capped`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L22)
+· [`EightRanks.linear`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L24)
+· [`EightRanks.prepare`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L29)
+· [`EightRanks.cap`](OnlineReachabilityPreservers/ZoneIrisCap.lean#L41)
+
+[`EightRanks.Trace.window`](OnlineReachabilityPreservers/ZoneIrisDirect.lean#L17)
+· [`EightRanks.Trace.outside`](OnlineReachabilityPreservers/ZoneIrisDirect.lean#L23)
+
+[`EightRanks.Core.earlyBound`](OnlineReachabilityPreservers/ZoneIrisEntry.lean#L13)
+· [`EightRanks.Core.returning`](OnlineReachabilityPreservers/ZoneIrisEntry.lean#L29)
+
+[`EightRanks.Trace.ends`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L16)
+· [`EightRanks.Trace.shortPart`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L22)
+· [`EightRanks.Trace.near`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L32)
+· [`EightRanks.Trace.exterior`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L38)
+
+[`EightRanks.Core.flat`](OnlineReachabilityPreservers/ZoneIrisFlat.lean#L20)
+
+[`EightRanks.clean`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L17)
+· [`EightRanks.literal`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L22)
+· [`EightRanks.indexed_maximum`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L32)
+· [`EightRanks.maximum`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L39)
+· [`EightRanks.unrestricted`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L47)
+
+[`EightRanks.fixed`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L18)
+· [`EightRanks.cost`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L21)
+· [`EightRanks.output`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L23)
+· [`EightRanks.indexed`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L45)
+· [`EightRanks.aspect`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L50)
+
+[`EightRanks.constant`](OnlineReachabilityPreservers/ZoneIrisRate.lean#L14)
+· [`EightRanks.rate`](OnlineReachabilityPreservers/ZoneIrisRate.lean#L18)
+
+[`EightRanks.Trace.reduce`](OnlineReachabilityPreservers/ZoneIrisReduce.lean#L16)
+· [`EightRanks.Trace.impossible`](OnlineReachabilityPreservers/ZoneIrisReduce.lean#L44)
+
+[`EightRanks.Trace.far`](OnlineReachabilityPreservers/ZoneIrisRepeat.lean#L17)
+· [`EightRanks.Trace.shortcut`](OnlineReachabilityPreservers/ZoneIrisRepeat.lean#L45)
+
+[`EightRanks.reserve`](OnlineReachabilityPreservers/ZoneIrisReserve.lean#L42)
+
+[`EightRanks.Rim`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L13)
+· [`EightRanks.Arc`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L20)
+· [`EightRanks.Early`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L23)
+· [`EightRanks.Protected`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L27)
+· [`EightRanks.Core.toBase`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L32)
+· [`EightRanks.Core`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L32)
+· [`EightRanks.Core.full`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L33)
+· [`EightRanks.Core.sub`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L34)
+· [`EightRanks.Core.arc`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L35)
+· [`EightRanks.Core.early`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L36)
+· [`EightRanks.Core.lift`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L38)
+· [`EightRanks.Core.ban`](OnlineReachabilityPreservers/ZoneIrisRim.lean#L41)
+
+[`EightRanks.Core.localPack`](OnlineReachabilityPreservers/ZoneIrisRow.lean#L17)
+
+[`EightRanks.Trace.Used`](OnlineReachabilityPreservers/ZoneIrisSegment.lean#L16)
+· [`EightRanks.Trace.distinct`](OnlineReachabilityPreservers/ZoneIrisSegment.lean#L19)
+· [`EightRanks.Trace.segment`](OnlineReachabilityPreservers/ZoneIrisSegment.lean#L30)
+· [`EightRanks.Trace.avoid`](OnlineReachabilityPreservers/ZoneIrisSegment.lean#L53)
+· [`EightRanks.Trace.terminal`](OnlineReachabilityPreservers/ZoneIrisSegment.lean#L59)
+
+[`EightRanks.Core.arcBound`](OnlineReachabilityPreservers/ZoneIrisSplice.lean#L22)
+
+[`EightRanks.Core.split`](OnlineReachabilityPreservers/ZoneIrisSplit.lean#L14)
+
+[`EightRanks.Core.inj`](OnlineReachabilityPreservers/ZoneIrisTags.lean#L16)
+· [`EightRanks.Core.count`](OnlineReachabilityPreservers/ZoneIrisTags.lean#L23)
+· [`EightRanks.Core.value`](OnlineReachabilityPreservers/ZoneIrisTags.lean#L27)
+· [`EightRanks.length`](OnlineReachabilityPreservers/ZoneIrisTags.lean#L49)
+· [`EightRanks.same`](OnlineReachabilityPreservers/ZoneIrisTags.lean#L69)
+
+[`EightRanks.Trace`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L12)
+· [`EightRanks.Trace.noConfusion`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L12)
+· [`EightRanks.Trace.toCore`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L12)
+· [`EightRanks.Trace.mk.noConfusion`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L12)
+· [`EightRanks.Trace.l`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L13)
+· [`EightRanks.Trace.short`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L14)
+· [`EightRanks.Trace.v`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L15)
+· [`EightRanks.Trace.r`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L16)
+· [`EightRanks.Trace.R`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L17)
+· [`EightRanks.Trace.inj`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L18)
+· [`EightRanks.Trace.step`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L19)
+· [`EightRanks.Trace.direct`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L20)
+· [`EightRanks.Trace.last`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L21)
+· [`EightRanks.Trace.adj`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L22)
+· [`EightRanks.Trace.first`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L23)
+· [`EightRanks.Trace.barArc`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L24)
+· [`EightRanks.Trace.barEarly`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L27)
+· [`EightRanks.Trace.old`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L34)
+· [`EightRanks.Trace.river`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L37)
+· [`EightRanks.Trace.skip`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L39)
+· [`EightRanks.Trace.margin`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L46)
+· [`EightRanks.Trace.back`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L63)
+· [`EightRanks.Trace.localRise`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L74)

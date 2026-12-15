@@ -21833,3 +21833,17 @@ The constant C is absolute. One may always take r = min(n,p). This improves the 
 · [`SevenRanks.unrestricted`](OnlineReachabilityPreservers/ZoneHaloMaximum.lean#L57)
 · [`SevenRanks.indexed`](OnlineReachabilityPreservers/ZoneHaloOutput.lean#L45)
 · [`SevenRanks.rate`](OnlineReachabilityPreservers/ZoneHaloRate.lean#L42)
+
+### Lemma 23. A square-root logarithm at half cutoff eight
+
+Let n,p be positive. Take p simple paths on n vertices with total length M > 0 and no half bridge through eight. There is an output of total length T ≤ M within both budgets, with the same exclusion and all four bounds at its own averages, such that
+
+**M ≤ C (1 + ⌊√⌊log₂ min(n,p)⌋⌋) T**.
+
+Here C is absolute. The bound holds for the indexed maximum and the feasible maximum over distinct nonempty paths. In the latter case the output also has distinct nonempty paths. This improves the previous general logarithmic dependence. Constant retention and the general starting-average bounds remain open.
+
+[`EightRanks.clean`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L17)
+· [`EightRanks.maximum`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L39)
+· [`EightRanks.unrestricted`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L47)
+· [`EightRanks.indexed`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L45)
+· [`EightRanks.rate`](OnlineReachabilityPreservers/ZoneIrisRate.lean#L18)
