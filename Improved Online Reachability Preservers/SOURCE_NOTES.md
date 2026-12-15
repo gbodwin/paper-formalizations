@@ -14938,3 +14938,14 @@ comparison and general starting-average claims remain open.
 · [`Comparison.Separator.Minimum.masked`](OnlineReachabilityPreservers/StraitDeficit.lean#L35)
 · [`Comparison.Separator.Minimum.connect`](OnlineReachabilityPreservers/StraitJoin.lean#L25)
 · [`Comparison.Separator.RoutingTest.ratio`](OnlineReachabilityPreservers/StraitComparison.lean#L23)
+
+### Lemma 23. Scope of the new prefix estimate
+
+The logarithmic estimate, the disjoint harmonic example and the test with changing exclusions are auxiliary results of the formalization. The example measures the cost of keeping a single prefix length. It does not refute constant retention at the output averages. The two deletion procedures use different grids. Cove checks returns on the current sublists and recomputes their block ranks. Crest freezes block ranks on the starting sublists and additionally requires every comparison to survive the local exclusions chosen at its center. The explicit prefix cost is for direct extraction. The equivalences for existence of a uniform constant still use the earlier Cove and RowBand conversions. No new correction to the paper follows.
+
+[`Crest.Back.mono`](OnlineReachabilityPreservers/CrestGrid.lean#L42)
+· [`Crest.split`](OnlineReachabilityPreservers/CrestGrid.lean#L49)
+· [`Crest.one_round`](OnlineReachabilityPreservers/CrestPersistence.lean#L27)
+· [`Crest.persistence`](OnlineReachabilityPreservers/CrestPersistence.lean#L49)
+· [`Crest.distance`](OnlineReachabilityPreservers/CrestDistance.lean#L28)
+· [`Crest.obstruction`](OnlineReachabilityPreservers/CrestBoundary.lean#L37)

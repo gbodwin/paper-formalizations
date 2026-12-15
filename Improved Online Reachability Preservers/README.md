@@ -21555,3 +21555,13 @@ The comparison on this restricted class remains open.
 [`Comparison.Separator.Minimum.many_routes`](OnlineReachabilityPreservers/StraitCapacity.lean#L40)
 · [`Comparison.Separator.printed_iff_routing`](OnlineReachabilityPreservers/StraitComparison.lean#L42)
 · [`Comparison.Separator.Star.separation`](OnlineReachabilityPreservers/StraitExample.lean#L61)
+
+### Equal prefixes after deleting incidences (Lemma 23)
+
+If marked pieces of a legal half-free grid keep a 1/R share of the original mass, equalizing their lengths now costs a factor of 2R(8 + ⌊log₂(2R)⌋) against that original mass. This improves the previous 8R² for R ≥ 3. For half cutoffs six through eight we apply the bound both to the earlier distance-band criterion and to a new test in which every step of a return must survive local exclusions. Both yield all four bounds at the output averages with a constant when the test parameters are fixed. Neither test has been proved to cover all inputs. Harmonic lengths explain why selecting equal prefixes alone can cost a logarithm.
+
+[`Crest.sample`](OnlineReachabilityPreservers/CrestSample.lean#L52)
+· [`Crest.sharp`](OnlineReachabilityPreservers/CrestExample.lean#L41)
+· [`Crest.indexed`](OnlineReachabilityPreservers/CrestCleaning.lean#L24)
+· [`Crest.literal`](OnlineReachabilityPreservers/CrestCleaning.lean#L36)
+· [`Crest.literal_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L24)

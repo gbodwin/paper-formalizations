@@ -21323,3 +21323,93 @@ chain can start on another row. This gives mass 2p+1 on the same budgets.
 [`Comparison.Separator.Star.one_hub`](OnlineReachabilityPreservers/StraitExample.lean#L9)
 · [`Comparison.Separator.Star.few`](OnlineReachabilityPreservers/StraitExample.lean#L21)
 · [`Comparison.Separator.Star.separation`](OnlineReachabilityPreservers/StraitExample.lean#L61)
+
+### Lemma 23. How much mass is lost by choosing a common prefix length?
+
+Let N ordered pieces have integer lengths at most W and positive sum S. Suppose N ≤ cp and NW ≤ bS with b positive. There are q ≤ p pieces in order with common prefix length t, both q and t positive, such that S ≤ 2(2c + ⌊log₂ b⌋ + 2)qt. No bound on S in terms of pW is needed beyond the slot and width bounds. To see this, let A be the maximum over t of t times the smaller of p and the number of eligible pieces. Cap each length at ⌊W/(2b)⌋, which gives total at most S/2. Raise the cap from u to 2u+1. If at most p pieces reach u+1, the increase is at most A. Otherwise even the new total is at most 2cA. After ⌊log₂ b⌋+2 steps the cap reaches W or higher.
+
+For p = 2^d, use p disjoint paths of lengths ⌊p/i⌋ for 1 ≤ i ≤ p on p² available labels. They are simple, distinct, nonempty and full-free at every cutoff. Here c = 1 and b = W = p work. Every equal-prefix choice has qt ≤ p while 2S ≥ (d+2)p. Thus the order in log b is sharp for this operation alone. These inputs do not give a lower bound on cleaning by other means.
+
+Take simple paths with total length at most a reference M ≥ p > 0. Use consecutive blocks of width ⌊M/p⌋. There are at most 3p slots of combined capacity at most 2M. If marked positions in the separate pieces form a half-free family and their number times R is at least M, the equal-length family fits both budgets and has mass at least M/F(R), where F(R) = 2R(8 + ⌊log₂(2R)⌋). Use c = 3 and b = 2R.
+
+For simple indexed half-free inputs of positive mass M with positive budgets n,p and 6 ≤ k ≤ 8, either certificate below gives all four output-average bounds, within both budgets, with mass between M/P and M for P = max(2,F(R)) times RowBand.loss k 1. The indexed conclusion needs no certificate when M < p. For distinct nonempty inputs with M ≥ n, a certificate gives distinct nonempty output at cost 18P. The output need not consist of input paths.
+
+* Keep the earlier Cove distance-band test with b positive, including its recomputation of block positions. Failure of Cove.Persistent suffices with R = r·3^b·4b(k−4). Its earlier prefix estimate was 8R².
+* Alternatively choose ordered sublists of the input and any initial subset of their incidences. Fix block positions on those sublists throughout. In each round assign m keys from a finite alphabet to each position. At a given center, for each key exclude at most h values, always protecting matches to the center in that coordinate. For every such mask the center must be able to play both endpoint roles, potentially in different returns. A return connects positions in strictly different blocks on the same path, going from later to earlier by forward comparisons on at most k−4 distinct other paths. Every position used, including both ends of every comparison, must be live and allowed. Delete all failing centers simultaneously. Keys can change between rounds. If r times the total deleted over d positive rounds is at least dM, take R = 2r(4h)^m with h positive.
+
+In the second test some round deletes at least M/r positions. Choose the more frequent failing endpoint role and a witnessing mask at each such center. A selection for each key retains a 1/(4h) share while preventing conflicts. A bridge across the resulting pieces would project to a forbidden bridge or provide the missing return in the allowed set. The fixed grid preserves the block comparison as the live set shrinks.
+
+For any fixed b,h positive and r,m natural, a uniform output constant is equivalent to a uniform equal-length bound on exact literal half maxima that also satisfy RowBand.Hard and both persistence conditions. Failure gives such a maximum missing any prescribed equal-length bound. The uniform bound on this class remains open.
+
+[`Crest.above`](OnlineReachabilityPreservers/CrestLayers.lean#L10)
+· [`Crest.area`](OnlineReachabilityPreservers/CrestLayers.lean#L11)
+· [`Crest.volume`](OnlineReachabilityPreservers/CrestLayers.lean#L12)
+· [`Crest.layer`](OnlineReachabilityPreservers/CrestLayers.lean#L14)
+· [`Crest.volume_le`](OnlineReachabilityPreservers/CrestLayers.lean#L24)
+· [`Crest.doubling`](OnlineReachabilityPreservers/CrestLayers.lean#L27)
+
+[`Crest.loss`](OnlineReachabilityPreservers/CrestSample.lean#L10)
+· [`Crest.threshold`](OnlineReachabilityPreservers/CrestSample.lean#L12)
+· [`Crest.sample`](OnlineReachabilityPreservers/CrestSample.lean#L52)
+
+[`Crest.height`](OnlineReachabilityPreservers/CrestHarmonic.lean#L9)
+· [`Crest.available`](OnlineReachabilityPreservers/CrestHarmonic.lean#L11)
+· [`Crest.envelope`](OnlineReachabilityPreservers/CrestHarmonic.lean#L14)
+· [`Crest.twice`](OnlineReachabilityPreservers/CrestHarmonic.lean#L28)
+· [`Crest.harmonic`](OnlineReachabilityPreservers/CrestHarmonic.lean#L45)
+
+[`Crest.parts`](OnlineReachabilityPreservers/CrestExample.lean#L11)
+· [`Crest.length`](OnlineReachabilityPreservers/CrestExample.lean#L14)
+· [`Crest.simple`](OnlineReachabilityPreservers/CrestExample.lean#L17)
+· [`Crest.separate`](OnlineReachabilityPreservers/CrestExample.lean#L22)
+· [`Crest.full`](OnlineReachabilityPreservers/CrestExample.lean#L28)
+· [`Crest.valid`](OnlineReachabilityPreservers/CrestExample.lean#L34)
+· [`Crest.sharp`](OnlineReachabilityPreservers/CrestExample.lean#L41)
+
+[`Crest.flat`](OnlineReachabilityPreservers/CrestFlat.lean#L12)
+· [`Crest.fee`](OnlineReachabilityPreservers/CrestFlat.lean#L26)
+· [`Crest.trim`](OnlineReachabilityPreservers/CrestFlat.lean#L28)
+
+[`Crest.Cell`](OnlineReachabilityPreservers/CrestGrid.lean#L11)
+· [`Crest.fiber`](OnlineReachabilityPreservers/CrestGrid.lean#L14)
+· [`Crest.view`](OnlineReachabilityPreservers/CrestGrid.lean#L17)
+· [`Crest.fiber_mem`](OnlineReachabilityPreservers/CrestGrid.lean#L20)
+· [`Crest.view_sub`](OnlineReachabilityPreservers/CrestGrid.lean#L21)
+· [`Crest.view_mono`](OnlineReachabilityPreservers/CrestGrid.lean#L24)
+· [`Crest.Back`](OnlineReachabilityPreservers/CrestGrid.lean#L38)
+· [`Crest.Back.mono`](OnlineReachabilityPreservers/CrestGrid.lean#L42)
+· [`Crest.split`](OnlineReachabilityPreservers/CrestGrid.lean#L49)
+
+[`Crest.by_fibers`](OnlineReachabilityPreservers/CrestCut.lean#L11)
+· [`Crest.pick`](OnlineReachabilityPreservers/CrestCut.lean#L17)
+· [`Crest.pick_many`](OnlineReachabilityPreservers/CrestCut.lean#L46)
+
+[`Crest.allow`](OnlineReachabilityPreservers/CrestRound.lean#L13)
+· [`Crest.Side`](OnlineReachabilityPreservers/CrestRound.lean#L17)
+· [`Crest.Ready`](OnlineReachabilityPreservers/CrestRound.lean#L20)
+· [`Crest.next`](OnlineReachabilityPreservers/CrestRound.lean#L25)
+· [`Crest.batch`](OnlineReachabilityPreservers/CrestRound.lean#L29)
+· [`Crest.round`](OnlineReachabilityPreservers/CrestRound.lean#L46)
+
+[`Crest.peel`](OnlineReachabilityPreservers/CrestPersistence.lean#L12)
+· [`Crest.shrinking`](OnlineReachabilityPreservers/CrestPersistence.lean#L18)
+· [`Crest.budget`](OnlineReachabilityPreservers/CrestPersistence.lean#L25)
+· [`Crest.one_round`](OnlineReachabilityPreservers/CrestPersistence.lean#L27)
+· [`Crest.Persistent`](OnlineReachabilityPreservers/CrestPersistence.lean#L42)
+· [`Crest.persistence`](OnlineReachabilityPreservers/CrestPersistence.lean#L49)
+
+[`Crest.bandsCost`](OnlineReachabilityPreservers/CrestDistance.lean#L11)
+· [`Crest.bands`](OnlineReachabilityPreservers/CrestDistance.lean#L13)
+· [`Crest.distance`](OnlineReachabilityPreservers/CrestDistance.lean#L28)
+
+[`Crest.Witness`](OnlineReachabilityPreservers/CrestCleaning.lean#L11)
+· [`Crest.price`](OnlineReachabilityPreservers/CrestCleaning.lean#L15)
+· [`Crest.reduce`](OnlineReachabilityPreservers/CrestCleaning.lean#L17)
+· [`Crest.indexed`](OnlineReachabilityPreservers/CrestCleaning.lean#L24)
+· [`Crest.literal`](OnlineReachabilityPreservers/CrestCleaning.lean#L36)
+
+[`Crest.Remaining`](OnlineReachabilityPreservers/CrestBoundary.lean#L10)
+· [`Crest.Remaining.restrict`](OnlineReachabilityPreservers/CrestBoundary.lean#L15)
+· [`Crest.literal_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L24)
+· [`Crest.indexed_iff`](OnlineReachabilityPreservers/CrestBoundary.lean#L33)
+· [`Crest.obstruction`](OnlineReachabilityPreservers/CrestBoundary.lean#L37)
