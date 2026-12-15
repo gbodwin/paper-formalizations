@@ -22604,3 +22604,81 @@ At half cutoff six let M be the input mass and K the mass of the chosen sublist 
 · [`Yew.avoid`](OnlineReachabilityPreservers/YewTargets.lean#L41)
 · [`Yew.Targets.hit`](OnlineReachabilityPreservers/YewTargets.lean#L56)
 · [`Yew.Test.repair`](OnlineReachabilityPreservers/YewTargets.lean#L64)
+
+### Lemma 23. Interval lengths and eligible destinations
+
+Take a simple sublist family with half bridges through size six excluded and at most one common vertex between any two paths. Write x → y → z → x on distinct paths i, j, k. Choose any u in [x,y) on i. Take any comparison y → v on a path b different from i and j. Call (i,y) an incoming incidence visited by (u,v). A single incidence counts just once for each pair, even when several triangles witness the visit.
+
+There is no forward comparison u → v. For u strictly after x, such a comparison on path d would force d earlier than b. But y → z → x → u → v then competes with y → v. At u = x the earlier three-step argument applies. Two visits ending on b must have the same middle, since otherwise the earlier middle on b gives a forbidden forward comparison to the later one. The incoming path is then fixed by its two vertices.
+
+Suppose another visit with the same endpoints goes through a different middle w and ends on an earlier path d. The route y → z → x → u → w → v competes with y → v. The proof handles coincidences, including joining consecutive comparisons on a shared path. The only remaining possibility is d = k. Moreover j precedes k, v is before z on k and u differs from x. This still appears to allow a second visit.
+
+Use the other triangle to rule it out. Write it as a → w → s → a on paths R, S, T. Since w precedes v and v precedes z on k, the second route can continue from w to z on k. Compare u → w → z with u → y → z. Now j is earlier than k. The same argument with the roles reversed forces T = j and z before s on j. Joining y → z → s → a on j gives y → a → w → v on j, R, k. That competes against y → v on b with k earlier than b. This contradiction proves uniqueness of the incoming incidence and of the outgoing path. The conclusion concerns the paths and the middle vertex only.
+
+Let G count ordered vertex pairs with no forward comparison, including the diagonal. The area of a corner is the distance in positions from x to y times the number of distinct eligible destinations v. On any collection with distinct (i,y), the areas sum to at most G. These inequalities allow shared paths, vertices and other incidences. The distinctness requirement applies to the chosen incoming incidences. If all the start and destination pairs lie in a set S, only missing comparisons in S need be counted.
+
+Assign nonnegative integer weights to ordered endpoint pairs. An incidence earns the weight of every pair visiting it, counted once. The total load is at most the sum of weights on missing comparisons. Call that sum the bill. If the bill is strictly below D(A+1), erasing all incidences of load at least D costs at most A. Each needed cycle is one implicated in a backward terminal pattern or a return interval. Choose at least one rotation of each. Only choices with all six incidences below D still need the earlier fractional region cover with packing bound B. Their removal costs at most 6B more. A simple special case uses unit weights and B = 0. If G < D(C+1) and each needed cycle has a rotation with area at least D, C deletions suffice.
+
+Write M for input mass and K for the sublist mass, with positive budgets n,p and M ≥ max(n,p). If C covers the total cost and 13M + 24C ≤ 24K, starting caps follow with retention M/288. For output averages, M + rC ≤ rK suffices for retention M/(392r) with fixed positive integer r. Distinct nonempty inputs admit distinct nonempty witnesses, with an additional factor 18 only at the output averages. The starting conclusion does not require a new retention constant.
+
+Conversely, failure at the stated starting factor, with 13M + 24(A+6B) ≤ 24K and bill below D(A+1), forces B+1 disjoint needed corners for each choice of rotations. All six incidences of each corner have low load. With unit weights, any triangle landing at one of those incidences has area below D, even if it belongs to an unrelated cycle. This necessary condition does not prove the existence of a failure.
+
+[`Zinnia.area`](OnlineReachabilityPreservers/ZinniaArea.lean#L12)
+· [`Zinnia.weighted`](OnlineReachabilityPreservers/ZinniaArea.lean#L14)
+· [`Zinnia.area_bound`](OnlineReachabilityPreservers/ZinniaArea.lean#L28)
+· [`Zinnia.local_bound`](OnlineReachabilityPreservers/ZinniaArea.lean#L35)
+
+[`Zinnia.Cold`](OnlineReachabilityPreservers/ZinniaBudget.lean#L14)
+· [`Zinnia.Budget`](OnlineReachabilityPreservers/ZinniaBudget.lean#L17)
+· [`Zinnia.cheap`](OnlineReachabilityPreservers/ZinniaBudget.lean#L22)
+· [`Zinnia.Budget.repair`](OnlineReachabilityPreservers/ZinniaBudget.lean#L27)
+· [`Zinnia.area_budget`](OnlineReachabilityPreservers/ZinniaBudget.lean#L38)
+
+[`Zinnia.Budget.keep`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L14)
+· [`Zinnia.Affordable`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L32)
+· [`Zinnia.frozen`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L35)
+· [`Zinnia.frozen_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L49)
+· [`Zinnia.output`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L66)
+· [`Zinnia.output_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L83)
+
+[`Zinnia.earlier`](OnlineReachabilityPreservers/ZinniaEarlier.lean#L14)
+
+[`Zinnia.Step`](OnlineReachabilityPreservers/ZinniaInterval.lean#L12)
+· [`Zinnia.Step.left`](OnlineReachabilityPreservers/ZinniaInterval.lean#L13)
+· [`Zinnia.Step.right`](OnlineReachabilityPreservers/ZinniaInterval.lean#L14)
+· [`Zinnia.five`](OnlineReachabilityPreservers/ZinniaInterval.lean#L18)
+· [`Zinnia.forward`](OnlineReachabilityPreservers/ZinniaInterval.lean#L21)
+· [`Zinnia.same_last`](OnlineReachabilityPreservers/ZinniaInterval.lean#L32)
+
+[`Zinnia.join`](OnlineReachabilityPreservers/ZinniaJoin.lean#L14)
+· [`Zinnia.from_start`](OnlineReachabilityPreservers/ZinniaJoin.lean#L17)
+
+[`Zinnia.gaps`](OnlineReachabilityPreservers/ZinniaLoad.lean#L12)
+· [`Zinnia.Weight`](OnlineReachabilityPreservers/ZinniaLoad.lean#L15)
+· [`Zinnia.load`](OnlineReachabilityPreservers/ZinniaLoad.lean#L17)
+· [`Zinnia.bill`](OnlineReachabilityPreservers/ZinniaLoad.lean#L20)
+· [`Zinnia.total`](OnlineReachabilityPreservers/ZinniaLoad.lean#L23)
+· [`Zinnia.heavy`](OnlineReachabilityPreservers/ZinniaLoad.lean#L33)
+· [`Zinnia.heavy_cost`](OnlineReachabilityPreservers/ZinniaLoad.lean#L36)
+
+[`Zinnia.obstruction`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L12)
+· [`Zinnia.Cold.small`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L61)
+
+[`Zinnia.starts`](OnlineReachabilityPreservers/ZinniaRectangle.lean#L13)
+· [`Zinnia.exits`](OnlineReachabilityPreservers/ZinniaRectangle.lean#L14)
+· [`Zinnia.span`](OnlineReachabilityPreservers/ZinniaRectangle.lean#L17)
+· [`Zinnia.width`](OnlineReachabilityPreservers/ZinniaRectangle.lean#L19)
+· [`Zinnia.rectangle`](OnlineReachabilityPreservers/ZinniaRectangle.lean#L41)
+
+[`Zinnia.reverse_order`](OnlineReachabilityPreservers/ZinniaReturn.lean#L14)
+· [`Zinnia.no_earlier`](OnlineReachabilityPreservers/ZinniaReturn.lean#L27)
+
+[`Zinnia.recover`](OnlineReachabilityPreservers/ZinniaSingle.lean#L12)
+· [`Zinnia.once`](OnlineReachabilityPreservers/ZinniaSingle.lean#L22)
+
+[`Zinnia.Place`](OnlineReachabilityPreservers/ZinniaVisits.lean#L12)
+· [`Zinnia.Ends`](OnlineReachabilityPreservers/ZinniaVisits.lean#L13)
+· [`Zinnia.Visit`](OnlineReachabilityPreservers/ZinniaVisits.lean#L15)
+· [`Zinnia.visits`](OnlineReachabilityPreservers/ZinniaVisits.lean#L18)
+· [`Zinnia.missing`](OnlineReachabilityPreservers/ZinniaVisits.lean#L21)
+· [`Zinnia.forced`](OnlineReachabilityPreservers/ZinniaVisits.lean#L30)

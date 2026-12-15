@@ -21735,3 +21735,13 @@ Two directed triangles can share a vertex even when they share no path–vertex 
 · [`Yew.output_literal`](OnlineReachabilityPreservers/YewOutput.lean#L31)
 · [`Yew.box_square`](OnlineReachabilityPreservers/YewCapacity.lean#L25)
 · [`Yew.obstruction`](OnlineReachabilityPreservers/YewObstruction.lean#L15)
+
+### Lemma 23. Counting whole triangle intervals
+
+A directed triangle on three paths gives an interval of possible starting points for a two-step route. Start anywhere from the first vertex up to, but excluding, the middle. Leave the middle on any path other than the first two. At half cutoff six, when pairs of paths meet at most once, the ordered endpoints uniquely determine the incoming path and middle vertex whenever such a route exists. This counts overlapping triangles and gives a new sufficient condition for cleaning at the starting averages. General constant retention is still open.
+
+[`Zinnia.local_bound`](OnlineReachabilityPreservers/ZinniaArea.lean#L35)
+· [`Zinnia.area_budget`](OnlineReachabilityPreservers/ZinniaBudget.lean#L38)
+· [`Zinnia.frozen_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L49)
+· [`Zinnia.output_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L83)
+· [`Zinnia.obstruction`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L12)

@@ -15141,3 +15141,17 @@ The proof counts ordered switches between different members of a packing. The di
 · [`Yew.frozen`](OnlineReachabilityPreservers/YewFrozen.lean#L35)
 · [`Yew.output`](OnlineReachabilityPreservers/YewOutput.lean#L14)
 · [`Yew.obstruction`](OnlineReachabilityPreservers/YewObstruction.lean#L15)
+
+### Lemma 23. Counting visits and selecting rotations
+
+The interval count uses no packing assumption on the six incidences. It bounds the number of distinct incoming incidences for each ordered pair. The area sum requires those incoming incidences to be distinct. The second comparison uses the competing triangle and changes the destination. It is here that the competing route must itself come from a triangle interval. The new deletion test applies to linear subfamilies meeting the mass budget. It leaves the general case open and requires no new correction to the printed claims. The boxed explanations of the earlier proof issues remain in force.
+
+[`Zinnia.forced`](OnlineReachabilityPreservers/ZinniaVisits.lean#L30)
+· [`Zinnia.no_earlier`](OnlineReachabilityPreservers/ZinniaReturn.lean#L27)
+· [`Zinnia.once`](OnlineReachabilityPreservers/ZinniaSingle.lean#L22)
+· [`Zinnia.area_bound`](OnlineReachabilityPreservers/ZinniaArea.lean#L28)
+· [`Zinnia.local_bound`](OnlineReachabilityPreservers/ZinniaArea.lean#L35)
+· [`Zinnia.Budget.repair`](OnlineReachabilityPreservers/ZinniaBudget.lean#L27)
+· [`Zinnia.frozen`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L35)
+· [`Zinnia.obstruction`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L12)
+· [`Zinnia.Cold.small`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L61)
