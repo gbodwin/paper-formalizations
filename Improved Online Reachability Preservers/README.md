@@ -21481,3 +21481,29 @@ These are output averages. The constant-loss problem remains open.
 · [`Inlet.literal`](OnlineReachabilityPreservers/InletOutput.lean#L45)
 · [`Inlet.Persistent`](OnlineReachabilityPreservers/InletCore.lean#L19)
 · [`Inlet.Dense`](OnlineReachabilityPreservers/InletCore.lean#L13)
+
+### Two ways around a repeated path at full cutoff eight
+
+**Lemma 39, starting averages of a full input.** Let M ≥ max(n,p)
+be the total length of p simple paths on n vertices, with n,p positive
+and full bridges excluded through eight. Take ordered sublists on which
+each pair meets at most once and there is no directed triangle of path
+comparisons. Split them into blocks of width ⌊4M/p⌋, allowing a short
+final block. At a position consider three-step routes using other paths.
+Record the earliest point on this path reachable from the position and
+the latest point on this path that can reach it. Include the position
+itself as an option in each score.
+
+Mark at least 33M/50 positions. If both scores are nondecreasing on
+the marks within every block, the clean output retains at least M/512.
+Its degrees and lengths are within a factor four of M/n and M/p,
+respectively, with no increase in either budget. The more general
+test below allows some inversions, and there is a variant leaving
+short paths unrestricted. The output can be distinct and nonempty
+for distinct nonempty input paths. No comparison to the printed half
+maximum is assumed or proved by this argument.
+
+[`Delta.indexed`](OnlineReachabilityPreservers/DeltaClean.lean#L64)
+· [`Delta.literal`](OnlineReachabilityPreservers/DeltaClean.lean#L81)
+· [`Delta.Ordered.ready`](OnlineReachabilityPreservers/DeltaScores.lean#L68)
+· [`Delta.obstruction`](OnlineReachabilityPreservers/DeltaPacking.lean#L65)

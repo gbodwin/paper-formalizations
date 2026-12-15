@@ -20791,3 +20791,114 @@ The distinct result uses the same necessary condition for failure.
 
 [`Inlet.indexed`](OnlineReachabilityPreservers/InletOutput.lean#L10)
 · [`Inlet.literal`](OnlineReachabilityPreservers/InletOutput.lean#L45)
+
+### Lemma 39 · Two bypasses on the repeated path at full cutoff eight
+
+Fix positive n,p, total length M ≥ max(n,p), and simple indexed
+paths excluding full bridges through eight. Take ordered sublists
+and use W = ⌊4M/p⌋ throughout. In the first version require pairwise
+intersections of size at most one and no directed comparison triangle.
+For the second, require these only for pairs and triangles involving
+at least one path longer than W. Let S be a set of paths allowed for
+bypasses. All paths are available in the first version. In the second,
+S must consist of long paths. All lengths used for this classification
+are measured on the sublists.
+
+Mark positions on these sublists. Keep the blocks fixed, with positions
+numbered from zero and block index given by division by W. A return is
+three forward comparisons on paths other than P, from one vertex on P
+to another. The test considers four marks in order y,v,u,x on P, with
+y,v in one block and u,x in a later block. Whenever there is a return
+from x to y, ask for both of the following.
+
+* From u there is a return ending strictly before v.
+* Into v there is a return starting strictly after u.
+
+The two extra returns use paths in S. They can use unmarked positions.
+Neither their labels nor their vertices must be fresh. Equivalently the
+earliest return destination from u is before v and the latest return
+source for v is after u, allowing each position itself in the extrema.
+A sufficient rule within each block is that for every ordered marked
+pair a,b on a long path, the earliest destination from a using S is at
+most the earliest from b using all paths, and the latest source for b
+using S is at least the latest for a using all paths. In the unrestricted
+choice of S this just checks two nondecreasing sequences.
+
+**Reason.** In the linear triangle-free case, a new bridge gives a
+shortest seven-step walk off the path carrying the direct comparison.
+The earlier nesting argument rules out reuse of that direct path.
+A repeated path P occurs at zero-based steps j and j+4 for j = 0,1,2.
+Its steps are u → x and y → v. The intervening steps give x → y.
+For j = 1 or 2 replace the five steps by the return out of u followed
+by a single step on P to v. For j = 0 use a single step on P followed
+by the return into v. The one-step and two-step intersection lemmas
+show the chosen replacement avoids the direct path, including at
+the two ends of the walk. The resulting walk has at most six steps.
+For unrestricted short paths, keep each long path and the prescribed
+short comparisons of the alleged bridge. The resulting restriction
+satisfies the first version's intersection and triangle conditions.
+A turn there lifts to the original sublists, while both bypasses
+survive on the fixed long paths.
+
+**Bounds.** At least 33M/50 marks suffice to keep M/512 at the
+starting averages, by trimming to the path budget and splitting and
+trimming vertices. Both budgets and the upper mass M are respected.
+For distinct nonempty input the output can also be distinct and
+nonempty. Failure in the indexed problem forces a packing of D
+unprotected turns on every qualifying restriction of mass L, with
+50L < 33M + 200D. Disjointness concerns the four positions on P,
+counting path and vertex together. Auxiliary returns can overlap.
+For L = M this requires more than 17M/200 turns.
+
+[`Delta.Left`](OnlineReachabilityPreservers/DeltaBypass.lean#L13)
+· [`Delta.Right`](OnlineReachabilityPreservers/DeltaBypass.lean#L17)
+· [`Delta.interior`](OnlineReachabilityPreservers/DeltaBypass.lean#L20)
+· [`Delta.terminal`](OnlineReachabilityPreservers/DeltaBypass.lean#L46)
+· [`Delta.initial`](OnlineReachabilityPreservers/DeltaBypass.lean#L74)
+· [`Delta.no_repeat`](OnlineReachabilityPreservers/DeltaBypass.lean#L105)
+
+[`Delta.Turn`](OnlineReachabilityPreservers/DeltaSplit.lean#L12)
+· [`Delta.Turn.mk`](OnlineReachabilityPreservers/DeltaSplit.lean#L12)
+· [`Delta.Turn.rec`](OnlineReachabilityPreservers/DeltaSplit.lean#L12)
+· [`Delta.Turn.recOn`](OnlineReachabilityPreservers/DeltaSplit.lean#L12)
+· [`Delta.Turn.casesOn`](OnlineReachabilityPreservers/DeltaSplit.lean#L12)
+· [`Delta.Turn.marked`](OnlineReachabilityPreservers/DeltaSplit.lean#L14)
+· [`Delta.Turn.high`](OnlineReachabilityPreservers/DeltaSplit.lean#L15)
+· [`Delta.Turn.low`](OnlineReachabilityPreservers/DeltaSplit.lean#L16)
+· [`Delta.Turn.highEq`](OnlineReachabilityPreservers/DeltaSplit.lean#L17)
+· [`Delta.Turn.lowEq`](OnlineReachabilityPreservers/DeltaSplit.lean#L18)
+· [`Delta.Turn.gap`](OnlineReachabilityPreservers/DeltaSplit.lean#L19)
+· [`Delta.Turn.returnPath`](OnlineReachabilityPreservers/DeltaSplit.lean#L20)
+· [`Delta.Guard`](OnlineReachabilityPreservers/DeltaSplit.lean#L22)
+· [`Delta.split`](OnlineReachabilityPreservers/DeltaSplit.lean#L25)
+
+[`Delta.Via`](OnlineReachabilityPreservers/DeltaTrace.lean#L12)
+· [`Delta.Shield`](OnlineReachabilityPreservers/DeltaTrace.lean#L15)
+· [`Delta.Ready`](OnlineReachabilityPreservers/DeltaTrace.lean#L19)
+· [`Delta.longRows`](OnlineReachabilityPreservers/DeltaTrace.lean#L23)
+· [`Delta.Turn.long`](OnlineReachabilityPreservers/DeltaTrace.lean#L26)
+· [`Delta.Turn.lift`](OnlineReachabilityPreservers/DeltaTrace.lean#L33)
+· [`Delta.Via.down`](OnlineReachabilityPreservers/DeltaTrace.lean#L43)
+· [`Delta.Shield.down`](OnlineReachabilityPreservers/DeltaTrace.lean#L51)
+· [`Delta.Frame`](OnlineReachabilityPreservers/DeltaTrace.lean#L62)
+· [`Delta.legal`](OnlineReachabilityPreservers/DeltaTrace.lean#L66)
+
+[`Delta.ends`](OnlineReachabilityPreservers/DeltaScores.lean#L12)
+· [`Delta.starts`](OnlineReachabilityPreservers/DeltaScores.lean#L15)
+· [`Delta.lo`](OnlineReachabilityPreservers/DeltaScores.lean#L18)
+· [`Delta.hi`](OnlineReachabilityPreservers/DeltaScores.lean#L22)
+· [`Delta.Via.bounds`](OnlineReachabilityPreservers/DeltaScores.lean#L26)
+· [`Delta.shield_iff`](OnlineReachabilityPreservers/DeltaScores.lean#L31)
+· [`Delta.Turn.between`](OnlineReachabilityPreservers/DeltaScores.lean#L55)
+· [`Delta.Ordered`](OnlineReachabilityPreservers/DeltaScores.lean#L62)
+· [`Delta.Ordered.ready`](OnlineReachabilityPreservers/DeltaScores.lean#L68)
+
+[`Delta.clean`](OnlineReachabilityPreservers/DeltaClean.lean#L11)
+· [`Delta.indexed`](OnlineReachabilityPreservers/DeltaClean.lean#L64)
+· [`Delta.literal`](OnlineReachabilityPreservers/DeltaClean.lean#L81)
+
+[`Delta.four`](OnlineReachabilityPreservers/DeltaPacking.lean#L12)
+· [`Delta.Bad`](OnlineReachabilityPreservers/DeltaPacking.lean#L15)
+· [`Delta.Bad.size`](OnlineReachabilityPreservers/DeltaPacking.lean#L20)
+· [`Delta.pack`](OnlineReachabilityPreservers/DeltaPacking.lean#L30)
+· [`Delta.obstruction`](OnlineReachabilityPreservers/DeltaPacking.lean#L65)

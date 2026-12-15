@@ -14869,3 +14869,23 @@ adds a partial result and leaves the recorded corrections unchanged.
 · [`Inlet.Cover.select`](OnlineReachabilityPreservers/InletCut.lean#L11)
 · [`Inlet.Rich.fan`](OnlineReachabilityPreservers/InletFan.lean#L57)
 · [`Inlet.dichotomy`](OnlineReachabilityPreservers/InletCore.lean#L30)
+
+### Lemma 39 · Which paths must a bypass avoid?
+
+The two-sided test uses the order along the repeated path. In a
+shortest competing walk the repeated path carries two distinct steps.
+An alternative three-step route only helps if the resulting shorter
+walk stays off the path carrying the direct comparison. The location
+of the repeat decides which direction guarantees this. Testing both
+directions on the repeated path avoids a preliminary sampling loss.
+The two returns need not be used simultaneously.
+
+This is a sufficient condition at the starting averages of a full
+input at cutoff eight. The general question from eight and the
+printed comparison to the half maximum remain open. The proof
+corrections already recorded for the paper are unchanged.
+
+[`Delta.no_repeat`](OnlineReachabilityPreservers/DeltaBypass.lean#L105)
+· [`Delta.split`](OnlineReachabilityPreservers/DeltaSplit.lean#L25)
+· [`Delta.legal`](OnlineReachabilityPreservers/DeltaTrace.lean#L66)
+· [`Delta.shield_iff`](OnlineReachabilityPreservers/DeltaScores.lean#L31)
