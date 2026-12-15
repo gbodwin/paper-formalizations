@@ -21877,3 +21877,19 @@ There is also a joint excess test allowing exceptional degrees and lengths. Thes
 · [`Kestrel.Tails`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L11)
 · [`Kestrel.indexed`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L15)
 · [`Kestrel.literal`](OnlineReachabilityPreservers/ZoneKestrelClean.lean#L39)
+
+### Lemmas 23 and 39. When a rectangle suffices
+
+For p simple paths on n vertices with n,p positive, M ≥ max(n,p) total positions and half bridges excluded through k ≥ 2, consider the rectangle formed by choosing some vertices and some paths. Count their incidences, square that count and divide by the number of possible incidences. Maximize this score among rectangles with positive area. If one maximizer uses fractions of the vertex and path budgets within a factor of four of each other, the family can be cleaned at the original averages. The result keeps between M/8 and M positions within both budgets and preserves exclusion through k. Distinct nonempty paths can stay distinct and nonempty. The same conclusions hold for full exclusion on both sides.
+
+Two further tests allow a selection of incidences of arbitrarily small positive mass. None of these tests is known to cover every input at the paper's larger cutoffs.
+
+[`Linden.Balanced`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L11)
+· [`Linden.balancedIndexed`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L18)
+· [`Linden.balancedDistinct`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L41)
+· [`Linden.Dense`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L11)
+· [`Linden.denseIndexed`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L20)
+· [`Linden.denseDistinct`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L46)
+· [`Linden.Test`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L14)
+· [`Linden.indexed`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L20)
+· [`Linden.literal`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L43)

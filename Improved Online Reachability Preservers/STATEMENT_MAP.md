@@ -23653,3 +23653,72 @@ In this reduced family, call a vertex heavy above A and a path heavy above L. Te
 
 [`Kestrel.twelve`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L11)
 · [`Kestrel.twelveDistinct`](OnlineReachabilityPreservers/ZoneKestrelTwelve.lean#L33)
+
+### Lemmas 23 and 39. Three sufficient conditions for cleaning
+
+Fix positive n,p and k ≥ 2. Start with p simple paths on n vertices, total length M ≥ max(n,p). Exclude half bridges through k, or exclude full bridges through k. Keep the same exclusion and cutoff. Each of the following conditions suffices for some output on at most n vertices and at most p paths with total length in [M/8,M], all vertex degrees in [M/(4n),4M/n] and all path lengths in [M/(4p),4M/p]. The indexed statements allow repeated paths. Distinct nonempty input paths also admit distinct nonempty output paths. The output need not be the selected subfamily.
+
+* **Balanced optimum.** Choose c vertices and b paths with c,b positive. Count m incidences between them. Maximize m²/(cb) over all such rectangles. At least one maximizer exists with m positive. It suffices that one maximizer satisfies either of two conditions. Its means m/c and m/b are both at least half the respective original means M/n and M/p, or the fractions c/n and b/p agree within a factor of four. Under failure every positive maximizer would have one mean strictly below half and the other strictly above twice its reference mean, with support fractions differing by a factor strictly greater than four.
+* **Dense selection.** Keep any m positive incidences on c positive vertex labels and b positive path labels, taking sublists in the original order. Require m/c ≥ 16M/(13n) and m/b ≥ 16M/(13p). Every selected degree must be at most 6m/c and every selected length at most 6m/b. There is no minimum fraction m/M.
+* **Joint quota.** Write A = ⌊4M/n⌋ and L = ⌊4M/p⌋. For positive integers r,q,H and t equal to 2, 3 or 4, some c by b rectangle must admit at least H selected positions with degrees at most trA and lengths at most tqL. Equivalently use the simultaneous cut inequalities of Sluice.Test. Require M(rc/n + qb/p) at most 49H/25, 17H/10 or 13H/8 respectively. Neither rc ≤ n nor qb ≤ p is separately required.
+
+These tests give partial results. They leave arbitrary half inputs from six and the printed comparison between half and full maxima open.
+
+[`Linden.Balanced`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L11)
+· [`Linden.balancedIndexed`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L18)
+· [`Linden.balancedDistinct`](OnlineReachabilityPreservers/ZoneLindenBalanced.lean#L41)
+
+[`Linden.contradiction`](OnlineReachabilityPreservers/ZoneLindenCore.lean#L10)
+
+[`Linden.On`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L12)
+· [`Linden.On.off`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L13)
+· [`Linden.On.none`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L14)
+· [`Linden.On.sub`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L16)
+· [`Linden.cost`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L31)
+· [`Linden.boxCost`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L43)
+
+[`Linden.fee`](OnlineReachabilityPreservers/ZoneLindenCross.lean#L10)
+· [`Linden.cross`](OnlineReachabilityPreservers/ZoneLindenCross.lean#L13)
+
+[`Linden.Small.mono`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L10)
+· [`Linden.Test`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L14)
+· [`Linden.indexed`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L20)
+· [`Linden.literal`](OnlineReachabilityPreservers/ZoneLindenCut.lean#L43)
+
+[`Linden.Dense`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L11)
+· [`Linden.denseIndexed`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L20)
+· [`Linden.denseDistinct`](OnlineReachabilityPreservers/ZoneLindenDense.lean#L46)
+
+[`Linden.joint`](OnlineReachabilityPreservers/ZoneLindenJoint.lean#L10)
+
+[`Linden.Small`](OnlineReachabilityPreservers/ZoneLindenLedger.lean#L12)
+· [`Linden.impossible`](OnlineReachabilityPreservers/ZoneLindenLedger.lean#L15)
+
+[`Linden.existsOptimal`](OnlineReachabilityPreservers/ZoneLindenMaximum.lean#L10)
+
+[`Linden.Optimal`](OnlineReachabilityPreservers/ZoneLindenOptimal.lean#L10)
+· [`Linden.whole`](OnlineReachabilityPreservers/ZoneLindenOptimal.lean#L14)
+· [`Linden.Optimal.product`](OnlineReachabilityPreservers/ZoneLindenOptimal.lean#L18)
+· [`Linden.Optimal.left`](OnlineReachabilityPreservers/ZoneLindenOptimal.lean#L24)
+· [`Linden.Optimal.right`](OnlineReachabilityPreservers/ZoneLindenOptimal.lean#L35)
+
+[`Linden.Band`](OnlineReachabilityPreservers/ZoneLindenPrice.lean#L13)
+· [`Linden.price`](OnlineReachabilityPreservers/ZoneLindenPrice.lean#L16)
+· [`Linden.choose`](OnlineReachabilityPreservers/ZoneLindenPrice.lean#L35)
+· [`Linden.priceSide`](OnlineReachabilityPreservers/ZoneLindenPrice.lean#L48)
+· [`Linden.bands`](OnlineReachabilityPreservers/ZoneLindenPrice.lean#L56)
+
+[`Linden.scale`](OnlineReachabilityPreservers/ZoneLindenScale.lean#L12)
+
+[`Linden.skew`](OnlineReachabilityPreservers/ZoneLindenSkew.lean#L10)
+· [`Linden.optimalSkew`](OnlineReachabilityPreservers/ZoneLindenSkew.lean#L21)
+
+[`Linden.included`](OnlineReachabilityPreservers/ZoneLindenSupport.lean#L12)
+· [`Linden.split`](OnlineReachabilityPreservers/ZoneLindenSupport.lean#L20)
+· [`Linden.On.v`](OnlineReachabilityPreservers/ZoneLindenSupport.lean#L33)
+· [`Linden.On.i`](OnlineReachabilityPreservers/ZoneLindenSupport.lean#L40)
+· [`Linden.ceiling`](OnlineReachabilityPreservers/ZoneLindenSupport.lean#L47)
+
+[`Linden.Weak`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L13)
+· [`Linden.spillBound`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L16)
+· [`Linden.scaledSpill`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L29)

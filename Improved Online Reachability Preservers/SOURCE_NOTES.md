@@ -15333,3 +15333,18 @@ Colors restrict existing paths to sublists. No splitting operation needs to pres
 · [`Kestrel.Failure.contradiction`](OnlineReachabilityPreservers/ZoneKestrelCore.lean#L10)
 · [`Kestrel.impossible`](OnlineReachabilityPreservers/ZoneKestrelLedger.lean#L13)
 · [`Kestrel.removeLayer`](OnlineReachabilityPreservers/ZoneKestrelLayer.lean#L19)
+
+### Why maximize squared mass per area?
+
+Within a maximizing rectangle with m positions on c vertices and b paths, a subset of s vertices carrying u positions satisfies cu² ≤ sm² by comparison to the smaller rectangle. For the vertices with degrees above D, write u = Ds + e. Here e is the total excess. Since (Ds + e)² ≥ 4Dse, the excess satisfies 4Dce ≤ m², also when s is zero. Repeat for path lengths. This estimate needs no bound on individual degrees or lengths.
+
+Compare with the full rectangle to obtain xy ≤ 1 for x = Mc/(nm), y = Mb/(pm). Suppose x,y ≤ 2. In the high mass case choose integer scales r,q to keep the cost of deleting excess plus the cost of testing the remaining color pairs below the selected mass. For example, if x ≤ 2/3 choose 1/3 ≤ rx ≤ 2/3. The excess fraction w above r⌊4M/n⌋ satisfies 31rxw ≤ 2, so 16w + 5rx < 5. The analogous upper prices are 7, 9 and 11 at x ≤ 1, 3/2 and 2. The product constraint pairs these prices with a total at most 16. If every color pair failed, their combined cost would force a total of at least 16. Low mass uses the earlier direct construction.
+
+For the separate quota test, split the incidence mass by heavy vertices and long paths. Charge the intersection and both mixed rectangles alongside ordinary clipping. Summing over colors charges the two scaled support sizes jointly. The dense selection test chooses the integer part of 13mn/(16Mc) and its path analogue. In the high mass case the scales chosen for a qualifying maximizing rectangle fit both budgets, and the clipped selection passes the earlier Sluice cut test. The dense selection test also implies that earlier test when its two support fractions are equal in this case.
+
+[`Linden.existsOptimal`](OnlineReachabilityPreservers/ZoneLindenMaximum.lean#L10)
+· [`Linden.optimalSkew`](OnlineReachabilityPreservers/ZoneLindenSkew.lean#L21)
+· [`Linden.joint`](OnlineReachabilityPreservers/ZoneLindenJoint.lean#L10)
+· [`Linden.spillBound`](OnlineReachabilityPreservers/ZoneLindenWeak.lean#L16)
+· [`Linden.cost`](OnlineReachabilityPreservers/ZoneLindenCost.lean#L31)
+· [`Linden.contradiction`](OnlineReachabilityPreservers/ZoneLindenCore.lean#L10)
