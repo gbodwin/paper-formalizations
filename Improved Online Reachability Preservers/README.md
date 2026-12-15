@@ -21587,3 +21587,17 @@ The printed comparison reduces to exact half-free maxima with a stronger packing
 · [`Comparison.Separator.Ferry.routes`](OnlineReachabilityPreservers/FerryCapacity.lean#L36)
 · [`Comparison.Separator.Ferry.weaker`](OnlineReachabilityPreservers/FerryComparison.lean#L45)
 · [`Comparison.Separator.Ferry.separation`](OnlineReachabilityPreservers/FerryComparison.lean#L126)
+
+### Lemma 39 at cutoff three. How the comparison depends on the two budgets
+
+Write a = max(n,p) and b = min(n,p). From a feasible maximum of H incidences on distinct nonempty simple half-three-free paths at positive budgets, one full-three-free family of mass T ≤ H meets the budgets and all four caps at its own averages. It also satisfies all of the following estimates with K = 39,739,392.
+
+* If a¹¹ ≤ b¹⁵ then H ≤ K a^(1/45) T. If a⁵⁶ ≤ b⁷⁵ then H ≤ K b^(1/42) T.
+* If a⁴ ≤ b⁵ and b⁸ ≤ a⁷ then H ≤ K min(a^(1/72), b^(1/60)) T.
+
+The previous a^(1/16) and b^(5/49) bounds at K still apply everywhere. The new powers are smaller in their stated ranges. The proof also gives finer estimates near b⁵ = a⁴, b⁸ = a⁷ and b = a. A constant comparison for all budgets and general cleaning at the original averages are open.
+
+[`Facets.literal`](OnlineReachabilityPreservers/FacetsLiteral.lean#L21)
+· [`Facets.Bands.middle`](OnlineReachabilityPreservers/FacetsCombine.lean#L29)
+· [`Facets.Bands.wide`](OnlineReachabilityPreservers/FacetsWide.lean#L19)
+· [`Facets.Bands.compare`](OnlineReachabilityPreservers/FacetsInverse.lean#L34)

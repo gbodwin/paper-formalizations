@@ -21608,3 +21608,77 @@ If 8c ∑ Lᵢ were less than DM, sum over intervals of lengths 3D and 4D. If A 
 
 [`Comparison.Separator.Ferry.single`](OnlineReachabilityPreservers/FerryTrace.lean#L12)
 · [`Comparison.Separator.Ferry.follow`](OnlineReachabilityPreservers/FerryTrace.lean#L21)
+
+### Lemma 39. Five estimates for a single witness at cutoff three
+
+Let a ≥ b be the two positive budgets in decreasing order. Let M be the indexed maximum mass for full exclusion through three. For any simple indexed half-three-free input of mass H put x = H/(5632 M). For an attained distinct nonempty half maximum of mass H, there is a distinct nonempty full-three-free output of mass T with 0 < T ≤ H, within both budgets and with all four factor-four caps at its own averages. Put x = H/(39,739,392 T) in this case. In both settings all applicable inequalities hold together.
+
+    x^15 ≤ a^4/b^5     if b^5 ≤ a^4
+    x^12 ≤ b^5/a^4     if a^4 ≤ b^5
+    x^24 ≤ a^7/b^8     if b^8 ≤ a^7
+    x^21 ≤ b^8/a^7     if a^7 ≤ b^8
+    x^3  ≤ a/b         always.
+
+For a positive integer R, a failure x > R requires one of three disjoint possibilities. Either b⁵R¹⁵ < a⁴, or both a⁴R¹² < b⁵ and b⁸R²⁴ < a⁷, or both a⁷R²¹ < b⁸ and bR³ < a. This is only a necessary condition.
+
+**How the rectangles fit.** Suppose a construction on q^r and q^s labels gives q^(s+t) incidences at every prime q, with either side taken as the paths. If a^r ≤ b^s choose q with b ≤ q^r ≤ 2^r b. Then a ≤ q^s. Cover by 2^r strips on the first side and ⌊q^s/a⌋+1 on the second. Each rectangle contains at most M incidences. Since the second strip count times a is at most 2q^s, we get a^r b^t ≤ (2^(r+1) M)^r. Use (r,s,t) = (4,5,1) and (7,8,2). For (3,3,1) use the root of a and cover the second side with strips of width b.
+
+On the other sides of the two thresholds use the existing quadratic and Hermitian estimates. Combine each with H ≤ 8(n+p) or H³ ≤ 1024(ab)². Restrict the full maximizer to min(H,M) incidences and clean once at loss 18 · 392. The four earlier power bounds also hold for that output.
+
+**Eliminating a budget.** Between the two thresholds take the second inequality eight times and the third five times. This gives x^216 ≤ a³. Seven and four copies give x^180 ≤ b³. Above the Hermitian threshold combine the fourth inequality with eight or seven copies of the fifth to get x^45 ≤ a or x^42 ≤ b respectively. Below the quadratic threshold three copies of the first inequality give x^45 ≤ a whenever a^11 ≤ b^15. Fourteen copies give x^210 ≤ b^5 whenever a^56 ≤ b^75.
+
+For any integer t > 1 the five numerical tests admit x = t at (a,b) = (t^72,t^60) and at (t^45,t^42). These give equality in the corresponding pairs of combined powers. They say nothing about attainability of these values by path families.
+
+[`Facets.Bound`](OnlineReachabilityPreservers/FacetsBands.lean#L10)
+· [`Facets.Bands`](OnlineReachabilityPreservers/FacetsBands.lean#L12)
+· [`Facets.Bands.thin`](OnlineReachabilityPreservers/FacetsBands.lean#L13)
+· [`Facets.Bands.quad`](OnlineReachabilityPreservers/FacetsBands.lean#L14)
+· [`Facets.Bands.left`](OnlineReachabilityPreservers/FacetsBands.lean#L15)
+· [`Facets.Bands.right`](OnlineReachabilityPreservers/FacetsBands.lean#L16)
+· [`Facets.Bands.cube`](OnlineReachabilityPreservers/FacetsBands.lean#L17)
+· [`Facets.scaled`](OnlineReachabilityPreservers/FacetsBands.lean#L19)
+
+[`Facets.Bound.combine`](OnlineReachabilityPreservers/FacetsCombine.lean#L10)
+· [`Facets.Bands.middle`](OnlineReachabilityPreservers/FacetsCombine.lean#L29)
+· [`Facets.Bands.upper`](OnlineReachabilityPreservers/FacetsCombine.lean#L37)
+
+[`Facets.cube_grid`](OnlineReachabilityPreservers/FacetsCube.lean#L10)
+· [`Facets.cube`](OnlineReachabilityPreservers/FacetsCube.lean#L15)
+
+[`Facets.hermitian_grid`](OnlineReachabilityPreservers/FacetsHermitian.lean#L10)
+· [`Facets.hermitian_grid_dual`](OnlineReachabilityPreservers/FacetsHermitian.lean#L16)
+· [`Facets.hermitian`](OnlineReachabilityPreservers/FacetsHermitian.lean#L22)
+
+[`Facets.indexed`](OnlineReachabilityPreservers/FacetsIndex.lean#L11)
+
+[`Facets.Bound.gap`](OnlineReachabilityPreservers/FacetsInverse.lean#L10)
+· [`Facets.Windows`](OnlineReachabilityPreservers/FacetsInverse.lean#L19)
+· [`Facets.Bands.windows`](OnlineReachabilityPreservers/FacetsInverse.lean#L24)
+· [`Facets.Bands.compare`](OnlineReachabilityPreservers/FacetsInverse.lean#L34)
+· [`Facets.disjoint`](OnlineReachabilityPreservers/FacetsInverse.lean#L38)
+
+[`Facets.literal`](OnlineReachabilityPreservers/FacetsLiteral.lean#L21)
+
+[`Facets.quadratic_grid`](OnlineReachabilityPreservers/FacetsQuadratic.lean#L10)
+· [`Facets.quadratic_grid_dual`](OnlineReachabilityPreservers/FacetsQuadratic.lean#L16)
+· [`Facets.quadratic`](OnlineReachabilityPreservers/FacetsQuadratic.lean#L22)
+
+[`Facets.middle_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L10)
+· [`Facets.upper_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L25)
+
+[`Facets.Grid`](OnlineReachabilityPreservers/FacetsStripe.lean#L12)
+· [`Facets.stripe`](OnlineReachabilityPreservers/FacetsStripe.lean#L16)
+· [`Facets.transpose_stripe`](OnlineReachabilityPreservers/FacetsStripe.lean#L47)
+
+[`Facets.Bound.clean`](OnlineReachabilityPreservers/FacetsTransfer.lean#L10)
+· [`Facets.Bands.clean`](OnlineReachabilityPreservers/FacetsTransfer.lean#L20)
+· [`Facets.Profile.toBands`](OnlineReachabilityPreservers/FacetsTransfer.lean#L25)
+· [`Facets.Profile`](OnlineReachabilityPreservers/FacetsTransfer.lean#L25)
+· [`Facets.Profile.wide`](OnlineReachabilityPreservers/FacetsTransfer.lean#L26)
+· [`Facets.Profile.small`](OnlineReachabilityPreservers/FacetsTransfer.lean#L27)
+· [`Facets.Profile.middle`](OnlineReachabilityPreservers/FacetsTransfer.lean#L28)
+· [`Facets.profile`](OnlineReachabilityPreservers/FacetsTransfer.lean#L31)
+
+[`Facets.relax`](OnlineReachabilityPreservers/FacetsWide.lean#L10)
+· [`Facets.Bands.wide`](OnlineReachabilityPreservers/FacetsWide.lean#L19)
+· [`Facets.Bands.wide_small`](OnlineReachabilityPreservers/FacetsWide.lean#L32)

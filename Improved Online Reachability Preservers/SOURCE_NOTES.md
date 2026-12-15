@@ -14972,3 +14972,14 @@ The matching and cut estimates are additional arguments for Lemma 39. They conce
 · [`Comparison.Separator.Ferry.layer`](OnlineReachabilityPreservers/FerryLayers.lean#L22)
 · [`Comparison.Separator.Ferry.growth`](OnlineReachabilityPreservers/FerryGrowth.lean#L24)
 · [`Comparison.Separator.Ferry.Test.printed`](OnlineReachabilityPreservers/FerryComparison.lean#L37)
+
+### Lemma 39 · Aspect ratios at cutoff three
+
+The field constructions and the comparison of their two orientations give additional partial results on the printed half benchmark. All displayed losses use the output averages. In Lean the bounds use products of natural numbers after clearing denominators. The numerical tests admit equality in the combined exponents, which does not establish a lower bound on the loss in the paper. There is no new counterexample or claim correction here.
+
+[`Facets.stripe`](OnlineReachabilityPreservers/FacetsStripe.lean#L16)
+· [`Facets.indexed`](OnlineReachabilityPreservers/FacetsIndex.lean#L11)
+· [`Facets.Bands.upper`](OnlineReachabilityPreservers/FacetsCombine.lean#L37)
+· [`Facets.Bands.windows`](OnlineReachabilityPreservers/FacetsInverse.lean#L24)
+· [`Facets.middle_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L10)
+· [`Facets.upper_model`](OnlineReachabilityPreservers/FacetsSharp.lean#L25)
