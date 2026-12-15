@@ -22682,3 +22682,82 @@ Conversely, failure at the stated starting factor, with 13M + 24(A+6B) ≤ 24K a
 · [`Zinnia.visits`](OnlineReachabilityPreservers/ZinniaVisits.lean#L18)
 · [`Zinnia.missing`](OnlineReachabilityPreservers/ZinniaVisits.lean#L21)
 · [`Zinnia.forced`](OnlineReachabilityPreservers/ZinniaVisits.lean#L30)
+
+### Lemma 23. Earliest two-step routes on triangle intervals
+
+Use simple indexed paths excluding half bridges through six. First take any linear subfamily, meaning each pair of paths meets at most once. Use this family for all route comparisons below, including comparisons on paths subsequently discarded.
+
+Write x → y → z → x on paths i, j, k. The rectangle for this turn consists of u in [x,y) on i and v anywhere strictly after y on j. The turn passes if every pair in the rectangle has no forward comparison and the two steps u → y → v are first. Compare two routes by the order of their last paths and break ties in favor of the later middle on that path. Linearity then fixes the first path. A triangle must pass at all three turns to be counted.
+
+**How the restriction is obtained.** At the incidence (i,y), choose a triangle with earliest possible x on i. Exclude its outgoing and closing paths. Next choose another earliest start among triangles with a different closing path, if any. Exclude its outgoing path too. If there is no second choice, excluding just the first closing path suffices. A sampling cut leaves at least a twelfth of the mass and makes each of these at most three excluded paths inactive for every surviving incidence. The exclusion lists can be computed before any preliminary deletions.
+
+For a surviving triangle both choices exist, since its closing path is active. Each chosen start is no later than x. Consider a competitor finishing on d. At least one chosen triangle has closing path different from d, and its outgoing path is inactive. The interval argument now applies with the original active exit j. It excludes a direct comparison. An earlier competitor would force d to equal that chosen closing path, a contradiction. A later middle on j would give a forbidden direct comparison to that middle. These checks use all original starts and destinations in the rectangle, even ones removed by the cut.
+
+**Counting overlapping triangles.** A directed comparison belongs to at most one passing triangle because the other two steps must be first for the reverse pair. At a common pair of paths i,j the middle y is fixed. Take two different passing triangles with x before x′. If z precedes z′, then z → x → x′ and z → z′ → x′ are both first, which is impossible. Hence z′ precedes z. The chain z′ → z → x → x′ competes with z′ → x′ and forces the second closing path to precede i.
+
+Rotate each passing triangle so its closing path is latest. The ordered pair of remaining paths now determines the whole triangle. A pair in two rectangles would determine those same paths by uniqueness of the first route. Thus the rectangles of all distinct triangles in this orientation are disjoint. In any supporting set of ordered pairs their total area is bounded by the number of missing forward comparisons there. The triangles can overlap on paths and incidences.
+
+**Cleaning test.** Let M be input mass, at least both positive budgets, and K the mass of the chosen linear subfamily. Suppose no B+1 passing triangles can be packed disjointly on their six incidences. A maximal packing costs at most 6B deletions. Sample after these deletions, still using the original exclusion lists. No triangle remains. If M + r·6B ≤ rK, the output has mass between M/(392·12r) and M, stays within both budgets and meets the four factor-four bounds at its own averages. Distinct nonempty inputs can keep these requirements at an additional factor of 18.
+
+**Exact reduction.** For arbitrary simple indexed inputs, removing opposite intersections and then sampling retains at least M/24 in a linear family passing the test for every triangle. The restricted question asks for equal positive lengths with constant retention, without any degree hypothesis. By the equal-length criterion this is equivalent to the uniform output-average assertion at indexed maxima and also at feasible distinct nonempty maxima. The restricted question remains open. The factor 24 measures only the reduction.
+
+[`Amber.box`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L12)
+· [`Amber.inside`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L15)
+· [`Amber.overlap`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L20)
+· [`Amber.area`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L32)
+· [`Amber.short`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L43)
+
+[`Amber.Here`](OnlineReachabilityPreservers/ZoneAmberChoice.lean#L11)
+· [`Amber.Earlier`](OnlineReachabilityPreservers/ZoneAmberChoice.lean#L13)
+· [`Amber.least`](OnlineReachabilityPreservers/ZoneAmberChoice.lean#L16)
+· [`Amber.Earlier.step`](OnlineReachabilityPreservers/ZoneAmberChoice.lean#L25)
+· [`Amber.Protect`](OnlineReachabilityPreservers/ZoneAmberChoice.lean#L41)
+
+[`Amber.reduce_rows`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L14)
+· [`Amber.Remaining`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L33)
+· [`Amber.reduction`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L38)
+· [`Amber.test_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L46)
+· [`Amber.indexed_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L49)
+· [`Amber.literal_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L52)
+
+[`Amber.First`](OnlineReachabilityPreservers/ZoneAmberFirst.lean#L11)
+· [`Amber.Protect.witness`](OnlineReachabilityPreservers/ZoneAmberFirst.lean#L18)
+· [`Amber.Protect.first`](OnlineReachabilityPreservers/ZoneAmberFirst.lean#L24)
+
+[`Amber.keys`](OnlineReachabilityPreservers/ZoneAmberKeys.lean#L11)
+
+[`Amber.common`](OnlineReachabilityPreservers/ZoneAmberOrder.lean#L13)
+· [`Amber.reverse`](OnlineReachabilityPreservers/ZoneAmberOrder.lean#L16)
+· [`Amber.across`](OnlineReachabilityPreservers/ZoneAmberOrder.lean#L34)
+
+[`Amber.output`](OnlineReachabilityPreservers/ZoneAmberOutput.lean#L13)
+· [`Amber.output_literal`](OnlineReachabilityPreservers/ZoneAmberOutput.lean#L34)
+
+[`Amber.Peak`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L11)
+· [`Amber.pair`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L13)
+· [`Amber.turn_marks`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L24)
+· [`Amber.peak`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L29)
+· [`Amber.Sparse`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L41)
+· [`Amber.Sparse.cover`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L44)
+
+[`Amber.prune`](OnlineReachabilityPreservers/ZoneAmberPrune.lean#L11)
+· [`Amber.safe`](OnlineReachabilityPreservers/ZoneAmberPrune.lean#L37)
+
+[`Amber.First.unique`](OnlineReachabilityPreservers/ZoneAmberRecover.lean#L13)
+· [`Amber.Regular`](OnlineReachabilityPreservers/ZoneAmberRecover.lean#L29)
+· [`Amber.lift`](OnlineReachabilityPreservers/ZoneAmberRecover.lean#L31)
+· [`Amber.Selected.regular`](OnlineReachabilityPreservers/ZoneAmberRecover.lean#L38)
+
+[`Amber.Alive`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L13)
+· [`Amber.Selected`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L16)
+· [`Amber.select_subrows`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L20)
+· [`Amber.Screen`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L31)
+· [`Amber.Selected.screen`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L34)
+
+[`Amber.turn`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L11)
+· [`Amber.Complete`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L14)
+· [`Amber.Complete.rotate`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L16)
+· [`Amber.Selected.complete`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L19)
+· [`Amber.Regular.complete`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L26)
+· [`Amber.Screen.base`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L31)
+· [`Amber.edge`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L34)

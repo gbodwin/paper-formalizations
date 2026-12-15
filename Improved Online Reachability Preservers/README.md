@@ -21745,3 +21745,15 @@ A directed triangle on three paths gives an interval of possible starting points
 · [`Zinnia.frozen_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L49)
 · [`Zinnia.output_literal`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L83)
 · [`Zinnia.obstruction`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L12)
+
+### Lemma 23. Earliest two-step routes at half cutoff six
+
+The output-average question reduces to simple paths meeting pairwise at most once, with an additional restriction on every directed triangle. Write x → y → z → x on paths i, j, k. Start at any u in [x,y) on i and end at any v after y on j. The route through y must finish on the earliest possible path. Among routes finishing on that path, y must be the latest possible middle vertex. No direct forward comparison may join u to v. Apply this test to all three rotations.
+
+One can impose this restriction on a linear family by keeping at least one incidence in twelve, even testing against the original linear family. Removing opposite intersections first changes twelve to twenty-four. This reduction concerns output averages. It does not establish constant retention after cleaning in the remaining class.
+
+[`Amber.reduce_rows`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L14)
+· [`Amber.area`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L32)
+· [`Amber.output_literal`](OnlineReachabilityPreservers/ZoneAmberOutput.lean#L34)
+· [`Amber.indexed_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L49)
+· [`Amber.literal_iff`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L52)

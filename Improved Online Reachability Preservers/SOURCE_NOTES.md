@@ -15155,3 +15155,17 @@ The interval count uses no packing assumption on the six incidences. It bounds t
 · [`Zinnia.frozen`](OnlineReachabilityPreservers/ZinniaCleaning.lean#L35)
 · [`Zinnia.obstruction`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L12)
 · [`Zinnia.Cold.small`](OnlineReachabilityPreservers/ZinniaObstruction.lean#L61)
+
+### Lemma 23. Scope of the earliest-route test
+
+This is an additional reduction for the output-average reading at cutoff six. The comparison with alternative routes is made on the chosen linear family. If opposite intersections were removed, no claim is made about routes lost in that preliminary removal. The explicit packing test counts every passing triangle, regardless of whether a particular splitting procedure needs it. The rectangular bound uses one rotation with latest closing path per triangle. It need not hold when counting all rotations. This argument gives no new correction to the paper or to the original-average statement.
+
+[`Amber.keys`](OnlineReachabilityPreservers/ZoneAmberKeys.lean#L11)
+· [`Amber.Protect.first`](OnlineReachabilityPreservers/ZoneAmberFirst.lean#L24)
+· [`Amber.select_subrows`](OnlineReachabilityPreservers/ZoneAmberSelect.lean#L20)
+· [`Amber.edge`](OnlineReachabilityPreservers/ZoneAmberTriangle.lean#L34)
+· [`Amber.reverse`](OnlineReachabilityPreservers/ZoneAmberOrder.lean#L16)
+· [`Amber.pair`](OnlineReachabilityPreservers/ZoneAmberPacking.lean#L13)
+· [`Amber.overlap`](OnlineReachabilityPreservers/ZoneAmberArea.lean#L20)
+· [`Amber.prune`](OnlineReachabilityPreservers/ZoneAmberPrune.lean#L11)
+· [`Amber.reduction`](OnlineReachabilityPreservers/ZoneAmberCriterion.lean#L38)
