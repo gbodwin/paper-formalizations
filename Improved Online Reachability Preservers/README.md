@@ -21655,3 +21655,16 @@ Here C is absolute. The corresponding previous upper exponents were 11881/120000
 · [`Cedar.ranges`](OnlineReachabilityPreservers/CedarBound.lean#L17)
 · [`Cedar.indexed`](OnlineReachabilityPreservers/CedarBound.lean#L66)
 · [`Cedar.printed`](OnlineReachabilityPreservers/CedarBound.lean#L97)
+
+### Lemma 23 at half cutoff six. Two families of return paths
+
+There is a new sufficient condition for constant retention at the output averages. Write M for the input mass. Use a repair with intersections of size at most one and no shared departure, and mark any subset of the remaining positions. Keep the block numbers from the repaired rows at width ⌊M/p⌋. All paths used as witnesses must use marked positions.
+
+A position passes the following test if there is one cut between blocks with two properties. Even after deleting any h other paths, two-step routes leaving the position reach more than h distinct blocks below the cut. Routes closing on a path earlier than the home path also reach more than h distinct vertices at or above the cut and before the position on its row. The two steps in either case use paths other than the home path.
+
+For fixed positive r and h, if at least M/r marked positions fail this test, constant retention follows. The distinct version assumes positive budgets, distinct nonempty simple half-six-free input paths and M ≥ n. The output uses at most n vertices and at most p paths. The unrestricted case remains open.
+
+[`Willow.dispersed`](OnlineReachabilityPreservers/WillowLabels.lean#L47)
+· [`Willow.shortage`](OnlineReachabilityPreservers/WillowCleaning.lean#L61)
+· [`Willow.literal`](OnlineReachabilityPreservers/WillowCleaning.lean#L29)
+· [`Willow.literal_iff`](OnlineReachabilityPreservers/WillowBoundary.lean#L34)

@@ -15054,3 +15054,15 @@ Here is an informal boundary check for the second orientation. For q=5, restrict
 · [`Cedar.short`](OnlineReachabilityPreservers/CedarOrder.lean#L31)
 · [`Cedar.floor_bound`](OnlineReachabilityPreservers/CedarRectangle.lean#L66)
 · [`Cedar.values`](OnlineReachabilityPreservers/CedarPrice.lean#L88)
+
+### Lemma 23. Scope of the two-return test
+
+This is an alternative sufficient condition at half cutoff six. The grid uses the repaired row order and the input width. The output caps use its own averages. Neither the original splitting argument nor a bound at the starting averages follows from this selection. A fork alone need not be a forbidden bridge. In particular the two external steps ending at the root may start on either side of it in the row. The joint iteration separately requires the earlier crossing test. The unresolved assertion concerns retaining a constant fraction for arbitrary systems.
+
+[`Willow.ordered`](OnlineReachabilityPreservers/WillowLinks.lean#L44)
+· [`Willow.bracket`](OnlineReachabilityPreservers/WillowPivot.lean#L43)
+· [`Willow.legal`](OnlineReachabilityPreservers/WillowCorners.lean#L22)
+· [`Willow.pack`](OnlineReachabilityPreservers/WillowPack.lean#L15)
+· [`Willow.threshold`](OnlineReachabilityPreservers/WillowCut.lean#L33)
+· [`Willow.joint`](OnlineReachabilityPreservers/WillowLayers.lean#L20)
+· [`Willow.persistence`](OnlineReachabilityPreservers/WillowLayers.lean#L74)

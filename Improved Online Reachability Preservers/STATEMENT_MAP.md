@@ -22053,3 +22053,103 @@ The new powers in the README bound this factor. For the new expression U−D alo
 [`Cedar.ray_add`](OnlineReachabilityPreservers/CedarTurns.lean#L11)
 · [`Cedar.triangle`](OnlineReachabilityPreservers/CedarTurns.lean#L15)
 · [`Cedar.long`](OnlineReachabilityPreservers/CedarTurns.lean#L21)
+
+### Lemma 23. Return paths on opposite sides of a fixed cut
+
+Work at half cutoff six with simple paths. A repair takes sublists with pairwise intersections of size at most one and removes the shared departure pattern in the row endpoint argument. The existing repair theorem keeps at least a tenth of the original mass. The new test applies to **any** such repair and **any** set of its incidences. All comparisons, including both steps of a detour, take place in the selected view. Block numbers always refer to the repair before filtering.
+
+**A local obstruction.** At z on a home path P, a fork requires four contacts on P.
+
+- At a there is one of the two ordered triangle witnesses for using P as an arc.
+- Two steps on paths other than P lead from z to x.
+- Two such steps lead from z to y, with y before z on P and with the closing path earlier than P in the arrival order.
+- Two steps outside P lead from d to z. There is no order condition on their arrival times.
+
+The blocks satisfy block(a) ≤ block(x) < block(y) ≤ block(d). The weak inequalities follow from the row-order lemmas. Only the middle inequality is imposed in the definition. The witnesses may share paths or vertices.
+
+**Packing without a fork.** Classify each position by a missing contact or by the absence of a separated pair. Take a largest class on each row. When there is no triangle contact use the latest early-return block. When there is no incoming contact or no early return use the latest triangle-start block. The remaining class uses the latest early-return block. This block is at most every departing landing block since there is no separated pair. It also dominates every triangle start because an early return is itself a departure.
+
+Use the previous one-score packing on this single block number. It keeps at least a fifth of the class, hence at least a twentieth of the row. In a forbidden split configuration, one step on one piece would enclose two contacts from a different piece. The common block number and the packing rule would identify the pieces. The proof treats the two repeated-arc cases and the repeated-river case separately. With M ≥ p > 0 and width ⌊M/p⌋ there are at most 5p slots of total capacity at most 3M. Sampling gives equal positive lengths. The degree argument then supplies the four caps at the output averages.
+
+**A cut chosen before the deletions.** Fix m label functions on incidences. A mask excludes at most h values per function, with the label of the root itself protected in each coordinate. Suppose a fork survives every mask of size 2h per coordinate. Choose the smallest t such that every h-mask leaves a departure to a block below t. Some h-mask rules out every departure below t−1. Combine it with an arbitrary h-mask. In a surviving fork the early return must land in block t or above. The low return is chosen separately under the requested mask. Thus one t works for every request. The factors in this argument give a sufficient condition.
+
+**Iterated test.** If the cut test fails, a mask of size 2h blocks all forks. The existing selection lemma finds a subset with no fork in its own view, paying at most (8h)^m. The iteration also enforces the earlier two-sided return test on the very same set in each round. This additional condition concerns crossings in both directions at the root. With a fresh set of label functions per round, failure to extract equal lengths at the stated cost forces strictly fewer than dM/r deletions in every d positive rounds for r > 0.
+
+With three labels one may suppress h low blocks, h high vertices and h other rows together. At stable positions the lower landing is in a block strictly before the root block, and the upper landing is a different vertex from the root. Hence neither is protected from its respective exclusion. This yields the shortage test in the README. For fixed parameters, the last equivalences reduce both versions of output-average cleaning at cutoff six to equal-length extraction on hard exact maxima that pass all the indicated tests. They do not settle this remaining case.
+
+[`Willow.obstruction`](OnlineReachabilityPreservers/WillowBoundary.lean#L15)
+· [`Willow.Remaining`](OnlineReachabilityPreservers/WillowBoundary.lean#L28)
+· [`Willow.literal_iff`](OnlineReachabilityPreservers/WillowBoundary.lean#L34)
+· [`Willow.indexed_iff`](OnlineReachabilityPreservers/WillowBoundary.lean#L47)
+
+[`Willow.price`](OnlineReachabilityPreservers/WillowCleaning.lean#L13)
+· [`Willow.indexed`](OnlineReachabilityPreservers/WillowCleaning.lean#L15)
+· [`Willow.literal`](OnlineReachabilityPreservers/WillowCleaning.lean#L29)
+· [`Willow.Poor`](OnlineReachabilityPreservers/WillowCleaning.lean#L43)
+· [`Willow.Poor.unstable`](OnlineReachabilityPreservers/WillowCleaning.lean#L51)
+· [`Willow.shortage`](OnlineReachabilityPreservers/WillowCleaning.lean#L61)
+
+[`Willow.Separated`](OnlineReachabilityPreservers/WillowCorners.lean#L14)
+· [`Willow.legal`](OnlineReachabilityPreservers/WillowCorners.lean#L22)
+
+[`Willow.allowed`](OnlineReachabilityPreservers/WillowCut.lean#L15)
+· [`Willow.Spread`](OnlineReachabilityPreservers/WillowCut.lean#L19)
+· [`Willow.Stable`](OnlineReachabilityPreservers/WillowCut.lean#L24)
+· [`Willow.Spread.fork`](OnlineReachabilityPreservers/WillowCut.lean#L29)
+· [`Willow.threshold`](OnlineReachabilityPreservers/WillowCut.lean#L33)
+· [`Willow.blocked`](OnlineReachabilityPreservers/WillowCut.lean#L67)
+
+[`Willow.charge`](OnlineReachabilityPreservers/WillowFlat.lean#L15)
+· [`Willow.capacity`](OnlineReachabilityPreservers/WillowFlat.lean#L17)
+· [`Willow.flat`](OnlineReachabilityPreservers/WillowFlat.lean#L46)
+
+[`Willow.Label`](OnlineReachabilityPreservers/WillowLabels.lean#L12)
+· [`Willow.code`](OnlineReachabilityPreservers/WillowLabels.lean#L14)
+· [`Willow.keys`](OnlineReachabilityPreservers/WillowLabels.lean#L17)
+· [`Willow.masks`](OnlineReachabilityPreservers/WillowLabels.lean#L20)
+· [`Willow.omitRows`](OnlineReachabilityPreservers/WillowLabels.lean#L25)
+· [`Willow.code_value`](OnlineReachabilityPreservers/WillowLabels.lean#L30)
+· [`Willow.ordered_spread`](OnlineReachabilityPreservers/WillowLabels.lean#L37)
+· [`Willow.dispersed`](OnlineReachabilityPreservers/WillowLabels.lean#L47)
+
+[`Willow.both`](OnlineReachabilityPreservers/WillowLayers.lean#L14)
+· [`Willow.cost`](OnlineReachabilityPreservers/WillowLayers.lean#L18)
+· [`Willow.joint`](OnlineReachabilityPreservers/WillowLayers.lean#L20)
+· [`Willow.layers`](OnlineReachabilityPreservers/WillowLayers.lean#L40)
+· [`Willow.shrinking`](OnlineReachabilityPreservers/WillowLayers.lean#L46)
+· [`Willow.successor`](OnlineReachabilityPreservers/WillowLayers.lean#L53)
+· [`Willow.Persistent`](OnlineReachabilityPreservers/WillowLayers.lean#L62)
+· [`Willow.repaired`](OnlineReachabilityPreservers/WillowLayers.lean#L69)
+· [`Willow.persistence`](OnlineReachabilityPreservers/WillowLayers.lean#L74)
+
+[`Willow.Via`](OnlineReachabilityPreservers/WillowLinks.lean#L13)
+· [`Willow.Link`](OnlineReachabilityPreservers/WillowLinks.lean#L16)
+· [`Willow.Start`](OnlineReachabilityPreservers/WillowLinks.lean#L19)
+· [`Willow.Sound`](OnlineReachabilityPreservers/WillowLinks.lean#L22)
+· [`Willow.Sound.restrict`](OnlineReachabilityPreservers/WillowLinks.lean#L26)
+· [`Willow.Start.on`](OnlineReachabilityPreservers/WillowLinks.lean#L37)
+· [`Willow.early_out`](OnlineReachabilityPreservers/WillowLinks.lean#L40)
+· [`Willow.ordered`](OnlineReachabilityPreservers/WillowLinks.lean#L44)
+· [`Willow.lift_le`](OnlineReachabilityPreservers/WillowLinks.lean#L56)
+
+[`Willow.Slot`](OnlineReachabilityPreservers/WillowPack.lean#L12)
+· [`Willow.pack`](OnlineReachabilityPreservers/WillowPack.lean#L15)
+
+[`Willow.Fork`](OnlineReachabilityPreservers/WillowPivot.lean#L12)
+· [`Willow.Kind`](OnlineReachabilityPreservers/WillowPivot.lean#L17)
+· [`Willow.classify`](OnlineReachabilityPreservers/WillowPivot.lean#L24)
+· [`Willow.mode`](OnlineReachabilityPreservers/WillowPivot.lean#L34)
+· [`Willow.pivot`](OnlineReachabilityPreservers/WillowPivot.lean#L36)
+· [`Willow.pivot_le`](OnlineReachabilityPreservers/WillowPivot.lean#L39)
+· [`Willow.bracket`](OnlineReachabilityPreservers/WillowPivot.lean#L43)
+
+[`Willow.step`](OnlineReachabilityPreservers/WillowRound.lean#L15)
+· [`Willow.fee`](OnlineReachabilityPreservers/WillowRound.lean#L18)
+· [`Willow.select`](OnlineReachabilityPreservers/WillowRound.lean#L20)
+· [`Willow.one`](OnlineReachabilityPreservers/WillowRound.lean#L41)
+
+[`Willow.view_step`](OnlineReachabilityPreservers/WillowView.lean#L14)
+· [`Willow.Start.mono`](OnlineReachabilityPreservers/WillowView.lean#L18)
+· [`Willow.Link.mono`](OnlineReachabilityPreservers/WillowView.lean#L27)
+· [`Willow.Fork.mono`](OnlineReachabilityPreservers/WillowView.lean#L35)
+· [`Willow.retained`](OnlineReachabilityPreservers/WillowView.lean#L40)
