@@ -21506,3 +21506,105 @@ A failure of uniform constant retention at six would force the certificate packi
 · [`Rungs.uniform`](OnlineReachabilityPreservers/RungsBound.lean#L49)
 · [`Rungs.distinct`](OnlineReachabilityPreservers/RungsBound.lean#L56)
 · [`Rungs.obstruction`](OnlineReachabilityPreservers/RungsBound.lean#L68)
+
+### Lemma 39 · Choosing the short chains together
+
+Fix k ≥ 3. Let B be the maximum total length of simple indexed full-free paths through k on positive budgets n,p. Consider distinct nonempty simple ordered paths that are half-free through k and maximize total length M even among indexed simple half-free paths on the same budgets. The printed comparison at output averages is equivalent in existence of constants to M ≤ CB on the subclass satisfying the earlier diameter bound and the following test. The forward reduction from this subclass gives the printed constant (10(C+3)+1) times 18 times the fixed-cutoff full cleaning loss. This comparison is still open.
+
+**Packing test.** A point is an incidence. A step between points uses a common vertex or common row as its label, with separate label types. Define D = (⌊log₂ M⌋+1)(⌊log₂ M⌋+2). For disjoint sets S,T of at least M/10 points each and any integer r ≥ 0 with r · 320D ≤ min(n,p), require r+1 chains from S to T, each of length at most 16D. Different chains must use disjoint sets of step labels. Different chains may share a starting incidence or share an ending incidence. The unused coordinate of an endpoint is unrestricted. No direction along a path is required. The old denominator was 320D(2D+1).
+
+**Assignment.** Work with the same minimum weighted failure of the comparison used in the diameter reduction. Put H = 16D−1. Each label i has an entrance level uᵢ and an exit level vᵢ. Allowed assignments i → j have a bid t and require uⱼ + t ≤ vᵢ.
+
+* Staying at i bids 0.
+* Labels meeting at a point bid −1 to move from one to the other.
+* A label touching T bids H to close to a label touching S.
+
+Minimize the total integer slack ∑(vᵢ−uᵢ). After subtracting the largest entrance level touching S, clip all levels to [0,H]. This preserves feasibility and cannot increase the objective. Entrances touching S have level zero and exits touching T have level H. Tight bids admit a perfect matching. Otherwise a Hall deficit allows lowering the exits in a deficient set and the entrances in its tight neighborhood by one, reducing the objective. This argument uses optimality among unrestricted integer levels. The matching maximizes total bid value. No claim of maximum route count is needed.
+
+Let Z count matched edges from T labels to S labels. Summing the tight equalities gives total slack at most ZH. Start just after each closing edge. A fixed point cannot interrupt the chain, by injectivity. Every other nonclosing move increases the entrance level by at least one. Each common incidence gives a transfer between labels. Including the final step to T takes at most H+1 steps. Tracing the matched predecessors back to the preceding closing edge proves disjointness. Since S and T are disjoint, each chain has nonempty support.
+
+**Counting delays.** Give S distance zero. Other points have distance one plus the smaller exit level of their two labels. T has distance H+1. Write Aᵢ for the number of points at distance at most i and Lᵢ for the number of labels satisfying u ≤ i &lt; v. A label shared between the ball at i and the exterior at i+1 contributes to Lᵢ. Thus ∑ Lᵢ ≤ ZH. With c = (2D+1)⌊M/(min(n,p)+1)⌋ the earlier separator estimate gives
+
+    min(Aᵢ, M−Aᵢ₊₁) ≤ 2D(Aᵢ₊₁−Aᵢ) + c Lᵢ.
+
+If 8c ∑ Lᵢ were less than DM, sum over intervals of lengths 3D and 4D. If A at 7D were at most half, the first interval would force A at 3D above 3M/16, then the second would force A at 7D above half. Otherwise apply the same argument backwards from 14D via 11D. At least M/10 points are still outside at 14D. Thus DM ≤ 8cZH. Since D ≥ 2 and H &lt; 16D, this implies Z &gt; r for every r in the test.
+
+**Scope check.** For p = 2¹⁸ paths [0,i+1] on p+1 labels, D = 420. The old test asks for one chain and always succeeds via the hub. Choosing the hub incidences of the first and second halves as S and T defeats the two chains required by the new test. This separates the conditions on admissible families. The example makes no claim about strictness on exact maxima.
+
+[`Comparison.Separator.Ferry.Assignment`](OnlineReachabilityPreservers/FerryAssignment.lean#L11)
+· [`Comparison.Separator.Ferry.Assignment.toLevels`](OnlineReachabilityPreservers/FerryAssignment.lean#L12)
+· [`Comparison.Separator.Ferry.Assignment.wrap`](OnlineReachabilityPreservers/FerryAssignment.lean#L13)
+· [`Comparison.Separator.Ferry.Assignment.next`](OnlineReachabilityPreservers/FerryAssignment.lean#L14)
+· [`Comparison.Separator.Ferry.Assignment.pay`](OnlineReachabilityPreservers/FerryAssignment.lean#L15)
+· [`Comparison.Separator.Ferry.assignment`](OnlineReachabilityPreservers/FerryAssignment.lean#L17)
+
+[`Comparison.Separator.Ferry.Assignment.bundle`](OnlineReachabilityPreservers/FerryBundle.lean#L11)
+· [`Comparison.Separator.Ferry.reduce`](OnlineReachabilityPreservers/FerryBundle.lean#L43)
+
+[`Comparison.Separator.Ferry.count`](OnlineReachabilityPreservers/FerryCapacity.lean#L11)
+· [`Comparison.Separator.Ferry.StrongRoutes`](OnlineReachabilityPreservers/FerryCapacity.lean#L29)
+· [`Comparison.Separator.Ferry.routes`](OnlineReachabilityPreservers/FerryCapacity.lean#L36)
+
+[`Comparison.Separator.Ferry.loadAt`](OnlineReachabilityPreservers/FerryCharge.lean#L11)
+· [`Comparison.Separator.Ferry.charge_all`](OnlineReachabilityPreservers/FerryCharge.lean#L14)
+· [`Comparison.Separator.Ferry.delays`](OnlineReachabilityPreservers/FerryCharge.lean#L25)
+· [`Comparison.Separator.Ferry.charge_one`](OnlineReachabilityPreservers/FerryCharge.lean#L29)
+
+[`Comparison.Separator.Ferry.Bid`](OnlineReachabilityPreservers/FerryClip.lean#L10)
+· [`Comparison.Separator.Ferry.Bid.idle`](OnlineReachabilityPreservers/FerryClip.lean#L11)
+· [`Comparison.Separator.Ferry.Bid.step`](OnlineReachabilityPreservers/FerryClip.lean#L12)
+· [`Comparison.Separator.Ferry.Bid.close`](OnlineReachabilityPreservers/FerryClip.lean#L13)
+· [`Comparison.Separator.Ferry.Levels`](OnlineReachabilityPreservers/FerryClip.lean#L17)
+· [`Comparison.Separator.Ferry.Levels.valid`](OnlineReachabilityPreservers/FerryClip.lean#L18)
+· [`Comparison.Separator.Ferry.Levels.cap`](OnlineReachabilityPreservers/FerryClip.lean#L19)
+· [`Comparison.Separator.Ferry.Levels.source`](OnlineReachabilityPreservers/FerryClip.lean#L20)
+· [`Comparison.Separator.Ferry.Levels.sink`](OnlineReachabilityPreservers/FerryClip.lean#L21)
+· [`Comparison.Separator.Ferry.Levels.near`](OnlineReachabilityPreservers/FerryClip.lean#L22)
+· [`Comparison.Separator.Ferry.clipped`](OnlineReachabilityPreservers/FerryClip.lean#L26)
+
+[`Comparison.Separator.Ferry.Test`](OnlineReachabilityPreservers/FerryComparison.lean#L11)
+· [`Comparison.Separator.Ferry.of_short`](OnlineReachabilityPreservers/FerryComparison.lean#L18)
+· [`Comparison.Separator.Ferry.Test.ratio`](OnlineReachabilityPreservers/FerryComparison.lean#L22)
+· [`Comparison.Separator.Ferry.Test.printed`](OnlineReachabilityPreservers/FerryComparison.lean#L37)
+· [`Comparison.Separator.Ferry.printed_iff`](OnlineReachabilityPreservers/FerryComparison.lean#L41)
+· [`Comparison.Separator.Ferry.weaker`](OnlineReachabilityPreservers/FerryComparison.lean#L45)
+· [`Comparison.Separator.Ferry.old_star`](OnlineReachabilityPreservers/FerryComparison.lean#L57)
+· [`Comparison.Separator.Ferry.new_star`](OnlineReachabilityPreservers/FerryComparison.lean#L85)
+· [`Comparison.Separator.Ferry.separation`](OnlineReachabilityPreservers/FerryComparison.lean#L126)
+
+[`Comparison.Separator.Ferry.dist`](OnlineReachabilityPreservers/FerryDistance.lean#L11)
+· [`Comparison.Separator.Ferry.span`](OnlineReachabilityPreservers/FerryDistance.lean#L14)
+· [`Comparison.Separator.Ferry.ball`](OnlineReachabilityPreservers/FerryDistance.lean#L27)
+· [`Comparison.Separator.Ferry.inside`](OnlineReachabilityPreservers/FerryDistance.lean#L30)
+· [`Comparison.Separator.Ferry.outside`](OnlineReachabilityPreservers/FerryDistance.lean#L33)
+· [`Comparison.Separator.Ferry.shared`](OnlineReachabilityPreservers/FerryDistance.lean#L45)
+
+[`Comparison.Separator.Ferry.Feasible`](OnlineReachabilityPreservers/FerryDual.lean#L12)
+· [`Comparison.Separator.Ferry.value`](OnlineReachabilityPreservers/FerryDual.lean#L15)
+· [`Comparison.Separator.Ferry.Optimal`](OnlineReachabilityPreservers/FerryDual.lean#L17)
+· [`Comparison.Separator.Ferry.minimum`](OnlineReachabilityPreservers/FerryDual.lean#L20)
+· [`Comparison.Separator.Ferry.Tight`](OnlineReachabilityPreservers/FerryDual.lean#L33)
+· [`Comparison.Separator.Ferry.Optimal.matching`](OnlineReachabilityPreservers/FerryDual.lean#L36)
+
+[`Comparison.Separator.Ferry.block`](OnlineReachabilityPreservers/FerryGrowth.lean#L10)
+· [`Comparison.Separator.Ferry.growth`](OnlineReachabilityPreservers/FerryGrowth.lean#L24)
+
+[`Comparison.Separator.Ferry.size`](OnlineReachabilityPreservers/FerryLayers.lean#L13)
+· [`Comparison.Separator.Ferry.rises`](OnlineReachabilityPreservers/FerryLayers.lean#L16)
+· [`Comparison.Separator.Ferry.layer`](OnlineReachabilityPreservers/FerryLayers.lean#L22)
+· [`Comparison.Separator.Ferry.interval`](OnlineReachabilityPreservers/FerryLayers.lean#L50)
+
+[`Comparison.Separator.Ferry.Owned`](OnlineReachabilityPreservers/FerryOwner.lean#L10)
+· [`Comparison.Separator.Ferry.Owned.first`](OnlineReachabilityPreservers/FerryOwner.lean#L11)
+· [`Comparison.Separator.Ferry.Owned.step`](OnlineReachabilityPreservers/FerryOwner.lean#L12)
+· [`Comparison.Separator.Ferry.Owned.unique`](OnlineReachabilityPreservers/FerryOwner.lean#L14)
+· [`Comparison.Separator.Ferry.Owned.move`](OnlineReachabilityPreservers/FerryOwner.lean#L27)
+· [`Comparison.Separator.Ferry.Label`](OnlineReachabilityPreservers/FerryOwner.lean#L33)
+· [`Comparison.Separator.Ferry.Point`](OnlineReachabilityPreservers/FerryOwner.lean#L34)
+· [`Comparison.Separator.Ferry.Uses`](OnlineReachabilityPreservers/FerryOwner.lean#L36)
+· [`Comparison.Separator.Ferry.Touch`](OnlineReachabilityPreservers/FerryOwner.lean#L39)
+· [`Comparison.Separator.Ferry.Along`](OnlineReachabilityPreservers/FerryOwner.lean#L42)
+· [`Comparison.Separator.Ferry.Records`](OnlineReachabilityPreservers/FerryOwner.lean#L45)
+
+[`Comparison.Separator.Ferry.single`](OnlineReachabilityPreservers/FerryTrace.lean#L12)
+· [`Comparison.Separator.Ferry.follow`](OnlineReachabilityPreservers/FerryTrace.lean#L21)

@@ -21577,3 +21577,13 @@ Repair by ordered sublists with pairwise intersections of size at most one and n
 · [`Rungs.Best.compare`](OnlineReachabilityPreservers/RungsBound.lean#L25)
 · [`Rungs.Best.improvement`](OnlineReachabilityPreservers/RungsBound.lean#L40)
 · [`Rungs.obstruction`](OnlineReachabilityPreservers/RungsBound.lean#L68)
+
+
+### Lemma 39 and disjoint chains
+
+The printed comparison reduces to exact half-free maxima with a stronger packing property. Write M for total length and D = (⌊log₂ M⌋+1)(⌊log₂ M⌋+2). Between any two disjoint sets of at least M/10 incidences each, the required number of chains of at most 16D steps increases from 1 + ⌊min(n,p)/(320D(2D+1))⌋ to 1 + ⌊min(n,p)/(320D)⌋. The step labels must be disjoint across chains. This narrows the remaining comparison. It does not prove a uniform comparison.
+
+[`Comparison.Separator.Ferry.printed_iff`](OnlineReachabilityPreservers/FerryComparison.lean#L41)
+· [`Comparison.Separator.Ferry.routes`](OnlineReachabilityPreservers/FerryCapacity.lean#L36)
+· [`Comparison.Separator.Ferry.weaker`](OnlineReachabilityPreservers/FerryComparison.lean#L45)
+· [`Comparison.Separator.Ferry.separation`](OnlineReachabilityPreservers/FerryComparison.lean#L126)

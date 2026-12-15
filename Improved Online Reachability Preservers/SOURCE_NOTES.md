@@ -14960,3 +14960,15 @@ The new factor compares with the previous Lean declaration halfSixSqrtLoss evalu
 · [`Rungs.output`](OnlineReachabilityPreservers/RungsOutput.lean#L14)
 · [`Rungs.Trace.extract`](OnlineReachabilityPreservers/RungsWitness.lean#L58)
 · [`Rungs.forced`](OnlineReachabilityPreservers/RungsPacking.lean#L44)
+
+
+### Joint selection in the printed comparison
+
+The matching and cut estimates are additional arguments for Lemma 39. They concern the printed benchmark using the half-free maximum. They leave the comparison on the indicated maxima unresolved, as well as the general starting-average question. The hub example tests the reduction, without asserting that Lemma 39 is false.
+
+[`Comparison.Separator.Ferry.Optimal.matching`](OnlineReachabilityPreservers/FerryDual.lean#L36)
+· [`Comparison.Separator.Ferry.clipped`](OnlineReachabilityPreservers/FerryClip.lean#L26)
+· [`Comparison.Separator.Ferry.Assignment.bundle`](OnlineReachabilityPreservers/FerryBundle.lean#L11)
+· [`Comparison.Separator.Ferry.layer`](OnlineReachabilityPreservers/FerryLayers.lean#L22)
+· [`Comparison.Separator.Ferry.growth`](OnlineReachabilityPreservers/FerryGrowth.lean#L24)
+· [`Comparison.Separator.Ferry.Test.printed`](OnlineReachabilityPreservers/FerryComparison.lean#L37)
