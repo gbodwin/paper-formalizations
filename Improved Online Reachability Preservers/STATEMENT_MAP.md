@@ -22242,3 +22242,74 @@ The output has the same exclusion, with at most n vertices and p paths, every de
 · [`Maple.pays`](OnlineReachabilityPreservers/MapleThreshold.lean#L18)
 · [`Maple.Rich`](OnlineReachabilityPreservers/MapleThreshold.lean#L27)
 · [`Maple.alternative`](OnlineReachabilityPreservers/MapleThreshold.lean#L31)
+
+### Lemma 39. Two vector coordinates and a quadratic form at cutoff four
+
+Take an odd prime q and use the field of residues modulo q. Choose a nonsquare r and set Q(u,v) = u² − rv². Then Q vanishes only at the origin. A path has a parameter x in the plane and a translation in five dimensions. At each layer i, in order from 0 to q−1, visit the vertex whose first component is i and whose other component is the translation plus
+
+    (i x, i² x, i Q(x)).
+
+The result has q⁶ vertices, q⁷ distinct nonempty simple paths and q⁸ incidences. Each path has q vertices and each vertex is on q² paths. The five coordinates allow two independent vector equations without imposing an order on the plane.
+
+**The displacement calculation.** Compare the three steps at layers i < j ≤ k < l with a river from i to l. Use parameters x,y,z on the steps and w on the river. Put a = j−i, b = k−j and c = l−k. For either coordinate of the plane, let u,v,s be the corresponding coordinates of x−w, y−w, z−w. Equal displacements in both vector components give
+
+    au + bv + cs = 0,
+    a²u + b(2a+b)v + c(2a+2b+c)s = 0.
+
+Eliminate v and s after multiplying by their coefficients. Since b+c is nonzero,
+
+    bc(b+c)(au² + bv² + cs²) = a(a+b)(a+c)(a+b+c)u².
+
+The linear terms cancel on translating back by w. Subtract r times the second coordinate identity from the first. Equality in the last scalar displacement now gives
+
+    a(a+b)(a+c)(a+b+c)Q(x−w) = 0.
+
+All four scalar factors are nonzero. In particular a+c is the sum of two disjoint positive gaps and is at most l−i < q as an integer. This forces x = w. Two paths meeting at a vertex with the same parameter have the same translation, which is impossible for the first arc and the river. Taking j = k gives the two-step case. For one step the first coordinate pair alone forces equality. The common layer order and the three displacement tests give full exclusion through four.
+
+**The comparison.** Let B be the indexed full-four maximum for positive n,p. Choose q at least both n^(1/6) and p^(1/7) and at most three times their maximum. Restrict the grid to rectangles within the two budgets. This gives np ≤ 4q⁵B, so up to a constant B is at least min(n^(1/6)p, np^(2/7)). Write x = log n, y = log p. Keep the upper estimate U and lower estimate D in the cubic construction. Replace D by max(D, min(x/6 + y, x + 2y/7)). The new logarithmic price is U minus this maximum. Use the smaller of the previous loss factor and the exponential of this price floored at one.
+
+For positive budgets admitting a literal half family, a single full witness with both output-average caps on lengths and degrees has mass T at most the literal half maximum H and H ≤ C times this loss times T. When n ≤ p the new price is at most (10627/100000)y, attained as an expression at (x,y) = (11,15). At (n,p) = (t⁶,t⁷) with positive integer t, the exponential of the new price is t^(1983/4000), smaller by a factor t^(1/4) than the exponential of the cubic price. These are comparisons of upper estimates. They do not provide lower bounds on H/T or establish a constant comparison.
+
+[`Hazel.indexed`](OnlineReachabilityPreservers/HazelBound.lean#L13)
+· [`Hazel.printed`](OnlineReachabilityPreservers/HazelBound.lean#L44)
+
+[`Hazel.cost`](OnlineReachabilityPreservers/HazelCost.lean#L12)
+· [`Hazel.ranges`](OnlineReachabilityPreservers/HazelCost.lean#L17)
+· [`Hazel.rate`](OnlineReachabilityPreservers/HazelCost.lean#L33)
+
+[`Hazel.floorLog`](OnlineReachabilityPreservers/HazelEnvelope.lean#L11)
+· [`Hazel.floor_bound`](OnlineReachabilityPreservers/HazelEnvelope.lean#L13)
+
+[`Hazel.norm`](OnlineReachabilityPreservers/HazelForm.lean#L11)
+· [`Hazel.positive`](OnlineReachabilityPreservers/HazelForm.lean#L13)
+· [`Hazel.available`](OnlineReachabilityPreservers/HazelForm.lean#L26)
+
+[`Hazel.scale`](OnlineReachabilityPreservers/HazelGain.lean#L11)
+· [`Hazel.rays`](OnlineReachabilityPreservers/HazelGain.lean#L19)
+
+[`Hazel.centered`](OnlineReachabilityPreservers/HazelIdentity.lean#L11)
+· [`Hazel.scalar`](OnlineReachabilityPreservers/HazelIdentity.lean#L21)
+· [`Hazel.variance`](OnlineReachabilityPreservers/HazelIdentity.lean#L31)
+
+[`Hazel.tick`](OnlineReachabilityPreservers/HazelLayers.lean#L11)
+· [`Hazel.gap`](OnlineReachabilityPreservers/HazelLayers.lean#L13)
+· [`Hazel.spaced`](OnlineReachabilityPreservers/HazelLayers.lean#L19)
+
+[`Hazel.model`](OnlineReachabilityPreservers/HazelModel.lean#L9)
+
+[`Hazel.price`](OnlineReachabilityPreservers/HazelPrice.lean#L13)
+· [`Hazel.estimate`](OnlineReachabilityPreservers/HazelPrice.lean#L16)
+· [`Hazel.right`](OnlineReachabilityPreservers/HazelPrice.lean#L21)
+· [`Hazel.values`](OnlineReachabilityPreservers/HazelPrice.lean#L31)
+
+[`Hazel.cover`](OnlineReachabilityPreservers/HazelRectangle.lean#L11)
+· [`Hazel.select`](OnlineReachabilityPreservers/HazelRectangle.lean#L30)
+
+[`Hazel.Space`](OnlineReachabilityPreservers/HazelTable.lean#L11)
+· [`Hazel.point`](OnlineReachabilityPreservers/HazelTable.lean#L13)
+· [`Hazel.shift`](OnlineReachabilityPreservers/HazelTable.lean#L16)
+· [`Hazel.separate`](OnlineReachabilityPreservers/HazelTable.lean#L18)
+· [`Hazel.displace`](OnlineReachabilityPreservers/HazelTable.lean#L24)
+
+[`Hazel.no_chain`](OnlineReachabilityPreservers/HazelTests.lean#L12)
+· [`Hazel.tests`](OnlineReachabilityPreservers/HazelTests.lean#L21)

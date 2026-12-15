@@ -21688,3 +21688,12 @@ Either test gives paths within both budgets and the original factor-four degree 
 · [`Maple.full_clean`](OnlineReachabilityPreservers/MapleFrozen.lean#L57)
 · [`Maple.distinct`](OnlineReachabilityPreservers/MapleFrozen.lean#L12)
 · [`Maple.necessary`](OnlineReachabilityPreservers/MapleFailure.lean#L36)
+
+### Lemma 39 at cutoff four when there are more paths than vertices
+
+For every odd prime q there are q⁷ distinct paths on q⁶ vertices, each of length q and each vertex on q² paths, with no full bridge through four. In the comparison at output averages, for positive feasible n ≤ p one can now bound the ratio of the literal half maximum to the mass of one cleaned full family by an absolute constant times p^(10627/100000). The previous exponent was 2983/28000. For n ≥ p we keep the previous n^(402/4375) bound. A constant comparison remains open.
+
+[`Hazel.model`](OnlineReachabilityPreservers/HazelModel.lean#L9)
+· [`Hazel.printed`](OnlineReachabilityPreservers/HazelBound.lean#L44)
+· [`Hazel.ranges`](OnlineReachabilityPreservers/HazelCost.lean#L17)
+· [`Hazel.rays`](OnlineReachabilityPreservers/HazelGain.lean#L19)

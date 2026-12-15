@@ -15078,3 +15078,15 @@ This argument addresses the starting averages using a sufficient condition on th
 · [`Maple.pressure`](OnlineReachabilityPreservers/MaplePressure.lean#L17)
 · [`Maple.at_six`](OnlineReachabilityPreservers/MaplePressure.lean#L30)
 · [`Maple.at_eight`](OnlineReachabilityPreservers/MaplePressure.lean#L38)
+
+### Lemma 39. Scope of the ordered quadratic construction
+
+This construction and comparison estimate supplement the printed proof. The full family uses all translations and the same order of the prime field on every path. The parameter plane has no role in that order. The bound uses the half maximum for the benchmark and the output averages for the four caps. It leaves the unrestricted constant comparison and the separate starting-average question open. No extension of this construction to cutoff five or to the transposed budgets is claimed.
+
+[`Hazel.displace`](OnlineReachabilityPreservers/HazelTable.lean#L24)
+· [`Hazel.no_chain`](OnlineReachabilityPreservers/HazelTests.lean#L12)
+· [`Hazel.tests`](OnlineReachabilityPreservers/HazelTests.lean#L21)
+· [`Hazel.select`](OnlineReachabilityPreservers/HazelRectangle.lean#L30)
+· [`Hazel.floor_bound`](OnlineReachabilityPreservers/HazelEnvelope.lean#L13)
+· [`Hazel.right`](OnlineReachabilityPreservers/HazelPrice.lean#L21)
+· [`Hazel.values`](OnlineReachabilityPreservers/HazelPrice.lean#L31)
