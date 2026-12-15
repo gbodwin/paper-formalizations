@@ -21847,3 +21847,21 @@ Here C is absolute. The bound holds for the indexed maximum and the feasible max
 · [`EightRanks.unrestricted`](OnlineReachabilityPreservers/ZoneIrisMaximum.lean#L47)
 · [`EightRanks.indexed`](OnlineReachabilityPreservers/ZoneIrisOutput.lean#L45)
 · [`EightRanks.rate`](OnlineReachabilityPreservers/ZoneIrisRate.lean#L18)
+
+### Lemma 39. Starting averages and long paths in a full input
+
+For every cutoff k ≥ 2, take p simple paths on n vertices with full bridges excluded through k. Let M ≥ max(n,p) be their total length, with n,p positive, and write ℓ = M/p. Either condition suffices.
+
+* The sum of the excess lengths above 100ℓ is at most M/160.
+* The sum of the excess lengths above 50ℓ is at most 3M/20.
+
+In particular, all paths may have length up to 100ℓ. Within the original budgets the output keeps at least M/8 and at most M, with the same exclusion and all four bounds at the starting averages. Distinct nonempty inputs admit distinct nonempty outputs. This includes the earlier ten-mean test. At cutoff eight a separate sufficient condition counts disjoint endpoints of returns.
+
+The reference mass is from a full input. Neither the general starting-average conclusion nor the printed comparison with the half maximum is settled here.
+
+[`HundredMean.indexed`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L13)
+· [`HundredMean.distinct`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L29)
+· [`HundredMean.bounded`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L42)
+· [`HundredMean.of_ten`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L50)
+· [`Juniper.indexed`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L14)
+· [`Juniper.literal`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L25)

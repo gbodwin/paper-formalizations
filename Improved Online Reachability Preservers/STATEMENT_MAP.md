@@ -23521,3 +23521,70 @@ A common width and two insertion ranks yield disjoint pieces. Equal-length trimm
 · [`EightRanks.Trace.margin`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L46)
 · [`EightRanks.Trace.back`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L63)
 · [`EightRanks.Trace.localRise`](OnlineReachabilityPreservers/ZoneIrisTrace.lean#L74)
+
+### Lemma 39. Two upper tails at the starting averages
+
+For n,p positive and k ≥ 2, take p simple paths on n vertices of total length M ≥ max(n,p) with full bridges excluded through k. Write ℓ = M/p and d = M/n. For a threshold tℓ, the excess is the sum over paths of max(0, length − tℓ). It suffices that the excess above 100ℓ is at most M/160, or the excess above 50ℓ is at most 3M/20. The output fits both budgets and keeps the full exclusion. It has total length in [M/8,M], degrees in [d/4,4d] and path lengths in [ℓ/4,4ℓ]. The distinct nonempty version keeps those properties. The result uses the full input mass. It does not establish the comparison to the half maximum printed in Lemma 39.
+
+When M exceeds eight times both budgets, split vertices and retain at most n copies. The lost mass is at most 2M/31. Take W = ⌊4ℓ⌋. Test ordinary truncation and two global vertex colorings, one using 13 colors and one using 26. Each color gives a capped rectangle to test on a subset of vertices. Summing the costs of peeling over all colors pays the vertex charge only once. Test a row only if its guaranteed contribution to the total pays its row charge. The three tests together force a successful candidate. The 50ℓ result needs only the first two tests.
+
+### Lemma 39. Disjoint endpoint pairs at full cutoff eight
+
+A separate test assumes pairwise intersections of size at most one and no directed comparison triangle. Divide each path into consecutive blocks of width W. Consider two positions u before x in a later block and y before v in an earlier block. There must be a three-step return from x to y along other paths. Count the pair of incidences at x and y if the turn lacks at least one of two further routes, from u to a point strictly before v, or from a point strictly after u to v. Each route uses the three-step return predicate. Only the two counted incidences need to be disjoint across pairs.
+
+If every such collection has size at most 17M/100, the output keeps at least M/512 at the same starting averages and fits both budgets with the same full exclusion. A bipartite cover separates the two roles. A matching of the same size breaks into descending chains, so at least half the edges can avoid repetitions across both roles. This argument does not bound the largest collection in general.
+
+[`HundredMean.halfCover`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L11)
+· [`HundredMean.Frame.fifty`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L16)
+· [`HundredMean.capped`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L27)
+· [`HundredMean.transfer`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L29)
+· [`HundredMean.Tail`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L42)
+· [`HundredMean.Frame.done`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L45)
+
+[`Juniper.Apart`](OnlineReachabilityPreservers/ZoneJuniperChains.lean#L11)
+· [`Juniper.halve`](OnlineReachabilityPreservers/ZoneJuniperChains.lean#L15)
+
+[`Juniper.Few`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L11)
+· [`Juniper.indexed`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L14)
+· [`Juniper.literal`](OnlineReachabilityPreservers/ZoneJuniperClean.lean#L25)
+
+[`HundredMean.Frame.group`](OnlineReachabilityPreservers/ZoneJuniperColors.lean#L13)
+· [`HundredMean.Frame.plain`](OnlineReachabilityPreservers/ZoneJuniperColors.lean#L37)
+· [`HundredMean.Frame.colored`](OnlineReachabilityPreservers/ZoneJuniperColors.lean#L48)
+
+[`Juniper.Pos`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L13)
+· [`Juniper.Edges`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L14)
+· [`Juniper.Resolves`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L16)
+· [`Juniper.cut`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L22)
+
+[`HundredMean.credit`](OnlineReachabilityPreservers/ZoneJuniperCredit.lean#L11)
+· [`HundredMean.cover`](OnlineReachabilityPreservers/ZoneJuniperCredit.lean#L13)
+· [`HundredMean.Frame.score`](OnlineReachabilityPreservers/ZoneJuniperCredit.lean#L18)
+· [`HundredMean.Frame.bound`](OnlineReachabilityPreservers/ZoneJuniperCredit.lean#L42)
+
+[`HundredMean.indexed`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L13)
+· [`HundredMean.distinct`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L29)
+· [`HundredMean.bounded`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L42)
+· [`HundredMean.of_ten`](OnlineReachabilityPreservers/ZoneJuniperFull.lean#L50)
+
+[`HundredMean.Result`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L13)
+· [`HundredMean.marks`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L18)
+· [`HundredMean.Frame`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L21)
+· [`HundredMean.Frame.simple`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L22)
+· [`HundredMean.Frame.free`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L23)
+· [`HundredMean.Frame.upper`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L24)
+· [`HundredMean.Frame.degree`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L25)
+· [`HundredMean.Frame.fit`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L26)
+· [`HundredMean.Frame.dense`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L27)
+· [`HundredMean.Frame.long`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L28)
+· [`HundredMean.Frame.hn`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L29)
+· [`HundredMean.Frame.hp`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L30)
+· [`HundredMean.Frame.fee`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L32)
+
+[`Juniper.returns`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L12)
+· [`Juniper.resolves`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L17)
+· [`Juniper.extract`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L21)
+· [`Juniper.obstruction`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L36)
+
+[`HundredMean.volume`](OnlineReachabilityPreservers/ZoneJuniperTrim.lean#L14)
+· [`HundredMean.trim`](OnlineReachabilityPreservers/ZoneJuniperTrim.lean#L24)

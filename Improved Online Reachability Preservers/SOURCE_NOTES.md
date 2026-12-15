@@ -15299,3 +15299,22 @@ For another repeated path, a gap of three or four steps leaves at most two exter
 · [`EightRanks.Core.split`](OnlineReachabilityPreservers/ZoneIrisSplit.lean#L14)
 · [`EightRanks.Trace.exterior`](OnlineReachabilityPreservers/ZoneIrisExterior.lean#L38)
 · [`EightRanks.Core.flat`](OnlineReachabilityPreservers/ZoneIrisFlat.lean#L20)
+
+### Lemma 39. How to check the two length tests
+
+The 100 and 50 in the hypotheses are input thresholds. The output length cap is still 4ℓ. The official statements use exact integer inequalities after multiplying by p. No rounding of the input thresholds is required. The full exclusion permits the split into vertex copies. The proof also uses the existing low-mass construction, the shared coloring estimate, and repetition of a nonempty cleaned block within the budgets.
+
+For a row with x remaining positions put L = p⌊4ℓ⌋ and X = px. Define c(r) = max(0,36 min(rL,X) − 10rM). If every rectangle fails, summing c(r) gives at most 10pM for each r. Ordinary truncation gives a sum of min(L,X) at most pM/2. The pointwise inequality
+
+    1800 min(100M,X) ≤ 1800 min(L,X) + 50 c(13) + 27 c(26)
+
+then bounds the sum on the left by 1670pM. Charging at most 2pM/31 for the vertex trim contradicts the first tail hypothesis. For the second, 36 min(50M,X) ≤ 36 min(L,X) + c(13) gives the bound 28pM before charging for that trim. The paper's unrestricted conclusion remains open. The separate endpoint test uses no bound on path lengths beyond the original budgets.
+
+[`HundredMean.Frame.fee`](OnlineReachabilityPreservers/ZoneJuniperRectangle.lean#L32)
+· [`HundredMean.Frame.group`](OnlineReachabilityPreservers/ZoneJuniperColors.lean#L13)
+· [`HundredMean.cover`](OnlineReachabilityPreservers/ZoneJuniperCredit.lean#L13)
+· [`HundredMean.trim`](OnlineReachabilityPreservers/ZoneJuniperTrim.lean#L24)
+· [`HundredMean.Frame.done`](OnlineReachabilityPreservers/ZoneJuniperCap.lean#L45)
+· [`Juniper.cut`](OnlineReachabilityPreservers/ZoneJuniperCover.lean#L22)
+· [`Juniper.halve`](OnlineReachabilityPreservers/ZoneJuniperChains.lean#L15)
+· [`Juniper.obstruction`](OnlineReachabilityPreservers/ZoneJuniperReturns.lean#L36)
