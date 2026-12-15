@@ -21726,3 +21726,12 @@ Fix positive integers r and h. Suppose for some d from 1 through h, at least dM/
 · [`Ash.indexed`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L39)
 · [`Ash.grow`](OnlineReachabilityPreservers/WillowAshTree.lean#L19)
 · [`Ash.indexed_iff`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L101)
+
+### Lemma 23. Switching between disjoint triangles
+
+Two directed triangles can share a vertex even when they share no path–vertex incidence. Enter that vertex on the first triangle and leave it on the second. In a packing of such triangles on paths meeting pairwise at most once, half exclusion through size five makes the two endpoints identify both triangles. The endpoints also lack a direct forward comparison. This gives local bounds for every choice of three vertex sets and a fractional cover test for half cutoff six. With enough mass left after repair, the test gives both the starting and output caps. The unrestricted retention problem remains open.
+
+[`Yew.frozen_literal`](OnlineReachabilityPreservers/YewFrozen.lean#L49)
+· [`Yew.output_literal`](OnlineReachabilityPreservers/YewOutput.lean#L31)
+· [`Yew.box_square`](OnlineReachabilityPreservers/YewCapacity.lean#L25)
+· [`Yew.obstruction`](OnlineReachabilityPreservers/YewObstruction.lean#L15)

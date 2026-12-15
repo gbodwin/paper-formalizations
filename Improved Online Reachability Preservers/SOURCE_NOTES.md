@@ -15128,3 +15128,16 @@ This refinement concerns output averages at half cutoff six. The nesting is betw
 · [`Ash.one`](OnlineReachabilityPreservers/WillowAshMasks.lean#L26)
 · [`Ash.grow`](OnlineReachabilityPreservers/WillowAshTree.lean#L19)
 · [`Ash.obstruction`](OnlineReachabilityPreservers/WillowAshBoundary.lean#L69)
+
+### Lemma 23. Scope of the switching argument
+
+The proof counts ordered switches between different members of a packing. The diagonal is excluded, which accounts for the additive t in t² ≤ |Y|(H+t). A triangle supplies its own two-edge route back from the middle, so no extension assumption on its comparisons is needed. Unique intersections and disjoint endpoint incidences are essential hypotheses of this argument. A large packing alone does not disprove cleaning. The switching proof is an additional sufficient test and a necessary condition on potential failures. It makes no change to the existing boxed corrections.
+
+[`Yew.Packed.recover`](OnlineReachabilityPreservers/YewSwitch.lean#L41)
+· [`Yew.Packed.inject`](OnlineReachabilityPreservers/YewHoles.lean#L39)
+· [`Yew.Packed.bound`](OnlineReachabilityPreservers/YewCapacity.lean#L37)
+· [`Yew.Covered.pack`](OnlineReachabilityPreservers/YewCover.lean#L17)
+· [`Yew.Test.repair`](OnlineReachabilityPreservers/YewTargets.lean#L64)
+· [`Yew.frozen`](OnlineReachabilityPreservers/YewFrozen.lean#L35)
+· [`Yew.output`](OnlineReachabilityPreservers/YewOutput.lean#L14)
+· [`Yew.obstruction`](OnlineReachabilityPreservers/YewObstruction.lean#L15)

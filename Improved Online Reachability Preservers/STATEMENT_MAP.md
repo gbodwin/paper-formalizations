@@ -22512,3 +22512,95 @@ The equal scores at z and w must differ from the equal scores at x and y. Otherw
 [`Ash.count`](OnlineReachabilityPreservers/WillowAshView.lean#L13)
 · [`Ash.loss`](OnlineReachabilityPreservers/WillowAshView.lean#L24)
 · [`Ash.retained`](OnlineReachabilityPreservers/WillowAshView.lean#L26)
+
+### Lemma 23. Counting switched pairs in a triangle packing
+
+Use simple paths with their given arrival order. First consider any sublist family in which two paths meet in at most one vertex and half bridges through size five are excluded. Orient each directed triangle by choosing one of its three cyclic rotations. Write its vertices as x, y, z and its paths as i, j, k. Pack triangles disjointly in the six incidences used at their comparison endpoints. Vertices and whole paths can recur.
+
+For two different packed triangles with the same middle y, concatenate x → y from the first with y → v from the second. If another pair with these endpoints went through w and ended on an earlier path, the comparisons y → z → x → w → v would compete with y → v. The proof checks path and vertex coincidences before using half exclusion. Equal final paths identify the outgoing triangle by its incidence at v. Its middle and x then identify the incoming triangle. A separate argument excludes x → v even when its path is k, by combining two consecutive comparisons on k.
+
+A region R can select any corners whose middles belong to a set Y. Count as holes the ordered pairs without a forward comparison that could arise by switching two incidence-disjoint selected corners at the same middle. Let H be that count. For t packed corners in the region, with dᵧ at y, the injection gives ∑ dᵧ(dᵧ−1) ≤ H. Consequently t² ≤ |Y|(H+t). For x in X and z in Z one may use H ≤ |X||Z|. The integer inequality (d−k)(d−k−1) ≥ 0 also gives 2kt ≤ H + |Y|k(k+1) for each natural k.
+
+Choose a set of corners containing at least one rotation of each cycle implicated in a backward terminal pattern or a shared return interval. Regions may overlap. With nonnegative integer weights w and slopes k, give each selected corner total weight ∑ 2kw at least D over the regions containing it. If ∑ w(H + |Y|k(k+1)) < D(B+1), any packing has at most B members. The strict inequality forces D positive. A maximal packing supplies a hitting set of at most 6B incidences. The interval conditions then hold after erasure.
+
+At half cutoff six let M be the input mass and K the mass of the chosen sublist family with unique intersections. Assume n,p positive and M ≥ max(n,p). If 13M + 144B ≤ 24K, the repaired family has mass at least 13M/24 and gives starting caps with retention M/288. Conversely, failure at this retention forces B+1 disjoint needed corners for every allowed choice of rotations on every such family meeting that budget. All local inequalities apply to the same packing. For output caps the separate condition M + 6rB ≤ rK gives retention M/(392r) for fixed positive r. The distinct nonempty forms use the same starting factor and an extra factor 18 at output averages. The conditions on the region cover and retained mass are sufficient. Their availability on arbitrary inputs is open.
+
+[`Yew.Mixed.bypass`](OnlineReachabilityPreservers/YewBypass.lean#L12)
+
+[`Yew.Packed.square`](OnlineReachabilityPreservers/YewCapacity.lean#L14)
+· [`Yew.box_square`](OnlineReachabilityPreservers/YewCapacity.lean#L25)
+· [`Yew.tangent`](OnlineReachabilityPreservers/YewCapacity.lean#L32)
+· [`Yew.Packed.bound`](OnlineReachabilityPreservers/YewCapacity.lean#L37)
+
+[`Yew.Corner.noConfusion`](OnlineReachabilityPreservers/YewCorner.lean#L14)
+· [`Yew.Corner`](OnlineReachabilityPreservers/YewCorner.lean#L14)
+· [`Yew.Corner.mk.noConfusion`](OnlineReachabilityPreservers/YewCorner.lean#L14)
+· [`Yew.Corner.x`](OnlineReachabilityPreservers/YewCorner.lean#L15)
+· [`Yew.Corner.y`](OnlineReachabilityPreservers/YewCorner.lean#L16)
+· [`Yew.Corner.z`](OnlineReachabilityPreservers/YewCorner.lean#L17)
+· [`Yew.Corner.i`](OnlineReachabilityPreservers/YewCorner.lean#L18)
+· [`Yew.Corner.j`](OnlineReachabilityPreservers/YewCorner.lean#L19)
+· [`Yew.Corner.k`](OnlineReachabilityPreservers/YewCorner.lean#L20)
+· [`Yew.Corner.ij`](OnlineReachabilityPreservers/YewCorner.lean#L21)
+· [`Yew.Corner.ik`](OnlineReachabilityPreservers/YewCorner.lean#L22)
+· [`Yew.Corner.jk`](OnlineReachabilityPreservers/YewCorner.lean#L23)
+· [`Yew.Corner.xy`](OnlineReachabilityPreservers/YewCorner.lean#L24)
+· [`Yew.Corner.yz`](OnlineReachabilityPreservers/YewCorner.lean#L25)
+· [`Yew.Corner.zx`](OnlineReachabilityPreservers/YewCorner.lean#L26)
+· [`Yew.marks`](OnlineReachabilityPreservers/YewCorner.lean#L28)
+· [`Yew.six`](OnlineReachabilityPreservers/YewCorner.lean#L31)
+· [`Yew.Packed`](OnlineReachabilityPreservers/YewCorner.lean#L36)
+· [`Yew.Packed.eq`](OnlineReachabilityPreservers/YewCorner.lean#L39)
+· [`Yew.same_row`](OnlineReachabilityPreservers/YewCorner.lean#L43)
+
+[`Yew.Covered`](OnlineReachabilityPreservers/YewCover.lean#L12)
+· [`Yew.Covered.pack`](OnlineReachabilityPreservers/YewCover.lean#L17)
+· [`Yew.Covered.erase`](OnlineReachabilityPreservers/YewCover.lean#L33)
+
+[`Yew.Test.keep`](OnlineReachabilityPreservers/YewFrozen.lean#L14)
+· [`Yew.Fits`](OnlineReachabilityPreservers/YewFrozen.lean#L32)
+· [`Yew.frozen`](OnlineReachabilityPreservers/YewFrozen.lean#L35)
+· [`Yew.frozen_literal`](OnlineReachabilityPreservers/YewFrozen.lean#L49)
+
+[`Yew.Region.mk.noConfusion`](OnlineReachabilityPreservers/YewHoles.lean#L12)
+· [`Yew.Region.noConfusion`](OnlineReachabilityPreservers/YewHoles.lean#L12)
+· [`Yew.Region`](OnlineReachabilityPreservers/YewHoles.lean#L12)
+· [`Yew.Region.has`](OnlineReachabilityPreservers/YewHoles.lean#L13)
+· [`Yew.Region.middle`](OnlineReachabilityPreservers/YewHoles.lean#L14)
+· [`Yew.Region.inside`](OnlineReachabilityPreservers/YewHoles.lean#L15)
+· [`Yew.Hole`](OnlineReachabilityPreservers/YewHoles.lean#L17)
+· [`Yew.holes`](OnlineReachabilityPreservers/YewHoles.lean#L21)
+· [`Yew.box`](OnlineReachabilityPreservers/YewHoles.lean#L24)
+· [`Yew.box_bound`](OnlineReachabilityPreservers/YewHoles.lean#L29)
+· [`Yew.Packed.inject`](OnlineReachabilityPreservers/YewHoles.lean#L39)
+
+[`Yew.Mixed`](OnlineReachabilityPreservers/YewMixed.lean#L12)
+· [`Yew.Mixed.ib`](OnlineReachabilityPreservers/YewMixed.lean#L13)
+· [`Yew.Mixed.jb`](OnlineReachabilityPreservers/YewMixed.lean#L14)
+· [`Yew.Mixed.step`](OnlineReachabilityPreservers/YewMixed.lean#L15)
+· [`Yew.Packed.mix`](OnlineReachabilityPreservers/YewMixed.lean#L19)
+· [`Yew.Mixed.separate`](OnlineReachabilityPreservers/YewMixed.lean#L28)
+· [`Yew.Mixed.no_forward`](OnlineReachabilityPreservers/YewMixed.lean#L34)
+
+[`Yew.Realized`](OnlineReachabilityPreservers/YewObstruction.lean#L12)
+· [`Yew.obstruction`](OnlineReachabilityPreservers/YewObstruction.lean#L15)
+
+[`Yew.output`](OnlineReachabilityPreservers/YewOutput.lean#L14)
+· [`Yew.output_literal`](OnlineReachabilityPreservers/YewOutput.lean#L31)
+
+[`Yew.switches`](OnlineReachabilityPreservers/YewPairs.lean#L14)
+· [`Yew.switched`](OnlineReachabilityPreservers/YewPairs.lean#L17)
+· [`Yew.moments`](OnlineReachabilityPreservers/YewPairs.lean#L22)
+
+[`Yew.Packed.front`](OnlineReachabilityPreservers/YewSwitch.lean#L14)
+· [`Yew.Packed.back`](OnlineReachabilityPreservers/YewSwitch.lean#L19)
+· [`Yew.Packed.order`](OnlineReachabilityPreservers/YewSwitch.lean#L24)
+· [`Yew.Packed.recover`](OnlineReachabilityPreservers/YewSwitch.lean#L41)
+
+[`Yew.readAt`](OnlineReachabilityPreservers/YewTargets.lean#L13)
+· [`Yew.Needed`](OnlineReachabilityPreservers/YewTargets.lean#L29)
+· [`Yew.Targets`](OnlineReachabilityPreservers/YewTargets.lean#L35)
+· [`Yew.Test`](OnlineReachabilityPreservers/YewTargets.lean#L38)
+· [`Yew.avoid`](OnlineReachabilityPreservers/YewTargets.lean#L41)
+· [`Yew.Targets.hit`](OnlineReachabilityPreservers/YewTargets.lean#L56)
+· [`Yew.Test.repair`](OnlineReachabilityPreservers/YewTargets.lean#L64)
