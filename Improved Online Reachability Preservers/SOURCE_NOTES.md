@@ -15212,3 +15212,15 @@ The uniform estimate concerns full exclusion and uses the starting mass of that 
 · [`Detour.Dune.scale`](OnlineReachabilityPreservers/ZoneDuneScale.lean#L26)
 · [`Detour.Dune.trim`](OnlineReachabilityPreservers/ZoneDuneTrim.lean#L14)
 · [`Detour.Dune.score`](OnlineReachabilityPreservers/ZoneDuneScore.lean#L16)
+
+### Lemma 23. Separating the two kinds of splitting
+
+The three selections and the single upper degree criterion are additional arguments for the arXiv cleaning question. The path split uses sublists before applying the existing block projection. The earlier-path reserves protect the strict last-arc comparison in Definition 2. A separate vertex reserve ensures that simplifying a route cannot change the arrival at the contested endpoint. The starting-average result assumes either bounded excess or a sufficiently large half-free repair of degree copies. The output-average equivalence leaves the existence of a universal upper degree witness open. No new correction to the paper is needed for this checkpoint.
+
+[`Detour.Ember.clip`](OnlineReachabilityPreservers/ZoneEmberPrior.lean#L40)
+· [`Detour.Ember.vertex`](OnlineReachabilityPreservers/ZoneEmberVertex.lean#L20)
+· [`Detour.Ember.pack`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L33)
+· [`Detour.Ember.Exit.unique`](OnlineReachabilityPreservers/ZoneEmberKey.lean#L34)
+· [`Detour.Ember.count`](OnlineReachabilityPreservers/ZoneEmberCount.lean#L57)
+· [`Detour.Ember.thin`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L49)
+· [`Detour.Ember.One.clean`](OnlineReachabilityPreservers/ZoneEmberDegree.lean#L24)

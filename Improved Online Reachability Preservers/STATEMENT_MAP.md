@@ -23022,3 +23022,95 @@ The constant is uniform in the cutoff. In particular 1600000000p³ ≤ n² impli
 · [`Detour.Dune.Ticket.unique`](OnlineReachabilityPreservers/ZoneDuneUnique.lean#L38)
 
 [`Detour.Dune.width`](OnlineReachabilityPreservers/ZoneDuneWidth.lean#L13)
+
+### Lemma 23. How to split paths without a cutoff-dependent loss
+
+Let n,p be positive. A family consists of p indexed lists of distinct vertices from n available labels. Assume half exclusion through k = h+4 with h ≥ 2. Write M for the starting mass, the sum of the list lengths. The constants below are independent of k.
+
+**Starting averages.** Suppose M ≥ 2¹⁷n, M ≥ 2²⁰p and M⁴ ≥ 2⁶⁵n²p³. Use either of these tests.
+
+* The sum over vertices of the positive parts of degree minus ⌊4M/n⌋ is at most M/4.
+* After assigning incidences to consecutive degree copies of capacity ⌊4M/n⌋, there are sublists retaining at least 7M/8 and satisfying half exclusion through k.
+
+Under either test the output fits both budgets, preserves half exclusion through k, has mass between M/64 and M, and has degrees in [M/(4n),4M/n] and lengths in [M/(4p),4M/p]. Distinct nonempty input paths allow a distinct nonempty output. No claim is made that an arbitrary degree split preserves half exclusion. The previous sufficient tests had a tenth in place of both loss fractions. The previous fourth-power estimate also used the number of paths longer than the width and can be better when that number is small.
+
+1. Take the degree-capped family on a ≤ 2n vertices, of mass K ≤ M. Put D = ⌊M/(2¹⁷n)⌋, L = ⌊M/(2²⁰p)⌋, W = ⌊4M/p⌋. In increasing order reserve a path j when at least a sixty-fourth of its positions lack D earlier reserved paths through that position which avoid all later positions on j. Delete the reserve and deficient positions. The Beryl column count charges at most 2D+1 deficient reserved paths per vertex.
+2. On each remaining path of length at least 2000L divide the last 2000L positions into 2L groups of 1000. Color vertices with 100 colors. Discard those of color zero, the suffixes, and any path with fewer than L groups meeting color zero. The Dune averaging estimate controls the combined weight, even when different paths share vertices. Repeat the earlier-path selection on the surviving prefixes.
+3. A crossing at y on i in the final family uses at most h distinct other paths to reach an earlier W-block of i. Continue on i to reach any w in the starting block. Each crossing has D choices of earlier continuation j through y from the second path reserve, L later reserved vertices z on j and D earlier terminal paths c through z from the first reserve. Neither reserved path is active, and no reserved landing vertex is active.
+4. The path i, positive block number and terminal c determine y,j,z. For equal j, avoidance of later contacts forces the same y and then the same z. Otherwise compare landings z,v of two continuations j,b on c. If z precedes v, start at the second crossing w, use its return to reach y, then take j to z and c to v. This competes with b from w to v and ends on c < b. For equal landings orient the pair by j < b and omit c. Path labels are distinct, and no earlier arrival at v interferes with extracting a simple forbidden bridge. The proof allows repeated intersections between paths.
+5. The positive block counts sum to at most p, so the number B of crossings satisfies BD²L ≤ p² and 256B ≤ M. After the three selections, erasing crossings and splitting into blocks, the mass S satisfies 76K ≤ 80S+M. The number of path slots is at most 39p/31. In the first degree test a ≤ n and K ≥ 3M/4. In the second, 31a ≤ 39n and K ≥ 7M/8. Both leave enough mass for trimming.
+
+**Output averages.** Fix a positive integer R. For p³ ≤ R⁴n² and positive M, the equal-length conclusion alone holds with factor 2²²R. In the fourth-power range the factor is 36. These conclusions concern indexed paths and do not control degrees.
+
+For the same small-budget range, assume a half-free family through k of mass in [M/C,M], on v ≤ n vertices and q ≤ p paths, with v times each degree at most 4M. The reference M is the input mass. There is no lower degree requirement and no length requirement. The four output-average bounds follow with factor max(C·2²⁰R, bandCost(3C)), using the block split at the witness mass or the linear construction. Conversely, every cleaned family meets the one-bound test at its retention factor. Hence for fixed R the two uniform existence statements over all h ≥ 2 are equivalent. For distinct nonempty inputs with M ≥ n the forward direction permits distinct nonempty outputs with a further factor 18. The unrestricted degree problem remains open.
+
+[`Detour.Ember.Result`](OnlineReachabilityPreservers/ZoneEmberBudget.lean#L14)
+· [`Detour.Ember.budget`](OnlineReachabilityPreservers/ZoneEmberBudget.lean#L20)
+· [`Detour.Ember.transfer`](OnlineReachabilityPreservers/ZoneEmberBudget.lean#L41)
+
+[`Detour.Ember.Test`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L15)
+· [`Detour.Ember.Test.of_previous`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L22)
+· [`Detour.Ember.Test.bounded`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L27)
+· [`Detour.Ember.indexed`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L37)
+· [`Detour.Ember.literal`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L82)
+
+[`Detour.Ember.perRow`](OnlineReachabilityPreservers/ZoneEmberCount.lean#L15)
+· [`Detour.Ember.count`](OnlineReachabilityPreservers/ZoneEmberCount.lean#L57)
+
+[`Detour.Ember.necessary`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L16)
+· [`Detour.Ember.Uniform`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L29)
+· [`Detour.Ember.uniform_iff`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L34)
+· [`Detour.Ember.One.literal`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L44)
+
+[`Detour.Ember.One`](OnlineReachabilityPreservers/ZoneEmberDegree.lean#L15)
+· [`Detour.Ember.cost`](OnlineReachabilityPreservers/ZoneEmberDegree.lean#L20)
+· [`Detour.Ember.One.clean`](OnlineReachabilityPreservers/ZoneEmberDegree.lean#L24)
+
+[`Detour.Ember.region`](OnlineReachabilityPreservers/ZoneEmberFlat.lean#L16)
+· [`Detour.Ember.equal`](OnlineReachabilityPreservers/ZoneEmberFlat.lean#L30)
+· [`Detour.Ember.uniform`](OnlineReachabilityPreservers/ZoneEmberFlat.lean#L46)
+
+[`Detour.Ember.Exit.clash`](OnlineReachabilityPreservers/ZoneEmberKey.lean#L15)
+· [`Detour.Ember.Exit.unique`](OnlineReachabilityPreservers/ZoneEmberKey.lean#L34)
+
+[`Detour.Ember.Exit`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L17)
+· [`Detour.Ember.Exit.active`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L18)
+· [`Detour.Ember.Exit.meet`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L19)
+· [`Detour.Ember.Exit.first`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L20)
+· [`Detour.Ember.Exit.step`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L21)
+· [`Detour.Ember.Exit.land`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L22)
+· [`Detour.Ember.Exit.last`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L23)
+· [`Detour.Ember.Exit.early`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L24)
+· [`Detour.Ember.Exit.idle`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L25)
+· [`Detour.Ember.Exit.quiet`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L26)
+· [`Detour.Ember.Exit.absent`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L27)
+· [`Detour.Ember.Supply`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L29)
+· [`Detour.Ember.pack`](OnlineReachabilityPreservers/ZoneEmberPack.lean#L33)
+
+[`Detour.Ember.prior`](OnlineReachabilityPreservers/ZoneEmberPrior.lean#L16)
+· [`Detour.Ember.clip`](OnlineReachabilityPreservers/ZoneEmberPrior.lean#L40)
+
+[`Detour.Ember.Safe`](OnlineReachabilityPreservers/ZoneEmberRoute.lean#L15)
+· [`Detour.Ember.guarded`](OnlineReachabilityPreservers/ZoneEmberRoute.lean#L17)
+· [`Detour.Ember.reach`](OnlineReachabilityPreservers/ZoneEmberRoute.lean#L26)
+· [`Detour.Ember.deny`](OnlineReachabilityPreservers/ZoneEmberRoute.lean#L42)
+
+[`Detour.Ember.select`](OnlineReachabilityPreservers/ZoneEmberSelect.lean#L14)
+
+[`Detour.Ember.earlyPart`](OnlineReachabilityPreservers/ZoneEmberSuffix.lean#L13)
+· [`Detour.Ember.suffix`](OnlineReachabilityPreservers/ZoneEmberSuffix.lean#L16)
+
+[`Detour.Ember.Hidden`](OnlineReachabilityPreservers/ZoneEmberVertex.lean#L14)
+· [`Detour.Ember.Hidden.sub`](OnlineReachabilityPreservers/ZoneEmberVertex.lean#L15)
+· [`Detour.Ember.Hidden.supplied`](OnlineReachabilityPreservers/ZoneEmberVertex.lean#L16)
+· [`Detour.Ember.vertex`](OnlineReachabilityPreservers/ZoneEmberVertex.lean#L20)
+
+[`Detour.Ember.Region`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L12)
+· [`Detour.Ember.Region.tall`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L13)
+· [`Detour.Ember.Region.wide`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L14)
+· [`Detour.Ember.Region.volume`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L15)
+· [`Detour.Ember.Region.fourth`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L19)
+· [`Detour.Ember.Region.narrow`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L36)
+· [`Detour.Ember.thin`](OnlineReachabilityPreservers/ZoneEmberVolume.lean#L49)
+
+[`Detour.Ember.width`](OnlineReachabilityPreservers/ZoneEmberWidth.lean#L15)

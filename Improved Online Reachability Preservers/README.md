@@ -21784,3 +21784,15 @@ Suppose n and p are positive, 40000p ≤ n and 20000000p³ ≤ n². The single c
 · [`Detour.Dune.indexed`](OnlineReachabilityPreservers/ZoneDuneClean.lean#L16)
 · [`Detour.Dune.indexed_maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L49)
 · [`Detour.Dune.maximum`](OnlineReachabilityPreservers/ZoneDuneMaximum.lean#L31)
+
+### Lemma 23. Half bridges and a bound independent of the cutoff
+
+Take positive n,p and simple indexed paths of total length M on n vertices, with half bridges excluded through k ≥ 6. Suppose M ≥ 2¹⁷n, M ≥ 2²⁰p and M⁴ ≥ 2⁶⁵n²p³. If clipping degrees at ⌊4M/n⌋ would lose at most M/4 incidences, one can retain at least M/64 with all four bounds at the **starting averages**, preserving the cutoff and both budgets. A second sufficient condition allows repairing the degree copies with loss at most M/8. These statements also cover distinct nonempty families.
+
+For **output averages**, fix R ≥ 1 and allow all positive masses and p³ ≤ R⁴n². A single constant uniform over these budgets and all k ≥ 6 exists exactly when there is a uniform answer to the upper degree question alone, with degree capped at 4M/v on v output vertices. The reduction leaves this question open. Equal positive lengths alone are possible throughout the range with loss factor at most 2²²R.
+
+[`Detour.Ember.width`](OnlineReachabilityPreservers/ZoneEmberWidth.lean#L15)
+· [`Detour.Ember.indexed`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L37)
+· [`Detour.Ember.literal`](OnlineReachabilityPreservers/ZoneEmberClean.lean#L82)
+· [`Detour.Ember.uniform`](OnlineReachabilityPreservers/ZoneEmberFlat.lean#L46)
+· [`Detour.Ember.uniform_iff`](OnlineReachabilityPreservers/ZoneEmberCriterion.lean#L34)
