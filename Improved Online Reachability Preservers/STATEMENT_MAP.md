@@ -22153,3 +22153,92 @@ With three labels one may suppress h low blocks, h high vertices and h other row
 · [`Willow.Link.mono`](OnlineReachabilityPreservers/WillowView.lean#L27)
 · [`Willow.Fork.mono`](OnlineReachabilityPreservers/WillowView.lean#L35)
 · [`Willow.retained`](OnlineReachabilityPreservers/WillowView.lean#L40)
+
+### Lemmas 23 and 39. Limits on repeated incidences and subsets
+
+Write F for the distinct forbidden bridge supports after the two splits at the original upper caps. A support records the endpoints on each arc and on the river, with their path blocks. In half mode only a last arc earlier than the river counts. Use positive budgets, simple paths and total mass M ≥ max(n,p). For the numerical applications the input has pairwise intersections of size at most one and satisfies the appropriate exclusion. The split family then has no half bridges through five in the half-six case and no full bridges through six in the full-eight case. Supports have size twelve in the first case and fourteen or sixteen in the second.
+
+**The packing test.** Choose q,d with d positive and 96 times the product of qi/(qi+1) over i from 1 to d at least 61. Choose b and a positive integer C. Every support e must have size between q+1 and b. Nominate any family of subsets of e of size at least q+1, with sum of sizes at most bC for this e. A packing P consists of distinct supports using each incidence at most 96d times and nominating any one subset at most C times. The test requires 6b|P| ≤ 5Md for every packing. It suffices to choose nominations once on the entire split family.
+
+**Why a small packing suffices.** In any set U of K split incidences with 60K ≥ 49M, restrict to supports lying inside U. Take a maximum packing P. Suppose b|P| ≤ dK. At most K/96 incidences reach their capacity, by counting uses. Each omitted support contains such an incidence or nominates a subset at capacity. Form a new family G of all nominated subsets at capacity, together with those members of P that nominate none of them.
+
+For a subset at capacity, charge its size to each of its C uses. The total charge is at most bC times the number of members of P that nominate at least one such subset. Dividing by C leaves room to pay for the other members of P at cost at most b each. Thus the sum of sizes in G is at most b|P|. All members have size at least q+1. The mixed independence bound gives at least 61K/96 incidences avoiding every member of G. Discarding the incidences at capacity leaves at least 60K/96. This meets the 61M/120 threshold for the two lower caps and retention of M/120.
+
+**Applying the test.** Trim to a rectangle within both budgets carrying at least 5M/6. The global packing test implies b|P| ≤ dK there. Conversely, if indexed cleaning fails, the same rectangle works for every deletion of at most M/60 incidences. In its remainder K ≥ 49M/60, for every allowed nomination scheme some packing has b|P| > dK. The choice of nominations can depend on the deletion.
+
+**Two applications.** At half six use (q,d,b) = (8,20,20). At full eight use (12,120,30). In the first case nominating all nine-element subsets costs 9 times binom(12,9) = 1980, so C = 99 suffices. In the second case nominating all thirteen-element subsets costs at most 13 times binom(16,13) = 7280, so C = 243 suffices. Alternatively take C = 1 and nominate two subsets of combined size at most b, possibly the same subset twice. No two selected supports can then share a nomination. Failure forces packings of more than K or more than 4K supports, respectively, under each test. The packings can differ.
+
+The output has the same exclusion, with at most n vertices and p paths, every degree between M/(4n) and 4M/n and every length between M/(4p) and 4M/p. The distinct version adds nonempty, pairwise distinct input rows and preserves both properties.
+
+[`Maple.Rules`](OnlineReachabilityPreservers/MapleCover.lean#L12)
+· [`Maple.Rules.size`](OnlineReachabilityPreservers/MapleCover.lean#L13)
+· [`Maple.Rules.part`](OnlineReachabilityPreservers/MapleCover.lean#L14)
+· [`Maple.Rules.cost`](OnlineReachabilityPreservers/MapleCover.lean#L15)
+· [`Maple.Rules.pos`](OnlineReachabilityPreservers/MapleCover.lean#L16)
+· [`Maple.hot`](OnlineReachabilityPreservers/MapleCover.lean#L18)
+· [`Maple.heat`](OnlineReachabilityPreservers/MapleCover.lean#L21)
+· [`Maple.cover`](OnlineReachabilityPreservers/MapleCover.lean#L30)
+
+[`Maple.localize`](OnlineReachabilityPreservers/MapleCriterion.lean#L12)
+· [`Maple.Limited`](OnlineReachabilityPreservers/MapleCriterion.lean#L18)
+· [`Maple.certify`](OnlineReachabilityPreservers/MapleCriterion.lean#L21)
+· [`Maple.indexed`](OnlineReachabilityPreservers/MapleCriterion.lean#L38)
+
+[`Maple.heavy`](OnlineReachabilityPreservers/MapleDebit.lean#L12)
+· [`Maple.charged`](OnlineReachabilityPreservers/MapleDebit.lean#L15)
+· [`Maple.bill`](OnlineReachabilityPreservers/MapleDebit.lean#L20)
+· [`Maple.paid`](OnlineReachabilityPreservers/MapleDebit.lean#L40)
+· [`Maple.compress`](OnlineReachabilityPreservers/MapleDebit.lean#L56)
+
+[`Maple.Persists`](OnlineReachabilityPreservers/MapleFailure.lean#L12)
+· [`Maple.obstruction`](OnlineReachabilityPreservers/MapleFailure.lean#L20)
+· [`Maple.necessary`](OnlineReachabilityPreservers/MapleFailure.lean#L36)
+
+[`Maple.distinct`](OnlineReachabilityPreservers/MapleFrozen.lean#L12)
+· [`Maple.half_test`](OnlineReachabilityPreservers/MapleFrozen.lean#L25)
+· [`Maple.half_clean`](OnlineReachabilityPreservers/MapleFrozen.lean#L34)
+· [`Maple.half_failure`](OnlineReachabilityPreservers/MapleFrozen.lean#L42)
+· [`Maple.full_test`](OnlineReachabilityPreservers/MapleFrozen.lean#L48)
+· [`Maple.full_clean`](OnlineReachabilityPreservers/MapleFrozen.lean#L57)
+· [`Maple.full_failure`](OnlineReachabilityPreservers/MapleFrozen.lean#L65)
+
+[`Maple.uses`](OnlineReachabilityPreservers/MaplePack.lean#L12)
+· [`Maple.Fits`](OnlineReachabilityPreservers/MaplePack.lean#L15)
+· [`Maple.Blocked`](OnlineReachabilityPreservers/MaplePack.lean#L18)
+· [`Maple.extend`](OnlineReachabilityPreservers/MaplePack.lean#L22)
+· [`Maple.maximal`](OnlineReachabilityPreservers/MaplePack.lean#L38)
+
+[`Maple.pair`](OnlineReachabilityPreservers/MaplePairs.lean#L12)
+· [`Maple.Separate`](OnlineReachabilityPreservers/MaplePairs.lean#L14)
+· [`Maple.unique`](OnlineReachabilityPreservers/MaplePairs.lean#L19)
+· [`Maple.Nominated`](OnlineReachabilityPreservers/MaplePairs.lean#L32)
+· [`Maple.pair_rules`](OnlineReachabilityPreservers/MaplePairs.lean#L36)
+· [`Maple.of_pairs`](OnlineReachabilityPreservers/MaplePairs.lean#L58)
+
+[`Maple.Pressure`](OnlineReachabilityPreservers/MaplePressure.lean#L12)
+· [`Maple.pressure`](OnlineReachabilityPreservers/MaplePressure.lean#L17)
+· [`Maple.at_six`](OnlineReachabilityPreservers/MaplePressure.lean#L30)
+· [`Maple.at_eight`](OnlineReachabilityPreservers/MaplePressure.lean#L38)
+
+[`Maple.nine`](OnlineReachabilityPreservers/MapleRates.lean#L12)
+· [`Maple.thirteen`](OnlineReachabilityPreservers/MapleRates.lean#L17)
+· [`Maple.SparseBound`](OnlineReachabilityPreservers/MapleRates.lean#L22)
+· [`Maple.PairBound`](OnlineReachabilityPreservers/MapleRates.lean#L25)
+· [`Maple.Six`](OnlineReachabilityPreservers/MapleRates.lean#L29)
+· [`Maple.Eight`](OnlineReachabilityPreservers/MapleRates.lean#L32)
+· [`Maple.half_limit`](OnlineReachabilityPreservers/MapleRates.lean#L35)
+· [`Maple.full_limit`](OnlineReachabilityPreservers/MapleRates.lean#L47)
+
+[`Maple.survive`](OnlineReachabilityPreservers/MapleRetention.lean#L12)
+· [`Maple.select`](OnlineReachabilityPreservers/MapleRetention.lean#L31)
+
+[`Maple.slices`](OnlineReachabilityPreservers/MapleSubsets.lean#L12)
+· [`Maple.Sparse`](OnlineReachabilityPreservers/MapleSubsets.lean#L14)
+· [`Maple.sparse_iff`](OnlineReachabilityPreservers/MapleSubsets.lean#L18)
+· [`Maple.slice_rules`](OnlineReachabilityPreservers/MapleSubsets.lean#L30)
+· [`Maple.of_sparse`](OnlineReachabilityPreservers/MapleSubsets.lean#L42)
+
+[`Maple.restrict_supports`](OnlineReachabilityPreservers/MapleThreshold.lean#L12)
+· [`Maple.pays`](OnlineReachabilityPreservers/MapleThreshold.lean#L18)
+· [`Maple.Rich`](OnlineReachabilityPreservers/MapleThreshold.lean#L27)
+· [`Maple.alternative`](OnlineReachabilityPreservers/MapleThreshold.lean#L31)

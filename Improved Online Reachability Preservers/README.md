@@ -21668,3 +21668,23 @@ For fixed positive r and h, if at least M/r marked positions fail this test, con
 · [`Willow.shortage`](OnlineReachabilityPreservers/WillowCleaning.lean#L61)
 · [`Willow.literal`](OnlineReachabilityPreservers/WillowCleaning.lean#L29)
 · [`Willow.literal_iff`](OnlineReachabilityPreservers/WillowBoundary.lean#L34)
+
+### Lemmas 23 and 39. Cleaning when forbidden bridges overlap
+
+At half cutoff six and full cutoff eight the new sufficient conditions bound how many forbidden bridges can coexist under limits on reuse. They apply to simple input paths meeting pairwise at most once, with positive budgets n and p and total length M ≥ max(n,p). Assume the input already satisfies the stated exclusion.
+
+Split vertices in arrival order at width ⌊4M/n⌋, then split paths at width ⌊4M/p⌋. Record each forbidden bridge by its set of endpoint incidences on the resulting path blocks. Equal sets count once. Test subfamilies of these sets under the following limits.
+
+| Input | Uses of one incidence | Uses of any fixed subset | Sufficient upper bound on each such subfamily |
+| --- | ---: | ---: | ---: |
+| Half six | 1,920 | 99 per nine incidences | 5M/6 |
+| Full eight | 11,520 | 243 per thirteen incidences | 10M/3 |
+
+Alternatively nominate two subsets of each set. At half six their sizes must each be at least nine and sum to at most twenty. At full eight the corresponding limits are thirteen and thirty. Keep the incidence limit and test subfamilies in which no two sets have a common nomination. The same upper bounds suffice for one choice of nominations.
+
+Either test gives paths within both budgets and the original factor-four degree and length bounds with mass between M/120 and M. Distinct nonempty paths can remain distinct and nonempty. The unrestricted claims are open. The full result uses full input mass and leaves the printed comparison with the half maximum open.
+
+[`Maple.half_clean`](OnlineReachabilityPreservers/MapleFrozen.lean#L34)
+· [`Maple.full_clean`](OnlineReachabilityPreservers/MapleFrozen.lean#L57)
+· [`Maple.distinct`](OnlineReachabilityPreservers/MapleFrozen.lean#L12)
+· [`Maple.necessary`](OnlineReachabilityPreservers/MapleFailure.lean#L36)

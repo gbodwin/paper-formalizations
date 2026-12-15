@@ -15066,3 +15066,15 @@ This is an alternative sufficient condition at half cutoff six. The grid uses th
 · [`Willow.threshold`](OnlineReachabilityPreservers/WillowCut.lean#L33)
 · [`Willow.joint`](OnlineReachabilityPreservers/WillowLayers.lean#L20)
 · [`Willow.persistence`](OnlineReachabilityPreservers/WillowLayers.lean#L74)
+
+### Lemmas 23 and 39. Scope of the packing test
+
+This argument addresses the starting averages using a sufficient condition on the split family. It does not assume splitting preserves the required exclusion. In a nomination the members are incidences, and equal nominated subsets on different supports count against one capacity. Two nominations sharing a few incidences can both be used. The proof gives a necessary lower bound on the size of limited-reuse packings and does not bound the packings unconditionally. In Lemma 39 the starting mass belongs to a full input. Comparing the printed half maximum with the full output remains a separate problem.
+
+[`Maple.compress`](OnlineReachabilityPreservers/MapleDebit.lean#L56)
+· [`Maple.survive`](OnlineReachabilityPreservers/MapleRetention.lean#L12)
+· [`Maple.select`](OnlineReachabilityPreservers/MapleRetention.lean#L31)
+· [`Maple.certify`](OnlineReachabilityPreservers/MapleCriterion.lean#L21)
+· [`Maple.pressure`](OnlineReachabilityPreservers/MaplePressure.lean#L17)
+· [`Maple.at_six`](OnlineReachabilityPreservers/MaplePressure.lean#L30)
+· [`Maple.at_eight`](OnlineReachabilityPreservers/MaplePressure.lean#L38)
