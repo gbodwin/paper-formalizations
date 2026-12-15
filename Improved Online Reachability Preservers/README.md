@@ -21706,3 +21706,12 @@ The exponent on n improves from 402/4375 to 1/12 for positive feasible p ≤ n. 
 · [`Elm.printed`](OnlineReachabilityPreservers/ElmBound.lean#L44)
 · [`Elm.ranges`](OnlineReachabilityPreservers/ElmCost.lean#L17)
 · [`Elm.rays`](OnlineReachabilityPreservers/ElmGain.lean#L19)
+
+### Lemmas 23 and 39. Fractional covers at the starting averages
+
+At either exclusion rule and any cutoff k, start with p indexed simple paths on n vertices, n,p positive and total mass M ≥ max(n,p). Use the standard two splits at widths ⌊4M/n⌋ and ⌊4M/p⌋. Give nonnegative weights to sets of split incidences. Each forbidden bridge support must have an incidence where the total weight of sets containing that incidence and lying inside that support is at least one. If for some r in [0,1] the sum of weight times r to the set size is at most (100r−61)M/120, both budgets and all four starting caps hold with M/120 retained. Distinct nonempty admissible inputs can stay distinct and nonempty for k ≥ 2. The test is sufficient. It does not establish uniform cleaning for all k or the comparison of the two maxima.
+
+[`Pine.indexed`](OnlineReachabilityPreservers/PineFrozen.lean#L20)
+· [`Pine.distinct`](OnlineReachabilityPreservers/PineFrozen.lean#L28)
+· [`Pine.necessary`](OnlineReachabilityPreservers/PineFrozen.lean#L41)
+· [`Pine.law`](OnlineReachabilityPreservers/PineLaw.lean#L20)

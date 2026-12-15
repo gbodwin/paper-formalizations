@@ -15102,3 +15102,16 @@ After transposition the slopes are arbitrary field elements. A sum of two slope 
 · [`Elm.floor_bound`](OnlineReachabilityPreservers/ElmEnvelope.lean#L13)
 · [`Elm.left`](OnlineReachabilityPreservers/ElmPrice.lean#L21)
 · [`Elm.values`](OnlineReachabilityPreservers/ElmPrice.lean#L31)
+
+### Lemmas 23 and 39. Status of the fractional argument
+
+The formalization supplies a new sufficient condition and a necessary consequence of failure for the original-average readings. Neither occurs in the paper. The indexed proof needs admissibility only after pruning the split family. The distinct transfer also assumes an admissible input. In full mode M refers to the full input. The printed half benchmark in Lemma 39 remains separate. The construction cannot by itself repair the paper’s unqualified splitting argument.
+
+[`Pine.mixture`](OnlineReachabilityPreservers/PineMixture.lean#L11)
+· [`Pine.round`](OnlineReachabilityPreservers/PineRound.lean#L14)
+· [`Pine.pay`](OnlineReachabilityPreservers/PineCharge.lean#L36)
+· [`Pine.extract`](OnlineReachabilityPreservers/PineExtraction.lean#L35)
+· [`Pine.pivot`](OnlineReachabilityPreservers/PineFocus.lean#L27)
+· [`Pine.law`](OnlineReachabilityPreservers/PineLaw.lean#L20)
+· [`Pine.all_sizes`](OnlineReachabilityPreservers/PineAllSizes.lean#L19)
+· [`Pine.count`](OnlineReachabilityPreservers/PineCounts.lean#L17)

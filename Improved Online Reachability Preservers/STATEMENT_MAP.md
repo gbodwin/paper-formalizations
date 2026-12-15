@@ -22371,3 +22371,66 @@ Subtract (2a+b) times the first from the second. This gives c(b+c)s = a(a+b)u in
 [`Elm.select`](OnlineReachabilityPreservers/ElmRectangle.lean#L11)
 
 [`Elm.tests`](OnlineReachabilityPreservers/ElmTests.lean#L12)
+
+### Lemmas 23 and 39. A fractional cover and a necessary distribution on forbidden supports
+
+Use indexed simple paths, positive budgets n,p, and mass M ≥ max(n,p). Split vertices in arrival order and then split paths into blocks at the original upper caps rounded down. Record each bridge through k by its set of endpoint incidences, with path blocks distinguished. In half mode count only bridges with the last arc earlier than the river. A set counts once. No pairwise intersection assumption is needed.
+
+**A certificate.** Choose a finite collection of sets s of split incidences and nonnegative weights c(s). Each forbidden support e must contain an incidence v for which the sum of c(s) over v ∈ s ⊆ e is at least one. Different supports can use different incidences. For any r between zero and one the following suffices.
+
+    61M + 120 ∑ c(s) r^|s| ≤ 100Mr.
+
+Select a rectangle within the two budgets with at least 5M/6 incidences. Keep only sets lying inside it. Start every coordinate x at r. The sum of x minus the sum of c(s) times the product of the coordinates on s is affine separately in each coordinate. Move one coordinate at a time to zero or one without decreasing this quantity. If a forbidden support remains, remove its indicated incidence. The cost drops by at least one. This leaves at least 61M/120 incidences with no forbidden support. The earlier pruning theorem pays the two lower caps. At most n vertices and p paths remain, with mass between M/120 and M, degrees between M/(4n) and 4M/n and lengths between M/(4p) and 4M/p. The distinct version assumes nonempty, pairwise distinct admissible input and k ≥ 2.
+
+**Examples of the test.** At r = 2/3 the cost allowance is 17M/360. Give every set weight 1/h for a positive integer h when each support contains at least h distinct sets sharing one incidence. With h = 3 it suffices to have at most 5M sets of size at least nine or at most 27M sets of size at least thirteen. These tests apply in particular at half six and full eight, respectively. Each set can serve arbitrarily many supports.
+
+**What failure would require.** If indexed cleaning fails, there is one such rectangle where the following holds for every subset U of its incidences. Put L = 61M/120. For each forbidden support e inside U choose a nonempty subset D(e) of e. For each r in [0,1] with r|U| > L there is a probability distribution μ on the supports in U such that, simultaneously for every set s,
+
+    (r|U| − L) ∑_{e ⊇ s} μ(e) |D(e) ∩ s| / |D(e)| ≤ r^|s|.
+
+For singleton choices the sum is the probability that a sampled support contains s and its chosen incidence belongs to s. The law may depend on U, D and r. There is no demand on the law for r|U| ≤ L.
+
+To prove this, use the coefficients |D(e) ∩ s| / |D(e)| for s ⊆ e and zero otherwise. Multiply by the available surplus. If no mixture of these rows lies below the cost vector, strict separation from the closed lower orthant gives nonnegative weights. Divide by the smallest weighted row sum before multiplication by the surplus. In every support the average charge across D(e) reaches one, so some incidence has charge at least one. Rounding and removal now give an independent set larger than L, contradicting failure. The general proof allows a separate initial coordinate for each incidence.
+
+[`Pine.gain`](OnlineReachabilityPreservers/PineAffine.lean#L12)
+· [`Pine.line`](OnlineReachabilityPreservers/PineAffine.lean#L15)
+
+[`Pine.Spread`](OnlineReachabilityPreservers/PineAllSizes.lean#L14)
+· [`Pine.all_sizes`](OnlineReachabilityPreservers/PineAllSizes.lean#L19)
+· [`Pine.Test`](OnlineReachabilityPreservers/PineAllSizes.lean#L32)
+· [`Pine.restricted`](OnlineReachabilityPreservers/PineAllSizes.lean#L38)
+
+[`Pine.bill`](OnlineReachabilityPreservers/PineCharge.lean#L14)
+· [`Pine.loadAt`](OnlineReachabilityPreservers/PineCharge.lean#L17)
+· [`Pine.Covers`](OnlineReachabilityPreservers/PineCharge.lean#L20)
+· [`Pine.charge`](OnlineReachabilityPreservers/PineCharge.lean#L23)
+· [`Pine.pay`](OnlineReachabilityPreservers/PineCharge.lean#L36)
+
+[`Pine.Repeated`](OnlineReachabilityPreservers/PineCounts.lean#L14)
+· [`Pine.count`](OnlineReachabilityPreservers/PineCounts.lean#L17)
+· [`Pine.nine`](OnlineReachabilityPreservers/PineCounts.lean#L38)
+· [`Pine.thirteen`](OnlineReachabilityPreservers/PineCounts.lean#L45)
+
+[`Pine.vertex`](OnlineReachabilityPreservers/PineExtraction.lean#L14)
+· [`Pine.extract`](OnlineReachabilityPreservers/PineExtraction.lean#L35)
+
+[`Pine.part`](OnlineReachabilityPreservers/PineFocus.lean#L14)
+· [`Pine.sum_load`](OnlineReachabilityPreservers/PineFocus.lean#L17)
+· [`Pine.pivot`](OnlineReachabilityPreservers/PineFocus.lean#L27)
+
+[`Pine.wide_pays`](OnlineReachabilityPreservers/PineFrozen.lean#L13)
+· [`Pine.indexed`](OnlineReachabilityPreservers/PineFrozen.lean#L20)
+· [`Pine.distinct`](OnlineReachabilityPreservers/PineFrozen.lean#L28)
+· [`Pine.necessary`](OnlineReachabilityPreservers/PineFrozen.lean#L41)
+
+[`Pine.Wide`](OnlineReachabilityPreservers/PineLaw.lean#L14)
+· [`Pine.Aim`](OnlineReachabilityPreservers/PineLaw.lean#L17)
+· [`Pine.law`](OnlineReachabilityPreservers/PineLaw.lean#L20)
+
+[`Pine.mixture`](OnlineReachabilityPreservers/PineMixture.lean#L11)
+
+[`Pine.normalize`](OnlineReachabilityPreservers/PineNormalize.lean#L14)
+
+[`Pine.round`](OnlineReachabilityPreservers/PineRound.lean#L14)
+
+[`Pine.prices`](OnlineReachabilityPreservers/PineSeparation.lean#L13)
