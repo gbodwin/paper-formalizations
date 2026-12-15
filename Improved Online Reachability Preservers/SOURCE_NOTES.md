@@ -14924,3 +14924,17 @@ with the printed half maximum in Lemma 39 is still open.
 · [`Shoal.pack_risk`](OnlineReachabilityPreservers/ShoalNetwork.lean#L51)
 · [`Shoal.reduce`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L36)
 · [`Shoal.many`](OnlineReachabilityPreservers/ShoalClean.lean#L102)
+
+### Lemma 39 · A restriction on possible failures of the printed comparison
+
+The arguments about label exclusions and short chains are additional
+reductions. They make no assertion that a general simultaneous maximizer
+has this property. A selected minimum weighted failure would have it.
+No orientation is inferred from these incidence chains, and no new
+correction to the paper follows. The constant-factor half-to-full
+comparison and general starting-average claims remain open.
+
+[`Comparison.Separator.trim_pair`](OnlineReachabilityPreservers/StraitTrim.lean#L36)
+· [`Comparison.Separator.Minimum.masked`](OnlineReachabilityPreservers/StraitDeficit.lean#L35)
+· [`Comparison.Separator.Minimum.connect`](OnlineReachabilityPreservers/StraitJoin.lean#L25)
+· [`Comparison.Separator.RoutingTest.ratio`](OnlineReachabilityPreservers/StraitComparison.lean#L23)

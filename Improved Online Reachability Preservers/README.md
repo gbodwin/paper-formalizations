@@ -21539,3 +21539,19 @@ return witnesses may overlap. The unrestricted case remains open.
 · [`Shoal.literal`](OnlineReachabilityPreservers/ShoalClean.lean#L149)
 · [`Shoal.separate_indexed`](OnlineReachabilityPreservers/ShoalSeparate.lean#L28)
 · [`Shoal.separate_literal`](OnlineReachabilityPreservers/ShoalSeparate.lean#L41)
+
+### Lemma 39 · Short chains with disjoint step labels
+
+For the printed comparison at each cutoff k ≥ 3, it suffices to handle
+half-free maximizers satisfying both the earlier incidence diameter bound
+and the following property. Take two disjoint sets
+each containing at least a tenth of the incidences. There must be short
+chains between them using mutually disjoint sets of vertices and path
+indices as step labels. Here a step keeps one coordinate of an incidence
+fixed. The lower bound on the number of chains scales as the smaller
+budget divided by the fourth power of the logarithm of the total mass.
+The comparison on this restricted class remains open.
+
+[`Comparison.Separator.Minimum.many_routes`](OnlineReachabilityPreservers/StraitCapacity.lean#L40)
+· [`Comparison.Separator.printed_iff_routing`](OnlineReachabilityPreservers/StraitComparison.lean#L42)
+· [`Comparison.Separator.Star.separation`](OnlineReachabilityPreservers/StraitExample.lean#L61)

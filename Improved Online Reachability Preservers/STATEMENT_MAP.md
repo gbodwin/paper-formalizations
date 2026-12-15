@@ -21199,3 +21199,127 @@ maximum follows.
 [`Shoal.separate_alternative`](OnlineReachabilityPreservers/ShoalSeparate.lean#L12)
 · [`Shoal.separate_indexed`](OnlineReachabilityPreservers/ShoalSeparate.lean#L28)
 · [`Shoal.separate_literal`](OnlineReachabilityPreservers/ShoalSeparate.lean#L41)
+
+### Lemma 39 · Routing between large sets of incidences
+
+The printed comparison concerns a maximum over half-free families and
+a full-free witness satisfying bounds at the output averages. Fix k ≥ 3.
+Consider distinct nonempty simple ordered rows that are half-free
+through k and maximize total length even among indexed simple half-free
+rows on the same positive budgets n,p. It suffices to bound their mass
+M by C times the full-free indexed maximum B, with C independent of n,p,
+when both the earlier incidence diameter condition and the following
+packing condition hold. The resulting printed constant is
+(10(C+3)+1) times 18 times the fixed-cutoff full cleaning loss.
+The converse uses the bound of a full witness by B.
+
+**What the chains record.** An incidence is a pair (row, vertex).
+A step keeps one of the two coordinates fixed, recording the shared
+vertex or row as its label. Label types are separate. An incidence can
+remain an endpoint when one of its coordinates is forbidden as a step.
+Directions along the rows play no role in these chains.
+
+Set D = (⌊log₂ M⌋+1)(⌊log₂ M⌋+2). For every two disjoint sets S,T of
+incidences each of size at least M/10 and every natural r satisfying
+r · 20(2D+1) · 16D ≤ min(n,p), there are r+1 chains from S to T of at
+most 16D steps each. No two chains use a common step label. Endpoints
+need not be distinct. The conclusion does not require the unused
+coordinates of endpoints to be disjoint.
+
+**Why a failure forces this.** If the mass comparison with factor 10(C+3)
+fails, choose the earlier minimum weighted failure. In this one family
+let A,B be incidence subsets of total size at most M. Suppose the vertices
+in both supports lie in X and the rows in both supports lie in I. Put
+
+    q = |X| ⌊M/(n+1)⌋ + |I| ⌊M/(p+1)⌋
+    e = (2D+1)q.
+
+Two independent supports can be relabelled if the sum of their sizes
+fits the budget. While the sum of vertex counts exceeds n there are
+at least n+1 nonempty fibers on the two sides together. Their combined
+mass is at most M. Removing a cheapest fiber costs at most ⌊M/(n+1)⌋.
+At most |X| such removals suffice even if the common labels have very
+high degree. Repeat for rows. The earlier merging deficit applied to
+the trimmed sets now gives
+
+    min(|A|,|B|) ≤ 2D (M − |A| − |B|) + e.
+
+Grow from S by steps avoiding X and I. Take A to be the current ball
+and B the complement of the next ball. A shared label must be forbidden.
+Writing aᵢ for the ball size, as long as the next ball has at most half
+the mass, aᵢ ≤ 2D (aᵢ₊₁ − aᵢ) + e. For a seed of size greater than e, the excess over e doubles every
+2D steps until a strict majority is reached. Two sets of size at least m
+connect within 4jD steps whenever M < 2^(j+1) (m − e).
+
+After at most r earlier chains, forbid all their step labels. There
+are at most r · 16D labels, so the stated budget gives 20e ≤ M. With
+m the smaller initial size and j = 4 the two grown sets meet. Greedy
+iteration yields the packing.
+
+**Scope check.** On p = 2^32 ordered rows [0,i+1] with one common hub
+and p distinct leaves, any two incidences connect within three steps.
+Across equal groups of spokes every route must use the hub. Even two
+disjoint step supports are impossible, although the budget allows r = 1.
+This separates the two properties on admissible inputs. It gives no
+separation on simultaneous maximizers and no counterexample to the paper.
+The star is strictly below the maximum. Use a directed p-cycle with one
+two-vertex row per arc and prepend a new private vertex to one row.
+Every vertex starts strict comparisons on at most one row, so no rival
+chain can start on another row. This gives mass 2p+1 on the same budgets.
+
+[`Comparison.Separator.trim_pair`](OnlineReachabilityPreservers/StraitTrim.lean#L36)
+
+[`Comparison.Separator.toll`](OnlineReachabilityPreservers/StraitFit.lean#L11)
+· [`Comparison.Separator.fit_labels`](OnlineReachabilityPreservers/StraitFit.lean#L14)
+
+[`Comparison.Separator.Minimum.fitted`](OnlineReachabilityPreservers/StraitDeficit.lean#L10)
+· [`Comparison.Separator.Minimum.masked`](OnlineReachabilityPreservers/StraitDeficit.lean#L35)
+
+[`Comparison.Separator.Route`](OnlineReachabilityPreservers/StraitRoute.lean#L12)
+· [`Comparison.Separator.Route.walk`](OnlineReachabilityPreservers/StraitRoute.lean#L21)
+· [`Comparison.Separator.Route.cost`](OnlineReachabilityPreservers/StraitRoute.lean#L29)
+· [`Comparison.Separator.Avoid`](OnlineReachabilityPreservers/StraitRoute.lean#L38)
+· [`Comparison.Separator.Avoid.stay`](OnlineReachabilityPreservers/StraitRoute.lean#L42)
+· [`Comparison.Separator.Avoid.extend`](OnlineReachabilityPreservers/StraitRoute.lean#L45)
+· [`Comparison.Separator.Avoid.join`](OnlineReachabilityPreservers/StraitRoute.lean#L49)
+· [`Comparison.Separator.Avoid.back`](OnlineReachabilityPreservers/StraitRoute.lean#L56)
+
+[`Comparison.Separator.spread`](OnlineReachabilityPreservers/StraitBall.lean#L12)
+· [`Comparison.Separator.spread_le`](OnlineReachabilityPreservers/StraitBall.lean#L16)
+· [`Comparison.Separator.spread_base`](OnlineReachabilityPreservers/StraitBall.lean#L22)
+· [`Comparison.Separator.spread_split`](OnlineReachabilityPreservers/StraitBall.lean#L26)
+
+[`Comparison.Separator.charge`](OnlineReachabilityPreservers/StraitGrowth.lean#L12)
+· [`Comparison.Separator.Minimum.spread_step`](OnlineReachabilityPreservers/StraitGrowth.lean#L15)
+· [`Comparison.Separator.after_charge`](OnlineReachabilityPreservers/StraitGrowth.lean#L35)
+
+[`Comparison.Separator.spanLength`](OnlineReachabilityPreservers/StraitJoin.lean#L12)
+· [`Comparison.Separator.Minimum.spread_large`](OnlineReachabilityPreservers/StraitJoin.lean#L14)
+· [`Comparison.Separator.Minimum.connect`](OnlineReachabilityPreservers/StraitJoin.lean#L25)
+
+[`Comparison.Separator.Packed`](OnlineReachabilityPreservers/StraitBundle.lean#L11)
+· [`Comparison.Separator.Packed.size`](OnlineReachabilityPreservers/StraitBundle.lean#L16)
+· [`Comparison.Separator.Route.empty`](OnlineReachabilityPreservers/StraitBundle.lean#L28)
+· [`Comparison.Separator.Packed.enlarge`](OnlineReachabilityPreservers/StraitBundle.lean#L41)
+· [`Comparison.Separator.pack`](OnlineReachabilityPreservers/StraitBundle.lean#L67)
+
+[`Comparison.Separator.routeBudget`](OnlineReachabilityPreservers/StraitCapacity.lean#L12)
+· [`Comparison.Separator.charge_small`](OnlineReachabilityPreservers/StraitCapacity.lean#L14)
+· [`Comparison.Separator.ManyRoutes`](OnlineReachabilityPreservers/StraitCapacity.lean#L33)
+· [`Comparison.Separator.Minimum.many_routes`](OnlineReachabilityPreservers/StraitCapacity.lean#L40)
+
+[`Comparison.Separator.RoutingTest`](OnlineReachabilityPreservers/StraitComparison.lean#L12)
+· [`Comparison.Separator.ShortTest.routing`](OnlineReachabilityPreservers/StraitComparison.lean#L19)
+· [`Comparison.Separator.RoutingTest.ratio`](OnlineReachabilityPreservers/StraitComparison.lean#L23)
+· [`Comparison.Separator.RoutingTest.printed`](OnlineReachabilityPreservers/StraitComparison.lean#L38)
+· [`Comparison.Separator.printed_iff_routing`](OnlineReachabilityPreservers/StraitComparison.lean#L42)
+
+[`Comparison.Separator.Star.rows`](OnlineReachabilityPreservers/StraitStar.lean#L10)
+· [`Comparison.Separator.Star.size`](OnlineReachabilityPreservers/StraitStar.lean#L12)
+· [`Comparison.Separator.Star.literal`](OnlineReachabilityPreservers/StraitStar.lean#L14)
+· [`Comparison.Separator.Star.short`](OnlineReachabilityPreservers/StraitStar.lean#L28)
+· [`Comparison.Separator.Star.same_path`](OnlineReachabilityPreservers/StraitStar.lean#L43)
+
+[`Comparison.Separator.Star.one_hub`](OnlineReachabilityPreservers/StraitExample.lean#L9)
+· [`Comparison.Separator.Star.few`](OnlineReachabilityPreservers/StraitExample.lean#L21)
+· [`Comparison.Separator.Star.separation`](OnlineReachabilityPreservers/StraitExample.lean#L61)
