@@ -14908,3 +14908,19 @@ maxima.
 · [`Seat.contact`](OnlineReachabilityPreservers/SeatContact.lean#L66)
 · [`Seat.Contact.unique`](OnlineReachabilityPreservers/SeatContact.lean#L58)
 · [`Seat.many`](OnlineReachabilityPreservers/SeatRisk.lean#L46)
+
+### Full cutoff eight · Packing and cleaning
+
+The three-layer network tests a necessary pattern for a bridge in
+the split family. Exact duality applies to the network with separate
+copies of each position in its three layers. Deleting the union of a layer cut can cost
+fewer positions than its layer count. The two-fifths extraction gives genuinely disjoint
+triples of positions, allowing the other witnesses to overlap. These
+results concern the full input benchmark. The unconditional comparison
+with the printed half maximum in Lemma 39 is still open.
+
+[`Shoal.inversion`](OnlineReachabilityPreservers/ShoalRank.lean#L44)
+· [`Shoal.exact_cut`](OnlineReachabilityPreservers/ShoalWeak.lean#L32)
+· [`Shoal.pack_risk`](OnlineReachabilityPreservers/ShoalNetwork.lean#L51)
+· [`Shoal.reduce`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L36)
+· [`Shoal.many`](OnlineReachabilityPreservers/ShoalClean.lean#L102)

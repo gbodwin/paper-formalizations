@@ -21060,3 +21060,142 @@ this endpoint test are separate sufficient conditions.
 · [`Seat.many_alternative`](OnlineReachabilityPreservers/SeatRisk.lean#L60)
 · [`Seat.risk_indexed`](OnlineReachabilityPreservers/SeatRisk.lean#L80)
 · [`Seat.risk_literal`](OnlineReachabilityPreservers/SeatRisk.lean#L92)
+
+### Lemma 39 · Packing triples at full cutoff eight
+
+Use positive budgets n,p and simple indexed paths with full exclusion
+through eight and total length M ≥ max(n,p). Work on any ordered sublists
+of total length L with pairwise intersections of size at most one and
+no directed comparison triangle. Keep W = ⌊4M/p⌋ and the averages M/n
+and M/p from the original input. A position is a path together with
+one of its vertices. Blocks start at position zero on each sublist.
+Use the three-comparison returns, departures, landings and last-label
+test above. A pure departure is a departure which is not a landing.
+
+**Why order matters.** Split the paths into blocks and mark only
+departures. In an alleged bridge with direct comparison s → t on R,
+the shortest competing walk has seven steps. The terminal departure
+forces the repeated path P to occur at steps two and six, counting
+from zero. Write a → b and v → t for those two steps. On P,
+
+    v < t < a < b.
+
+The first two positions share one block and the last two share a later
+block. The middle three steps give a return from b to v. Write e(d)
+for the earliest position reached by any three-step return from d
+on P, using the path length if there is none. A return from a to
+before t would shorten the competing walk. Thus
+
+    e(b) ≤ position(v) < position(t) ≤ e(a).
+
+In particular, if e is nondecreasing on the marks in each block,
+no bridge can arise. The proof also rules out a landing at s on R
+and forces both the double turn and the last-label condition at t
+for this same P.
+
+**Three layers.** Build a network using the full set of departures
+on the sublists. Each layer has its own copy of every position.
+
+1. Join (R,s) to (R,t) for a pure departure at s and a departure
+   at t later in the same block of R.
+2. Join (R,t) to (P,v) when the double turn and last-label conditions
+   hold from R to P at t, and some a,b,v,t on P form the marked turn
+   above with the displayed inversion. All four must be departures.
+   The return from b to v is required. A network path need not be
+   realized by an actual bridge.
+
+A packing of size K uses K paths without sharing a position within
+any one layer. The largest K equals the fewest layer vertices hitting
+all network paths. To prove this, make a bipartite graph with layers
+one and two on the left and layers two and three on the right. Include
+both types of edges and the diagonal joining each pair of copies of
+a middle position. A vertex cover pays for at least one copy of each
+middle position. Charge only the excess, deleting a middle position
+when both copies are covered. In a matching, count the middle indices
+receiving a matched edge and those sending one to the last layer.
+Their intersection supplies disjoint network paths. Its size is at least
+the matching size minus the number of middle positions. Conversely,
+any layer cut pays at least once for each path in a packing.
+
+Deleting a layer cut from the marks removes at most its size in
+positions, even when deletions in different layers coincide. The
+remaining marks split legally. All middle positions of a packing
+pass the previous risk test, so K never exceeds its count J.
+
+**Removing collisions between layers.** A first position is pure and
+a last position is a landing. A middle position can therefore coincide
+with at most one other triple's first or last position. Point toward
+that triple. The collision gives a forward comparison between the
+middle vertices. Strict order excludes a loop, the intersection bound
+excludes opposite arrows and the triangle condition excludes a directed
+triangle. In the earlier packing theorem each disjoint pair costs one,
+and any cycle has length d ≥ 4 and costs ⌈d/2⌉ ≤ 3d/5. Hence at least
+two fifths of the triples can be kept with no shared position at all.
+This concerns the three distinguished positions. Auxiliary witnesses
+such as a,b need not be disjoint.
+
+**Bounds.** Failure to retain M/512 with both budgets and all four
+factor-four caps at the starting averages forces, on every qualifying
+restriction, a packing of size K and a fully disjoint collection of
+size U with
+
+    300L < 295M + 300K,         60L < 59M + 150U.
+
+Indeed, F initial departures satisfy 50L < 33M + 50F on failure, and
+97M/300 marks suffice after removing a minimum cut because no initial
+block is occupied. Use 5U ≥ 2K. At L = M it suffices that every
+layered packing have K ≤ M/60 or that every fully disjoint collection
+have U ≤ M/150. The witnesses may be distinct and nonempty when the
+inputs are. These are sufficient conditions. Neither unrestricted
+starting-average cleaning nor the comparison with the printed half
+maximum follows.
+
+[`Shoal.Clear`](OnlineReachabilityPreservers/ShoalTurn.lean#L15)
+· [`Shoal.split`](OnlineReachabilityPreservers/ShoalTurn.lean#L20)
+
+[`Shoal.earliest`](OnlineReachabilityPreservers/ShoalRank.lean#L14)
+· [`Shoal.before_iff`](OnlineReachabilityPreservers/ShoalRank.lean#L19)
+· [`Shoal.inversion`](OnlineReachabilityPreservers/ShoalRank.lean#L44)
+· [`Shoal.ordered`](OnlineReachabilityPreservers/ShoalRank.lean#L59)
+
+[`Shoal.Flow`](OnlineReachabilityPreservers/ShoalFlow.lean#L12)
+· [`Shoal.Cut`](OnlineReachabilityPreservers/ShoalFlow.lean#L16)
+· [`Shoal.Step`](OnlineReachabilityPreservers/ShoalFlow.lean#L19)
+· [`Shoal.arcs`](OnlineReachabilityPreservers/ShoalFlow.lean#L27)
+· [`Shoal.step_iff`](OnlineReachabilityPreservers/ShoalFlow.lean#L32)
+· [`Shoal.reduce_cut`](OnlineReachabilityPreservers/ShoalFlow.lean#L36)
+· [`Shoal.reduce_matching`](OnlineReachabilityPreservers/ShoalFlow.lean#L61)
+· [`Shoal.duality`](OnlineReachabilityPreservers/ShoalFlow.lean#L108)
+
+[`Shoal.Flow.bound`](OnlineReachabilityPreservers/ShoalWeak.lean#L9)
+· [`Shoal.exact_cut`](OnlineReachabilityPreservers/ShoalWeak.lean#L32)
+
+[`Shoal.Pos`](OnlineReachabilityPreservers/ShoalNetwork.lean#L12)
+· [`Shoal.marks`](OnlineReachabilityPreservers/ShoalNetwork.lean#L14)
+· [`Shoal.Inlet`](OnlineReachabilityPreservers/ShoalNetwork.lean#L17)
+· [`Shoal.Outlet`](OnlineReachabilityPreservers/ShoalNetwork.lean#L21)
+· [`Shoal.Pack`](OnlineReachabilityPreservers/ShoalNetwork.lean#L26)
+· [`Shoal.cut_clear`](OnlineReachabilityPreservers/ShoalNetwork.lean#L29)
+· [`Shoal.pack_risk`](OnlineReachabilityPreservers/ShoalNetwork.lean#L51)
+
+[`Shoal.Long`](OnlineReachabilityPreservers/ShoalFifths.lean#L11)
+· [`Shoal.four`](OnlineReachabilityPreservers/ShoalFifths.lean#L16)
+· [`Shoal.saving`](OnlineReachabilityPreservers/ShoalFifths.lean#L32)
+· [`Shoal.fifths`](OnlineReachabilityPreservers/ShoalFifths.lean#L45)
+
+[`Shoal.Outlet.landing`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L15)
+· [`Shoal.apart`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L23)
+· [`Shoal.Outlet.step`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L27)
+· [`Shoal.Separate`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L31)
+· [`Shoal.reduce`](OnlineReachabilityPreservers/ShoalDisjoint.lean#L36)
+
+[`Shoal.prune`](OnlineReachabilityPreservers/ShoalClean.lean#L11)
+· [`Shoal.clean`](OnlineReachabilityPreservers/ShoalClean.lean#L48)
+· [`Shoal.many`](OnlineReachabilityPreservers/ShoalClean.lean#L102)
+· [`Shoal.many_alternative`](OnlineReachabilityPreservers/ShoalClean.lean#L116)
+· [`Shoal.indexed`](OnlineReachabilityPreservers/ShoalClean.lean#L136)
+· [`Shoal.literal`](OnlineReachabilityPreservers/ShoalClean.lean#L149)
+
+[`Shoal.separate_alternative`](OnlineReachabilityPreservers/ShoalSeparate.lean#L12)
+· [`Shoal.separate_indexed`](OnlineReachabilityPreservers/ShoalSeparate.lean#L28)
+· [`Shoal.separate_literal`](OnlineReachabilityPreservers/ShoalSeparate.lean#L41)

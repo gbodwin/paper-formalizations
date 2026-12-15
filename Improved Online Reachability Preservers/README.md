@@ -21524,3 +21524,18 @@ averages. The general case and the printed comparison remain open.
 · [`Seat.literal`](OnlineReachabilityPreservers/SeatClean.lean#L66)
 · [`Seat.risk_indexed`](OnlineReachabilityPreservers/SeatRisk.lean#L80)
 · [`Seat.risk_literal`](OnlineReachabilityPreservers/SeatRisk.lean#L92)
+
+
+### Lemma 39 · Three positions forced by an obstruction at full cutoff eight
+
+Write M for the original total length. On the full family with pairwise
+intersections of size at most one and no directed comparison triangle,
+failure to retain M/512 at the starting averages would force more than
+M/150 disjoint triples of positions. Each triple includes two positions
+on the direct path and an earlier landing on a repeated path. Auxiliary
+return witnesses may overlap. The unrestricted case remains open.
+
+[`Shoal.indexed`](OnlineReachabilityPreservers/ShoalClean.lean#L136)
+· [`Shoal.literal`](OnlineReachabilityPreservers/ShoalClean.lean#L149)
+· [`Shoal.separate_indexed`](OnlineReachabilityPreservers/ShoalSeparate.lean#L28)
+· [`Shoal.separate_literal`](OnlineReachabilityPreservers/ShoalSeparate.lean#L41)
