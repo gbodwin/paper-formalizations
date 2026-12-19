@@ -55,11 +55,40 @@ def run {A : Type} (bit : M Bool) (input : Read A) (prepare : Unit → Bits → 
   | none => pure ([],none)
   | some _ => drive bit (prepare ()) (request s k).1 []
 
+/-- Pass the computed value as an argument before the loop starts.
+The retry closure receives the plan itself. -/
+@[noinline] def launch {P : Type} (bit : M Bool) (probe : P → Bits → Option Bits)
+    (plan : P) (s k : Bits) : M Answer :=
+  drive bit (probe plan) (request s k).1 []
+
 def vertex (bit : M Bool) (s k : Bits) : M Answer :=
-  run bit (ChargedSourceAssembly.vertex s) (fun _ => DirectPlanEntry.vertex s k) s k
+  match (ChargedSourceAssembly.vertex s).1 with
+  | none => pure ([],none)
+  | some ⟨_,D⟩ =>
+    launch bit (DirectPlanVertex.frame (value k) D) (DirectPlanVertex.prepare D) s k
 
 def edge (bit : M Bool) (s k : Bits) : M Answer :=
-  run bit (ChargedSourceAssembly.edge s) (fun _ => DirectPlanEntry.edge s k) s k
+  match (ChargedSourceAssembly.edge s).1 with
+  | none => pure ([],none)
+  | some ⟨_,D⟩ =>
+    let data := EncodedEdgeInput.decodeInput D
+    launch bit (DirectPlanEdge.frame (value k) data) (DirectPlanEdge.prepare data) s k
+
+theorem vertex_run (bit : M Bool) (s k : Bits) :
+    vertex bit s k = run bit (ChargedSourceAssembly.vertex s)
+      (fun _ => DirectPlanEntry.vertex s k) s k := by
+  unfold vertex run DirectPlanEntry.vertex
+  cases (ChargedSourceAssembly.vertex s).1 with
+  | none => rfl
+  | some a => cases a; rfl
+
+theorem edge_run (bit : M Bool) (s k : Bits) :
+    edge bit s k = run bit (ChargedSourceAssembly.edge s)
+      (fun _ => DirectPlanEntry.edge s k) s k := by
+  unfold edge run DirectPlanEntry.edge
+  cases (ChargedSourceAssembly.edge s).1 with
+  | none => rfl
+  | some a => cases a; rfl
 
 private theorem check [LawfulMonad M] {A : Type} (bit : M Bool) (input : Read A)
     (prepare : Unit → Bits → Option Bits) (q : Probe)
@@ -74,8 +103,9 @@ private theorem check [LawfulMonad M] {A : Type} (bit : M Bool) (input : Read A)
 
 theorem paired [LawfulMonad M] (bit : M Bool) (s k : Bits) :
     vertex bit s k = observe <$> CompactCheckedPrefix.vertex bit s k ∧
-    edge bit s k = observe <$> CompactCheckedPrefix.edge bit s k :=
-  ⟨check bit (ChargedSourceAssembly.vertex s) (fun _ => DirectPlanEntry.vertex s k)
+    edge bit s k = observe <$> CompactCheckedPrefix.edge bit s k := by
+  rw [vertex_run,edge_run]
+  exact ⟨check bit (ChargedSourceAssembly.vertex s) (fun _ => DirectPlanEntry.vertex s k)
       _ (DirectPlanEntry.vertex_eq s k) s k,
     check bit (ChargedSourceAssembly.edge s) (fun _ => DirectPlanEntry.edge s k)
       _ (DirectPlanEntry.edge_eq s k) s k⟩

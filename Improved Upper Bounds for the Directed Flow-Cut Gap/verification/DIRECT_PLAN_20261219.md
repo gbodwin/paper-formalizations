@@ -3,8 +3,9 @@
 [The reference entry](../DirectedFlowCutGap/DirectPlanEntry.lean) reads
 a graph from its source word. On success it computes the fractional plan
 directly from the binary covering solver and passes that plan to both
-rounding modes. Partial application to the source and confidence returns
-an evaluator for finite input tapes.
+rounding modes. Calling this entry on a second tape can recompute the
+plan. Partial application to the source and confidence gives no guarantee
+of reuse in compiled code.
 
 For every source, confidence and finite tape, Lean proves equality of
 the optional output bytes with the corresponding CompactBinarySolver
@@ -25,9 +26,13 @@ constructs a line input and prepares cost data.
 
 [DirectPlanSampler](../DirectedFlowCutGap/DirectPlanSampler.lean) discards
 the work counters and returns a prefix and an optional frame. It first
-checks the source. On success it parses again inside the reference entry
-and prepares the plan before asking for bits. The probe closure passes
-unchanged to every retry. The sampler has the same joint observation as
+checks the source. On success it passes the computed plan to a separate
+function called `launch`. The probe closure created there takes the same
+plan into every retry. In the earlier dc34c85 implementation the generated
+code repeated the entry call and could recalculate the plan. The theorems
+`vertex_run` and `edge_run` prove that passing a plan explicitly preserves
+the old observation. The compiled call sites provide separate evidence
+of sharing. The sampler has the same joint observation as
 the checked prefix loop in every lawful monad, including a stateful source
 that counts requests. The equality holds on exhaustion as well.
 

@@ -1960,7 +1960,10 @@ import DirectedFlowCutGap.PhysicalPairedEdge
 import DirectedFlowCutGap.PhysicalPairedVertex
 import DirectedFlowCutGap.PhysicalPrefixBill
 import DirectedFlowCutGap.PhysicalPrefixChecked
+import DirectedFlowCutGap.PhysicalPrefixEnvelope
 import DirectedFlowCutGap.PhysicalPrefixGuarantee
+import DirectedFlowCutGap.PhysicalPrefixHeap
+import DirectedFlowCutGap.PhysicalPrefixHistory
 import DirectedFlowCutGap.PhysicalPrefixLoop
 import DirectedFlowCutGap.PhysicalPrefixRead
 import DirectedFlowCutGap.PhysicalPrefixWrite

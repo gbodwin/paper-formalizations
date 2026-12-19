@@ -1,7 +1,8 @@
 import DirectedFlowCutGap.DirectPlanEdge
 
-/-! Reference observations on arbitrary input words. The partial application
-to a source and a confidence word captures the prepared fractional plan.
+/-! Reference observations on arbitrary input words. Both modes use one
+plan within a probe. Partial application alone does not guarantee that the
+compiled code reuses that plan when called on different tapes.
 The equalities concern every bit of the result including the unused tape.
 They do not transport execution costs. -/
 namespace DirectedFlowCutGap.DirectPlanEntry
