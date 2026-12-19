@@ -24048,3 +24048,57 @@ If many positions fail, mark just those positions and choose their forbidden set
 
 [`Shore.restriction`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L12)
 · [`Shore.Example.uniform_fails`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L44)
+
+### Lemma 23. Two ways to count routes at half cutoff six
+
+A two-step route goes from x to y on path i and from y to z on another path j. The earlier weighted test charged the position of y on i if the first step stayed in one block. We can also charge the position of z on j when j comes before i and the second step stays in one block. This allows an arbitrarily long first step. The two counts use separate copies of the ordered pairs (x,z), with one common set of positions to delete.
+
+For q positive, take q leaves. List the paths [0,z] for each leaf, then [1,z] for each leaf, then [0,1]. The new test passes with r = 4 for every q. The weighted test needs r ≥ 4q+2, even after allowing all choices of sublists, weights and clipping threshold. This is a strict improvement of the test on sparse examples. A general proof of Lemma 23 at cutoff six remains open.
+
+This sufficient condition concerns the output averages. Assume positive vertex and path budgets n,p, positive input mass M, simple indexed paths and no half bridge through size six. For M ≥ p choose ordered sublists with any two rows meeting in at most one vertex. Use consecutive blocks of width ⌊M/p⌋ on those rows. Compute routes on this fixed source, including comparisons at deleted positions. Within each count, the retained positions must have pairwise disjoint sets of destinations for each x and avoid x and its direct successors. The same pair may appear in both counts.
+
+The test requires M ≤ r times the number of deleted positions for every such packing on the chosen source. It implies cleaning within both budgets with loss `Crest.price 6 (roleCost 4 r)`. No test is needed if M < p. For distinct nonempty input lists with M ≥ n, converting to distinct nonempty output lists adds a factor of 18. Failure of indexed cleaning at that loss gives a cheap deletion on every admissible source.
+
+Why the separation? The only possible middle position of a route on the fan is 1 on the last row. Its clipped contribution is at most one threshold, and concentrating the weight at 0 attains that bound with zero residual capacity. Every 0 → 1 → z has a direct shortcut. This forces deletion of the middle position in the first count and all q separate terminal positions on the rows [1,z] in the second. Since 4(q+1) ≥ M = 4q+2, the joint test passes. The implication from the weighted test holds at the same r for all families.
+
+[`Shore.descending_no_direct`](OnlineReachabilityPreservers/DescendingRoutes.lean#L14)
+· [`Shore.descending_middle`](OnlineReachabilityPreservers/DescendingRoutes.lean#L54)
+
+[`Shore.descending`](OnlineReachabilityPreservers/RoutePacking.lean#L14)
+· [`Shore.Packed`](OnlineReachabilityPreservers/RoutePacking.lean#L19)
+· [`Shore.packed_of_turn`](OnlineReachabilityPreservers/RoutePacking.lean#L27)
+· [`Shore.packed_remainder`](OnlineReachabilityPreservers/RoutePacking.lean#L63)
+
+[`Shore.PackingTest`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L13)
+· [`Shore.Packed.charge_le`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L18)
+· [`Shore.WeightedTest.packing`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L42)
+· [`Shore.packing_indexed`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L59)
+· [`Shore.packing_necessary`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L80)
+· [`Shore.packing_literal`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L91)
+
+[`Shore.Fan.edge`](OnlineReachabilityPreservers/RouteFan.lean#L13)
+· [`Shore.Fan.rows`](OnlineReachabilityPreservers/RouteFan.lean#L18)
+· [`Shore.Fan.edge_spec`](OnlineReachabilityPreservers/RouteFan.lean#L20)
+· [`Shore.Fan.increasing`](OnlineReachabilityPreservers/RouteFan.lean#L31)
+· [`Shore.Fan.distinct`](OnlineReachabilityPreservers/RouteFan.lean#L35)
+· [`Shore.Fan.linear`](OnlineReachabilityPreservers/RouteFan.lean#L42)
+· [`Shore.Fan.step`](OnlineReachabilityPreservers/RouteFan.lean#L53)
+· [`Shore.Fan.valid`](OnlineReachabilityPreservers/RouteFan.lean#L67)
+· [`Shore.Fan.total`](OnlineReachabilityPreservers/RouteFan.lean#L92)
+· [`Shore.Fan.width`](OnlineReachabilityPreservers/RouteFan.lean#L96)
+
+[`Shore.Fan.leaf`](OnlineReachabilityPreservers/RouteFanPacking.lean#L13)
+· [`Shore.Fan.first`](OnlineReachabilityPreservers/RouteFanPacking.lean#L14)
+· [`Shore.Fan.second`](OnlineReachabilityPreservers/RouteFanPacking.lean#L15)
+· [`Shore.Fan.last`](OnlineReachabilityPreservers/RouteFanPacking.lean#L16)
+· [`Shore.Fan.moves`](OnlineReachabilityPreservers/RouteFanPacking.lean#L18)
+· [`Shore.Fan.top`](OnlineReachabilityPreservers/RouteFanPacking.lean#L29)
+· [`Shore.Fan.branch`](OnlineReachabilityPreservers/RouteFanPacking.lean#L33)
+· [`Shore.Fan.cost`](OnlineReachabilityPreservers/RouteFanPacking.lean#L44)
+· [`Shore.Fan.packing`](OnlineReachabilityPreservers/RouteFanPacking.lean#L74)
+
+[`Shore.Fan.isolated`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L14)
+· [`Shore.Fan.upper`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L39)
+· [`Shore.Fan.price`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L50)
+· [`Shore.Fan.weighted_iff`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L56)
+· [`Shore.Fan.separation`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L100)

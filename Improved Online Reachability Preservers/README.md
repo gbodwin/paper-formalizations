@@ -21962,3 +21962,17 @@ On the ordered paths [0,2], [0,1], [1,2], concentrating all the weight at vertex
 · [`Shore.weighted_literal`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L47)
 · [`Shore.Example.separation`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L85)
 · [`Shore.Example.uniform_fails`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L44)
+
+### Lemma 23. Two ways to count routes at half cutoff six
+
+A two-step route goes from x to y on path i and from y to z on another path j. The earlier weighted test charged the position of y on i if the first step stayed in one block. We can also charge the position of z on j when j comes before i and the second step stays in one block. This allows an arbitrarily long first step. The two counts use separate copies of the ordered pairs (x,z), with one common set of positions to delete.
+
+For q positive, take q leaves. List the paths [0,z] for each leaf, then [1,z] for each leaf, then [0,1]. The new test passes with r = 4 for every q. The weighted test needs r ≥ 4q+2, even after allowing all choices of sublists, weights and clipping threshold. This is a strict improvement of the test on sparse examples. A general proof of Lemma 23 at cutoff six remains open.
+
+[Hypotheses and proof outline](STATEMENT_MAP.md#lemma-23-two-ways-to-count-routes-at-half-cutoff-six)
+
+[`Shore.PackingTest`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L13)
+· [`Shore.packing_indexed`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L59)
+· [`Shore.packing_literal`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L91)
+· [`Shore.WeightedTest.packing`](OnlineReachabilityPreservers/RoutePackingCleaning.lean#L42)
+· [`Shore.Fan.separation`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L100)
