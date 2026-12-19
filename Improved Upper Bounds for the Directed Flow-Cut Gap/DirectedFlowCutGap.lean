@@ -526,6 +526,7 @@ import DirectedFlowCutGap.CachedReferenceExecution
 import DirectedFlowCutGap.CachedReferenceHeap
 import DirectedFlowCutGap.CachedScalarRead
 import DirectedFlowCutGap.CachedSnapshots
+import DirectedFlowCutGap.CachedStateWire
 import DirectedFlowCutGap.CachedVisitWidths
 import DirectedFlowCutGap.CachedWalkAddresses
 import DirectedFlowCutGap.CachedWordPairTable
@@ -1327,6 +1328,7 @@ import DirectedFlowCutGap.MachineSignedRationalNormalize
 import DirectedFlowCutGap.MachineSignedWordArithmetic
 import DirectedFlowCutGap.MachineSnapshots
 import DirectedFlowCutGap.MachineSolverClampedControls
+import DirectedFlowCutGap.MachineStateWire
 import DirectedFlowCutGap.MachineTerminalElimination
 import DirectedFlowCutGap.MachineTerminalFactorSearch
 import DirectedFlowCutGap.MachineTerminalFactorTrial
@@ -1989,6 +1991,7 @@ import DirectedFlowCutGap.PhysicalWeakCutWire
 import DirectedFlowCutGap.PhysicalWireCostEnvelope
 import DirectedFlowCutGap.PlanCacheBudget
 import DirectedFlowCutGap.PlanSnapshots
+import DirectedFlowCutGap.PlanStateWire
 import DirectedFlowCutGap.PortChainRegression
 import DirectedFlowCutGap.PositiveInventoryBranches
 import DirectedFlowCutGap.PositiveInventoryCall
@@ -2387,6 +2390,10 @@ import DirectedFlowCutGap.SparsestEdgeCorollary
 import DirectedFlowCutGap.SparsestNormalizedPotentials
 import DirectedFlowCutGap.SparsestVertexBridge
 import DirectedFlowCutGap.SparsestVertexCorollary
+import DirectedFlowCutGap.StateFieldWire
+import DirectedFlowCutGap.StateSequenceWire
+import DirectedFlowCutGap.StateSourcePort
+import DirectedFlowCutGap.StateTraceWire
 import DirectedFlowCutGap.StoredCompactSamplerContract
 import DirectedFlowCutGap.StoredCorridorBitOutputWire
 import DirectedFlowCutGap.StoredCorridorCandidates
