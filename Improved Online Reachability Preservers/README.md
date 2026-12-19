@@ -21981,3 +21981,7 @@ For q positive, take q leaves. List the paths [0,z] for each leaf, then [1,z] fo
 ### One shift at half cutoff six
 
 For half exclusion through six, [one shift of the cuts](OnlineReachabilityPreservers/PeakSplit.lean#L44) gives a loss bound at every width. When M⁴ ≥ n³p² and both budgets and the input mass are positive, [cleaning at the output averages](OnlineReachabilityPreservers/PeakCleaning.lean#L18) retains a constant fraction of M within both budgets. See the [count and its limits](STATEMENT_MAP.md#lemma-23-a-common-shift-for-every-path-at-cutoff-six).
+
+### An equivalent test for Lemma 39 at the output averages
+
+In the comparison of the half and full maxima, one can [restrict the test](OnlineReachabilityPreservers/ReefComparison.lean#L63) to linear half-free systems where **every** incidence lies on many bridges inside that same system. The number of witnesses may be any fixed positive integer. This leaves the uniform comparison open. See the [proof and qualifications](STATEMENT_MAP.md#lemma-39-many-alternatives-at-every-retained-incidence).

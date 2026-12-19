@@ -24734,3 +24734,77 @@ Without the intersection condition we first take a linear restriction retaining 
 [`PeakCount.price`](OnlineReachabilityPreservers/PeakCleaning.lean#L16)
 · [`PeakCount.indexed`](OnlineReachabilityPreservers/PeakCleaning.lean#L18)
 · [`PeakCount.literal`](OnlineReachabilityPreservers/PeakCleaning.lean#L46)
+
+### Lemma 39. Many alternatives at every retained incidence
+
+In the comparison of the half and full maxima, one can [restrict the test](OnlineReachabilityPreservers/ReefComparison.lean#L63) to linear half-free systems where **every** incidence lies on many bridges inside that same system. The number of witnesses may be any fixed positive integer. This leaves the uniform comparison open.
+
+Fix k ≥ 3 and r ≥ 1. A path–vertex incidence lies on a bridge if it is an endpoint of a comparison used on its river or on any competing arc. For each incidence require r bridges of size at most k. Two of its witnesses may share the chosen path and vertex, but no other path or vertex. Each pair of paths in the family must meet at most once. The path order is inherited. Half exclusion only rules out bridges with the last arc earlier than the river, so the remaining bridges are allowed to witness this test. A different bridge may put the incidence in a different role. Witnesses for different incidences may overlap.
+
+**What the test says.** Let B be the maximum total length of indexed simple full-free paths on n vertices and p paths, permitting empty rows. A constant bound M ≤ CB just on indexed simple half-free systems passing the test is equivalent to the existence of a uniform retention constant for the printed half benchmark in Lemma 39 at the **output averages**. The latter concerns distinct nonempty paths at feasible exact counts. The [existing comparison criterion](OnlineReachabilityPreservers/ComparisonCriterion.lean#L67) handles the change of conventions. This reduction leaves the constant C to prove.
+
+**The loss.** Put q = 4(r−1)(k−1)+1. Every simple indexed half-free input of mass M admits a restriction of mass T with
+
+    M ≤ 2(T + 2qB).
+
+First retain at least half the mass with pairwise intersections of size at most one. Then keep pruning until every remaining incidence has enough witnesses. The bound is additive in B after the first restriction. It can give an empty family if M is small. If the restricted comparison has constant C, the general indexed comparison has constant 2(C+2q).
+
+**Why pruning can run to completion.** Independently assign q colors to paths and to vertices. For a fixed coloring f, partition the incidences by path color minus vertex color modulo q. Call a subset safe when no one part contains all the incidences of a bridge of size at most k. Write P(f,S) for the largest size of a safe subset of S. Every part of this subset has size at most B, so P(f,S) ≤ qB.
+
+At e, look at the rectangle of all paths with its path color and all vertices with its vertex color. Delete e if at most half the colorings give a bridge in S through e in that rectangle. In a failing coloring, adding e back to a safe subset of S without e preserves safety. Otherwise the new bridge would lie in one difference class. Along that bridge, equal color differences force all paths to have the same color, and likewise all vertices. That would give a witness in the rectangle of e. Thus deletion decreases the mean of P by at least one half. The mean starts at most qB, so at most 2qB incidences are lost in the entire process.
+
+**Why the alternatives coexist.** At termination, more than half the colorings work at each surviving incidence. For any choice of at most q/2 other labels, at most half the colorings bring any of them into the rectangle. So a witness can avoid all of them. Each of r−1 prior bridges uses at most 2(k−1) other labels. Avoid their union to obtain the next bridge. All witnesses use only surviving incidences and transfer to the restricted paths.
+
+The earlier [four-role result](OnlineReachabilityPreservers/QuillComparison.lean#L64) lets one prescribe a corner for finitely many rounds. Here the role is free and may be internal. The surviving set works for every incidence in it and the cost has no round parameter.
+
+#### Where an incidence occurs
+
+[`Comparison.Reef.Uses`](OnlineReachabilityPreservers/ReefIncidence.lean#L13)
+· [`Comparison.Reef.Uses.both`](OnlineReachabilityPreservers/ReefIncidence.lean#L16)
+· [`Comparison.Reef.erase_of_unused`](OnlineReachabilityPreservers/ReefIncidence.lean#L23)
+· [`Comparison.Reef.Answer`](OnlineReachabilityPreservers/ReefIncidence.lean#L32)
+· [`Comparison.Reef.good`](OnlineReachabilityPreservers/ReefIncidence.lean#L37)
+· [`Comparison.Reef.visible`](OnlineReachabilityPreservers/ReefIncidence.lean#L41)
+
+#### The cost of deletion
+
+[`Comparison.Reef.Safe`](OnlineReachabilityPreservers/ReefCapacity.lean#L14)
+· [`Comparison.Reef.capacity`](OnlineReachabilityPreservers/ReefCapacity.lean#L18)
+· [`Comparison.Reef.best`](OnlineReachabilityPreservers/ReefCapacity.lean#L25)
+· [`Comparison.Reef.pay`](OnlineReachabilityPreservers/ReefCapacity.lean#L35)
+· [`Comparison.Reef.ceiling`](OnlineReachabilityPreservers/ReefCapacity.lean#L40)
+
+[`Comparison.Reef.restore`](OnlineReachabilityPreservers/ReefDeletion.lean#L15)
+· [`Comparison.Reef.gain`](OnlineReachabilityPreservers/ReefDeletion.lean#L29)
+· [`Comparison.Reef.potential`](OnlineReachabilityPreservers/ReefDeletion.lean#L42)
+· [`Comparison.Reef.decrease`](OnlineReachabilityPreservers/ReefDeletion.lean#L45)
+
+[`Comparison.Reef.Stable`](OnlineReachabilityPreservers/ReefStable.lean#L13)
+· [`Comparison.Reef.peel`](OnlineReachabilityPreservers/ReefStable.lean#L18)
+· [`Comparison.Reef.prune`](OnlineReachabilityPreservers/ReefStable.lean#L35)
+· [`Comparison.Reef.supply`](OnlineReachabilityPreservers/ReefStable.lean#L47)
+
+#### Passing to actual paths
+
+[`Comparison.Reef.transport`](OnlineReachabilityPreservers/ReefRestriction.lean#L16)
+· [`Comparison.Reef.Closed`](OnlineReachabilityPreservers/ReefRestriction.lean#L32)
+· [`Comparison.Reef.realize`](OnlineReachabilityPreservers/ReefRestriction.lean#L34)
+
+#### Avoidance and packing
+
+[`Comparison.Reef.escape`](OnlineReachabilityPreservers/ReefAvoidance.lean#L15)
+
+[`Comparison.Reef.Supports`](OnlineReachabilityPreservers/ReefPacking.lean#L15)
+· [`Comparison.Reef.shape`](OnlineReachabilityPreservers/ReefPacking.lean#L19)
+· [`Comparison.Reef.Pack`](OnlineReachabilityPreservers/ReefPacking.lean#L33)
+· [`Comparison.Reef.packing`](OnlineReachabilityPreservers/ReefPacking.lean#L38)
+
+#### The comparison at the printed benchmark
+
+[`Comparison.Reef.LinearRows`](OnlineReachabilityPreservers/ReefComparison.lean#L17)
+· [`Comparison.Reef.Robust`](OnlineReachabilityPreservers/ReefComparison.lean#L20)
+· [`Comparison.Reef.colors`](OnlineReachabilityPreservers/ReefComparison.lean#L23)
+· [`Comparison.Reef.extract`](OnlineReachabilityPreservers/ReefComparison.lean#L27)
+· [`Comparison.Reef.Test`](OnlineReachabilityPreservers/ReefComparison.lean#L49)
+· [`Comparison.Reef.Test.ratio`](OnlineReachabilityPreservers/ReefComparison.lean#L54)
+· [`Comparison.Reef.printed_iff`](OnlineReachabilityPreservers/ReefComparison.lean#L63)
