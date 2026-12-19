@@ -15395,3 +15395,7 @@ In the comparison of the half and full maxima, one can [restrict the test](Onlin
 ### Full cleaning with one reserve
 
 For a full input, the loss at the output averages now grows [at most quartically](OnlineReachabilityPreservers/FoldFull.lean#L67) in the cutoff. A separate [count of crossing positions](OnlineReachabilityPreservers/FoldCount.lean#L11) applies to the original paths before any removals. Neither result changes the benchmark from the full input to the printed half maximum. See the [proof and assumptions](STATEMENT_MAP.md#lemma-39-joining-two-returns-on-a-common-path).
+
+### Lemma 23. Why changing the order cannot always repair the midpoint cut
+
+In [arXiv v1, PDF page 24](https://arxiv.org/pdf/2410.20471v1#page=24) the paragraph after the bullets uses preservation of half-bridge exclusion. Take the [ordered triple](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L11) in MaximalSplitOrder.lean. The vertex of degree three is the only vertex above the mean 15/7. Which of its three occurrences goes to the singleton copy has no bearing on either competing route. The unique path above the mean length five has even length six. For the consecutive midpoint interpretation, [no choice of arrival order works](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L135). This combines maximality and failure of every order in one instance. The test concerns that procedure only. In particular it does not exclude nonconsecutive subsequences or other regularization methods.

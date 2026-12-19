@@ -24851,3 +24851,20 @@ The proof uses the existing [`Detour.Route.splice`](OnlineReachabilityPreservers
 · [`Fold.indexed`](OnlineReachabilityPreservers/FoldFull.lean#L15)
 · [`Fold.literal`](OnlineReachabilityPreservers/FoldFull.lean#L47)
 · [`Fold.quartic`](OnlineReachabilityPreservers/FoldFull.lean#L67)
+
+### Lemma 23. Why changing the order cannot always repair the midpoint cut
+
+For any cutoff k ≥ 2 the ordered paths A = (0,1,2,3,4,5), B = (6,3,2,1) and C = (5,4,1,0,6) exclude half bridges through k. The three-row upper bound 2n+1 is attained. The paths are distinct, nonempty and simple. The four factor-four bounds already hold. No deletion is available. Only vertex 1 is above mean degree. Up to relabeling, any balanced split singles out one of its three occurrences. Each choice preserves exclusion through four and leaves only A longer than five.
+
+After the consecutive midpoint cut write L, R for the halves of A. The comparison 0 → 2 on L competes with 0 → 6 → 2 on C, B. Hence L must precede B. The comparison 3 → 2 on B competes with 3 → 4 → 0 → 2 on R, C, L. Hence B must precede L. All vertices in these comparisons avoid both copies of 1. The size-three and size-four witnesses together rule out every arrival order. There is no inference that the existence statement fails.
+
+[`MaximalSplit.start`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L11)
+· [`MaximalSplit.start_halfFree`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L31)
+· [`MaximalSplit.start_maximal`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L48)
+· [`MaximalSplit.start_parameters`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L63)
+· [`MaximalSplit.copies`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L81)
+· [`MaximalSplit.copies_parameters`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L86)
+· [`MaximalSplit.copies_halfFree`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L93)
+· [`MaximalSplit.pieces`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L101)
+· [`MaximalSplit.pieces_parameters`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L104)
+· [`MaximalSplit.no_reordering`](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L135)

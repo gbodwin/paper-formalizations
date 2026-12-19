@@ -21989,3 +21989,7 @@ In the comparison of the half and full maxima, one can [restrict the test](Onlin
 ### Full cleaning with one reserve
 
 For a full input, the loss at the output averages now grows [at most quartically](OnlineReachabilityPreservers/FoldFull.lean#L67) in the cutoff. A separate [count of crossing positions](OnlineReachabilityPreservers/FoldCount.lean#L11) applies to the original paths before any removals. Neither result changes the benchmark from the full input to the printed half maximum. See the [proof and assumptions](STATEMENT_MAP.md#lemma-39-joining-two-returns-on-a-common-path).
+
+### Lemma 23. Why changing the order cannot always repair the midpoint cut
+
+On seven vertices, the three paths A = (0,1,2,3,4,5), B = (6,3,2,1), C = (5,4,1,0,6) [attain the maximum of 15 incidences](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L48). Split vertex 1 in any balanced way, then cut A in half. A triangle requires the left half before B. A four-bridge requires B before the left half. [Every arrival order fails](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L135). This refutes the preservation step in the proof. The [uncut family already satisfies the requested bounds](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L63).
