@@ -1,5 +1,14 @@
 # Source-to-Lean status map
 
+[The binary confidence interface](verification/COMPACT_BINARY_20261219.md)
+computes a common fair-tape length from the literal graph length and the
+confidence word. Both models have the [simultaneous comparison
+guarantee](verification/COMPACT_OUTPUT_20261219.md) and copy all three
+external bit lists, including the unused suffix. The recorded bound is
+polynomial in graph length, confidence width and numerical confidence.
+The caller supplies the uniform tape. The [sequential mask reader](verification/SEQUENTIAL_CUT_FRAME_20261219.md)
+is a separate path for supplied list storage.
+
 [Exact comparisons for Theorems 3–5 and 28–32](verification/EXACT_COMPARISONS_20261219.md)
 give explicit constants and separate the two power hypotheses. The proof
 of Theorem 5 compares both exact integer factors without a supplied oracle.
@@ -2718,5 +2727,6 @@ The statement includes n = 0 and W < 1. It is a mathematical bound.
 marked result fields from an empty heap and emits the exact existing
 vertex or edge frame. The addressed entry includes startup and guarded
 suffix collection. The list writer has a separate measured bound.
-Creating those fields from the solver's internal arrays and composing
-all phases into one bit-time bound remain open.
+The [compact writer](DirectedFlowCutGap/CompactTypedFrame.lean) charges
+the typed field traversal and the output interpreter. The complete
+bit-time bound, including physical storage, remains open.

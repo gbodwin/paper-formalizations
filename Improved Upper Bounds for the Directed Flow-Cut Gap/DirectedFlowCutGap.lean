@@ -677,6 +677,10 @@ import DirectedFlowCutGap.ClosedPortInputLayout
 import DirectedFlowCutGap.ClosedShortcutMatrix
 import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
+import DirectedFlowCutGap.CompactBinaryGuarantee
+import DirectedFlowCutGap.CompactBinarySolver
+import DirectedFlowCutGap.CompactCanonicalOutput
+import DirectedFlowCutGap.CompactCopiedIO
 import DirectedFlowCutGap.CompactCutWriter
 import DirectedFlowCutGap.CompactExactCutLaw
 import DirectedFlowCutGap.CompactFairCut
@@ -684,8 +688,12 @@ import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactOutputValidity
 import DirectedFlowCutGap.CompactPaidFrame
 import DirectedFlowCutGap.CompactPriceLaw
+import DirectedFlowCutGap.CompactTapeBudget
+import DirectedFlowCutGap.CompactTapeLaw
+import DirectedFlowCutGap.CompactTapeRequest
 import DirectedFlowCutGap.CompactTypedFrame
 import DirectedFlowCutGap.CompactUniformSupport
+import DirectedFlowCutGap.CompactUniformTape
 import DirectedFlowCutGap.CompactWeakComponentFactor
 import DirectedFlowCutGap.CompleteCacheTraffic
 import DirectedFlowCutGap.ComputedCorridorBitOutput
