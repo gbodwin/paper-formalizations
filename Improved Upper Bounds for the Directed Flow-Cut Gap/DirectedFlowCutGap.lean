@@ -800,6 +800,11 @@ import DirectedFlowCutGap.DirectDemandFirstEdge
 import DirectedFlowCutGap.DirectDemandFirstPackedEdge
 import DirectedFlowCutGap.DirectDemandWire
 import DirectedFlowCutGap.DirectNaturalView
+import DirectedFlowCutGap.DirectPlanEdge
+import DirectedFlowCutGap.DirectPlanEntry
+import DirectedFlowCutGap.DirectPlanGuarantee
+import DirectedFlowCutGap.DirectPlanSampler
+import DirectedFlowCutGap.DirectPlanVertex
 import DirectedFlowCutGap.DiscountAuxiliaryGraph
 import DirectedFlowCutGap.DiscountDistanceHeight
 import DirectedFlowCutGap.DiscountHeightMaximum
