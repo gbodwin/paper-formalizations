@@ -1,5 +1,12 @@
 # Source-to-Lean status map
 
+[Demand-driven sampling](verification/COMPACT_PREFIX_20261219.md) rejects
+malformed sources without requesting a bit. On parsed inputs the checked
+vertex and edge solvers stop at the first complete frame. Under independent
+fair bits, the validity and simultaneous price guarantees persist. The
+polynomial work counter includes every retry and the preliminary parser.
+Complete physical bit time remains open.
+
 [Fresh bit requests](verification/COMPACT_FRESH_20261219.md) use a
 binary counter to build the entire tape, allowing redundant high zeroes in
 the length word. With an independent fair-bit primitive the distribution
