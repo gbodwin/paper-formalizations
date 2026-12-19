@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.FamilyInputProgram
+import DirectedFlowCutGap.WordFamilySize
 
 /-! Linear source construction for the self-delimited family. The tape
 can be attached as a tail without inspection or copying. -/

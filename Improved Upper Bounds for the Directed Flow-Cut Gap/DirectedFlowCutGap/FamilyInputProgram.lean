@@ -1,4 +1,5 @@
-import DirectedFlowCutGap.EmittedResidualLaw
+import DirectedFlowCutGap.HeapPairEmit
+import DirectedFlowCutGap.ReferenceProgramStack
 import DirectedFlowCutGap.InputAdditionProgram
 
 /-! The front end reads one self-delimited word per marked row. The
@@ -75,7 +76,7 @@ theorem word_return (word suffix : Bits) (heap : NaturalHeap) (next a b c d : �
         saved.a saved.b saved.c root stack suffix pc,[],0⟩ := by
     simp [tickNatural,program,state,Registers.get,Registers.set]
   refine ⟨ext,root,len,?_,rep⟩
-  simpa [Nat.add_assoc] using EmittedFamilyProgram.chain body (NaturalRun.step ret (.done _))
+  simpa [Nat.add_assoc] using HeapPairEmit.run_append body (NaturalRun.step ret (.done _))
 
 
 end DirectedFlowCutGap.FamilyInputProgram

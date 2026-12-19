@@ -1,4 +1,5 @@
-import DirectedFlowCutGap.PairedFrameWrite
+import DirectedFlowCutGap.PairedFrameEmpty
+import DirectedFlowCutGap.PairedFrameOriginal
 open DirectedFlowCutGap
 #print axioms MeasuredPairedOutputCodec.vertex_fields
 #print axioms MeasuredPairedOutputCodec.edge_fields
@@ -15,3 +16,8 @@ open DirectedFlowCutGap
 #print axioms PairedFrameAddressed.both
 #print axioms PairedFrameWrite.both
 #check PairedFrameWrite.both
+#print axioms PairedFrameEmpty.empty_rejected
+#print axioms PairedFrameComposition.both
+#print axioms PairedFrameOriginal.paired
+#print axioms PairedFrameOriginal.decoded
+#check PairedFrameOriginal.paired

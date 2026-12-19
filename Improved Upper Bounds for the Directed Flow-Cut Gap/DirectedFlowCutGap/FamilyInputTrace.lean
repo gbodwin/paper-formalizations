@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.FamilyInputProgram
+import DirectedFlowCutGap.PathCostMaterialization
 
 /-! Exact request count, data order, dense heap size and semantic
 representation for a family read from the source. -/
@@ -8,7 +9,7 @@ open BooleanTableRead (BoolList)
 open PackedBooleanConstructor (boolList_extend)
 open PathCostMaterialization (WordList list_extend)
 open FamilyInputProgram
-open EmittedFamilyProgram (chain)
+open HeapPairEmit (run_append)
 
 theorem prepend_return {heap : NaturalHeap} {x : Bits} {rows : List Bits}
     (next a b c d : ℕ) (hn : next=heap.length)
@@ -117,7 +118,7 @@ theorem read_return (rows : List Bits) (suffix : Bits) (heap : NaturalHeap)
       · simp [ext,cells,bits,lx,lr];omega
       · simp only [List.append_assoc] at t0 t1 t4 t5 t6 runX
         have all := NaturalRun.step t0 (.step t1 (.step t4
-            (chain runX (.step t5 (.step t6 (chain runR finish))))))
+            (run_append runX (.step t5 (.step t6 (run_append runR finish))))))
         convert all using 1 <;>
           simp [steps,cells,bits,encode,ext,h1,h2,h4,n2,n4,
             List.append_assoc,List.map_append,Nat.add_assoc]

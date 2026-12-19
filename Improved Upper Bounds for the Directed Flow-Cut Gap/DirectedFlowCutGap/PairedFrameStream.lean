@@ -8,7 +8,7 @@ namespace DirectedFlowCutGap.PairedFrameStream
 open BinaryArithmetic ImmutableReferenceSimulation ImmutableReferenceTerminal
 open FamilyInputProgram (encode steps cells bits)
 open PairedFrameMachine (frame)
-open EmittedFamilyProgram (chain)
+open HeapPairEmit (run_append)
 open PathCostMaterialization (WordList)
 
 def reader (pc : Fin 32) : Fin 57 := ⟨pc.val,by omega⟩
@@ -58,7 +58,7 @@ theorem load (rows : List Bits) (src : Bits) :
       middle,reader,len,eraseState,State.map,Registers.map] using core
   have mv : tickNatural program middle =
       some ⟨ReferenceProgramLabels.state writer (PairedFrameMachine.st ext src 0 root 0 root 0),[],0⟩ := rfl
-  exact ⟨ext,root,by simpa using rep,len,by simpa using chain input (.step mv (.done _))⟩
+  exact ⟨ext,root,by simpa using rep,len,by simpa using run_append input (.step mv (.done _))⟩
 
 def ticks (dim tag : Bits) (xs : List Bits) :=
   steps (dim :: tag :: xs) + 2 + PairedFrameMachine.steps dim tag xs
@@ -77,7 +77,7 @@ theorem terminal (dim tag : Bits) (xs : List Bits) (tape : Bits) :
     simp [tickNatural,ReferenceProgramLabels.state,pc,writer,program,PairedFrameMachine.program,
       ReferenceProgramLabels.instruction]
   obtain ⟨q,out,actual,eq,halt,paid,suffix⟩ :=
-    terminating_simulation (bounded _) (chain front emit) stop
+    terminating_simulation (bounded _) (run_append front emit) stop
   have endpc : out.pc = 44 := by
     change (eraseState out).pc = 44
     rw [eq]

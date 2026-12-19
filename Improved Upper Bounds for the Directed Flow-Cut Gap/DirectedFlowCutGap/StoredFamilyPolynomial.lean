@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.StoredFamilyQuery
+import DirectedFlowCutGap.WordFamilySize
 import DirectedFlowCutGap.AddressedPackedResources
 
 /-! A single polynomial bounds every stored query in the total encoding
@@ -69,7 +70,6 @@ theorem cost_covered {ι : Type} {size N count width : ι → ℕ}
     AddressedCachedRunBudget.paidLimit,StoredFamilyOutput.budget]
   cover_arithmetic
 
-def size (xs : List Bits) : ℕ := xs.length+(xs.map List.length).sum
 
 theorem polynomial : ∃ p : Polynomial ℕ, ∀ (xs : List Bits) (key source x : Bits),
     xs[value key]? = some x → (query xs key source).2 ≤ p.eval (size xs+key.length) := by

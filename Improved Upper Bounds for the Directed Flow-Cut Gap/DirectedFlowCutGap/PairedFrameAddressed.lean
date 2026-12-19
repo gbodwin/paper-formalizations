@@ -26,21 +26,21 @@ def resume (n : ℕ) (source : Bits) (packed : Option (Machine 57 × ℕ)) : Opt
     | none => (none,m.2+8)
     | some run =>
       let out := collect run.state.physical.source run.events source
-      (out.1,m.2+run.operations+out.2+8)
+      ((if run.state.pc = 44 then out.1 else none),m.2+run.operations+out.2+12)
 
 def dispatch (n : ℕ) (source : Bits) := resume n source (load (initial source))
 
 theorem evaluated {n : ℕ} {m : Machine 57 × ℕ} {last : Execution 57}
     {packed : Option (Machine 57 × ℕ)} (src : Bits) (loaded : packed = some m)
-    (ran : execute program (gas (limit n)) m.1 = some last) :
+    (ran : execute program (gas (limit n)) m.1 = some last) (stopped : last.state.pc = 44) :
     resume n src packed =
       ((collect last.state.physical.source last.events src).1,
-        m.2+last.operations+(collect last.state.physical.source last.events src).2+8) := by
-  simp only [resume,loaded,ran]
+        m.2+last.operations+(collect last.state.physical.source last.events src).2+12) := by
+  simp only [resume,loaded,ran,stopped,ite_true]
 
 def budget (n : ℕ) : ℕ :=
   let t := gas (limit n)
-  importBudget 0 0 + paidLimit 57 1 0 (loadedRecords 0 0) (loadedExtent 0) t + 8*(t+1)+8
+  importBudget 0 0 + paidLimit 57 1 0 (loadedRecords 0 0) (loadedExtent 0) t + 8*(t+1)+12
 
 attribute [local irreducible] program load loadedRecords loadedExtent importBudget paidLimit execute collect in
 set_option maxHeartbeats 650000 in
@@ -53,7 +53,7 @@ theorem dispatch_spec {n : ℕ} (dim tag : Bits) (xs : List Bits) (tape : Bits)
   let src := words++tape
   obtain ⟨m,loaded,rep,extent,space,prep⟩ := load_spec (initial src) (bounded src) rfl
   rw [show (initial src).heap.length = 0 from rfl] at extent space prep
-  obtain ⟨q,out,r,halt,_,suffix,_⟩ := terminal dim tag xs tape
+  obtain ⟨q,out,r,halt,pc,suffix,_⟩ := terminal dim tag xs tape
   rw [ImmutableReferenceTerminal.attempt_result] at halt
   have fits := (enough dim tag xs).trans
     (show gas words.length ≤ gas (limit n) from Nat.add_le_add_right (Nat.mul_le_mul_left 14 cap) 9)
@@ -65,15 +65,15 @@ theorem dispatch_spec {n : ℕ} (dim tag : Bits) (xs : List Bits) (tape : Bits)
   have withinFee := cost.trans (Nat.mul_le_mul_left 8 (Nat.add_le_add_right
     ((AddressedGuardedRun.trace_events_le r).trans fits) 1))
   change (dispatch n src).1 = _ ∧ (dispatch n src).2 ≤ budget n
-  rw [dispatch,evaluated src loaded ran,after.tape,suffix,effects]
+  rw [dispatch,evaluated src loaded ran (after.pc.trans pc),after.tape,suffix,effects]
   dsimp only
-  refine ⟨?_,Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add prep paid) withinFee) 8⟩
+  refine ⟨?_,Nat.add_le_add_right (Nat.add_le_add (Nat.add_le_add prep paid) withinFee) 12⟩
   exact answer.trans (ite_eq_left (by simp [src]))
 
 theorem polynomial : ∃ p : Polynomial ℕ, ∀ n, p.eval n = budget n := by
   let fuel : Polynomial ℕ := gas (limit X)
   obtain ⟨p,eq⟩ := AddressedSourcePolynomial.initialized_run_polynomial 57 (loadedRecords 0 0) fuel
-  refine ⟨C (importBudget 0 0) + p + 8*(fuel+1)+8,fun n => ?_⟩
+  refine ⟨C (importBudget 0 0) + p + 8*(fuel+1)+12,fun n => ?_⟩
   have fe : fuel.eval n = gas (limit n) := by
     simp only [fuel,gas,limit,eval_add,eval_mul,eval_ofNat,eval_X]
   simp only [eval_add,eval_C,eval_mul,eval_one,eval_ofNat,eq,fe,budget]

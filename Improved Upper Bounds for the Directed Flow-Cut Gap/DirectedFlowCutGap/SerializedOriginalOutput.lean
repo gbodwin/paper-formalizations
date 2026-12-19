@@ -252,4 +252,22 @@ theorem edgeWithVerifiedRom_paid (driver : CheckedCanonicalValidated.RomDriver) 
   edge_serialized_paid _ (ValidatedOriginalWires.edgeWithVerifiedRom_value driver fee agrees)
     (ValidatedOriginalWires.edgeWithVerifiedRom_polynomial driver fee agrees)
 
+/-- The actual solver result before frame emission. The dimension is
+bounded on every accepted input, independently of the random suffix. -/
+theorem vertex_before_output (confidence : ℕ) (source tape : Bits) :
+    let prior := ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape
+    (vertex confidence source tape).1 = prior.1.map (fun a => (MeasuredPairedOutputCodec.vertex a).1) ∧
+      ∀ a, prior.1 = some a → a.1 ≤ source.length := by
+  refine ⟨?_,fun _ found => vertex_dimension confidence source tape found⟩
+  dsimp only [vertex,serialize]
+  cases (ValidatedOriginalWires.vertexWithWrittenInstructionRom confidence source tape).1 <;> rfl
+
+theorem edge_before_output (confidence : ℕ) (source tape : Bits) :
+    let prior := ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape
+    (edge confidence source tape).1 = prior.1.map (fun a => (MeasuredPairedOutputCodec.edge a).1) ∧
+      ∀ a, prior.1 = some a → a.1 ≤ source.length := by
+  refine ⟨?_,fun _ found => edge_dimension confidence source tape found⟩
+  dsimp only [edge,serialize]
+  cases (ValidatedOriginalWires.edgeWithWrittenInstructionRom confidence source tape).1 <;> rfl
+
 end DirectedFlowCutGap.SerializedOriginalOutput

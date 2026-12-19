@@ -1,4 +1,5 @@
 import DirectedFlowCutGap.FamilyInputTrace
+import DirectedFlowCutGap.EmittedResidualLaw
 
 /-! A complete input-to-output instruction table for a nonempty stored
 family. The caller supplies only a source and an execution budget. -/

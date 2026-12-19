@@ -54,3 +54,30 @@ The fixture compares 156 reference executions with the existing codecs.
 It covers every two-vertex edge mask and every four-vertex vertex mask,
 including tests on four different suffixes. The separate
 `PhysicalFrameSmoke.lean` exercises the physical cache and can be slow.
+
+## Original solver integration and the halt check
+
+The earlier low-level reader in local checkpoint 47b495f collected events
+after any stopped instruction. That is insufficient for an untrusted
+field list. An empty list has the one-bit representation `[false]`.
+The first dimension read then fails at slot 34 after eight successful
+steps. Collecting the request and no output bits could return the
+arbitrary trailing tape as a successful result. The addressed reader
+now accepts only slot 44. `PairedFrameEmpty.empty_rejected` covers the
+empty list at every dimension and with any tape. The raw entry still
+assumes properly encoded typed fields for the positive result.
+It does not validate arbitrary field types or lengths.
+
+`PairedFrameComposition.both` adds the cost to the incoming solver charge.
+Rejection retains the previous work, and an accepted result passes through
+the addressed formatter. `PairedFrameOriginal.paired` is the target for
+both original input wires with one polynomial in graph source length plus
+numerical confidence. The join concerns recorded operations and byte
+equality. It leaves conversion of typed data and complete structural
+bit time open.
+
+The input reader uses the existing generic run-composition theorem in
+`HeapPairEmit`. The shared family size definition now lives in
+`WordFamilySize`, without changing its namespace or value. These imports
+allow loading raw fields independently of the full residual graph solver.
+The previous residual law is imported directly by `StreamFamilyProgram`.

@@ -1857,7 +1857,10 @@ import DirectedFlowCutGap.PaidVertexSampling
 import DirectedFlowCutGap.PairedCutSearch
 import DirectedFlowCutGap.PairedFrameAddressed
 import DirectedFlowCutGap.PairedFrameCodec
+import DirectedFlowCutGap.PairedFrameComposition
+import DirectedFlowCutGap.PairedFrameEmpty
 import DirectedFlowCutGap.PairedFrameMachine
+import DirectedFlowCutGap.PairedFrameOriginal
 import DirectedFlowCutGap.PairedFrameStream
 import DirectedFlowCutGap.PairedFrameWrite
 import DirectedFlowCutGap.PathCostMaterialization
@@ -2507,6 +2510,7 @@ import DirectedFlowCutGap.WidthShortSearch
 import DirectedFlowCutGap.WitnessPrefix
 import DirectedFlowCutGap.WitnessSystem
 import DirectedFlowCutGap.WitnessThinning
+import DirectedFlowCutGap.WordFamilySize
 import DirectedFlowCutGap.WordPairProductProgram
 import DirectedFlowCutGap.WordPairTableRead
 import DirectedFlowCutGap.ZeroConnectorConflicts
