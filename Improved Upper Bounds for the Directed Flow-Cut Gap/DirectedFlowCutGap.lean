@@ -920,6 +920,7 @@ import DirectedFlowCutGap.FamilyInputProgram
 import DirectedFlowCutGap.FamilyInputTrace
 import DirectedFlowCutGap.FastCopiedRecordCharges
 import DirectedFlowCutGap.FastPotentialBandFamily
+import DirectedFlowCutGap.FetchPaidFrame
 import DirectedFlowCutGap.FinalDispatchCallLift
 import DirectedFlowCutGap.FinalDispatchCalls
 import DirectedFlowCutGap.FinalDispatchEnvelope
@@ -2173,6 +2174,7 @@ import DirectedFlowCutGap.RelocatedReadList
 import DirectedFlowCutGap.RelocatedReadPlan
 import DirectedFlowCutGap.RelocatedRecordRead
 import DirectedFlowCutGap.RepeatPointerProgram
+import DirectedFlowCutGap.ReservedFetchTable
 import DirectedFlowCutGap.ReservedPackedEdge
 import DirectedFlowCutGap.ReservedPackedRom
 import DirectedFlowCutGap.ReservedTypedCollector

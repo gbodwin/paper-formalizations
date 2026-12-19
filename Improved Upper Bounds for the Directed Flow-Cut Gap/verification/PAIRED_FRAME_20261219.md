@@ -160,3 +160,30 @@ test "$(grep -c ' = .*CachedBinaryIndex_compute(' .lake/build/ir/DirectedFlowCut
 
 This last compiler inspection is separate from both kernel replay and
 the structural bit-time problem.
+
+## Reservation for the indexed instruction table
+
+For fuel greater than the number of slots, the indexed dispatcher
+tabulates the fetched instruction and recorded cost at every slot. The
+original per-step ledger charges for reached fetches. The fixed 1,820,943
+surcharge pays for generating the ROM source. It does not cover that
+extra table preparation.
+
+[ReservedFetchTable](../DirectedFlowCutGap/ReservedFetchTable.lean)
+bounds the sum of a recorded fetch and four bookkeeping units for each
+slot, plus four units for the branch. It reserves this amount on every
+invocation, even when the short branch skips tabulation. Its driver
+specification preserves the result of the entire original dispatch.
+
+[FetchPaidFrame](../DirectedFlowCutGap/FetchPaidFrame.lean) applies the
+new driver in both packed solvers. The optional output strings are
+pointwise identical to those in the preceding section. This preserves
+the exact unread suffix and all the decoded laws. One polynomial bounds
+the combined recorded charges with the table reservation. This is still
+an abstract cost for each vector operation. In particular it does not
+bound every allocation and physical memory access of the compiled code.
+
+```sh
+lake build +DirectedFlowCutGap.FetchPaidFrame
+lake env lean -j1 -DautoImplicit=false -DwarningAsError=true "$paper/verification/FetchPaidAudit.lean"
+```
