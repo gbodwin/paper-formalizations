@@ -1,5 +1,10 @@
 # Source-to-Lean status map
 
+[Two addressed words](verification/PREFIX_STATE_20261219.md) hold the
+binary counter and consumed prefix across retries. Reading both back
+preserves the full report. A separate polynomial accounts for storing
+and retrieving them on all inputs.
+
 [Demand-driven sampling](verification/COMPACT_PREFIX_20261219.md) rejects
 malformed sources without requesting a bit. On parsed inputs the checked
 vertex and edge solvers stop at the first complete frame. Under independent

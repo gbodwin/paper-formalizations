@@ -4,7 +4,7 @@ The [checked entries](../DirectedFlowCutGap/CompactCheckedPrefix.lean)
 take a bit action, a graph source and a binary confidence word. Both
 models use the charged parser before computing the binary cap. A malformed
 source returns an empty tape and no frame without invoking the bit action.
-The optional frame is distinct from an encoded infeasibility report.
+A missing frame is distinct from an encoded infeasibility report.
 
 On a parsed input the [loop](../DirectedFlowCutGap/CompactPrefixLoop.lean)
 first tries an empty tape. A missing frame prompts another bit if fuel
