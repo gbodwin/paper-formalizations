@@ -10198,7 +10198,7 @@ The independent choices concatenate in parent order into at most 3cp
 pieces and retain at least M/(10r). The proof of this reduction is
 unconditional. The [universal local premise fails](OnlineReachabilityPreservers/RankWindowObstruction.lean#L28) for every fixed pair c,r. One qualifying repair has a row on which these two score tests force too much loss. The construction allows the pieces to interleave.
 
-This obstruction concerns a proposed proof method in this project. Lemma 23 does not require either score test or a fixed retained fraction on each input row. A proof could choose the repair, distribute targets across rows or use a different construction. See the [construction and counting argument](STATEMENT_MAP.md#lemma-23-an-obstruction-to-independent-two-score-partitions).
+The stronger [redistribution example](OnlineReachabilityPreservers/WindowStripExample.lean#L47) shows that even assigning different targets to different paths can fail on a specified repair. The reduction still allows a choice of repair. Neither test is required by Lemma 23. See the [single-row example](STATEMENT_MAP.md#lemma-23-an-obstruction-to-independent-two-score-partitions) and the [count across all paths](STATEMENT_MAP.md#lemma-23-can-other-rows-compensate-for-the-loss).
 
 [Short pieces](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L70)
 · [Local packing problem](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L118)
