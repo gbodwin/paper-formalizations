@@ -14,8 +14,10 @@ private theorem previous {left : Bits} (within : value left ≤ n)
   have nz : 0 < value left := Nat.pos_of_ne_zero (fun e => more ((isZero_spec left).1.mpr e))
   exact ((predCore_spec left).1 nz).le.trans within
 
-private def index (n : ℕ) (word : Bits) (fits : value word < n) : Fin n :=
-  ⟨(compute n word).address,by rw [(CachedBinaryIndex.values n word).1]; exact fits⟩
+private def index (n : ℕ) (word : Bits) (fits : value word < n) : Fin n × ℕ :=
+  let checked := compute n word
+  (⟨checked.address,by dsimp only [checked]; rw [(CachedBinaryIndex.values n word).1]; exact fits⟩,
+    checked.work)
 
 private def loop (xs : Vector A n) (convert : A → B × ℕ)
     (left : Bits) (within : value left ≤ n) (acc : List B) (paid : ℕ) : List B × ℕ :=
@@ -26,9 +28,9 @@ private def loop (xs : Vector A n) (convert : A → B × ℕ)
     let next := predCore left
     have lt : value next.1 < n := previous within done
     let pos := index n next.1 lt
-    let out := convert xs[pos.val]
+    let out := convert xs[pos.1.val]
     loop xs convert next.1 lt.le (out.1::acc)
-      (paid + stop.2 + next.2 + (compute n next.1).work + out.2 + 12)
+      (paid + stop.2 + next.2 + pos.2 + out.2 + 12)
 termination_by value left
 decreasing_by
   have nz : 0 < value left := Nat.pos_of_ne_zero (fun e => done ((isZero_spec left).1.mpr e))
@@ -67,7 +69,7 @@ private theorem loop_spec (xs : Vector A n) (convert : A → B × ℕ) (view : A
       omega
     have bounded := previous within more
     have width' := (predCore_spec left).2.1.trans fits
-    let i := index n (predCore left).1 bounded
+    let i := (index n (predCore left).1 bounded).1
     have addr : i.val = k := (CachedBinaryIndex.values n _).1.trans next
     rw [loop,dite_eq_right more]
     have recur := ih (predCore left).1 bounded.le width' ((convert xs[i.val]).1::acc)

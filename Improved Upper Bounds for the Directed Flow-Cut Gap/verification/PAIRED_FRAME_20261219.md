@@ -123,3 +123,40 @@ lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "$paper/verif
 The 156 cases check actual preparation, charge bounds, reference frame
 execution, bit equality and suffix preservation. They omit physical cache
 execution. The separate kernel theorem covers addressed formatting.
+
+## Packed solver guarantees
+
+[TypedFramePacked](../DirectedFlowCutGap/TypedFramePacked.lean) uses
+`PaidIndexedPackedRom.run` for the fractional phase and the charged writer
+above for the final output. The ROM contains 13,384 instructions. The
+driver specification justifies the fee parameter 1,820,943. The two
+optional output strings agree with the written-ROM version on every input
+and tape, and one polynomial bounds the sum of both recorded charges.
+
+[TypedFrameLaw](../DirectedFlowCutGap/TypedFrameLaw.lean) states the
+following guarantees separately for the vertex and edge entries.
+
+* For a successfully parsed graph and a tape at least as long as the
+  proved budget, a frame is returned. It decodes to a valid solver outcome
+  and the original tape with at most that budget of bits removed.
+* On a fair tape of exactly the budgeted length, the decoded outcome has
+  the ideal distribution. This statement projects away the unread suffix.
+* For each ε > 0, a model-specific constant works uniformly over inputs,
+  confidence κ and feasible fractional comparators. For each fixed
+  comparator, the probability of exceeding its cost times that constant
+  times min(n^ε √W, n^(1/3+ε)) is at most max(1,n)^(-κ), where W is the
+  comparator's total weight. The probability bound applies separately
+  to each comparator.
+
+The scan shares one index computation between the position and its charge.
+A pre-release implementation recomputed it in generated C. For Lean 4.34.0
+the following check counts the call sites in the regenerated module.
+
+```sh
+lake build +DirectedFlowCutGap.TypedFrameLaw
+lake env lean -j1 -DautoImplicit=false -DwarningAsError=true "$paper/verification/TypedFrameLawAudit.lean"
+test "$(grep -c ' = .*CachedBinaryIndex_compute(' .lake/build/ir/DirectedFlowCutGap/BinaryResultScan.c)" = 1
+```
+
+This last compiler inspection is separate from both kernel replay and
+the structural bit-time problem.

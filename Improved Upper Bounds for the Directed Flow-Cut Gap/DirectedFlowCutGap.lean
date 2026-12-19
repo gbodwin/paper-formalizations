@@ -2435,7 +2435,9 @@ import DirectedFlowCutGap.TwoProtectedForests
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
 import DirectedFlowCutGap.TypedFrameFields
+import DirectedFlowCutGap.TypedFrameLaw
 import DirectedFlowCutGap.TypedFrameOriginal
+import DirectedFlowCutGap.TypedFramePacked
 import DirectedFlowCutGap.TypedFrameWrite
 import DirectedFlowCutGap.UniformCutDenominator
 import DirectedFlowCutGap.UniformCutoffStorage
