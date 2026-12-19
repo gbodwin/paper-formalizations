@@ -1,0 +1,4 @@
+import DirectedFlowCutGap.CompactOutputValidity
+open DirectedFlowCutGap
+#print axioms CompactOutputValidity.valid
+#print axioms CompactOutputValidity.paired

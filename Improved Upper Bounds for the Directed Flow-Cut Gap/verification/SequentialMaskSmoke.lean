@@ -33,7 +33,7 @@ def main : IO Unit := do
   let rejected := SequentialResultScan.scan [true] huge
   unless rejected.1.isNone && rejected.2 ≤ SequentialResultScan.step 1 huge.length do
     throw (IO.userError "oversized count did not stop on the first lookup")
-  IO.println s!"PASS 16 words, 101 grids, and first-lookup refusal at 2^512 with {rejected.2} recorded units"
+  IO.println s!"PASS 16 words, 101 grids, and prefix scan refusal on its first lookup at 2^512 with {rejected.2} recorded units"
   for tail in [[],[true,false,true]] do
     for count in [huge,[false],[false,true]] do
       let w := SequentialCutFrame.vertex [true] count tail

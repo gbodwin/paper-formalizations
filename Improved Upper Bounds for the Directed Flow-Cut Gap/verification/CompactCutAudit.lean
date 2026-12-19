@@ -1,0 +1,5 @@
+import DirectedFlowCutGap.CompactCutWriter
+open DirectedFlowCutGap
+#print axioms CompactCutWriter.empty_rejected
+#print axioms CompactCutWriter.dispatch_spec
+#print axioms CompactCutWriter.polynomial
