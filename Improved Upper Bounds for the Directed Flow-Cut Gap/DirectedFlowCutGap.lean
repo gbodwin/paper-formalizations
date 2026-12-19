@@ -458,6 +458,7 @@ import DirectedFlowCutGap.BinaryRawScalarPolynomial
 import DirectedFlowCutGap.BinaryRejectionAttempt
 import DirectedFlowCutGap.BinaryRejectionAttemptBounds
 import DirectedFlowCutGap.BinaryResidualDraw
+import DirectedFlowCutGap.BinaryResultScan
 import DirectedFlowCutGap.BinaryRowFrameCodec
 import DirectedFlowCutGap.BinarySamplerCost
 import DirectedFlowCutGap.BinaryShortScan
@@ -2433,6 +2434,9 @@ import DirectedFlowCutGap.TunedThinningFamily
 import DirectedFlowCutGap.TwoProtectedForests
 import DirectedFlowCutGap.TwoSideEdgeFactor
 import DirectedFlowCutGap.TwoSidedGroupedDistanceCover
+import DirectedFlowCutGap.TypedFrameFields
+import DirectedFlowCutGap.TypedFrameOriginal
+import DirectedFlowCutGap.TypedFrameWrite
 import DirectedFlowCutGap.UniformCutDenominator
 import DirectedFlowCutGap.UniformCutoffStorage
 import DirectedFlowCutGap.UniformCycleEdgeFactor

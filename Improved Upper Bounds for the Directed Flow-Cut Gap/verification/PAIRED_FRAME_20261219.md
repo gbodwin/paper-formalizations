@@ -81,3 +81,45 @@ The input reader uses the existing generic run-composition theorem in
 `WordFamilySize`, without changing its namespace or value. These imports
 allow loading raw fields independently of the full residual graph solver.
 The previous residual law is imported directly by `StreamFamilyProgram`.
+
+## Extension from typed solver results
+
+The preceding scope describes the original `PairedFrameWrite` API.
+The separate [typed writer](../DirectedFlowCutGap/TypedFrameWrite.lean)
+now starts from a solver result. [BinaryResultScan](../DirectedFlowCutGap/BinaryResultScan.lean)
+counts down from an encoded dimension. Each iteration takes the binary
+predecessor, computes a bounded index, visits that entry, and prepends its
+conversion to the accumulator. The proof identifies the result in forward
+order even for the empty vector. For an n-entry row, address width w and
+per-entry conversion bound c, the recorded work is at most
+
+```
+16(w+1)² + n (12(w+1) + 128(w+2)² + c + 12) + 4(w+1) + 4.
+```
+
+[TypedFrameFields](../DirectedFlowCutGap/TypedFrameFields.lean) applies
+the scan once for vertex masks and twice, once over rows and once per row,
+for edge masks. The scan lemmas allow w equal to the binary length of n.
+The common polynomial uses the coarser w = n. Infeasibility witnesses
+encode both endpoints when present. Every branch pays for its tag, the
+dimension, preparing the marked input and the guarded addressed formatter.
+
+[TypedFrameOriginal.paired](../DirectedFlowCutGap/TypedFrameOriginal.lean)
+covers every graph bit string, numerical confidence parameter and random
+tape for both original solvers. The optional output bits agree with the
+earlier serializer. Their combined recorded work is bounded by a single
+polynomial in the graph bit length plus the numerical confidence parameter.
+`decoded` recovers the typed results including unread tape. This is a
+correctness statement for the decoder. Its execution cost is excluded.
+The conversion uses abstract vector reads, list allocation and arithmetic
+charges. Native layout, allocation and all earlier solver operations still
+need a common bit-time justification for a whole-machine claim.
+
+```sh
+lake env lean -j1 -DautoImplicit=false -DwarningAsError=true "$paper/verification/TypedFrameAudit.lean"
+lake env lean -j1 -DautoImplicit=false -DwarningAsError=true --run "$paper/verification/TypedFrameSmoke.lean"
+```
+
+The 156 cases check actual preparation, charge bounds, reference frame
+execution, bit equality and suffix preservation. They omit physical cache
+execution. The separate kernel theorem covers addressed formatting.
