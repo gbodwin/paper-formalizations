@@ -39,6 +39,12 @@ The starting averages divide the input mass by the original vertex and path coun
   a line's request forces every edge on that line, and earlier purchases
   remain in the final preserver. The proof includes the linear term, integer
   parameter rounding, and padding to exactly `p` distinct requests.
+  The paragraph after Theorem 3 asserts a polynomial gap. The
+  case `p = n` compares the
+  [same demands on the final graph](OnlineReachabilityPreservers/ModelSeparation.lean#L103). Giving the algorithm the entire graph at the start
+  saves a factor of at least `n^(1/30)/C` against every legal insertion
+  builder, for an absolute constant `C`. The [separation of the two models](OnlineReachabilityPreservers/ModelSeparation.lean#L66)
+  also specifies the range of demand counts giving a general factor.
 - [`theorem15_known_budget`](OnlineReachabilityPreservers/KnownBudget.lean) verifies
   the known-budget path assignment and the factor-two union bound.
   [`theorem16_index_sensitive`](OnlineReachabilityPreservers/IndexSensitive.lean)
