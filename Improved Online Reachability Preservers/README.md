@@ -21944,3 +21944,15 @@ If at least M/r marked positions fail this test on some linear restriction, we o
 · [`Shore.robust_literal`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L46)
 · [`Shore.robust_obstruction`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L45)
 · [`Shore.layers_obstruction`](OnlineReachabilityPreservers/ShoreLayers.lean#L59)
+
+### Lemma 23. A weighted count of destinations at half cutoff six
+
+Which vertices should we count from? Fix any nonnegative integer weights on the starting vertices. From each start count the direct destinations and the destinations of two-step routes whose first comparison stays in the same block. The [weighted test](STATEMENT_MAP.md#lemma-23-a-weighted-count-of-destinations-at-half-cutoff-six) limits how much each middle position can contribute. Enough excess over the available destinations gives a clean output at its own averages. The retention factor is independent of the weights and the limit per position.
+
+On the ordered paths [0,2], [0,1], [1,2], concentrating all the weight at vertex 0 passes the test. No constant weight works even after restricting to sublists. This separates the tests on a small instance. The general constant-retention question remains open.
+
+[`Shore.WeightedTest`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L12)
+· [`Shore.weighted_indexed`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L17)
+· [`Shore.weighted_literal`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L47)
+· [`Shore.Example.separation`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L85)
+· [`Shore.Example.uniform_fails`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L44)

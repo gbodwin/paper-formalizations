@@ -23980,3 +23980,71 @@ Use the [source, marking and return indices above](#lemma-23-chains-on-opposite-
 · [`Shore.layer_sub`](OnlineReachabilityPreservers/ShoreLayers.lean#L33)
 · [`Shore.Forced.layers`](OnlineReachabilityPreservers/ShoreLayers.lean#L41)
 · [`Shore.layers_obstruction`](OnlineReachabilityPreservers/ShoreLayers.lean#L59)
+
+### Lemma 23. A weighted count of destinations at half cutoff six
+
+Start from simple indexed paths on n vertices in p slots with n,p and total mass M positive. Assume half exclusion through six. When M ≥ p take any ordered sublists meeting pairwise at most once as the source. Use source blocks of width W = ⌊M/p⌋. For a position (i,y) and a vertex x write
+
+* D(x) for x itself together with every vertex later than x on some source path,
+* E(i,y) for all vertices later than y on some source path other than i,
+* P(i,y) for the vertices before y in its block on i.
+
+Choose arbitrary nonnegative integer weights c(x), a positive integer T and a positive integer r. The following condition suffices.
+
+    r ∑_{i,y} min(T, |E(i,y)| ∑_{x∈P(i,y)} c(x))
+        ≥ M T + r ∑_x c(x) (n − |D(x)|).
+
+The left sum runs over source positions. Both destination sets use all source paths allowed by their definitions. Set R = 786432r. This gives the four output-average bounds within the original budgets, with mass between M / (Crest.price 6 R) and M. The indexed result needs no test for M < p. For distinct nonempty input with M ≥ n multiply the denominator by 18 to preserve that convention. If the indexed guarantee fails the strict reverse inequality holds for every choice of source, c and T.
+
+**Reserving a return.** At a position (i,v) ask for a return v → u → w landing in an earlier block on i. Each of the two comparisons must stay in one block of its own auxiliary path. The two other paths must be distinct and avoid any four forbidden labels. The vertices u,w must avoid any four forbidden vertices. Both forbidden sets can be specified together, separately at every position.
+
+If many positions fail, mark just those positions and choose their forbidden sets. Two successive cuts, each at cost 16, ensure that an occurrence can see no other surviving path label or vertex in its forbidden sets. A surviving tight pair would contain just such a return at its departure, a contradiction. The earlier extraction with one bin label and one step applies. Thus if equal-length extraction fails with denominator Crest.fee R, strictly fewer than M/r positions fail. The general role argument also works at the arrival and can select both directions with total deletion below 2M/r. The weighted inequality needs only departures.
+
+**Counting.** At a retained middle position (i,y), every x in P(i,y) has a strong comparison to y. The reserved return from y lands before x and closes by continuing on i. Fix x. None of the sets E(i,y) can contain x by unique intersection. A direct comparison from x into E(i,y) would make a transitive triangle with reversible first comparison, forbidden by the [triangle argument](OnlineReachabilityPreservers/DiamondTriangle.lean#L11). For two such routes to the same destination, [uniqueness of the middle](OnlineReachabilityPreservers/DiamondUnique.lean#L15) identifies y, and unique intersections identify i. Thus these sets are pairwise disjoint and disjoint from D(x). Weight by c(x) and sum. The retained positions cost at most the right-hand capacity sum before multiplying by r. The missing positions each cost at most T. This proves the strict bound on failure.
+
+**Three-vertex example.** In the order [0,2], [0,1], [1,2], the only transitive triangle has its direct comparison on the first path. Lean verifies half exclusion through six. Here M = 6 and W = 2. The capacity is c(1) + 2c(2). The sum on the left before multiplication by r is min(T,c(0)). Taking weights (1,0,0), T = 1 and r = 6 achieves equality. For constant weight a this sum is at most a while the capacity is 3a. Every ordered restriction still fails with constant weights, since all original comparisons already fit within one block. In general, the restriction argument requires that recomputing blocks introduce no new within-block comparison.
+
+[`Shore.Role`](OnlineReachabilityPreservers/ShoreRoles.lean#L12)
+· [`Shore.CanPlay`](OnlineReachabilityPreservers/ShoreRoles.lean#L14)
+· [`Shore.Realized`](OnlineReachabilityPreservers/ShoreRoles.lean#L17)
+· [`Shore.Realized.cut`](OnlineReachabilityPreservers/ShoreRoles.lean#L25)
+· [`Shore.Realized.restrict`](OnlineReachabilityPreservers/ShoreRoles.lean#L59)
+· [`Shore.roleCost`](OnlineReachabilityPreservers/ShoreRoles.lean#L63)
+· [`Shore.Realized.flat`](OnlineReachabilityPreservers/ShoreRoles.lean#L65)
+
+[`Shore.turnRole`](OnlineReachabilityPreservers/ShoreTurnRoles.lean#L12)
+· [`Shore.Tight.crossing`](OnlineReachabilityPreservers/ShoreTurnRoles.lean#L18)
+· [`Shore.turn_realized`](OnlineReachabilityPreservers/ShoreTurnRoles.lean#L30)
+· [`Shore.Turning`](OnlineReachabilityPreservers/ShoreTurnRoles.lean#L52)
+· [`Shore.Turning.both`](OnlineReachabilityPreservers/ShoreTurnRoles.lean#L55)
+
+[`Shore.Realized.drop`](OnlineReachabilityPreservers/ShoreTurnSelection.lean#L11)
+· [`Shore.keep_turning`](OnlineReachabilityPreservers/ShoreTurnSelection.lean#L42)
+
+[`Shore.strong_local`](OnlineReachabilityPreservers/ShoreTailRoom.lean#L12)
+· [`Shore.direct`](OnlineReachabilityPreservers/ShoreTailRoom.lean#L26)
+· [`Shore.tails`](OnlineReachabilityPreservers/ShoreTailRoom.lean#L30)
+· [`Shore.direct_clear`](OnlineReachabilityPreservers/ShoreTailRoom.lean#L33)
+· [`Shore.tail_room`](OnlineReachabilityPreservers/ShoreTailRoom.lean#L51)
+
+[`Shore.opening`](OnlineReachabilityPreservers/ShoreWeighted.lean#L13)
+· [`Shore.charge`](OnlineReachabilityPreservers/ShoreWeighted.lean#L16)
+· [`Shore.capacity`](OnlineReachabilityPreservers/ShoreWeighted.lean#L19)
+· [`Shore.weighted_bound`](OnlineReachabilityPreservers/ShoreWeighted.lean#L22)
+· [`Shore.clipped`](OnlineReachabilityPreservers/ShoreWeighted.lean#L37)
+· [`Shore.clipped_bound`](OnlineReachabilityPreservers/ShoreWeighted.lean#L40)
+
+[`Shore.WeightedTest`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L12)
+· [`Shore.weighted_indexed`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L17)
+· [`Shore.weighted_necessary`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L36)
+· [`Shore.weighted_literal`](OnlineReachabilityPreservers/ShoreWeightedCleaning.lean#L47)
+
+[`Shore.Example.tri`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L10)
+· [`Shore.Example.linear`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L13)
+· [`Shore.Example.valid`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L18)
+· [`Shore.Example.room`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L33)
+· [`Shore.Example.bill`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L47)
+· [`Shore.Example.separation`](OnlineReachabilityPreservers/ShoreWeightedExample.lean#L85)
+
+[`Shore.restriction`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L12)
+· [`Shore.Example.uniform_fails`](OnlineReachabilityPreservers/ShoreWeightRestriction.lean#L44)
