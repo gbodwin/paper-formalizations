@@ -2213,6 +2213,8 @@ import DirectedFlowCutGap.RealPriceHorizon
 import DirectedFlowCutGap.RealProtectedPrice
 import DirectedFlowCutGap.RealWidthFamily
 import DirectedFlowCutGap.RecordedMerge
+import DirectedFlowCutGap.RecordedPlanFrames
+import DirectedFlowCutGap.RecordedPlanSampler
 import DirectedFlowCutGap.RecordedSort
 import DirectedFlowCutGap.RecordedSortLogBudget
 import DirectedFlowCutGap.RecoveredEdgeProjection
@@ -2381,6 +2383,7 @@ import DirectedFlowCutGap.SourcePackingPolynomialBound
 import DirectedFlowCutGap.SourcePackingPolynomialCosts
 import DirectedFlowCutGap.SourcePackingPolynomialExecution
 import DirectedFlowCutGap.SourcePackingProgram
+import DirectedFlowCutGap.SourcePlanTrace
 import DirectedFlowCutGap.SourceRowAcceptanceProgram
 import DirectedFlowCutGap.SourceRowReadProgram
 import DirectedFlowCutGap.SourceRowTableProgram
