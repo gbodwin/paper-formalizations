@@ -4,7 +4,22 @@ These notes concern [arXiv:2410.20471v1](https://arxiv.org/pdf/2410.20471v1).
 The SODA abstract agrees on the displayed rates. The full proceedings text was
 unavailable for comparison.
 
-## What the cleaning proofs establish
+## Corrected cleaning statements for the two appendices
+
+Both applications use **k = 4**. For positive n and p assume that an ordered family of exactly p distinct, nonempty simple paths on n vertices exists with the indicated exclusion. Its [size](OnlineReachabilityPreservers/AppendixCleaning.lean#L21) counts vertex occurrences. The maximum is over all such families.
+
+| Source | Corrected statement | Lean proof |
+| --- | --- | --- |
+| [Lemma 23, Appendix A](https://arxiv.org/pdf/2410.20471v1#page=24) | Exclude [half bridges through four](OnlineReachabilityPreservers/AppendixCleaning.lean#L24). Keep size Θ(H(n,p,4)), measured against the half maximum. | [AppendixCleaning.lemma23](OnlineReachabilityPreservers/AppendixCleaning.lean#L35) |
+| [Lemma 39, Appendix B](https://arxiv.org/pdf/2410.20471v1#page=38) | Exclude [all bridges through four](OnlineReachabilityPreservers/AppendixCleaning.lean#L29). Keep size Θ(β(n,p,4)), measured against the full maximum. | [AppendixCleaning.lemma39](OnlineReachabilityPreservers/AppendixCleaning.lean#L58) |
+
+Both outputs use at most n vertices and at most p distinct, nonempty simple paths. With d and ℓ measured on the output, every degree lies in [d/4, 4d] and every length lies in [ℓ/4, 4ℓ]. The output retains at least 1/7056 of its corresponding maximum. Each proof also supplies a possibly different witness for the starting averages M/n and M/p, where M is the corresponding maximum. The guaranteed fractions then are 1/5000 for Lemma 23 and 1/119 for Lemma 39.
+
+**Proof correction for Lemma 23.** The statement uses H. The proof's initial β should also read H. A consecutive midpoint cut [can introduce a forbidden bridge in every arrival order](OnlineReachabilityPreservers/MaximalSplitOrder.lean#L135). A separate cleaning argument proves the needed existence result.
+
+**Typo in Lemma 39.** The printed H in its statement should read β, as confirmed by the author and used in Appendix B. The proof requires no comparison of H with β. General cutoffs and the consequences of reading the printed H literally are recorded below as additional results and questions outside these two applications.
+
+## Additional cleaning results and open questions
 
 The printed splitting argument in Lemma 23 can introduce a half bridge even on a maximizing family. A different proof gives the cutoff-four result used in Appendix A. The general cyclic questions below do not enter the acyclic path-system proofs of the main preserver bounds.
 
