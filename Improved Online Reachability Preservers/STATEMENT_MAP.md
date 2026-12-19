@@ -12922,8 +12922,9 @@ ordered sublists of length at most L retaining at least d/r, using
 at most c(1 + ⌊d/L⌋) pieces and satisfying both rank separations.
 The independent choices concatenate in parent order into at most 3cp
 pieces and retain at least M/(10r). The proof of this reduction is
-unconditional. Existence of the indicated partitions in general
-remains open.
+unconditional. The [universal local premise fails](OnlineReachabilityPreservers/RankWindowObstruction.lean#L28) for every fixed pair c,r. One qualifying repair has a row on which these two score tests force too much loss. The construction allows the pieces to interleave.
+
+This obstruction concerns a proposed proof method in this project. Lemma 23 does not require either score test or a fixed retained fraction on each input row. A proof could choose the repair, distribute targets across rows or use a different construction.
 
 [Short pieces](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L70)
 · [Local packing problem](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L118)
@@ -24102,3 +24103,136 @@ Why the separation? The only possible middle position of a route on the fan is 1
 · [`Shore.Fan.price`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L50)
 · [`Shore.Fan.weighted_iff`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L56)
 · [`Shore.Fan.separation`](OnlineReachabilityPreservers/RouteFanSeparation.lean#L100)
+
+### Lemma 23. An obstruction to independent two-score partitions
+
+**Quantifiers.** Fix any positive integers c,r. We construct distinct simple paths, each of length at least two, with M ≥ max(n,p). They exclude half bridges through six, and two paths meet in at most one vertex. There is no shared departure. The identity restriction meets every repair condition above. On one row of length N there is no choice of at most c(1 + ⌊N/L⌋) disjoint ordered sublists of length at most L that satisfies both rank separations and retains N/r positions. Here L = ⌊M/p⌋ for the whole input. The proof concerns a sufficient condition and implies no failure of the cleaning conclusion.
+
+**Realizing the scores.** The main row lists 0 through N−1. Reserve the first m positions. For each later position j choose an earlier A(j) ≤ j−6 and fresh vertices tⱼ,uⱼ. List all paths [A(j),tⱼ] first, then all [j,tⱼ], then [j,uⱼ], then [uⱼ,j−1]. The main row comes next. A final path on fresh vertices adjusts the mean. The two scores at j are exactly A(j) and j−1. The arc score comes from the common successor tⱼ and the early return goes through uⱼ.
+
+A chain off the main row can only move backward when it comes back to that row. Into tⱼ the only alternative to the earlier incoming path ends too late. An alternative ending earlier than [j,tⱼ] must reach A(j) from j before its final comparison. Assign height j to uⱼ and j. Each comparison lowers height by at most one, so dropping six ranks is impossible within the cutoff. The remaining auxiliary paths have a unique incoming or outgoing comparison at one endpoint.
+
+**Counting the tail.** Use B blocks of D = hS positions, numbered from zero, and set m = 4^h D. If j lies in block b, put g = 4^(1 + j mod h) and A(j) = (b−g)D. In a given block there are S positions of each gap. Write q for the number of pieces. Call a block crowded if it contains more than L+q retained tail positions.
+
+1. Blocks that are not crowded cost at most (L+q)B positions.
+2. In a crowded block b, suppose a piece uses gap g and a smaller gap f. Then every block from b−g through b−f−1 has at most L+q retained tail positions. Indeed the arc separation permits at most one from each other piece there, and the given piece has length at most L. Charge the positions of gap g to block b−g. Two different crowded blocks cannot charge the same block. The larger gap would be at least four times the smaller, forcing the nearer crowded block into the interval just proved sparse. These charges cost at most SB.
+3. For the positions left, only the smallest gap of each piece in each block can occur. Set aside the first position of each piece in each block at cost at most qB. Of the others, only one piece that started in a previous block can contribute in a given block. Otherwise the earlier start and the later endpoint in one piece would enclose two positions of the other between their early-return scores. This costs at most SB. Positions in the starting block of their piece cost at most Sq.
+
+**Choosing parameters.** Take K = 16(c+1)(r+1), h = K², B = K·4^h, S = c(1+BK)+1, N = BD and L = KS. With T = N−m, set the padding length to (4T+2)L−N−8T. This gives the required mean exactly. Since q ≤ c(1+BK) < S, adding m positions for the prefix still gives at most BS((2c+2)K+4) positions. This is less than N/r.
+
+The construction does not require a maximizing family. It leaves the [variable-target reduction](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L129), which allows different rows to contribute different fractions, available.
+
+[`RankWindows.Plan.injective`](OnlineReachabilityPreservers/RankWindowObstruction.lean#L11)
+· [`RankWindows.no_uniform_row_packing`](OnlineReachabilityPreservers/RankWindowObstruction.lean#L28)
+
+[`RankWindows.Plan.construction`](OnlineReachabilityPreservers/RankWindowParameters.lean#L52)
+
+[`RankWindows.Plan`](OnlineReachabilityPreservers/RankWindowRows.lean#L11)
+· [`RankWindows.Plan.N`](OnlineReachabilityPreservers/RankWindowRows.lean#L20)
+· [`RankWindows.Plan.n`](OnlineReachabilityPreservers/RankWindowRows.lean#L21)
+· [`RankWindows.Plan.p`](OnlineReachabilityPreservers/RankWindowRows.lean#L22)
+· [`RankWindows.Plan.V`](OnlineReachabilityPreservers/RankWindowRows.lean#L23)
+· [`RankWindows.Plan.I`](OnlineReachabilityPreservers/RankWindowRows.lean#L24)
+· [`RankWindows.Plan.main`](OnlineReachabilityPreservers/RankWindowRows.lean#L26)
+· [`RankWindows.Plan.pad`](OnlineReachabilityPreservers/RankWindowRows.lean#L27)
+· [`RankWindows.Plan.left`](OnlineReachabilityPreservers/RankWindowRows.lean#L28)
+· [`RankWindows.Plan.right`](OnlineReachabilityPreservers/RankWindowRows.lean#L29)
+· [`RankWindows.Plan.out`](OnlineReachabilityPreservers/RankWindowRows.lean#L30)
+· [`RankWindows.Plan.back`](OnlineReachabilityPreservers/RankWindowRows.lean#L31)
+· [`RankWindows.Plan.low`](OnlineReachabilityPreservers/RankWindowRows.lean#L33)
+· [`RankWindows.Plan.high`](OnlineReachabilityPreservers/RankWindowRows.lean#L34)
+· [`RankWindows.Plan.prev`](OnlineReachabilityPreservers/RankWindowRows.lean#L35)
+· [`RankWindows.Plan.sink`](OnlineReachabilityPreservers/RankWindowRows.lean#L36)
+· [`RankWindows.Plan.mid`](OnlineReachabilityPreservers/RankWindowRows.lean#L37)
+· [`RankWindows.Plan.spine`](OnlineReachabilityPreservers/RankWindowRows.lean#L39)
+· [`RankWindows.Plan.extra`](OnlineReachabilityPreservers/RankWindowRows.lean#L40)
+· [`RankWindows.Plan.rows`](OnlineReachabilityPreservers/RankWindowRows.lean#L42)
+· [`RankWindows.Plan.main_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L57)
+· [`RankWindows.Plan.pad_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L62)
+· [`RankWindows.Plan.left_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L67)
+· [`RankWindows.Plan.right_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L70)
+· [`RankWindows.Plan.out_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L73)
+· [`RankWindows.Plan.back_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L76)
+· [`RankWindows.Plan.cases_row`](OnlineReachabilityPreservers/RankWindowRows.lean#L80)
+· [`RankWindows.Plan.on_spine`](OnlineReachabilityPreservers/RankWindowRows.lean#L97)
+· [`RankWindows.Plan.rank`](OnlineReachabilityPreservers/RankWindowRows.lean#L101)
+· [`RankWindows.Plan.on_extra`](OnlineReachabilityPreservers/RankWindowRows.lean#L107)
+
+[`RankWindows.Plan.Step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L9)
+· [`RankWindows.Plan.pair`](OnlineReachabilityPreservers/RankWindowSteps.lean#L11)
+· [`RankWindows.Plan.main_step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L26)
+· [`RankWindows.Plan.left_step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L36)
+· [`RankWindows.Plan.right_step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L45)
+· [`RankWindows.Plan.out_step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L53)
+· [`RankWindows.Plan.back_step`](OnlineReachabilityPreservers/RankWindowSteps.lean#L61)
+· [`RankWindows.Plan.shape`](OnlineReachabilityPreservers/RankWindowSteps.lean#L69)
+
+[`RankWindows.Plan.height`](OnlineReachabilityPreservers/RankWindowBridges.lean#L9)
+· [`RankWindows.Plan.moves`](OnlineReachabilityPreservers/RankWindowBridges.lean#L14)
+· [`RankWindows.Plan.walk`](OnlineReachabilityPreservers/RankWindowBridges.lean#L22)
+· [`RankWindows.Plan.return_walk`](OnlineReachabilityPreservers/RankWindowBridges.lean#L32)
+· [`RankWindows.Plan.free`](OnlineReachabilityPreservers/RankWindowBridges.lean#L43)
+
+[`RankWindows.Plan.from_main`](OnlineReachabilityPreservers/RankWindowExternal.lean#L8)
+· [`RankWindows.Plan.into_mid`](OnlineReachabilityPreservers/RankWindowExternal.lean#L15)
+· [`RankWindows.Plan.leaving`](OnlineReachabilityPreservers/RankWindowExternal.lean#L19)
+· [`RankWindows.Plan.common`](OnlineReachabilityPreservers/RankWindowExternal.lean#L32)
+· [`RankWindows.Plan.no_predecessor`](OnlineReachabilityPreservers/RankWindowExternal.lean#L42)
+· [`RankWindows.Plan.returning`](OnlineReachabilityPreservers/RankWindowExternal.lean#L49)
+· [`RankWindows.Plan.unique_pair`](OnlineReachabilityPreservers/RankWindowExternal.lean#L56)
+· [`RankWindows.Plan.linear`](OnlineReachabilityPreservers/RankWindowExternal.lean#L64)
+
+[`RankWindows.Plan.lengths`](OnlineReachabilityPreservers/RankWindowRepair.lean#L11)
+· [`RankWindows.Plan.total`](OnlineReachabilityPreservers/RankWindowRepair.lean#L24)
+· [`RankWindows.Plan.simple`](OnlineReachabilityPreservers/RankWindowRepair.lean#L38)
+· [`RankWindows.Plan.next_pad`](OnlineReachabilityPreservers/RankWindowRepair.lean#L50)
+· [`RankWindows.Plan.safe`](OnlineReachabilityPreservers/RankWindowRepair.lean#L55)
+
+[`RankWindows.Plan.arc_witness`](OnlineReachabilityPreservers/RankWindowScores.lean#L9)
+· [`RankWindows.Plan.early_witness`](OnlineReachabilityPreservers/RankWindowScores.lean#L20)
+· [`RankWindows.Plan.arc_score`](OnlineReachabilityPreservers/RankWindowScores.lean#L31)
+· [`RankWindows.Plan.early_score`](OnlineReachabilityPreservers/RankWindowScores.lean#L48)
+
+[`RankWindows.Cell`](OnlineReachabilityPreservers/RankWindows.lean#L12)
+· [`RankWindows.block`](OnlineReachabilityPreservers/RankWindows.lean#L13)
+· [`RankWindows.gap`](OnlineReachabilityPreservers/RankWindows.lean#L14)
+· [`RankWindows.start`](OnlineReachabilityPreservers/RankWindows.lean#L15)
+· [`RankWindows.count`](OnlineReachabilityPreservers/RankWindows.lean#L16)
+· [`RankWindows.Packing`](OnlineReachabilityPreservers/RankWindows.lean#L18)
+· [`RankWindows.thin`](OnlineReachabilityPreservers/RankWindows.lean#L32)
+· [`RankWindows.Mixed`](OnlineReachabilityPreservers/RankWindows.lean#L56)
+· [`RankWindows.four`](OnlineReachabilityPreservers/RankWindows.lean#L59)
+· [`RankWindows.no_collision`](OnlineReachabilityPreservers/RankWindows.lean#L64)
+· [`RankWindows.same_slot`](OnlineReachabilityPreservers/RankWindows.lean#L76)
+
+[`RankWindows.Old`](OnlineReachabilityPreservers/RankWindowCounts.lean#L12)
+· [`RankWindows.Repeat`](OnlineReachabilityPreservers/RankWindowCounts.lean#L15)
+· [`RankWindows.last_label`](OnlineReachabilityPreservers/RankWindowCounts.lean#L18)
+· [`RankWindows.old_pair`](OnlineReachabilityPreservers/RankWindowCounts.lean#L27)
+· [`RankWindows.fresh_pair`](OnlineReachabilityPreservers/RankWindowCounts.lean#L35)
+· [`RankWindows.gap_eq`](OnlineReachabilityPreservers/RankWindowCounts.lean#L41)
+· [`RankWindows.one_scale`](OnlineReachabilityPreservers/RankWindowCounts.lean#L47)
+· [`RankWindows.bins`](OnlineReachabilityPreservers/RankWindowCounts.lean#L70)
+· [`RankWindows.first_bound`](OnlineReachabilityPreservers/RankWindowCounts.lean#L75)
+
+[`RankWindows.packing_bound`](OnlineReachabilityPreservers/RankWindowBound.lean#L17)
+
+[`RankWindows.Plan.Parts`](OnlineReachabilityPreservers/RankWindowPieces.lean#L12)
+· [`RankWindows.Plan.Parts.part`](OnlineReachabilityPreservers/RankWindowPieces.lean#L21)
+· [`RankWindows.Plan.Parts.cells`](OnlineReachabilityPreservers/RankWindowPieces.lean#L24)
+· [`RankWindows.Plan.Parts.tail`](OnlineReachabilityPreservers/RankWindowPieces.lean#L25)
+· [`RankWindows.Plan.Parts.member`](OnlineReachabilityPreservers/RankWindowPieces.lean#L27)
+· [`RankWindows.Plan.Parts.label`](OnlineReachabilityPreservers/RankWindowPieces.lean#L30)
+· [`RankWindows.Plan.Parts.fit`](OnlineReachabilityPreservers/RankWindowPieces.lean#L34)
+· [`RankWindows.Plan.Parts.unique`](OnlineReachabilityPreservers/RankWindowPieces.lean#L38)
+· [`RankWindows.Plan.Parts.size`](OnlineReachabilityPreservers/RankWindowPieces.lean#L46)
+· [`RankWindows.Plan.Parts.cap`](OnlineReachabilityPreservers/RankWindowPieces.lean#L52)
+· [`RankWindows.Plan.Parts.total`](OnlineReachabilityPreservers/RankWindowPieces.lean#L70)
+
+[`RankWindows.Plan.suffix`](OnlineReachabilityPreservers/RankWindowTransfer.lean#L11)
+· [`RankWindows.Plan.Parts.orient`](OnlineReachabilityPreservers/RankWindowTransfer.lean#L19)
+· [`RankWindows.Plan.Parts.forbid`](OnlineReachabilityPreservers/RankWindowTransfer.lean#L27)
+· [`RankWindows.Plan.Parts.pack`](OnlineReachabilityPreservers/RankWindowTransfer.lean#L53)
+
+[`RankWindows.insufficient`](OnlineReachabilityPreservers/RankWindowBudget.lean#L8)
+· [`RankWindows.Plan.fails`](OnlineReachabilityPreservers/RankWindowBudget.lean#L38)

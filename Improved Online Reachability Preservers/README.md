@@ -17150,8 +17150,9 @@ ordered sublists of length at most L retaining at least d/r, using
 at most c(1 + ⌊d/L⌋) pieces and satisfying both rank separations.
 The independent choices concatenate in parent order into at most 3cp
 pieces and retain at least M/(10r). The proof of this reduction is
-unconditional. Existence of the indicated partitions in general
-remains open.
+unconditional. The [universal local premise fails](OnlineReachabilityPreservers/RankWindowObstruction.lean#L28) for every fixed pair c,r. One qualifying repair has a row on which these two score tests force too much loss. The construction allows the pieces to interleave.
+
+This obstruction concerns a proposed proof method in this project. Lemma 23 does not require either score test or a fixed retained fraction on each input row. A proof could choose the repair, distribute targets across rows or use a different construction. See the [construction and counting argument](STATEMENT_MAP.md#lemma-23-an-obstruction-to-independent-two-score-partitions).
 
 [Short pieces](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L70)
 · [Local packing problem](OnlineReachabilityPreservers/HalfSixPieceReduction.lean#L118)
