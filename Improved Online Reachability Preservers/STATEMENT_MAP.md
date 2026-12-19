@@ -24660,3 +24660,77 @@ The construction does not require a maximizing family. The next example also tre
 · [`WindowStrip.shift_zero`](OnlineReachabilityPreservers/WindowStripGroup.lean#L86)
 · [`WindowStrip.shift_add`](OnlineReachabilityPreservers/WindowStripGroup.lean#L89)
 · [`WindowStrip.commute`](OnlineReachabilityPreservers/WindowStripGroup.lean#L93)
+
+### Lemma 23. A common shift for every path at cutoff six
+
+For half exclusion through six, [one shift of the cuts](OnlineReachabilityPreservers/PeakSplit.lean#L44) gives a loss bound at every width. When M⁴ ≥ n³p² and both budgets and the input mass are positive, [cleaning at the output averages](OnlineReachabilityPreservers/PeakCleaning.lean#L18) retains a constant fraction of M within both budgets.
+
+Start with p simple indexed paths on n vertices, with half exclusion through six. Write M for their total length. First suppose that two paths meet at most once. For each positive integer W, some common shift r of the width-W blocks gives q ordered pieces of total length T, each a sublist of its path of length at most W. They still exclude half bridges through six. Count by K the ordered pairs of **distinct** vertices (y,x) with no path placing y before x. Then
+
+    qW ≤ M + 2pW,    T ≤ M,    W(M − T) ≤ 2nW + M + ⌊√(2nK)⌋.
+
+Without the intersection condition we first take a linear restriction retaining at least half the incidences. For K measured on that restriction, the last inequality becomes W(M − 2T) ≤ 2(2nW + M + ⌊√(2nK)⌋). The bound on q allows more than p pieces.
+
+**Counting returns.** At z on path i count the positions x strictly between m and z for which z can get back to m in two steps on distinct paths other than i. Write sᵢ for the number of such x, counting each only once. For each x choose one return. Each later path j through z supplies sⱼ candidates y before z. Omit the first path of the return. The second already meets i at m, so cannot also meet it at z. The maximal common successor argument assigns each resulting (y,x) to a unique triple (z,i,j), and the order of i,j forbids y before x on any path.
+
+**Two exceptions.** For a suffix S of the paths, let R(S) be the least remaining sum of the sᵢ after setting aside at most two paths. If i is first, each x counted on i supplies at least R(S) pairs, since we can set aside i and the first path of its return. Also R(S) ≤ sᵢ + R(S ∖ {i}). The drop in R² is at most 2sᵢR(S). Summing across paths and vertices gives ∑_z R² ≤ 2K, so ∑_z R ≤ √(2nK).
+
+**One shift.** Shift the zero-based positions by r before dividing by W. Delete z from i if the interval reaching back sᵢ+1 positions, truncated at zero, crosses a block boundary. At most two incidences per vertex are charged at most W crossings each. Every other incidence costs at most sᵢ+1 shifts. Averaging proves the displayed bound. A forbidden bridge among surviving pieces would either project to a forbidden bridge in the source or force a backward return between two blocks of one path. The deletion prevents the second possibility.
+
+**Budgets.** When M ≤ 256 max(n,p), use the linear-size construction. Otherwise W = ⌊10M/p⌋ and K ≤ n² give M ≤ 3T under the fourth-power hypothesis and hence qW ≤ 63T. Trimming then gives the four factor-four bounds at the **output** averages, retaining at least M/580,608,000. For distinct nonempty paths and M ≥ n, the literal version costs a further factor of 18. This sufficient density condition is unproved at a general maximum. The [earlier output bound](OnlineReachabilityPreservers/ReturnLog.lean#L44) and [tail estimate](OnlineReachabilityPreservers/TailOutput.lean#L37) already cover this density range. The new ingredients are the loss at every width in terms of K and an explicit retention bound. The earlier starting-average result at a larger threshold has different guarantees.
+
+#### Charging missing comparisons
+
+[`PeakCount.missed`](OnlineReachabilityPreservers/PeakArea.lean#L13)
+· [`PeakCount.clear`](OnlineReachabilityPreservers/PeakArea.lean#L16)
+· [`PeakCount.Key`](OnlineReachabilityPreservers/PeakArea.lean#L34)
+· [`PeakCount.box`](OnlineReachabilityPreservers/PeakArea.lean#L35)
+· [`PeakCount.area`](OnlineReachabilityPreservers/PeakArea.lean#L39)
+
+[`PeakCount.residual`](OnlineReachabilityPreservers/PeakTrim.lean#L16)
+· [`PeakCount.remove`](OnlineReachabilityPreservers/PeakTrim.lean#L20)
+· [`PeakCount.remove_le`](OnlineReachabilityPreservers/PeakTrim.lean#L27)
+· [`PeakCount.squared`](OnlineReachabilityPreservers/PeakTrim.lean#L35)
+
+[`PeakCount.interior`](OnlineReachabilityPreservers/PeakSpan.lean#L13)
+· [`PeakCount.span`](OnlineReachabilityPreservers/PeakSpan.lean#L18)
+· [`PeakCount.pay`](OnlineReachabilityPreservers/PeakSpan.lean#L21)
+· [`PeakCount.sum_sq`](OnlineReachabilityPreservers/PeakSpan.lean#L54)
+
+#### Choosing one shift
+
+[`PeakCount.covered`](OnlineReachabilityPreservers/PeakPhase.lean#L17)
+· [`PeakCount.crosses`](OnlineReachabilityPreservers/PeakPhase.lean#L39)
+· [`PeakCount.phases`](OnlineReachabilityPreservers/PeakPhase.lean#L42)
+· [`PeakCount.same`](OnlineReachabilityPreservers/PeakPhase.lean#L49)
+
+[`PeakCount.lost`](OnlineReachabilityPreservers/PeakCharge.lean#L15)
+· [`PeakCount.charge`](OnlineReachabilityPreservers/PeakCharge.lean#L18)
+
+[`PeakCount.bound`](OnlineReachabilityPreservers/PeakSelect.lean#L14)
+· [`PeakCount.select`](OnlineReachabilityPreservers/PeakSelect.lean#L22)
+
+#### Exclusion, lengths and mass
+
+[`PeakCount.exclude`](OnlineReachabilityPreservers/PeakExclusion.lean#L14)
+
+[`PeakCount.Slot`](OnlineReachabilityPreservers/PeakBlocks.lean#L16)
+· [`PeakCount.pieces`](OnlineReachabilityPreservers/PeakBlocks.lean#L19)
+· [`PeakCount.mem_piece`](OnlineReachabilityPreservers/PeakBlocks.lean#L23)
+· [`PeakCount.slot_eq`](OnlineReachabilityPreservers/PeakBlocks.lean#L28)
+· [`PeakCount.legal`](OnlineReachabilityPreservers/PeakBlocks.lean#L37)
+
+[`PeakCount.width`](OnlineReachabilityPreservers/PeakLedger.lean#L15)
+· [`PeakCount.slots`](OnlineReachabilityPreservers/PeakLedger.lean#L33)
+· [`PeakCount.ledger`](OnlineReachabilityPreservers/PeakLedger.lean#L46)
+
+[`PeakCount.split`](OnlineReachabilityPreservers/PeakSplit.lean#L22)
+· [`PeakCount.split_any`](OnlineReachabilityPreservers/PeakSplit.lean#L44)
+
+#### Returning to the original budgets
+
+[`PeakCount.estimate`](OnlineReachabilityPreservers/PeakArithmetic.lean#L13)
+
+[`PeakCount.price`](OnlineReachabilityPreservers/PeakCleaning.lean#L16)
+· [`PeakCount.indexed`](OnlineReachabilityPreservers/PeakCleaning.lean#L18)
+· [`PeakCount.literal`](OnlineReachabilityPreservers/PeakCleaning.lean#L46)

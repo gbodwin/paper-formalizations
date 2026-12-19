@@ -15383,3 +15383,7 @@ For the second sequence put A = 128s⁴ − 32s³, G = 128s³. The margin E − 
 · [`Nectar.scale`](OnlineReachabilityPreservers/ZoneNectarScale.lean#L28)
 · [`Nectar.fixed`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L27)
 · [`Nectar.separation`](OnlineReachabilityPreservers/ZoneNectarGrowth.lean#L46)
+
+### One shift at half cutoff six
+
+For half exclusion through six, [one shift of the cuts](OnlineReachabilityPreservers/PeakSplit.lean#L44) gives a loss bound at every width. When M⁴ ≥ n³p² and both budgets and the input mass are positive, [cleaning at the output averages](OnlineReachabilityPreservers/PeakCleaning.lean#L18) retains a constant fraction of M within both budgets. See the [count and its limits](STATEMENT_MAP.md#lemma-23-a-common-shift-for-every-path-at-cutoff-six).
