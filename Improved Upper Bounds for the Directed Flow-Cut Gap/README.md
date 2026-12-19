@@ -1,5 +1,9 @@
 # Directed Flow-Cut Gap
 
+[Exact comparisons for Theorems 3–5 and 28–32](verification/EXACT_COMPARISONS_20261219.md)
+give explicit constants and separate the two power hypotheses. The proof
+of Theorem 5 compares both exact integer factors without a supplied oracle.
+
 [Proof corrections and scope](CORRECTIONS.md) records the endpoint repairs and
 normalizations. [Theorem 29](DirectedFlowCutGap/ExactUnitCostComparison.lean)
 now has an unconditional comparison at bounded choices of exact parameters.
