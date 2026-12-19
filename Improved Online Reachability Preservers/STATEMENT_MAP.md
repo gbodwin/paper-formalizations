@@ -23835,11 +23835,11 @@ A return goes from a later block to an earlier block of the same path by two for
 * Use x → v for two rightward positions or y → w for two leftward positions. In either case the two residues must agree. Count the pair only if its scores s,t satisfy s < t and its block distance D satisfies 2ˢ ≤ D < 2ᵗ⁺¹.
 * For positive g,q keep just the pairs with t ≥ s+g. A center has both a chain of q such pairs ending there and a chain of q starting there. They lie on the same path and use the same marking. Scores increase strictly along both chains and span at least 2gq in total. The auxiliary paths need not be disjoint across pairs.
 
-**Why one color suffices.** Suppose all marked positions have a departure and the directed pairs before the g restriction admit q proper colors. Select a common color, direction and residue, then reserve external paths supporting the two longest returns. This retains at least a 1/(96q) share. For the only surviving type of split conflict, the reserved routes at x and y bound D from below by both 2ᴿ⁽ˣ⁾ and 2ᴸ⁽ʸ⁾. The return through u gives the strict upper bounds D < 2ᴸ⁽ᵛ⁾⁺¹ and D < 2ᴿ⁽ʷ⁾⁺¹. Thus the selected diagonal satisfies the two distance inequalities. Equal scores would give distinct residues because the block quotients differ by one or two. A strict increase gives an edge within one color, also impossible.
+**Why one color suffices.** Suppose all marked positions have a departure and the directed pairs before the g restriction admit q proper colors. Select a common color, direction and residue, then reserve external paths supporting a departure over at least 2ᴸ blocks and, only when R > 0, an arrival over at least 2ᴿ blocks. This retains at least a 1/(96q) share. For the only surviving type of split conflict, the reserved routes at x and y bound D from below by both 2ᴿ⁽ˣ⁾ and 2ᴸ⁽ʸ⁾. The return through u gives the strict upper bounds D < 2ᴸ⁽ᵛ⁾⁺¹ and D < 2ᴿ⁽ʷ⁾⁺¹. Thus the selected diagonal satisfies the two distance inequalities. Equal scores would give distinct residues because the block quotients differ by one or two. A strict increase gives an edge within one color, also impossible.
 
 **What failure forces.** Positions outside the centers have a coloring with 2gq colors. Record a missing direction of chain, the corresponding remaining chain length and the score modulo g. In a common residue class any strict score increase is at least g. Handle positions without departures separately by the quiet split. If r times the number of marked positions outside the centers is at least M, set R₀ = 384gqr. The indexed conclusion holds with denominator max(2, 2R₀(8 + ⌊log₂(2R₀)⌋)) times RowBand.loss 6 1. It needs no test when M < p. For distinct nonempty inputs with M ≥ n use an extra factor 18 to retain distinct nonempty paths. Failure of the indexed guarantee forces strictly fewer than M/r exceptions for **every** source, marking and score choice when r is positive.
 
-**An interval test without counting corners.** On each path, read the rightward positions in increasing block order and the leftward ones in decreasing block order. A step advances strictly in this order and puts the whole next score interval strictly above the current one. If there is no chain of q steps, color by remaining chain length. In a color, choose the maximum of the position’s own lower endpoint and the lower endpoints of later blocks in that direction and color. This fits because a larger value than the upper endpoint would give a step within one color. The chosen scores never increase in that order. For a marking of positions with departures and mass at least M/r, this supplies the equal-length conclusion with denominator Crest.fee (96qr). No common score for an entire path is required.
+**An interval test without counting corners.** On each path, read the rightward positions in increasing block order and the leftward ones in decreasing block order. A step advances strictly in this order and puts the whole next score interval strictly above the current one. If there is no chain of q steps, color by remaining chain length. In a color, choose the maximum of the position’s own lower endpoint and the lower endpoints of later blocks in that direction and color. This fits because a larger value than the upper endpoint would give a step within one color. Within that color and direction the chosen scores never increase when passing to a strictly later block in that order. For a marking of positions with departures and mass at least M/r, this supplies the equal-length conclusion with denominator Crest.fee (96qr). The four caps come from the separate Flat.clean step. No common score for an entire path is required.
 
 These tests do not prove a uniform bound on the chain lengths or on the mass of centers. The general half-six cleaning problem remains open.
 
@@ -23895,3 +23895,88 @@ These tests do not prove a uniform bound on the chain lengths or on the mass of 
 · [`Shore.Separated`](OnlineReachabilityPreservers/ShoreIntervals.lean#L34)
 · [`Shore.interval_paint`](OnlineReachabilityPreservers/ShoreIntervals.lean#L37)
 · [`Shore.interval_flat`](OnlineReachabilityPreservers/ShoreIntervals.lean#L74)
+
+### Lemma 23. Disjoint support at half cutoff six
+
+Use the [source, marking and return indices above](#lemma-23-chains-on-opposite-corners-at-half-cutoff-six). Let a and A denote the lower and upper ends of the score interval at a position. Fix positive integers g,q,b,r and a nonnegative integer h.
+
+**A step.** Use the same two choices of opposite corners with the same six distinct vertices and all four marked auxiliary comparisons. Require equal direction and equal residue at the lower endpoints. For a step from position s to t at block distance D require 2ᴬ⁽ˢ⁾ ≤ D < 2ᵃ⁽ᵗ⁾⁺¹. These bounds hold in the split argument because the common direction selects the larger index at the start and the smaller one at the end. Even without any bin condition a(s) < a(t), by the residue argument. Now divide the scores into bins numbered from zero, each of width g. Require ⌊A(s)/g⌋ + 2 ≤ ⌊a(t)/g⌋. In particular A(s) + g < a(t).
+
+**A robust position.** For every set of at most h path labels excluding the marked path itself, find q incoming steps and q outgoing steps on this path. All 2q steps must avoid those labels on their auxiliary comparisons. Each step has a support of at most four other path labels, with the supports pairwise disjoint across the 2q steps. The chains can depend on the forbidden set. The definition makes no disjointness demand on vertices. It uses the original marking for every comparison and the fixed source for block numbers and scores.
+
+**How many labels per bin?** Assign b labels to the positions, with reuse allowed. On a path, whenever one interval lies entirely in a bin, another position whose lower endpoint lies in that bin and has the same label must have the very same lower endpoint. Taking that endpoint modulo g gives b = g. When every interval has width at least g, b = 1 suffices.
+
+**Why failure of robustness helps.** At each failing position take a forbidden set witnessing failure. If an outgoing chain with disjoint supports survives, add its at most 4q supporting labels to the forbidden set. There cannot now be both an incoming and an outgoing chain, even allowing the two to share labels with each other. A simultaneous selection of positions excludes the enlarged sets at cost 4(h+4q). In this intermediate marking record a longest chain in each direction up to length q with disjoint supports, requiring all support labels to remain active. The comparisons themselves can still use the initial marking. Another selection at cost 32q avoids both records at each retained position. A surviving step can now be followed by a truncated record at its destination. Induction converts an ordinary chain into one with disjoint supports. Thus no retained position has both ordinary chains in this last marking.
+
+**Removing the remaining conflicts.** A selection at cost eight avoids the bin of the upper endpoint and the next bin whenever the lower bins differ. Taking a common label rules out steps within a single lower bin. A rank in the missing chain direction, together with direction and residue, gives total cost 96bq including these selections. Separate positions without departures and reserve returns as before. With at least M/r failing positions this gives equal lengths with denominator Crest.fee R, where R = 393216brq²(h+4q). Cleaning gives denominator Crest.price 6 R and all four bounds at the output averages, within both budgets. For distinct nonempty inputs of mass M ≥ n multiply by 18. The indexed version also handles M < p directly.
+
+**Repeating the test.** Suppose no uniform denominator works for distinct nonempty exact maxima at their output averages. Fix g,q,h, a depth d and any target denominator C. Take b = g and r = 4(d+1). The equal-length obstruction supplies an exact maximizer failing the equal-length bound even with the larger of C and Crest.fee R. In every marking of every linear restriction, fewer than M/r positions can fail the robustness test. Start with a linear restriction of mass at least M/2. Repeatedly remove every position that fails in the current marking. After d rounds more than M/4 positions remain. The same maximizer need not work at all depths. This conditional result gives neither a counterexample nor a proof of universal cleaning.
+
+[`Shore.Tight`](OnlineReachabilityPreservers/ShoreTight.lean#L12)
+· [`Shore.Tight.bounds`](OnlineReachabilityPreservers/ShoreTight.lean#L21)
+· [`Shore.Tight.lift`](OnlineReachabilityPreservers/ShoreTight.lean#L40)
+· [`Shore.barrier_of_tight`](OnlineReachabilityPreservers/ShoreTight.lean#L48)
+
+[`Shore.Across`](OnlineReachabilityPreservers/ShoreBins.lean#L13)
+· [`Shore.Across.gap`](OnlineReachabilityPreservers/ShoreBins.lean#L16)
+· [`Shore.BinLabels`](OnlineReachabilityPreservers/ShoreBins.lean#L25)
+· [`Shore.BinLabels.all`](OnlineReachabilityPreservers/ShoreBins.lean#L31)
+· [`Shore.BinLabels.wide`](OnlineReachabilityPreservers/ShoreBins.lean#L41)
+· [`Shore.separate_bins`](OnlineReachabilityPreservers/ShoreBins.lean#L50)
+
+[`Shore.spacing`](OnlineReachabilityPreservers/ShoreSpacing.lean#L10)
+· [`Shore.Hub`](OnlineReachabilityPreservers/ShoreSpacing.lean#L34)
+· [`Shore.hub_colors`](OnlineReachabilityPreservers/ShoreSpacing.lean#L37)
+· [`Shore.spaced_class`](OnlineReachabilityPreservers/ShoreSpacing.lean#L51)
+
+[`Shore.hub_flat`](OnlineReachabilityPreservers/ShoreHubFlat.lean#L11)
+· [`Shore.exceptions`](OnlineReachabilityPreservers/ShoreHubFlat.lean#L42)
+· [`Shore.hubCost`](OnlineReachabilityPreservers/ShoreHubFlat.lean#L45)
+· [`Shore.exceptions_flat`](OnlineReachabilityPreservers/ShoreHubFlat.lean#L47)
+
+[`Shore.onRows`](OnlineReachabilityPreservers/ShoreAuxiliary.lean#L11)
+· [`Shore.ActiveRows`](OnlineReachabilityPreservers/ShoreAuxiliary.lean#L14)
+· [`Shore.Corners.support`](OnlineReachabilityPreservers/ShoreAuxiliary.lean#L17)
+· [`Shore.Using`](OnlineReachabilityPreservers/ShoreAuxiliary.lean#L46)
+· [`Shore.Across.support`](OnlineReachabilityPreservers/ShoreAuxiliary.lean#L50)
+
+[`Shore.Fresh`](OnlineReachabilityPreservers/ShoreFresh.lean#L11)
+· [`Shore.Fresh.take`](OnlineReachabilityPreservers/ShoreFresh.lean#L15)
+· [`Shore.Fresh.bounds`](OnlineReachabilityPreservers/ShoreFresh.lean#L28)
+· [`Shore.longest`](OnlineReachabilityPreservers/ShoreFresh.lean#L41)
+· [`Shore.extend_fresh`](OnlineReachabilityPreservers/ShoreFresh.lean#L63)
+
+[`Shore.Across.ends_mem`](OnlineReachabilityPreservers/ShoreGuards.lean#L12)
+· [`Shore.Available`](OnlineReachabilityPreservers/ShoreGuards.lean#L19)
+· [`Shore.Fresh.avoids`](OnlineReachabilityPreservers/ShoreGuards.lean#L23)
+· [`Shore.Both`](OnlineReachabilityPreservers/ShoreGuards.lean#L36)
+· [`Shore.guard_cut`](OnlineReachabilityPreservers/ShoreGuards.lean#L40)
+
+[`Shore.Arms`](OnlineReachabilityPreservers/ShoreArms.lean#L11)
+· [`Shore.Robust`](OnlineReachabilityPreservers/ShoreArms.lean#L16)
+· [`Shore.forbid`](OnlineReachabilityPreservers/ShoreArms.lean#L19)
+· [`Shore.weakMass`](OnlineReachabilityPreservers/ShoreArms.lean#L35)
+· [`Shore.armLoss`](OnlineReachabilityPreservers/ShoreArms.lean#L38)
+· [`Shore.weak_cut`](OnlineReachabilityPreservers/ShoreArms.lean#L40)
+
+[`Shore.robustCost`](OnlineReachabilityPreservers/ShoreRobustFlat.lean#L12)
+· [`Shore.robust_flat`](OnlineReachabilityPreservers/ShoreRobustFlat.lean#L14)
+
+[`Shore.RobustTest`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L12)
+· [`Shore.robust_indexed`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L17)
+· [`Shore.robust_necessary`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L34)
+· [`Shore.robust_literal`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L46)
+
+[`Shore.robustMass`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L13)
+· [`Shore.robust_share`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L16)
+· [`Shore.Forced`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L24)
+· [`Shore.forced_of_failure`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L30)
+· [`Shore.robust_obstruction`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L45)
+
+[`Shore.peel`](OnlineReachabilityPreservers/ShoreLayers.lean#L12)
+· [`Shore.peel_mem`](OnlineReachabilityPreservers/ShoreLayers.lean#L15)
+· [`Shore.mass_peel`](OnlineReachabilityPreservers/ShoreLayers.lean#L19)
+· [`Shore.layer`](OnlineReachabilityPreservers/ShoreLayers.lean#L29)
+· [`Shore.layer_sub`](OnlineReachabilityPreservers/ShoreLayers.lean#L33)
+· [`Shore.Forced.layers`](OnlineReachabilityPreservers/ShoreLayers.lean#L41)
+· [`Shore.layers_obstruction`](OnlineReachabilityPreservers/ShoreLayers.lean#L59)

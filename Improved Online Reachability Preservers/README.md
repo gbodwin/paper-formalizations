@@ -21921,9 +21921,9 @@ At cutoff three let a and b be the larger and smaller of the positive budgets n,
 
 ### Lemma 23. Chains between different blocks
 
-Consider simple indexed paths of positive mass M with half exclusion through six and positive budgets n,p. When M ≥ p choose a linear restriction and freeze its blocks at width ⌊M/p⌋. Mark any sublists. Each position has an interval between the two logarithmic return distances. A conflict between blocks can use two opposite corners whose chosen scores strictly increase. The [statement map](STATEMENT_MAP.md#lemma-23-chains-on-opposite-corners-at-half-cutoff-six) gives the exact tests on the four auxiliary comparisons and on the six distinct vertices.
+Consider simple indexed paths of positive mass M with half exclusion through six and positive budgets n,p. When M ≥ p choose a linear restriction and freeze its blocks at width ⌊M/p⌋. Mark any sublists. Each position has an interval between the two logarithmic return distances. After selecting a common color, direction and residue and reserving the returns, any surviving split conflict must have two opposite corners whose scores strictly increase. The [statement map](STATEMENT_MAP.md#lemma-23-chains-on-opposite-corners-at-half-cutoff-six) gives the exact tests on the four auxiliary comparisons and on the six distinct vertices.
 
-For positive integers g,q,r, count chains of these pairs with a score increase of at least g per step. If at least M/r marked positions lack either a q-step incoming chain or a q-step outgoing chain, the output has both original budgets, the same exclusion, all four caps at its own averages and mass between M/C and M. Here C = Crest.price 6 (384gqr). The indexed conclusion needs no test when M < p. For distinct nonempty paths and M ≥ n use 18C. A second test uses only the order and separation of the score intervals at positions with departures. The universal constant-retention question remains open.
+For positive integers g,q,r, count chains of these pairs with a score increase of at least g per step. If at least M/r marked positions lack either a q-step incoming chain or a q-step outgoing chain, the output stays within both original budgets and has the same exclusion, all four caps at its own averages and mass between M/C and M. Here C = Crest.price 6 (384gqr). The indexed conclusion needs no test when M < p. For distinct nonempty paths and M ≥ n use 18C. A second test uses only the order and separation of the score intervals at positions with departures. The universal constant-retention question remains open.
 
 [`Shore.center_indexed`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L16)
 · [`Shore.center_literal`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L45)
@@ -21932,3 +21932,15 @@ For positive integers g,q,r, count chains of these pairs with a score increase o
 · [`Shore.barrier_of_independent`](OnlineReachabilityPreservers/ShoreDirected.lean#L12)
 · [`Shore.interval_paint`](OnlineReachabilityPreservers/ShoreIntervals.lean#L37)
 · [`Shore.interval_flat`](OnlineReachabilityPreservers/ShoreIntervals.lean#L74)
+
+### Lemma 23. Chains with disjoint supporting paths
+
+At half cutoff six, the two chains can be required to avoid any h specified other paths and to use disjoint sets of supporting paths across all their steps. They can be chosen anew for each exclusion. Each step must also skip an entire bin of g consecutive scores between the two score intervals. See the [precise test and proof](STATEMENT_MAP.md#lemma-23-disjoint-support-at-half-cutoff-six).
+
+If at least M/r marked positions fail this test on some linear restriction, we obtain all four bounds at the output averages with loss depending only on g,q,h,r. This uses the same positive budgets and mass as above, with M ≥ p. Conversely, suppose no uniform bound exists for distinct nonempty paths at their output averages. For any fixed number of rounds there must then be an exact maximizer where more than M/4 positions survive repeated deletion of all positions failing the test. Each round uses only the previous round’s marking, even for the supporting comparisons. The maximizer can depend on the number of rounds. The general bound remains open.
+
+[`Shore.Robust`](OnlineReachabilityPreservers/ShoreArms.lean#L16)
+· [`Shore.robust_indexed`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L17)
+· [`Shore.robust_literal`](OnlineReachabilityPreservers/ShoreRobustCleaning.lean#L46)
+· [`Shore.robust_obstruction`](OnlineReachabilityPreservers/ShoreRobustObstruction.lean#L45)
+· [`Shore.layers_obstruction`](OnlineReachabilityPreservers/ShoreLayers.lean#L59)
