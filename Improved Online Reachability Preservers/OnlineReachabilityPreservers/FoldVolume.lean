@@ -13,7 +13,7 @@ def Outside (rows : Fin p → List (Fin n)) (W r : ℕ) (T : Fin p → Finset (F
   ∀ i x, x ∈ T i → ∃ y a, Route rows x y a ∧ a.Nodup ∧ a.length ≤ r ∧
     y ∈ rows i ∧ block rows W i y < block rows W i x ∧ ∀ j ∈ a, T j = ∅
 
-theorem volume (ss : ∀ i, (rows i).Nodup) (h : Context rows kept k) (budget : 2*r+6 ≤ k)
+theorem volume (ss : ∀ i, (rows i).Nodup) (h : Crossing.Core kept rows k) (budget : 2*r+6 ≤ k)
     (hn : 0 < n) (hp : 0 < p) (slots : Fintype.card (ListBlockIndex rows W) ≤ 3*p)
     (s : Outside rows W r T) (on : ∀ i, ∀ x ∈ T i, x ∈ kept i) :
     let A := ∑ j, (marked rows W T j).length
@@ -26,7 +26,7 @@ theorem volume (ss : ∀ i, (rows i).Nodup) (h : Context rows kept k) (budget : 
       (left : x ∈ pieces i) (right : x ∈ pieces j) : i = j := by
     by_contra ne
     exact splitListPaths_disjoint ne eq (List.mem_of_mem_filter left) (List.mem_of_mem_filter right)
-  have good {j x y} (step : Before pieces j x y) : View rows kept T r j.fst x y := by
+  have good {j x y} (step : Before pieces j x y) : Crossing.Leg kept rows T r j.fst x y := by
     have original := (splitListPaths_disjointContiguousPieces rows W).project ss
       (listBefore_of_sublist (paths := splitListPaths rows W) (cut := pieces)
         (List.filter_sublist.nodup (ss j.fst)) List.filter_sublist step)
@@ -37,11 +37,11 @@ theorem volume (ss : ∀ i, (rows i).Nodup) (h : Context rows kept k) (budget : 
     rw [← bx.trans by'.symm] at low
     have earlier : Before rows j.fst v x :=
       ⟨hit,original.1,lt_of_not_ge fun ge => low.not_ge (Nat.div_le_div_right ge)⟩
-    refine ⟨?_,⟨_,hy⟩,original,_,_,path,nd,len,earlier,off⟩
+    refine ⟨⟨_,hy⟩,?_,_,_,earlier,path,nd,len,off⟩
     rcases listBefore_total (paths := kept) (on _ _ hx) (on _ _ hy)
         (listBefore_ne original) with e|e
     · exact e
-    exact (original.2.2.not_ge (h.lift e).2.2.le).elim
+    exact (original.2.2.not_ge (h.project e).2.2.le).elim
   apply Cascade.size hn hp large
   let D := A/(12*n)
   let L := A/(36*p)

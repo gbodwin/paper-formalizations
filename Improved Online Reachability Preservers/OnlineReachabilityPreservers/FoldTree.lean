@@ -1,4 +1,5 @@
-import OnlineReachabilityPreservers.FoldMeet
+import OnlineReachabilityPreservers.CrossingCount
+import OnlineReachabilityPreservers.CascadeVolume
 
 /-! Apply the three-step bound to every selected return at once. -/
 set_option autoImplicit false
@@ -10,10 +11,10 @@ local notation "Before" => SourceAudit.BeforeIn
 variable {n p D L k r W : ℕ} {rows kept : Fin p → List (Fin n)}
   {T : Fin p → Finset (Fin n)}
 
-theorem tree (h : Context rows kept k) (budget : 2*r+6 ≤ k) (hp : 0 < p)
+theorem tree (h : Crossing.Core kept rows k) (budget : 2*r+6 ≤ k) (hp : 0 < p)
     {x : Fin n}
-    (seed : Fan (View rows kept T r) D L
-      (Fan (View rows kept T r) D L (Fan (View rows kept T r) D L (fun _ => True))) x) :
+    (seed : Fan (Crossing.Leg kept rows T r) D L
+      (Fan (Crossing.Leg kept rows T r) D L (Fan (Crossing.Leg kept rows T r) D L (fun _ => True))) x) :
     (D*L)^3 ≤ n := by
   obtain ⟨i,first⟩ := seed ⟨0,hp⟩
   choose y fy using fun a => (first a).2
@@ -23,7 +24,7 @@ theorem tree (h : Context rows kept k) (budget : 2*r+6 ≤ k) (hp : 0 < p)
   choose t ft using fun a b c d e => (third a b c d e).2
   let finish : (Fin D × Fin L) × (Fin D × Fin L) × (Fin D × Fin L) → Fin n :=
     fun ⟨⟨a,b⟩,⟨c,d⟩,e,f⟩ => t a b c d e f
-  have chain (a b c d e f) : Chain rows kept T r (i a) (j a b c) (m a b c d e)
+  have chain (a b c d e f) : Crossing.Chain kept rows T r (i a) (j a b c) (m a b c d e)
       x (y a b) (z a b c d) (t a b c d e f) :=
     ⟨(second a b c).1,(third a b c d e).1,(fy a b).1,(fz a b c d).1,(ft a b c d e f).1⟩
   have inj : Function.Injective finish := by

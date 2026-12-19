@@ -24827,41 +24827,16 @@ Choose a return for every counted position. A path cut keeps at least one part i
 
 The resulting reverse uses at most 2h + 2 comparisons. Adding three forward steps and a river fits the cutoff, so the three-step expansion argument applies. This gives the count above. For cleaning we instead apply the same expansion to the single selection by shortest return length. It eliminates the second selection factor 8(r + 3) before trimming, reducing the degree of the loss from six to four. The general starting-average question remains open.
 
-#### Route splicing
+#### Earlier results used here
 
-[`Fold.contact`](OnlineReachabilityPreservers/FoldContact.lean#L11)
-· [`Fold.parts`](OnlineReachabilityPreservers/FoldContact.lean#L24)
-· [`Fold.clean`](OnlineReachabilityPreservers/FoldContact.lean#L36)
-
-[`Fold.splice`](OnlineReachabilityPreservers/FoldJoin.lean#L12)
-
-[`Fold.Turn`](OnlineReachabilityPreservers/FoldReturn.lean#L12)
-· [`Fold.Turn.go`](OnlineReachabilityPreservers/FoldReturn.lean#L19)
-· [`Fold.extend`](OnlineReachabilityPreservers/FoldReturn.lean#L22)
-· [`Fold.aux`](OnlineReachabilityPreservers/FoldReturn.lean#L28)
-· [`Fold.Turn.flip`](OnlineReachabilityPreservers/FoldReturn.lean#L33)
-· [`Fold.Turn.pair`](OnlineReachabilityPreservers/FoldReturn.lean#L38)
+The proof uses the existing [`Detour.Route.splice`](OnlineReachabilityPreservers/SpliceReturns.lean#L39), [`Crossing.Leg.pair`](OnlineReachabilityPreservers/CrossingLeg.lean#L42) and [`Crossing.Chain.unique`](OnlineReachabilityPreservers/CrossingChain.lean#L90). The positions are [`Crossing.starts`](OnlineReachabilityPreservers/CrossingCount.lean#L13) and the selection is [`Crossing.select`](OnlineReachabilityPreservers/CrossingCount.lean#L22). Compare the earlier seventh-power bound in [`Crossing.count`](OnlineReachabilityPreservers/CrossingCount.lean#L79), which uses the stricter cutoff 2h + 7 ≤ k. The estimates have different dependence on n and p.
 
 #### Counting crossing positions
 
-[`Fold.Context`](OnlineReachabilityPreservers/FoldMeet.lean#L15)
-· [`Fold.View`](OnlineReachabilityPreservers/FoldMeet.lean#L20)
-· [`Fold.Chain`](OnlineReachabilityPreservers/FoldMeet.lean#L25)
-· [`Fold.Chain.apart`](OnlineReachabilityPreservers/FoldMeet.lean#L38)
-· [`Fold.Chain.absent`](OnlineReachabilityPreservers/FoldMeet.lean#L44)
-· [`Fold.Chain.outside`](OnlineReachabilityPreservers/FoldMeet.lean#L49)
-· [`Fold.Chain.sameLast`](OnlineReachabilityPreservers/FoldMeet.lean#L63)
-· [`Fold.Chain.otherLast`](OnlineReachabilityPreservers/FoldMeet.lean#L84)
-· [`Fold.Chain.unique`](OnlineReachabilityPreservers/FoldMeet.lean#L103)
-
-[`Fold.tree`](OnlineReachabilityPreservers/FoldTree.lean#L13)
+[`Fold.tree`](OnlineReachabilityPreservers/FoldTree.lean#L14)
 
 [`Fold.Outside`](OnlineReachabilityPreservers/FoldVolume.lean#L12)
 · [`Fold.volume`](OnlineReachabilityPreservers/FoldVolume.lean#L16)
-
-[`Fold.hits`](OnlineReachabilityPreservers/FoldSelect.lean#L13)
-· [`Fold.reserve`](OnlineReachabilityPreservers/FoldSelect.lean#L16)
-· [`Fold.select`](OnlineReachabilityPreservers/FoldSelect.lean#L42)
 
 [`Fold.count`](OnlineReachabilityPreservers/FoldCount.lean#L11)
 

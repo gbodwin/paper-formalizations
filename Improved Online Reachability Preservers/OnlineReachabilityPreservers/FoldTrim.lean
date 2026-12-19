@@ -63,7 +63,7 @@ theorem trim (rows : Fin p → List (Fin n)) (ss : ∀ i, (rows i).Nodup)
       obtain ⟨v,b,u,clean,_,le,live,smaller,dead⟩ :=
         supply P x hx (r+3) (by omega) ⟨y,a,q,nd,off,len,on,lt⟩ i z hz
       exact ⟨v,b,u,clean,le,live,smaller,dead⟩
-    have same : Context rows rows k := ⟨h,h.free,fun {_ _ _} e => e⟩
+    have same : Crossing.Core rows rows k := ⟨h,h.free,fun {_ _ _} e => e⟩
     have out := lattice (k := k) hn hp positive
       (volume ss same (by omega) hn hp slots external
         (fun i z hz => List.mem_toFinset.mp (sub i hz)))
