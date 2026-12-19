@@ -1,5 +1,12 @@
 # Source-to-Lean status map
 
+[Proof corrections and scope](CORRECTIONS.md) records the endpoint repairs and
+normalizations. [Theorem 29](DirectedFlowCutGap/ExactUnitCostComparison.lean)
+now has an unconditional comparison at bounded choices of exact parameters.
+[Theorem 33](DirectedFlowCutGap/OriginalMassUniformLaws.lean) has finite
+uniform laws at the original total in both models. The near-linear list
+target at the original factor on arbitrary dense graphs is separate.
+
 Pinned source: Bodwin–Samborska, arXiv:2604.03412v3 (9 July 2026).
 This is a partial checkpoint. The main vertex and edge rounding bounds,
 randomized output guarantees, and attained optimum and corollary interfaces

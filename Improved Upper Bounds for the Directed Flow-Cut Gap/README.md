@@ -1,5 +1,12 @@
 # Directed Flow-Cut Gap
 
+[Proof corrections and scope](CORRECTIONS.md) records the endpoint repairs and
+normalizations. [Theorem 29](DirectedFlowCutGap/ExactUnitCostComparison.lean)
+now has an unconditional comparison at bounded choices of exact parameters.
+[Theorem 33](DirectedFlowCutGap/OriginalMassUniformLaws.lean) has finite
+uniform laws at the original total in both models. The near-linear list
+target at the original factor on arbitrary dense graphs is separate.
+
 The current continuation proves the attained vertex and edge bounds and
 executes both forms of rounding from rational graph source tables. The
 original vertex bytes pass through a single charged physical parser and

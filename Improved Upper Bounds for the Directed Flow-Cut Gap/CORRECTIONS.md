@@ -1,7 +1,7 @@
 # Proof issues and repair status
 
 Source: [arXiv:2604.03412v3](https://arxiv.org/abs/2604.03412v3), 9 July 2026.
-Checked on 9 October 2026. These issues concern printed auxiliary statements or
+First checked on 9 October 2026. Updated 19 December 2026. These issues concern printed auxiliary statements or
 constructions; they do not refute the headline directed flow-cut bounds.
 The original published PDF and source archive are unchanged.
 
@@ -57,9 +57,24 @@ weight/cost preservation. ShortcutContraction.lean now proves actual shortcut co
 removed-mass weight loss, doubled fractional feasibility, and endpoint-preserving
 cut/cost pullback. UnitCostReduction.lean assembles clipping, normalization and actual capacity
 replication with at most 4n² vertices, weight at most 3W, and cost pullback factor 6.
-This is a complete finite existence-level repaired reduction with an explicit
-bounded-instance unit-cost oracle. A polynomial implementation and the full
-network of edge/vertex/uniform reductions remain separate.
+The finite reduction takes a bounded-instance unit-cost oracle. The final
+comparison in [ExactUnitCostComparison.lean](DirectedFlowCutGap/ExactUnitCostComparison.lean)
+discharges that hypothesis. Define vufg(m,B) to be the least natural number
+that works for every finite unit-cost instance with exactly m vertices and
+total weight B. The theorem proves, for every n and W,
+
+    ∃ m ≤ 4n², ∃ B ≤ 3W, vfg(n,W) ≤ 6 vufg(m,B).
+
+If this failed for every such m and B, the integer floor of (vfg(n,W)−1)/6
+would work uniformly as the unit-cost bound. The repaired reduction would
+then contradict minimality of vfg. This argument makes no monotonicity
+assumption about exact total weight. It proves the comparison with the
+two big-O arguments interpreted as bounded choices.
+
+[PortChainRegression.lean](DirectedFlowCutGap/PortChainRegression.lean)
+proves that the source core in the example is actually removed, the demand
+is at threshold, and every valid prepared cut pulls back to one containing u.
+The source and sink representatives survive because only cores are contracted.
 
 ## Theorem 33: scale every multiplicative update
 
@@ -85,9 +100,27 @@ q_e/T<=4αw(e). ZeroWeights.lean extends the finite-family theorem to arbitrary
 nonnegative weights and approximation factors. A penalty argument derives
 zero-weight avoidance from the original oracle; it is not an extra premise.
 VertexRounding.lean instantiates this theorem using actual graph cuts and an
-explicit rounding-factor premise. The main approximation factor, edge-model
-bridge, preprocessing, bounded family size and runtime remain separate obligations. This is a replacement update rule and
-proof, not just a changed inequality in the printed argument.
+explicit rounding-factor premise. The scaled update changes the algorithm. For a zero factor the zero-cost
+case applies directly.
+
+[OriginalMassUniformLaws.lean](DirectedFlowCutGap/OriginalMassUniformLaws.lean)
+instantiates the scaled method in both models at the original total W. For
+every graph at unit threshold it gives a nonempty finite family. Sampling
+a uniform index returns a valid cut for every index, with inclusion probability
+at most 4 f times the weight, where f is the corresponding exact integer gap.
+The separate vertex_law and edge_law in WeakCutExactMarginal give coefficient
+one for a general probability law. The finite existence proof does not establish
+efficient generation of the family. The printed short-list target is tracked
+separately. Rounding tiny weights to zero and doubling the others can change
+the total to B ≤ 2W. A bound in terms of efg(n,B) cannot be substituted for
+one in terms of efg(n,W) without a comparison.
+
+[UnscaledChain.lean](DirectedFlowCutGap/UnscaledChain.lean) checks the printed
+recurrence with factor one and ties going to the light edge. For n = 2^m,
+every positive horizon T has light-edge frequency at least 1/(m+3).
+For each C ≥ 0 and natural k this eventually exceeds C m^k/(2n), uniformly
+in T. This is a proof about the recurrence. The graph interpretation above
+uses the fact that the unit-total edge factor is one for n ≥ 2.
 
 ## Lemma 26: account only for genuinely deleted vertices
 
@@ -142,8 +175,9 @@ A related rounding detail in the charging proof (body.tex lines720–724) uses
 more than a real σ intersections to infer index separation at least σ. With
 σ=3/2, two consecutive intersections have separation1. The finite repair uses
 2σ in that intermediate count bound for σ>=1, which supplies the required
-separation and only changes a universal constant. This does not refute the
-subsequent asymptotic lemma or the main result.
+separation and only changes a universal constant. The direct-charge comparison in Lemma 25 also writes σ/L ≫ σ/λ².
+The actual threshold in the charging rule is σ/(λ² L). The direct charge
+σ/L meets that threshold for λ ≥ 1. This retains the asymptotic lemma.
 
 
 ## Assemble expectations without conditioning away failures
@@ -186,3 +220,9 @@ a refutation of the main flow-cut results. The formalization does not assert
 the same sqrt(W) bound for raw mass under the different convention S=1;
 under that convention its parameter is |P|W. See SPARSEST_CUT_NORMALIZATION.md
 for exact statements and scope.
+
+## Diameter normalization in Corollary 8
+
+For a positive target diameter Δ the paper divides all weights by Δ to
+reduce to threshold one. The mass parameter in that application is W/Δ.
+The unit-threshold statements use the sum of the normalized weights.
