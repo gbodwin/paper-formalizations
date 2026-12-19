@@ -503,6 +503,7 @@ import DirectedFlowCutGap.BoundedWeightedCutDraw
 import DirectedFlowCutGap.BudgetOrderedPrefixProgram
 import DirectedFlowCutGap.BudgetProfileShortcuts
 import DirectedFlowCutGap.CacheAdvanceProgram
+import DirectedFlowCutGap.CacheCounterSpace
 import DirectedFlowCutGap.CacheGatesProgram
 import DirectedFlowCutGap.CacheInstallProgram
 import DirectedFlowCutGap.CacheStabilizeProgram
@@ -524,6 +525,7 @@ import DirectedFlowCutGap.CachedRawProgramTable
 import DirectedFlowCutGap.CachedReferenceExecution
 import DirectedFlowCutGap.CachedReferenceHeap
 import DirectedFlowCutGap.CachedScalarRead
+import DirectedFlowCutGap.CachedSnapshots
 import DirectedFlowCutGap.CachedVisitWidths
 import DirectedFlowCutGap.CachedWalkAddresses
 import DirectedFlowCutGap.CachedWordPairTable
@@ -1323,6 +1325,7 @@ import DirectedFlowCutGap.MachineShiftedPrefixBucket
 import DirectedFlowCutGap.MachineSignedRationalCompare
 import DirectedFlowCutGap.MachineSignedRationalNormalize
 import DirectedFlowCutGap.MachineSignedWordArithmetic
+import DirectedFlowCutGap.MachineSnapshots
 import DirectedFlowCutGap.MachineSolverClampedControls
 import DirectedFlowCutGap.MachineTerminalElimination
 import DirectedFlowCutGap.MachineTerminalFactorSearch
@@ -1984,6 +1987,8 @@ import DirectedFlowCutGap.PhysicalVertexSampling
 import DirectedFlowCutGap.PhysicalVertexSolver
 import DirectedFlowCutGap.PhysicalWeakCutWire
 import DirectedFlowCutGap.PhysicalWireCostEnvelope
+import DirectedFlowCutGap.PlanCacheBudget
+import DirectedFlowCutGap.PlanSnapshots
 import DirectedFlowCutGap.PortChainRegression
 import DirectedFlowCutGap.PositiveInventoryBranches
 import DirectedFlowCutGap.PositiveInventoryCall
@@ -2278,6 +2283,9 @@ import DirectedFlowCutGap.RetainedPathSearch
 import DirectedFlowCutGap.RetainedSampledExecution
 import DirectedFlowCutGap.RetainedSurvivorEnumeration
 import DirectedFlowCutGap.RetainedTapeInput
+import DirectedFlowCutGap.RetrySnapshotBudget
+import DirectedFlowCutGap.RetrySnapshotTape
+import DirectedFlowCutGap.RetrySnapshots
 import DirectedFlowCutGap.ReusableAddressedHeap
 import DirectedFlowCutGap.RoundArrayLayout
 import DirectedFlowCutGap.RoundInputPackProgram
