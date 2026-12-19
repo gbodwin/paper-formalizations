@@ -1,14 +1,22 @@
 # Compact output and simultaneous price comparison
 
-The entry point is `CompactOutputValidity.paired`. It combines the two
+`CompactOutputValidity.paired` combines the two
 validity statements, a bound on the sum of the solvers' recorded work
 and one approximation constant for both models.
 
 For a successfully parsed instance and any tape of at least the model's
 specified budget, the returned frame decodes to a valid outcome and the
-exact remaining tape. Valid outcomes depend on feasibility. The solver
-can return an infeasibility witness. Failed parsing is outside this
-totality statement.
+exact remaining tape. Valid outcomes depend on feasibility. An infeasibility
+result proves the absence of a feasible fractional cut. The validity
+predicate does not separately certify the reported endpoints. The edge
+model can omit them. Failed parsing is outside this totality statement.
+
+For a parsed, feasible input, `CompactFairCut.paired` states the failure
+bound directly on the uniform random tape. Success requires an actual
+cut frame, decoding with the exact unused tape, a valid integral cut and
+the cost inequalities below. The selected edges must be graph edges.
+A missing frame counts as a failure. The proof uses the exact length of
+tapes in the support of the uniform distribution.
 
 ## One draw and all feasible comparators
 
@@ -60,12 +68,12 @@ Run from the repository root with the pinned Lean toolchain.
 
 ```bash
 paper='Improved Upper Bounds for the Directed Flow-Cut Gap'
-lake build +DirectedFlowCutGap.CompactOutputValidity
-for name in CompactCutAudit CompactPaidAudit CompactPriceAudit CompactValidityAudit
+lake build +DirectedFlowCutGap.CompactFairCut
+for name in CompactCutAudit CompactPaidAudit CompactPriceAudit CompactValidityAudit CompactFairCutAudit
 do
   lake env lean -DautoImplicit=false -DwarningAsError=true "$paper/verification/$name.lean"
 done
-lake env leanchecker -v DirectedFlowCutGap.CompactCutWriter DirectedFlowCutGap.CompactTypedFrame DirectedFlowCutGap.CompactPaidFrame DirectedFlowCutGap.SimultaneousPrice DirectedFlowCutGap.CompactPriceLaw DirectedFlowCutGap.CompactOutputValidity
+lake env leanchecker -v DirectedFlowCutGap.CompactCutWriter DirectedFlowCutGap.CompactTypedFrame DirectedFlowCutGap.CompactPaidFrame DirectedFlowCutGap.SimultaneousPrice DirectedFlowCutGap.CompactPriceLaw DirectedFlowCutGap.CompactOutputValidity DirectedFlowCutGap.CompactFairCut
 ```
 
 The native programs require compiling and linking the Lean-generated C

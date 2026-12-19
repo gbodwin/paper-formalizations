@@ -2,7 +2,7 @@ import DirectedFlowCutGap.SimultaneousPrice
 
 /-! A common constant for the compact vertex and edge solvers. On a
 single draw for either model, every feasible fractional comparator is
-covered simultaneously except on an event of probability at most n^-κ. -/
+covered simultaneously except on an event of probability at most max(1,n)^(-κ). -/
 namespace DirectedFlowCutGap.CompactPriceLaw
 open FiniteAmplification
 open BinaryArithmetic (Bits)

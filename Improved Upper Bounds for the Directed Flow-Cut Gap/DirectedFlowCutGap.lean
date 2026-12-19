@@ -679,6 +679,7 @@ import DirectedFlowCutGap.ClosureMaxFlowRefinement
 import DirectedFlowCutGap.ClosureRuntime
 import DirectedFlowCutGap.CompactCutWriter
 import DirectedFlowCutGap.CompactExactCutLaw
+import DirectedFlowCutGap.CompactFairCut
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactOutputValidity
 import DirectedFlowCutGap.CompactPaidFrame
