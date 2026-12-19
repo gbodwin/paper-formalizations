@@ -21985,3 +21985,7 @@ For half exclusion through six, [one shift of the cuts](OnlineReachabilityPreser
 ### An equivalent test for Lemma 39 at the output averages
 
 In the comparison of the half and full maxima, one can [restrict the test](OnlineReachabilityPreservers/ReefComparison.lean#L63) to linear half-free systems where **every** incidence lies on many bridges inside that same system. The number of witnesses may be any fixed positive integer. This leaves the uniform comparison open. See the [proof and qualifications](STATEMENT_MAP.md#lemma-39-many-alternatives-at-every-retained-incidence).
+
+### Full cleaning with one reserve
+
+For a full input, the loss at the output averages now grows [at most quartically](OnlineReachabilityPreservers/FoldFull.lean#L67) in the cutoff. A separate [count of crossing positions](OnlineReachabilityPreservers/FoldCount.lean#L11) applies to the original paths before any removals. Neither result changes the benchmark from the full input to the printed half maximum. See the [proof and assumptions](STATEMENT_MAP.md#lemma-39-joining-two-returns-on-a-common-path).

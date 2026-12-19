@@ -24808,3 +24808,71 @@ The earlier [four-role result](OnlineReachabilityPreservers/QuillComparison.lean
 · [`Comparison.Reef.Test`](OnlineReachabilityPreservers/ReefComparison.lean#L49)
 · [`Comparison.Reef.Test.ratio`](OnlineReachabilityPreservers/ReefComparison.lean#L54)
 · [`Comparison.Reef.printed_iff`](OnlineReachabilityPreservers/ReefComparison.lean#L63)
+
+### Lemma 39. Joining two returns on a common path
+
+For every positive-mass family of simple indexed paths with full exclusion through k, one can clean within both budgets at the **output averages**. Write M for the starting mass and T for the output mass. For k ≥ 15 put r = ⌊(k − 12)/2⌋ and c = 4(2r + 9)(2r + 11). Then
+
+    T ≤ M ≤ 64 c max(128 c, 602496) T.
+
+The loss for all k is bounded by 2³⁶(k + 1)⁴, including the existing bounds through fourteen. A feasible exact maximum over distinct nonempty paths at positive budgets and k ≥ 2 can be cleaned into distinct nonempty paths at an additional factor of 18. These bounds concern full exclusion in both the input and output. They do not compare the full maximum to the half maximum H printed in the lemma.
+
+**Counting returns in the input.** Take positive budgets n and p, a positive block width W with ⌊M/W⌋ ≤ 2p, and h ≥ 1 with 2h + 6 ≤ k. Count each occurrence once if one can get from it to a strictly earlier block of its path using at most h comparisons on distinct other paths. Number the positions from zero. The count N satisfies
+
+    N ≤ 18432 h max(n,p)    or    N⁶ ≤ (18432 h)⁶ n⁴ p³.
+
+Choose a return for every counted position. A path cut keeps at least one part in 4h with all the chosen routes on inactive paths. Removing short cycles among the selected positions costs a further factor of 64. The returns still refer to the original input. Each incoming comparison in a selected block can be reversed by returning to an earlier block and following the original path forward.
+
+**Why one reserve works.** To reverse two consecutive comparisons, first use the return for the second, then the return for the first. Disjoint routes work immediately. Otherwise stop the first route at the entrance to its first path shared with the other route. Keep the other route from its exit on that path. The retained prefix and suffix have disjoint path labels. If the entrance equals the exit, join there. If it precedes the exit, take one comparison on the shared path. In the opposite order, the retained suffix, the two forward comparisons extended from the landing, and the prefix would compete with the shared path. Full exclusion rules that out.
+
+The resulting reverse uses at most 2h + 2 comparisons. Adding three forward steps and a river fits the cutoff, so the three-step expansion argument applies. This gives the count above. For cleaning we instead apply the same expansion to the single selection by shortest return length. It eliminates the second selection factor 8(r + 3) before trimming, reducing the degree of the loss from six to four. The general starting-average question remains open.
+
+#### Route splicing
+
+[`Fold.contact`](OnlineReachabilityPreservers/FoldContact.lean#L11)
+· [`Fold.parts`](OnlineReachabilityPreservers/FoldContact.lean#L24)
+· [`Fold.clean`](OnlineReachabilityPreservers/FoldContact.lean#L36)
+
+[`Fold.splice`](OnlineReachabilityPreservers/FoldJoin.lean#L12)
+
+[`Fold.Turn`](OnlineReachabilityPreservers/FoldReturn.lean#L12)
+· [`Fold.Turn.go`](OnlineReachabilityPreservers/FoldReturn.lean#L19)
+· [`Fold.extend`](OnlineReachabilityPreservers/FoldReturn.lean#L22)
+· [`Fold.aux`](OnlineReachabilityPreservers/FoldReturn.lean#L28)
+· [`Fold.Turn.flip`](OnlineReachabilityPreservers/FoldReturn.lean#L33)
+· [`Fold.Turn.pair`](OnlineReachabilityPreservers/FoldReturn.lean#L38)
+
+#### Counting crossing positions
+
+[`Fold.Context`](OnlineReachabilityPreservers/FoldMeet.lean#L15)
+· [`Fold.View`](OnlineReachabilityPreservers/FoldMeet.lean#L20)
+· [`Fold.Chain`](OnlineReachabilityPreservers/FoldMeet.lean#L25)
+· [`Fold.Chain.apart`](OnlineReachabilityPreservers/FoldMeet.lean#L38)
+· [`Fold.Chain.absent`](OnlineReachabilityPreservers/FoldMeet.lean#L44)
+· [`Fold.Chain.outside`](OnlineReachabilityPreservers/FoldMeet.lean#L49)
+· [`Fold.Chain.sameLast`](OnlineReachabilityPreservers/FoldMeet.lean#L63)
+· [`Fold.Chain.otherLast`](OnlineReachabilityPreservers/FoldMeet.lean#L84)
+· [`Fold.Chain.unique`](OnlineReachabilityPreservers/FoldMeet.lean#L103)
+
+[`Fold.tree`](OnlineReachabilityPreservers/FoldTree.lean#L13)
+
+[`Fold.Outside`](OnlineReachabilityPreservers/FoldVolume.lean#L12)
+· [`Fold.volume`](OnlineReachabilityPreservers/FoldVolume.lean#L16)
+
+[`Fold.hits`](OnlineReachabilityPreservers/FoldSelect.lean#L13)
+· [`Fold.reserve`](OnlineReachabilityPreservers/FoldSelect.lean#L16)
+· [`Fold.select`](OnlineReachabilityPreservers/FoldSelect.lean#L42)
+
+[`Fold.count`](OnlineReachabilityPreservers/FoldCount.lean#L11)
+
+#### Cleaning at output averages
+
+[`Fold.cost`](OnlineReachabilityPreservers/FoldTrim.lean#L13)
+· [`Fold.loss`](OnlineReachabilityPreservers/FoldTrim.lean#L15)
+· [`Fold.cost_pos`](OnlineReachabilityPreservers/FoldTrim.lean#L17)
+· [`Fold.trim`](OnlineReachabilityPreservers/FoldTrim.lean#L20)
+
+[`Fold.factor`](OnlineReachabilityPreservers/FoldFull.lean#L12)
+· [`Fold.indexed`](OnlineReachabilityPreservers/FoldFull.lean#L15)
+· [`Fold.literal`](OnlineReachabilityPreservers/FoldFull.lean#L47)
+· [`Fold.quartic`](OnlineReachabilityPreservers/FoldFull.lean#L67)
