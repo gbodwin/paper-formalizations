@@ -318,4 +318,51 @@ theorem edge_cut_prefix_length {n : Nat} (flags : PairFlags n) :
   rw [show n*(2*n+3) = n*(2*n+1)+2*n by ring]
   omega
 
+
+/-- Unframed fields before serialization. Only the tag is emitted without
+a word delimiter. The first field of a complete result is the dimension. -/
+structure Fields where
+  tag : Bits
+  rows : List Bits
+
+def vertexFields {n : ℕ} : EncodedVertexSolver.Output n → Fields
+  | .cut flags => ⟨[false,false],[flags.toList]⟩
+  | .infeasible (u,v) => ⟨[false,true],[u.val.bits,v.val.bits]⟩
+  | .invalid => ⟨[true,false],[]⟩
+
+def edgeFields {n : ℕ} : EncodedEdgeSolver.Output n → Fields
+  | .cut flags => ⟨[false,false],flags.toList.map Vector.toList⟩
+  | .infeasible (some (u,v)) => ⟨[false,true],[u.val.bits,v.val.bits]⟩
+  | .infeasible none => ⟨[true,false],[]⟩
+  | .invalid => ⟨[true,true],[]⟩
+
+private theorem raw_rows {n : ℕ} (xs : List (Flags n)) (rest : Bits) :
+    (writeRows rest xs).1 = (xs.map Vector.toList).flatMap SelfDelimitedWordProgram.encode ++ rest := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [writeRows,word_value,ih,List.map_cons,List.flatMap_cons,List.append_assoc]
+
+theorem vertex_fields {n : ℕ} (out : EncodedVertexSolver.Output n) (rest : Bits) :
+    (vertex ⟨n,out,rest⟩).1 =
+      SelfDelimitedWordProgram.encode n.bits ++ (vertexFields out).tag ++
+        (vertexFields out).rows.flatMap SelfDelimitedWordProgram.encode ++ rest := by
+  cases out <;>
+    simp [vertex,vertexFields,vertexBody,writePair,writeVectorWord_eq,writeNat,word_value,
+      BinaryNaturalView.encode_bits]
+
+theorem edge_fields {n : ℕ} (out : EncodedEdgeSolver.Output n) (rest : Bits) :
+    (edge ⟨n,out,rest⟩).1 =
+      SelfDelimitedWordProgram.encode n.bits ++ (edgeFields out).tag ++
+        (edgeFields out).rows.flatMap SelfDelimitedWordProgram.encode ++ rest := by
+  cases out with
+  | cut mask =>
+    simp [edge,edgeFields,edgeBody,writeVectorRows_eq,writeNat,word_value,raw_rows,
+      BinaryNaturalView.encode_bits]
+  | infeasible opt =>
+    cases opt <;>
+      simp [edge,edgeFields,edgeBody,writePair,writeNat,word_value,BinaryNaturalView.encode_bits]
+  | invalid =>
+    simp [edge,edgeFields,edgeBody,writeNat,word_value,BinaryNaturalView.encode_bits]
+
 end DirectedFlowCutGap.MeasuredPairedOutputCodec

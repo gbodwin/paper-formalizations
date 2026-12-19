@@ -2705,3 +2705,18 @@ The active pruned scan shares one tail-recursive frame-length counter. Its resul
 [Single-import sampler](verification/FUSED_FAMILY_DRAW_20261212.md) uses one 169-slot program and a single packed family. The canonical count doubles as the trial spine. The addressed result preserves the chosen payload and unused tape on every successful draw and rejects exactly the same short tapes. Graph outputs retain the original 80 f fair marginal. The polynomial sampler charge is separate from general graph search and final assembly.
 
 [From family bits to cut bytes](verification/EMITTED_FAMILY_DRAW_20261212.md) starts the 208-slot sampler with an empty logical heap. The machine reads the marked family, counts it once, draws and selects, then emits the chosen payload. One guarded event traversal joins the physical suffix. The rational graph solver keeps exact optional bytes, the original 80 f fair marginal and the recorded-work bound with a general exponential search term. Preparing the family and constructing its prefix are separate from the sampler.
+
+
+### Joint bound and final output conversion
+
+`ExactFlowCutGap.main_gaps` proves Theorems 1 and 2 together in the
+least-integer convention. For every positive ε, a single constant bounds
+both gaps by the smaller of n^(1/3 + ε) and n^ε √W, up to that constant.
+The statement includes n = 0 and W < 1. It is a mathematical bound.
+
+[The output program](verification/PAIRED_FRAME_20261219.md) reads the
+marked result fields from an empty heap and emits the exact existing
+vertex or edge frame. The addressed entry includes startup and guarded
+suffix collection. The list writer has a separate measured bound.
+Creating those fields from the solver's internal arrays and composing
+all phases into one bit-time bound remain open.

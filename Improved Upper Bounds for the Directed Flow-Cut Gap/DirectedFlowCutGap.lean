@@ -901,6 +901,7 @@ import DirectedFlowCutGap.ExactEdgeVertexComparison
 import DirectedFlowCutGap.ExactEdgeWeightPadding
 import DirectedFlowCutGap.ExactFourCycleEdgeFactor
 import DirectedFlowCutGap.ExactFourEdgeFactors
+import DirectedFlowCutGap.ExactMainGapBounds
 import DirectedFlowCutGap.ExactNearUnitEdgeFactor
 import DirectedFlowCutGap.ExactPowerComparison
 import DirectedFlowCutGap.ExactSmallEdgeFactors
@@ -1854,6 +1855,11 @@ import DirectedFlowCutGap.PaidVertexRounding
 import DirectedFlowCutGap.PaidVertexRoundingCost
 import DirectedFlowCutGap.PaidVertexSampling
 import DirectedFlowCutGap.PairedCutSearch
+import DirectedFlowCutGap.PairedFrameAddressed
+import DirectedFlowCutGap.PairedFrameCodec
+import DirectedFlowCutGap.PairedFrameMachine
+import DirectedFlowCutGap.PairedFrameStream
+import DirectedFlowCutGap.PairedFrameWrite
 import DirectedFlowCutGap.PathCostMaterialization
 import DirectedFlowCutGap.PathExtraction
 import DirectedFlowCutGap.PathMassClippedThinning
