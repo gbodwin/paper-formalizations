@@ -684,6 +684,10 @@ import DirectedFlowCutGap.CompactCopiedIO
 import DirectedFlowCutGap.CompactCutWriter
 import DirectedFlowCutGap.CompactExactCutLaw
 import DirectedFlowCutGap.CompactFairCut
+import DirectedFlowCutGap.CompactFairWord
+import DirectedFlowCutGap.CompactFreshBits
+import DirectedFlowCutGap.CompactFreshBudget
+import DirectedFlowCutGap.CompactFreshGuarantee
 import DirectedFlowCutGap.CompactGroupedSupport
 import DirectedFlowCutGap.CompactOutputValidity
 import DirectedFlowCutGap.CompactPaidFrame

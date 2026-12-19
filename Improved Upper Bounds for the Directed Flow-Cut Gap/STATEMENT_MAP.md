@@ -1,5 +1,12 @@
 # Source-to-Lean status map
 
+[Fresh bit requests](verification/COMPACT_FRESH_20261219.md) use a
+binary counter to build the entire tape, allowing redundant high zeroes in
+the length word. With an independent fair-bit primitive the distribution
+of the returned frame has the simultaneous price bound. The work
+counter includes the bit loop, the length calculation and the copied
+solver. This is a recorded-work result.
+
 [The binary confidence interface](verification/COMPACT_BINARY_20261219.md)
 computes a common fair-tape length from the literal graph length and the
 confidence word. Both models have the [simultaneous comparison
