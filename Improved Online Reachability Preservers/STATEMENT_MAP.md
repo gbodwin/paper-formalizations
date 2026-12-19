@@ -20429,8 +20429,8 @@ force 4^q ≤ ⌊n/W⌋. No bound on q independent of the budgets is proved.
 · [`Shore.Active.remote`](OnlineReachabilityPreservers/ShoreOverlap.lean#L29)
 · [`Shore.Active.conflict`](OnlineReachabilityPreservers/ShoreOverlap.lean#L36)
 
-[`Shore.Active.split`](OnlineReachabilityPreservers/ShoreSplit.lean#L12)
-· [`Shore.Active.legal`](OnlineReachabilityPreservers/ShoreSplit.lean#L105)
+[`Shore.Active.split`](OnlineReachabilityPreservers/ShoreSplit.lean#L155)
+· [`Shore.Active.legal`](OnlineReachabilityPreservers/ShoreSplit.lean#L166)
 
 [`Shore.Cover.restrict`](OnlineReachabilityPreservers/ShoreSelection.lean#L11)
 · [`Shore.select`](OnlineReachabilityPreservers/ShoreSelection.lean#L15)
@@ -23823,3 +23823,75 @@ The growing gain is relative to a. The ratio estimate can still grow with the bu
 [`Nectar.round`](OnlineReachabilityPreservers/ZoneNectarRound.lean#L11)
 
 [`Nectar.scale`](OnlineReachabilityPreservers/ZoneNectarScale.lean#L28)
+
+### Lemma 23. Chains on opposite corners at half cutoff six
+
+Take simple indexed paths with positive budgets n,p, positive total length M and half exclusion through six. We seek the four caps at the output averages. When M ≥ p choose ordered sublists with at most one common vertex per pair of paths. Call these the source. Freeze its consecutive blocks at width W = ⌊M/p⌋. Choose any further sublists as the marking. All comparisons below respect the order of the original paths.
+
+A return goes from a later block to an earlier block of the same path by two forward comparisons on distinct other paths. At each position of the source let L and R be the integer base-two logarithms of the greatest distances in blocks of a departing and an arriving return, respectively. Use zero when absent. Choose **any integer score between L and R** independently at every position. The direction is right when L ≤ R and left otherwise. The residue at score s on block A is ⌊A/2ˢ⌋ modulo three.
+
+**Which pairs to count.** On a marked path take w before x in one block and y before v in a later block. Require a common successor z of x and y and a return v → u → w. All six vertices must be distinct. The two comparisons into z use distinct other paths, as do the two comparisons through u. All four comparisons must belong to the marking, each within one source block on its own path. This is a necessary configuration. We impose no extra test of the arrival order at this stage.
+
+* Use x → v for two rightward positions or y → w for two leftward positions. In either case the two residues must agree. Count the pair only if its scores s,t satisfy s < t and its block distance D satisfies 2ˢ ≤ D < 2ᵗ⁺¹.
+* For positive g,q keep just the pairs with t ≥ s+g. A center has both a chain of q such pairs ending there and a chain of q starting there. They lie on the same path and use the same marking. Scores increase strictly along both chains and span at least 2gq in total. The auxiliary paths need not be disjoint across pairs.
+
+**Why one color suffices.** Suppose all marked positions have a departure and the directed pairs before the g restriction admit q proper colors. Select a common color, direction and residue, then reserve external paths supporting the two longest returns. This retains at least a 1/(96q) share. For the only surviving type of split conflict, the reserved routes at x and y bound D from below by both 2ᴿ⁽ˣ⁾ and 2ᴸ⁽ʸ⁾. The return through u gives the strict upper bounds D < 2ᴸ⁽ᵛ⁾⁺¹ and D < 2ᴿ⁽ʷ⁾⁺¹. Thus the selected diagonal satisfies the two distance inequalities. Equal scores would give distinct residues because the block quotients differ by one or two. A strict increase gives an edge within one color, also impossible.
+
+**What failure forces.** Positions outside the centers have a coloring with 2gq colors. Record a missing direction of chain, the corresponding remaining chain length and the score modulo g. In a common residue class any strict score increase is at least g. Handle positions without departures separately by the quiet split. If r times the number of marked positions outside the centers is at least M, set R₀ = 384gqr. The indexed conclusion holds with denominator max(2, 2R₀(8 + ⌊log₂(2R₀)⌋)) times RowBand.loss 6 1. It needs no test when M < p. For distinct nonempty inputs with M ≥ n use an extra factor 18 to retain distinct nonempty paths. Failure of the indexed guarantee forces strictly fewer than M/r exceptions for **every** source, marking and score choice when r is positive.
+
+**An interval test without counting corners.** On each path, read the rightward positions in increasing block order and the leftward ones in decreasing block order. A step advances strictly in this order and puts the whole next score interval strictly above the current one. If there is no chain of q steps, color by remaining chain length. In a color, choose the maximum of the position’s own lower endpoint and the lower endpoints of later blocks in that direction and color. This fits because a larger value than the upper endpoint would give a step within one color. The chosen scores never increase in that order. For a marking of positions with departures and mass at least M/r, this supplies the equal-length conclusion with denominator Crest.fee (96qr). No common score for an entire path is required.
+
+These tests do not prove a uniform bound on the chain lengths or on the mass of centers. The general half-six cleaning problem remains open.
+
+[`Shore.SixDistinct`](OnlineReachabilityPreservers/ShoreSplit.lean#L13)
+· [`Shore.Barrier`](OnlineReachabilityPreservers/ShoreSplit.lean#L19)
+· [`Shore.Barrier.casesOn`](OnlineReachabilityPreservers/ShoreSplit.lean#L19)
+· [`Shore.Barrier.mk`](OnlineReachabilityPreservers/ShoreSplit.lean#L19)
+· [`Shore.Barrier.rec`](OnlineReachabilityPreservers/ShoreSplit.lean#L19)
+· [`Shore.Barrier.recOn`](OnlineReachabilityPreservers/ShoreSplit.lean#L19)
+· [`Shore.Barrier.remote`](OnlineReachabilityPreservers/ShoreSplit.lean#L20)
+· [`Shore.Barrier.conflict`](OnlineReachabilityPreservers/ShoreSplit.lean#L22)
+· [`Shore.Active.barrier`](OnlineReachabilityPreservers/ShoreSplit.lean#L28)
+· [`Shore.Barrier.split`](OnlineReachabilityPreservers/ShoreSplit.lean#L38)
+· [`Shore.Barrier.legal`](OnlineReachabilityPreservers/ShoreSplit.lean#L129)
+
+[`Shore.largest_class`](OnlineReachabilityPreservers/ShoreClasses.lean#L9)
+
+[`Shore.Corners`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L12)
+· [`Shore.Corners.lift`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L19)
+· [`Shore.Score`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L29)
+· [`Shore.Between`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L33)
+· [`Shore.side`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L37)
+· [`Shore.shade`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L40)
+· [`Shore.Diagonal`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L45)
+· [`Shore.strict_of_tint`](OnlineReachabilityPreservers/ShoreDiagonal.lean#L54)
+
+[`Shore.barrier_of_independent`](OnlineReachabilityPreservers/ShoreDirected.lean#L12)
+
+[`Shore.Paint`](OnlineReachabilityPreservers/ShoreColor.lean#L15)
+· [`Shore.painted_split`](OnlineReachabilityPreservers/ShoreColor.lean#L19)
+· [`Shore.cost`](OnlineReachabilityPreservers/ShoreColor.lean#L52)
+· [`Shore.painted_flat`](OnlineReachabilityPreservers/ShoreColor.lean#L54)
+
+[`Shore.Rise`](OnlineReachabilityPreservers/ShoreChains.lean#L11)
+· [`Shore.Center`](OnlineReachabilityPreservers/ShoreChains.lean#L14)
+· [`Shore.spaced`](OnlineReachabilityPreservers/ShoreChains.lean#L17)
+· [`Shore.paint_outside`](OnlineReachabilityPreservers/ShoreChains.lean#L29)
+· [`Shore.Center.span`](OnlineReachabilityPreservers/ShoreChains.lean#L55)
+
+[`Shore.outside`](OnlineReachabilityPreservers/ShoreCenters.lean#L14)
+· [`Shore.rate`](OnlineReachabilityPreservers/ShoreCenters.lean#L17)
+· [`Shore.outside_flat`](OnlineReachabilityPreservers/ShoreCenters.lean#L19)
+
+[`Shore.CenterTest`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L11)
+· [`Shore.center_indexed`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L16)
+· [`Shore.center_necessary`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L33)
+· [`Shore.center_literal`](OnlineReachabilityPreservers/ShoreCenterCleaning.lean#L45)
+
+[`Shore.Ahead`](OnlineReachabilityPreservers/ShoreIntervals.lean#L13)
+· [`Shore.Ahead.trans`](OnlineReachabilityPreservers/ShoreIntervals.lean#L18)
+· [`Shore.lowEnd`](OnlineReachabilityPreservers/ShoreIntervals.lean#L28)
+· [`Shore.highEnd`](OnlineReachabilityPreservers/ShoreIntervals.lean#L31)
+· [`Shore.Separated`](OnlineReachabilityPreservers/ShoreIntervals.lean#L34)
+· [`Shore.interval_paint`](OnlineReachabilityPreservers/ShoreIntervals.lean#L37)
+· [`Shore.interval_flat`](OnlineReachabilityPreservers/ShoreIntervals.lean#L74)
