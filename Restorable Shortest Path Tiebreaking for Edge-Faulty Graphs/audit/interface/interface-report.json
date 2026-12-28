@@ -1,0 +1,77 @@
+{
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "imported": 18691,
+  "imported_dependency_sha256": "38d9afc71663f69f8006e8ef2a910f820de27fdc717f295b4795b892a7a4d895",
+  "nodes": 18713,
+  "roots": {
+    "StartupInterface.additive\u2082": {
+      "reachable": 6065,
+      "required": [
+        "StartupInterface.ports",
+        "IndependentTemporal.additive\u2082"
+      ],
+      "type_sha256": "a4a5cdf550ff4dac2f8b3ec9d6d9e292d54210e6a3d569271002480af6e5fc3b"
+    },
+    "StartupInterface.additive\u2083": {
+      "reachable": 6128,
+      "required": [
+        "StartupInterface.ports",
+        "IndependentTemporal.additive\u2083"
+      ],
+      "type_sha256": "632e422ff6f492bd72381d5562f030b1a241c7cb8aedeedd52a3702559b2fcad"
+    },
+    "StartupInterface.physical\u2082": {
+      "reachable": 6126,
+      "required": [
+        "StartupInterface.ports",
+        "IndependentTemporal.physical\u2082",
+        "StartupInterface.sourceCount"
+      ],
+      "type_sha256": "050bfd986dcf2f337065c8fa3aed87ac99f7cf45c8b97a3e5401ebbcdbdf69ee"
+    },
+    "StartupInterface.physical\u2083": {
+      "reachable": 6207,
+      "required": [
+        "StartupInterface.ports",
+        "IndependentTemporal.physical\u2083",
+        "StartupInterface.sourceCount"
+      ],
+      "type_sha256": "52e2a4d5095010d019ec5cd9057e3392e447145dfe3db205a36bc5769681e03d"
+    },
+    "StartupInterface.ports": {
+      "reachable": 3498,
+      "required": [
+        "StartupInterface.Ready.named"
+      ],
+      "type_sha256": "c842195b4cfc5a8c31098383d2ebc18a2cd07dd25117710331c125d502160485"
+    },
+    "StartupInterface.preserver": {
+      "reachable": 18430,
+      "required": [
+        "CheckJoined.check",
+        "CheckedStartup.startup",
+        "RestorableShortestPaths.Distributed.Truncated.PortExecution.preserver"
+      ],
+      "type_sha256": "4d23a3354b1093e62e99e008308266bea1b4d7ea72621c53e8f07b5c55e300eb"
+    },
+    "StartupInterface.sourceCount": {
+      "reachable": 3856,
+      "required": [
+        "StartupInterface.census"
+      ],
+      "type_sha256": "6533243ac7b0b27e150534ba5c1612d5e2e513e341009fcbd07b078bb66eea8f"
+    },
+    "StartupInterface.spanner": {
+      "reachable": 18518,
+      "required": [
+        "CheckSpannerBudget.both",
+        "RestorableShortestPaths.Distributed.Truncated.PortExecution.spanner"
+      ],
+      "type_sha256": "752ede64c83fe965217e18dcaaca997140536516d2ff63ff6ab494340cb6a670"
+    }
+  }
+}

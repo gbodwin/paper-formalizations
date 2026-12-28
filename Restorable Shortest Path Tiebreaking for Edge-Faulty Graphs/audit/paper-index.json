@@ -1,0 +1,286 @@
+{
+  "revision": "2102.10174v4",
+  "physical_pages": 27,
+  "viewer_text_sha256": "edcdbddbb5d77c755655535eb1b41d24adab09e2c24f1d81da172e7bd6457221",
+  "raw_pdf_sha256": null,
+  "items": [
+    {
+      "label": "Theorem 1",
+      "page": 3,
+      "register": "1",
+      "viewer_line": 51,
+      "line_sha256": "f0f35b0633fad5cd35fd750d8fd759eff30c757c12c3f7a2182cc0ec56e50b21"
+    },
+    {
+      "label": "Theorem 2",
+      "page": 4,
+      "register": "2",
+      "viewer_line": 95,
+      "line_sha256": "14634ae7ac0ea94a8792aac8decffcfd51482faa0e7590bcd59d9ce4d2a50f3d"
+    },
+    {
+      "label": "Theorem 3",
+      "page": 5,
+      "register": "3",
+      "viewer_line": 143,
+      "line_sha256": "31e77108a8621b43a1457624fdb5fd7403e7b4dd3603a4b0dcc73b210b58f8cf"
+    },
+    {
+      "label": "Definition 4",
+      "page": 5,
+      "register": "4",
+      "viewer_line": 157,
+      "line_sha256": "bf28f02f6ab2465f01dd39e36406a3fb5c974c305062b7c9f5189730bcb19895"
+    },
+    {
+      "label": "Theorem 5",
+      "page": 5,
+      "register": "5",
+      "viewer_line": 170,
+      "line_sha256": "3fd45eaaea66a7b0d2b782b7e3dfa9acfd73f74c195023b8903b8ec2e2109423"
+    },
+    {
+      "label": "Definition 6",
+      "page": 5,
+      "register": "6",
+      "viewer_line": 186,
+      "line_sha256": "a76426da8fd9fff87eca7c85ed9c00cd322dbf8a852627ba9e998b8c25a574ad"
+    },
+    {
+      "label": "Theorem 7",
+      "page": 6,
+      "register": "7",
+      "viewer_line": 190,
+      "line_sha256": "3702ddb9bf2b3013f737cc3aa625542678535bf420b18fbfe96c8e8aedf3d336"
+    },
+    {
+      "label": "Theorem 8",
+      "page": 6,
+      "register": "8",
+      "viewer_line": 246,
+      "line_sha256": "38cb2f76093e6bbe4da53fba1d7fbf8bd2bf6ffd36f0344648a50a7a30dfaf53"
+    },
+    {
+      "label": "Corollary 9",
+      "page": 6,
+      "register": "9",
+      "viewer_line": 265,
+      "line_sha256": "70001d8dc5a90eb3aa8ce6c26d0db8b7b2ab1e4c7877e396a8ed41e44befec53"
+    },
+    {
+      "label": "Theorem 10",
+      "page": 7,
+      "register": "10",
+      "viewer_line": 308,
+      "line_sha256": "27a020a28df6e5408f597d4985c28a9bfd887ba944ab65751175887468d49295"
+    },
+    {
+      "label": "Theorem 11",
+      "page": 8,
+      "register": "11",
+      "viewer_line": 343,
+      "line_sha256": "05ed6470dec7813b260fa946bbf410b1d53271f9450751c7239474bbddf9a39d"
+    },
+    {
+      "label": "Definition 12",
+      "page": 8,
+      "register": "12–18",
+      "viewer_line": 359,
+      "line_sha256": "7eed75156ef6214c123d0549557ab232e4582485e39b5d147f9d08ced68fb31f"
+    },
+    {
+      "label": "Definition 13",
+      "page": 8,
+      "register": "12–18",
+      "viewer_line": 364,
+      "line_sha256": "cd7924251c349010a42d522b9c1805bc7a2efcdd97fec2ea4bc122417db75794"
+    },
+    {
+      "label": "Definition 14",
+      "page": 8,
+      "register": "12–18",
+      "viewer_line": 366,
+      "line_sha256": "679a0bf3ff9b27c1885352e3a78b853b2fea8efa0a6ae9a59480ac2b1ca7e1c5"
+    },
+    {
+      "label": "Definition 15",
+      "page": 9,
+      "register": "12–18",
+      "viewer_line": 384,
+      "line_sha256": "ea8502b9f3ef7f2a42ada0cb215c5e23649ace188c3af0d30cbdf02fe5825a83"
+    },
+    {
+      "label": "Definition 16",
+      "page": 9,
+      "register": "12–18",
+      "viewer_line": 391,
+      "line_sha256": "5d243b28a194aa7f91da97c7ab7bc777a46409ddd2749516cf34128e930d30d8"
+    },
+    {
+      "label": "Definition 17",
+      "page": 9,
+      "register": "12–18",
+      "viewer_line": 397,
+      "line_sha256": "6d21dcf4c5b1c042646a8cc34890b6f2b7053fad2a0cf050a3c53bb5d473e363"
+    },
+    {
+      "label": "Definition 18",
+      "page": 9,
+      "register": "12–18",
+      "viewer_line": 415,
+      "line_sha256": "8e56bde3abd5f703a17f206c2dd04224aedea94bd5dd8d04e05bc0a865bc04c2"
+    },
+    {
+      "label": "Theorem 19",
+      "page": 10,
+      "register": "19",
+      "viewer_line": 426,
+      "line_sha256": "fe02802967cc108e53bd00fff7ae6063e03a870ff725e4b84a7ce27547284586"
+    },
+    {
+      "label": "Theorem 20",
+      "page": 11,
+      "register": "20",
+      "viewer_line": 471,
+      "line_sha256": "fe6067faaf6eeb3631295f578266ee8c2c13f866f4e5fe4f5fff4c25f7988257"
+    },
+    {
+      "label": "Theorem 21",
+      "page": 11,
+      "register": "21",
+      "viewer_line": 498,
+      "line_sha256": "09938629a451c19bdca872c91047c38d94a2e54a7081dcd05c993715b88e3ae6"
+    },
+    {
+      "label": "Corollary 22",
+      "page": 11,
+      "register": "22",
+      "viewer_line": 505,
+      "line_sha256": "0d6f4ef33f5aa0b3943b80bfd7c83d4eb11d32fb2e72b590ddbf9070fe0d8273"
+    },
+    {
+      "label": "Theorem 23",
+      "page": 12,
+      "register": "23",
+      "viewer_line": 550,
+      "line_sha256": "eb94501dcc38526f74bbb4485a02daf98594ee492eb8e6a4aa8a7f0ad44ce7ed"
+    },
+    {
+      "label": "Theorem 24",
+      "page": 13,
+      "register": "24",
+      "viewer_line": 597,
+      "line_sha256": "1f62aacfa5c882edebdf1c3efdeb7d0b8c31156e0db8cf60cd0cac11ec2e1753"
+    },
+    {
+      "label": "Theorem 25",
+      "page": 13,
+      "register": "25",
+      "viewer_line": 608,
+      "line_sha256": "06cb417feec93893dcb01e92e853d460d6d668d5ef5ae01cbc0a51454abaee85"
+    },
+    {
+      "label": "Theorem 26",
+      "page": 14,
+      "register": "26",
+      "viewer_line": 647,
+      "line_sha256": "3109efcada180d296dafb60a4b94c7681ec8db72366abffeb72b5a1636353d2a"
+    },
+    {
+      "label": "Theorem 27",
+      "page": 14,
+      "register": "27",
+      "viewer_line": 705,
+      "line_sha256": "acf82b0fa0251a20699ebdf91855b3a29f6fb6c4f0995e2ab51253d3733226c9"
+    },
+    {
+      "label": "Theorem 28",
+      "page": 15,
+      "register": "28",
+      "viewer_line": 729,
+      "line_sha256": "f8a5feb9a4a4c1bbcc043fdbbb00b24ab940b7c7389d94d8bba958a1165684a4"
+    },
+    {
+      "label": "Theorem 29",
+      "page": 15,
+      "register": "29",
+      "viewer_line": 756,
+      "line_sha256": "a79b4561f450f1f0119ab476c9d4b5de010a7f9b57e95a2b85d9a7227956c32e"
+    },
+    {
+      "label": "Theorem 30",
+      "page": 16,
+      "register": "30",
+      "viewer_line": 773,
+      "line_sha256": "2b6a699f291cd2d920ff214d1c18fb3dc6028b472ede1c7b01b021d192b8f2e2"
+    },
+    {
+      "label": "Theorem 31",
+      "page": 16,
+      "register": "31",
+      "viewer_line": 796,
+      "line_sha256": "2b88ad38d757cddc199c53dd2d74694d7a8b8236ede19d46be42ef68a78ed8e7"
+    },
+    {
+      "label": "Lemma 32",
+      "page": 17,
+      "register": "32",
+      "viewer_line": 828,
+      "line_sha256": "93ebf8f57662f0a2df4dbe0dfe541acaa7c5949782e60ffaf5a35c64b635a91f"
+    },
+    {
+      "label": "Theorem 33",
+      "page": 18,
+      "register": "33",
+      "viewer_line": 888,
+      "line_sha256": "632bd82518a090bfe2fcf766e096e82f378ded39f693bc0a51a1b3aad2671f3e"
+    },
+    {
+      "label": "Lemma 34",
+      "page": 18,
+      "register": "34",
+      "viewer_line": 942,
+      "line_sha256": "e71772ff259765bf09ab3b8638cf1136cfff9500e8f76cd160b4d1a5f9b4c974"
+    },
+    {
+      "label": "Theorem 35",
+      "page": 19,
+      "register": "35",
+      "viewer_line": 967,
+      "line_sha256": "5f4151ba9e973b99a48b4c0539e6271cde5394b1e118fae1994047a493180d5b"
+    },
+    {
+      "label": "Lemma 36",
+      "page": 19,
+      "register": "36",
+      "viewer_line": 976,
+      "line_sha256": "b864245d9c248ede8a8f36febc6ff41563ff8ed03d02bfa6614b5ccfb078365a"
+    },
+    {
+      "label": "Theorem 37",
+      "page": 23,
+      "register": "37",
+      "viewer_line": 1119,
+      "line_sha256": "567db1b734cd4883c66187182fd4a69c6f216c264f7676a315bd30854605a3ff"
+    },
+    {
+      "label": "Observation 1",
+      "page": 24,
+      "register": "Observation 1",
+      "viewer_line": 1258,
+      "line_sha256": "cc074810a245bd590b41c1dcaaf532affc5833d254ebb1b71f6c9efef2030ee0"
+    },
+    {
+      "label": "Lemma 38",
+      "page": 24,
+      "register": "38",
+      "viewer_line": 1326,
+      "line_sha256": "91d83d43e93778e9ff05420772550e82ed45566361cabfa830f65a838628bfd5"
+    }
+  ],
+  "algorithm1": {
+    "page": 15,
+    "register": "29",
+    "viewer_line": 748
+  }
+}

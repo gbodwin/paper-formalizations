@@ -1,0 +1,832 @@
+{
+  "sole_baseline": "2102.10174v4",
+  "paper_index": "0ca12758c05a8679a5da6d0f1a74877d229c7d86b816a77b35c4d9a43ecc18fb",
+  "proof_commit": "9fb7f8b143836e8f7e89c703630bfef21093c050",
+  "graph": "9ab7bce3e9c35f2f81a4a6c0f91012d3aef86a5d5bdc0ce13ccbd6a37b94cb86",
+  "matrix": "184716929090d2fa69b4af537921934c48dc10bd6e4e343ee74bedbd556b6e77",
+  "readback": "8f12778595888a168fecd091516faf30d7e8b416aa8fce1fcf5f01383f0b2d15",
+  "checked_theorem_values": 208,
+  "checked_definition_values": 7,
+  "structure_signatures": 2,
+  "matched_types": 217,
+  "matched_direct_dependency_sets": 217,
+  "matched_axiom_sets": 217,
+  "unique_reachable": 37928,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "items": [
+    {
+      "item": "Theorem 1",
+      "page": 3,
+      "id": "result-1",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem1"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 2749,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 2",
+      "page": 4,
+      "id": "result-2",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem2_edges",
+        "RestorableShortestPaths.theorem2",
+        "RestorableShortestPaths.theorem2_simpleGraph",
+        "RestorableShortestPaths.Shortest.simple"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 2766,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 3",
+      "page": 5,
+      "id": "result-3",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.BFS.theorem29",
+        "RestorableShortestPaths.BFS.algorithm1_correct",
+        "RestorableShortestPaths.BFS.compact_correct",
+        "RestorableShortestPaths.BFS.pair_answer_correct",
+        "RestorableShortestPaths.BFS.materialize_correct"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 5910,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 4",
+      "page": 5,
+      "id": "result-4",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Preserver"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 1852,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 5",
+      "page": 5,
+      "id": "result-5",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem31",
+        "RestorableShortestPaths.theorem31_correct",
+        "RestorableShortestPaths.theorem26",
+        "RestorableShortestPaths.exists_indexed_family",
+        "RestorableShortestPaths.Stores.extra_failure"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6456,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 6",
+      "page": 5,
+      "id": "result-6",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Spanner"
+      ],
+      "axioms": [],
+      "reachable": 111,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 7",
+      "page": 6,
+      "id": "result-7",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem33",
+        "RestorableShortestPaths.Cluster.reduction",
+        "RestorableShortestPaths.Cluster.select",
+        "RestorableShortestPaths.Cluster.correct",
+        "RestorableShortestPaths.Cluster.survives"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7284,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 8",
+      "page": 6,
+      "id": "result-8",
+      "status": "Checked by phase",
+      "roots": [
+        "RestorableShortestPaths.Distributed.Truncated.PortExecution.preserver",
+        "RestorableShortestPaths.Distributed.Schedule36.joint",
+        "CheckedStartup.startup",
+        "RestorableShortestPaths.Distributed.Local.lemma36_bits",
+        "RestorableShortestPaths.Distributed.Local.lemma36",
+        "RestorableShortestPaths.Distributed.Local.outcome",
+        "RestorableShortestPaths.Distributed.Local.bandwidth",
+        "RestorableShortestPaths.Distributed.Local.private_only",
+        "RestorableShortestPaths.Distributed.Truncated.certified₂",
+        "RestorableShortestPaths.Distributed.Truncated.certified₃",
+        "RestorableShortestPaths.Distributed.Truncated.time₂",
+        "RestorableShortestPaths.Distributed.Truncated.time₃",
+        "RestorableShortestPaths.Distributed.Truncated.allowance_setup"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 35391,
+      "bounded_scheduler_in_closure": true
+    },
+    {
+      "item": "Corollary 9",
+      "page": 6,
+      "id": "result-9",
+      "status": "Checked by phase",
+      "roots": [
+        "RestorableShortestPaths.Distributed.Truncated.PortExecution.spanner",
+        "RestorableShortestPaths.Distributed.Sample.corollary9_one",
+        "RestorableShortestPaths.Distributed.Sample.sample_tail",
+        "RestorableShortestPaths.Distributed.Sample.deficient_tail",
+        "RestorableShortestPaths.Distributed.Sample.miss_tail",
+        "RestorableShortestPaths.Distributed.Sample.misses_bound",
+        "RestorableShortestPaths.Distributed.Additive.success₁",
+        "RestorableShortestPaths.Distributed.Additive.success₂",
+        "RestorableShortestPaths.Distributed.Additive.success₃",
+        "RestorableShortestPaths.Distributed.Additive.runtime_of_cost",
+        "RestorableShortestPaths.Distributed.Additive.startup_cost"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 18254,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 10",
+      "page": 7,
+      "id": "result-10",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.Label.readID_spec",
+        "RestorableShortestPaths.Label.readID_code",
+        "RestorableShortestPaths.Label.theorem30",
+        "RestorableShortestPaths.Label.bit_bound",
+        "RestorableShortestPaths.Label.label_length"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6896,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 11",
+      "page": 8,
+      "id": "result-11",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.Weighted.theorem11_distinct",
+        "RestorableShortestPaths.Weighted.exists_optimal",
+        "RestorableShortestPaths.Weighted.replacement_isPath",
+        "RestorableShortestPaths.Weighted.theorem11_diagonal",
+        "RestorableShortestPaths.SourceChecks.weighted_diagonal_obstruction"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 9692,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 12",
+      "page": 8,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Tiebreaking"
+      ],
+      "axioms": [],
+      "reachable": 70,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 13",
+      "page": 8,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Symmetric"
+      ],
+      "axioms": [],
+      "reachable": 44,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 14",
+      "page": 8,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Consistent"
+      ],
+      "axioms": [],
+      "reachable": 40,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 15",
+      "page": 9,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.RPTS"
+      ],
+      "axioms": [],
+      "reachable": 117,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 16",
+      "page": 9,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Stable"
+      ],
+      "axioms": [],
+      "reachable": 77,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 17",
+      "page": 9,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.Restorable"
+      ],
+      "axioms": [],
+      "reachable": 139,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Definition 18",
+      "page": 9,
+      "id": "result-12–18",
+      "status": "Definition",
+      "roots": [
+        "RestorableShortestPaths.ATW"
+      ],
+      "axioms": [],
+      "reachable": 129,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 19",
+      "page": 10,
+      "id": "result-19",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem19",
+        "RestorableShortestPaths.theorem19_simple",
+        "RestorableShortestPaths.theorem19_real",
+        "RestorableShortestPaths.Generates.ext",
+        "RestorableShortestPaths.Antisymmetric.reverse"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6400,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 20",
+      "page": 11,
+      "id": "result-20",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem20_real",
+        "RestorableShortestPaths.theorem20_edges",
+        "RestorableShortestPaths.Ternary.atw",
+        "RestorableShortestPaths.Ternary.refines",
+        "RestorableShortestPaths.Ternary.positive"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7141,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 21",
+      "page": 11,
+      "id": "result-21",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.UnsignedPaths.theorem21",
+        "RestorableShortestPaths.UnsignedPaths.isolation",
+        "RestorableShortestPaths.UnsignedPaths.score_weight",
+        "RestorableShortestPaths.UnsignedPaths.route_injective",
+        "RestorableShortestPaths.Simple.eq_of_edgeFamily_subset",
+        "RestorableShortestPaths.UnsignedPaths.reverse_pair_obstruction"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6192,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Corollary 22",
+      "page": 11,
+      "id": "result-22",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.SamplerSetup.corollary22",
+        "RestorableShortestPaths.SamplerSetup.run_correct",
+        "RestorableShortestPaths.SamplerSetup.header_value",
+        "RestorableShortestPaths.SamplerSetup.setup_time",
+        "RestorableShortestPaths.SamplerSetup.clipped_spec"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 11108,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 23",
+      "page": 12,
+      "id": "result-23",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem23",
+        "RestorableShortestPaths.Binary.theorem23",
+        "RestorableShortestPaths.Presentation.size",
+        "RestorableShortestPaths.Binary.records_injective",
+        "RestorableShortestPaths.Binary.Run.exact"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 8154,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 24",
+      "page": 13,
+      "id": "result-24",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.PreserverLower.lower_every_order",
+        "RestorableShortestPaths.theorem26",
+        "RestorableShortestPaths.Counting.overlay_bound",
+        "RestorableShortestPaths.AppendixTree.Lower.theorem27_undirected",
+        "RestorableShortestPaths.AppendixTree.Lower.unbounded_sizes",
+        "RestorableShortestPaths.PreserverLower.lower_cofinal"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7948,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 25",
+      "page": 13,
+      "id": "result-25",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem25_upper",
+        "RestorableShortestPaths.PreserverLower.lower_every_order",
+        "RestorableShortestPaths.PreserverLower.lower_cofinal",
+        "RestorableShortestPaths.PreserverLower.lower_rate",
+        "RestorableShortestPaths.PreserverLower.exact_lower",
+        "RestorableShortestPaths.PreserverLower.forced_edge",
+        "RestorableShortestPaths.PreserverLower.prefix_length",
+        "RestorableShortestPaths.InternalFaults.sub",
+        "RestorableShortestPaths.InternalFaults.restrict",
+        "RestorableShortestPaths.InternalFaults.last_exit",
+        "RestorableShortestPaths.InternalFaults.mem_fiber",
+        "RestorableShortestPaths.InternalFaults.disjoint_fibers",
+        "RestorableShortestPaths.Preferred.last_arc",
+        "RestorableShortestPaths.Preferred.assemble",
+        "RestorableShortestPaths.Preferred.sourcewise",
+        "RestorableShortestPaths.InternalFaults.endpoints",
+        "RestorableShortestPaths.InternalFaults.inside_one",
+        "RestorableShortestPaths.InternalFaults.lastArcs_length",
+        "RestorableShortestPaths.InternalFaults.extras_card",
+        "RestorableShortestPaths.InternalFaults.extra_mem",
+        "RestorableShortestPaths.Preferred.same_depth",
+        "RestorableShortestPaths.Preferred.same_nearer",
+        "RestorableShortestPaths.Preferred.nearby_packing",
+        "RestorableShortestPaths.Preferred.clipped",
+        "RestorableShortestPaths.Preferred.optimal_converges",
+        "RestorableShortestPaths.InternalFaults.Long.anchors_bound",
+        "RestorableShortestPaths.InternalFaults.Long.last_mem",
+        "RestorableShortestPaths.InternalFaults.Long.anchor_catches",
+        "RestorableShortestPaths.InternalFaults.Long.cover",
+        "RestorableShortestPaths.InternalFaults.Long.far_endpoints"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 8187,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 26",
+      "page": 14,
+      "id": "result-26",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem26",
+        "RestorableShortestPaths.mem_edges",
+        "RestorableShortestPaths.graphOf_count",
+        "RestorableShortestPaths.overlay_stores",
+        "RestorableShortestPaths.Pred.of_arc"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6218,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 27",
+      "page": 14,
+      "id": "result-27",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.theorem27",
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.strict_lex_iff",
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.strict_bridge",
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.directed_min",
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.fit",
+        "RestorableShortestPaths.AppendixTree.Lower.Refinement27.exact_scale"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6741,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 28",
+      "page": 15,
+      "id": "result-28",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.Interval.lookup_update",
+        "RestorableShortestPaths.Interval.update_work",
+        "RestorableShortestPaths.Interval.lookup_build",
+        "RestorableShortestPaths.Interval.build_work",
+        "RestorableShortestPaths.BFS.theorem28",
+        "RestorableShortestPaths.BFS.report_correct",
+        "RestorableShortestPaths.BFS.report_work",
+        "RestorableShortestPaths.BFS.reverse_distance",
+        "RestorableShortestPaths.BFS.single_correct",
+        "RestorableShortestPaths.Replacement.prepare_correct",
+        "RestorableShortestPaths.Replacement.disconnected_correct",
+        "RestorableShortestPaths.Replacement.probe_correct",
+        "RestorableShortestPaths.Replacement.probe_at",
+        "RestorableShortestPaths.Replacement.probe_absent",
+        "RestorableShortestPaths.BFS.Word.theorem28_words",
+        "RestorableShortestPaths.BFS.Word.Success.single",
+        "RestorableShortestPaths.BFS.Word.theorem29_graph",
+        "RestorableShortestPaths.BFS.Word.theorem29_words",
+        "RestorableShortestPaths.BFS.Word.success"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 9187,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 29",
+      "page": 15,
+      "id": "result-29",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.BFS.theorem29",
+        "RestorableShortestPaths.BFS.algorithm1_correct",
+        "RestorableShortestPaths.BFS.compact_correct",
+        "RestorableShortestPaths.BFS.pair_answer_correct",
+        "RestorableShortestPaths.BFS.materialize_correct",
+        "RestorableShortestPaths.BFS.Word.theorem29_graph",
+        "RestorableShortestPaths.BFS.Word.theorem29_words",
+        "RestorableShortestPaths.BFS.Word.success",
+        "RestorableShortestPaths.BFS.Word.few_bad",
+        "RestorableShortestPaths.BFS.Word.fair_bits"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 9358,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 30",
+      "page": 16,
+      "id": "result-30",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.Label.readID_spec",
+        "RestorableShortestPaths.Label.readID_code",
+        "RestorableShortestPaths.Label.theorem30",
+        "RestorableShortestPaths.Label.bit_bound",
+        "RestorableShortestPaths.Label.label_length",
+        "RestorableShortestPaths.Label.readRows_ok",
+        "RestorableShortestPaths.Label.unpack_encode",
+        "RestorableShortestPaths.Label.decode_correct"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6896,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 31",
+      "page": 16,
+      "id": "result-31",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem31",
+        "RestorableShortestPaths.theorem31_correct",
+        "RestorableShortestPaths.theorem26",
+        "RestorableShortestPaths.exists_indexed_family",
+        "RestorableShortestPaths.Stores.extra_failure"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 6456,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Lemma 32",
+      "page": 17,
+      "id": "result-32",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.lemma32",
+        "RestorableShortestPaths.Cluster.reduction",
+        "RestorableShortestPaths.Cluster.select",
+        "RestorableShortestPaths.Cluster.pick_spec",
+        "RestorableShortestPaths.Cluster.data_card",
+        "RestorableShortestPaths.Cluster.correct",
+        "RestorableShortestPaths.Cluster.survives",
+        "RestorableShortestPaths.Cluster.plus_four",
+        "RestorableShortestPaths.ZeroFault.singleton_exact",
+        "RestorableShortestPaths.ZeroFault.empty_fails_additive",
+        "RestorableShortestPaths.ZeroFault.lemma32_zero_fault"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7347,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 33",
+      "page": 18,
+      "id": "result-33",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.theorem33",
+        "RestorableShortestPaths.Cluster.reduction",
+        "RestorableShortestPaths.Cluster.select",
+        "RestorableShortestPaths.Cluster.correct",
+        "RestorableShortestPaths.Cluster.survives"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7284,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Lemma 34",
+      "page": 18,
+      "id": "result-34",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.Distributed.Schedule36.scaled_fits",
+        "RestorableShortestPaths.Precision.no_finite_exact_comparison",
+        "RestorableShortestPaths.Precision.perturb_strict",
+        "RestorableShortestPaths.Precision.branch_cost_iff",
+        "RestorableShortestPaths.Precision.SixCycle.weight_bounds",
+        "RestorableShortestPaths.Precision.SixCycle.shorter",
+        "RestorableShortestPaths.Precision.SixCycle.distinguish",
+        "RestorableShortestPaths.Precision.SixCycle.no_local_spt",
+        "RestorableShortestPaths.Precision.SixCycle.step_simulation",
+        "RestorableShortestPaths.Precision.SixCycle.no_bounded_spt",
+        "RestorableShortestPaths.Precision.SixCycle.branch_choice",
+        "RestorableShortestPaths.Precision.SixCycle.admissible",
+        "RestorableShortestPaths.Distributed.lemma34",
+        "RestorableShortestPaths.Distributed.run_exact",
+        "RestorableShortestPaths.Distributed.reference_hit",
+        "RestorableShortestPaths.Distributed.valid_run",
+        "RestorableShortestPaths.Distributed.ValidState.current"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 7684,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Theorem 35",
+      "page": 19,
+      "id": "result-35",
+      "status": "Cited externally",
+      "roots": [],
+      "axioms": [],
+      "reachable": 0,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Lemma 36",
+      "page": 19,
+      "id": "result-36",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.Distributed.Schedule36.joint",
+        "RestorableShortestPaths.Distributed.Schedule36.public_bounds",
+        "RestorableShortestPaths.Distributed.Schedule36.scheduled",
+        "RestorableShortestPaths.Distributed.Schedule36.preserver",
+        "RestorableShortestPaths.Distributed.Local.lemma36_bits",
+        "RestorableShortestPaths.Distributed.Local.lemma36",
+        "RestorableShortestPaths.Distributed.Local.outcome",
+        "RestorableShortestPaths.Distributed.Local.bandwidth",
+        "RestorableShortestPaths.Distributed.Local.private_only"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 34012,
+      "bounded_scheduler_in_closure": true
+    },
+    {
+      "item": "Theorem 37",
+      "page": 23,
+      "id": "result-37",
+      "status": "Checked",
+      "roots": [
+        "RestorableShortestPaths.CycleFour.theorem37_graph"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 2456,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Observation 1",
+      "page": 24,
+      "id": "result-Observation-1",
+      "status": "Corrected depth and count",
+      "roots": [
+        "RestorableShortestPaths.AppendixTree.observation1_power_parameters",
+        "RestorableShortestPaths.AppendixTree.widths_length",
+        "RestorableShortestPaths.AppendixTree.widths_product",
+        "RestorableShortestPaths.AppendixTree.widths_depth",
+        "RestorableShortestPaths.AppendixTree.widths_vertices",
+        "RestorableShortestPaths.AppendixTree.terminals_card",
+        "RestorableShortestPaths.AppendixTree.terminal_iff",
+        "RestorableShortestPaths.AppendixTree.block_injective",
+        "RestorableShortestPaths.SourceChecks.observation1c_base",
+        "RestorableShortestPaths.AppendixTree.nodes_bound",
+        "RestorableShortestPaths.AppendixTree.stems_bound"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 5264,
+      "bounded_scheduler_in_closure": false
+    },
+    {
+      "item": "Lemma 38",
+      "page": 24,
+      "id": "result-38",
+      "status": "Corrected scope",
+      "roots": [
+        "RestorableShortestPaths.AppendixTree.Suffix38.corrected_indices",
+        "RestorableShortestPaths.AppendixTree.Suffix38.corrected_walk",
+        "RestorableShortestPaths.AppendixTree.Suffix38.corrected_finite",
+        "RestorableShortestPaths.SourceChecks.lemma38_same_copy_obstruction",
+        "RestorableShortestPaths.AppendixTree.physical_cut",
+        "RestorableShortestPaths.AppendixTree.lexicographic_survival",
+        "RestorableShortestPaths.AppendixTree.from_root_unique",
+        "RestorableShortestPaths.AppendixTree.only_root_path",
+        "RestorableShortestPaths.AppendixTree.rootWalk",
+        "RestorableShortestPaths.AppendixTree.rootSimple",
+        "RestorableShortestPaths.AppendixTree.rev_vertices",
+        "RestorableShortestPaths.AppendixTree.labels_cut",
+        "RestorableShortestPaths.AppendixTree.uses",
+        "RestorableShortestPaths.AppendixTree.labels_nonempty",
+        "RestorableShortestPaths.AppendixTree.uniform_path_length",
+        "RestorableShortestPaths.AppendixTree.leaf_depth",
+        "RestorableShortestPaths.AppendixTree.root_length",
+        "RestorableShortestPaths.AppendixTree.Comb.physical_finite",
+        "RestorableShortestPaths.AppendixTree.Comb.lift_walk",
+        "RestorableShortestPaths.AppendixTree.Comb.forget_walk",
+        "RestorableShortestPaths.AppendixTree.Comb.lex_reachable",
+        "RestorableShortestPaths.AppendixTree.Comb.lex_union"
+      ],
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "reachable": 4871,
+      "bounded_scheduler_in_closure": false
+    }
+  ],
+  "status_counts": {
+    "Checked": 17,
+    "Corrected scope": 9,
+    "Definition": 9,
+    "Checked by phase": 2,
+    "Cited externally": 1,
+    "Corrected depth and count": 1
+  }
+}

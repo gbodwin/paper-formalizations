@@ -1,0 +1,66 @@
+# Bodwin–Parter verification register
+
+The sole baseline is [arXiv:2102.10174v4, 3 June 2023](https://arxiv.org/pdf/2102.10174v4). Page numbers count all 27 physical pages, including the front matter. The revision stamp and sequence of statements were checked in the viewer text. The audit records the digest of this extraction. The raw PDF digest is unavailable.
+
+Repository base 7bacf7871a0dddd88d72e1ab50a219967e9464f4. Lean v4.34.0. Mathlib 5ed2965256430c3649e86755f9576b54eca72435. Transitive pins are in the repository's lake-manifest.json. On startup 281 remote heads were listed. Their names, repository path history and commit subjects had no match for the exact paper. Other paper branches retain their existing state.
+
+The integrated proof is `9fb7f8b143836e8f7e89c703630bfef21093c050`. See the [correction log](CORRECTIONS.md) for distinctions between the printed claims, approved changes and proof additions. The independent checks for Observation 1 and the post-startup distributed schedules import that snapshot. Earlier receipts preserve historical decisions.
+
+## Statement register
+
+The paper uses n vertices, m edges, σ sources and f faults. In the bounds below A = 2^f. Repeated results are listed by paper number. Definitions 12–18 share one entry. Theorem 35 is an external citation. Its specialized application is checked separately under Lemma 36.
+
+| Number | Paper claim or dependency | Verified scope |
+|---|---|---|
+| 1 | Classical two-piece unweighted restoration, cited [3] | theorem1 accepted at 01d02b9 |
+| 2 | One fixed selection per reachable ordered pair, one failed undirected edge, outgoing paths from both endpoints | RestorableShortestPaths.theorem2 in Core.lean, passed independent audit at 01d02b9 |
+| 3 | Centralized subset replacement, O(σm) + Õ(σ²n) | Approved compact defaults and exceptions. See 29 for exact and randomized machine models. |
+| 4 | Preserver, all allowed faults and endpoint pairs | Specification |
+| 5 | (f+1)-fault subset preserver, O(n^(2−1/A) σ^(1/A)) | Theorem 31 independently accepted at 64c20d9. |
+| 6 | Additive spanner, fault sets and additive error | Specification |
+| 7 | (f+1)-fault +4 spanner, O_f(n^(1+A/(A+1))) | Theorem 33 independently accepted at b60e2db. |
+| 8 | CONGEST subset preservers, 1/2/3 faults. Edges O(σn), O(σ^½n^1.5), O(σ^⅛n^1.875). Rounds Õ(D+σ), Õ(D+√(σn)), Õ(D+n^⅞σ^⅛+σ^1.25 n^.75) | Part (1) uses the specialized application in Lemma 36. For (2) and (3), PortExecution.preserver checks the decoded port outputs and all-tape communication costs. External Lean checks compose the post-startup packet phases. The interface from separately checked startup to these phases was reviewed manually. |
+| 9 | CONGEST +4 spanners, edges Õ(n^(3/2)), Õ(n^(5/3)), Õ(n^(17/9)), rounds Õ(D+n^½), Õ(D+n^⅚), Õ(D+n^(8/9)) respectively | The one-fault construction and the two- and three-fault PortExecution.spanner results distinguish expected size and high-probability guarantees. External Lean checks compose the post-startup packet phases for (2) and (3). The link from the separate startup proofs was reviewed manually. |
+| 10 | Exact (f+1)-fault decoder, O(n^(2−1/A) log n) bits | Theorem 30 independently accepted at 64c20d9 with public n. |
+| 11 | Positive real weighted restoration with one middle edge and *all* choices of the two shortest factors | Approved for distinct surviving endpoints, with an empty replacement on the diagonal. The splice quantifies over every optimal choice on both sides. |
+| 12–18 | Ordered choice, symmetry, consistency, replacement family, stability, restorability, antisymmetric weights | CoreWalk and CoreSelection with independent replay and set-presentation test at 01d02b9 |
+| 19 | ATW-generated families are stable, consistent, f-restorable | theorem19_real and theorem19_simple accepted at 01d02b9 |
+| 20 | Existence of an antisymmetric weight for any fault budget | theorem20_real accepted at 01d02b9 |
+| 21 | Isolation lemma for nonempty path families, quoted [27] | Approved nonempty family with injective unsigned incidence. UnsignedPaths.isolation proves the general form. Fixed ordered endpoints and simplicity imply the injectivity. |
+| 22 | Randomized polynomial constructor, O(f log n) bits, high probability | The signed isolation and revised count recover the polynomial constructor, simultaneous success and bit bound. See the fixed-point application checks in CORRECTIONS.md. |
+| 23 | Deterministic polynomial constructor, O(m) bits per edge | Accepted at 8b2f274. Exact bit-operation time and emitted row bound. |
+| 24 | Stable consistent 1-fault sourcewise overlay upper bound and existential tightness, [31] | The overlay upper bound and cofinal examples passed review. The independent review at 3fa92a0 accepted PreserverLower.lower_every_order for all n ≥ 2 and 1 ≤ σ ≤ n. |
+| 25 | Two-fault sourcewise preserver upper bound and tightness, [28,23] | theorem25_upper gives M³ ≤ 156³ n⁵ σ. PreserverLower.lower_every_order gives the corresponding lower bound. Both passed independent semantic review at 3fa92a0. |
+| 26 | Stable consistent f-fault sourcewise overlay size, O(n^(2−1/A) σ^(1/A)), reframes [9] | Accepted at 64c20d9, including external set-indexed transfer and actual edge cardinality. |
+| 27 | Matching bad stable consistent scheme, symmetric in undirected case, directed and undirected graphs | **Approved construction and proof correction.** [Refinement27.theorem27](Refinement27.lean#L272) at 2f724d5 provides both overlays in the leaf-only model for every n ≥ 2, 0 ≤ σ ≤ n and f ≥ 0 with the same fixed additive order. Page 26’s leaf-only graph applies also for σ=1. The direct spine-end edges to X on p. 25 are omitted. [Proof additions and source differences](CORRECTIONS.md#theorem-27--new-proof). |
+| 28 | Single-pair replacement, Õ(m+n), quoted [24] | Accepted at 8466ccb including materialization on all failed edges and the exact-arithmetic and short randomized word models. |
+| 29 | Algorithm 1 correctness and time | Approved compact representation. BFS.theorem29 covers all queries, including off-path failures. Explicit expansion requires σ²m output entries. |
+| 30 | Encoded fault-tolerant exact distance labels and restricted decoder | Accepted at 64c20d9 for encoded labels and decoder with public n. |
+| 31 | Subset preserver construction, (f+1)-fault correctness and actual edge count | Accepted at 64c20d9 for all legal fault sets, both directions and actual edge count. |
+| 32 | Cluster reduction to +4 spanner, O(g(n,σ,f)+nf+n²f/σ) | Approved for f ≥ 1 and 1 ≤ σ ≤ n. The checked bound is g + ⌊2fn²/σ⌋. The original zero-fault specialization remains false. |
+| 33 | +4 spanner and optimized parameters | Accepted at b60e2db including the parameter choice, actual edges, and +4 property. |
+| 34 | Distributed SPT, O(D) rounds and O(1) messages per edge | Approved on hop-preserving tiebreaking weights with a common scale and polynomial integer numerators. Schedule36.scaled_fits supplies the exact accumulator bound for Distributed.lemma34 in CoreWire.lean. |
+| 35 | Random-delay packet scheduling, [20, Thm. 1.3] | **Cited external dependency.** [Ghaffari, PODC 2015, Theorem 1.3](https://groups.csail.mit.edu/tds/papers/Ghaffari/PODC15-scheduling.pdf#page=4). No Lean verification credit for the general scheduling theorem. The declaration `Schedule.theorem35` proves a bounded implementation with polynomial job IDs, dilation and congestion. |
+| 36 | One-fault distributed subset preserver, high probability | **Verified specialized application.** For each fixed source set on a connected n ≥ 2 network with unique short IDs, bounded fixed-point weights and the checked startup estimates, scheduled parent output preserves every source pair under at most one failure. No processor needs the full source list. See [assumptions and replay](CORRECTIONS.md#distributed-checks-pp-1819). |
+| 37 | Symmetric restorable choice impossible on some graph | The standalone C₄ model passed at 01d02b9. CycleFour.theorem37_graph passed independent review in the core graph and deletion model at 3fa92a0. |
+| Observation 1 | Appendix B depth, leaf and vertex counts | For f ≥ 1, take positive integral widths with each width the square of the next. Part (a) approved case split. Depth is f at d=1 and at most 2d at d ≥ 2. The unqualified proof line fails at f=3, d=1. Floor roots at d=2, f=4 give 5 > 4 outside the domain. Part (b) uses widths_product and terminals_card. Part (c) corrected under the typo authorization. N(f,d) ≤ 2fd² including d=1. The printed equality fails. See CORRECTIONS.md and the external depth review. |
+| 38 | Appendix B tree, survival, separation and equal depth, parts 1–4 | Part (2) approved for all later copies and the inclusive tail of the target copy. Independent proof and finite-graph comparison in the existing tree model. The adopted witness takes no fault on a last branch and uses exact integer widths. These conventions belong to the new proof. |
+
+## Source discrepancies and proof boundaries
+
+* Theorem 11 on a two-vertex single-edge graph cannot provide the required surviving middle edge for identical endpoints when the only edge fails. SourceChecks.weighted_diagonal_obstruction encodes this directly. The distinct-endpoint theorem handles all surviving walks and the diagonal has a separate empty-walk proof.
+* Appendix B gives exactly 2d + (d choose 2) vertices in its base graph. At d=2 the tree has 5 vertices. Observation 1(c) instead prints the equality N(f,d)=2fd², which gives 8. SourceChecks.observation1c_base provides the finite count. The final line of the proof and the applications use the upper bound. See [the counting correction](CORRECTIONS.md#observation-1c) for the separate errors in the intermediate counts. The upper bound uses widths_vertices directly, independently of the depth estimate.
+* Corollary 22 counts at most n^(f+2) triples. In the complete four-vertex graph, f=1, distinct ordered endpoints and zero or one fault give 84 triples versus 64. SourceChecks.cor22_trial_count checks the arithmetic. The accepted fair-bit constructor at b60e2db proves signed isolation and counts all small fault sets.
+* Appendix B prints a bipartite edge weight of (λ−j)/n⁴ next to a claim that these weights are in (1,1+1/n²). For j=λ the formula gives zero. The approved Theorem 27 proof uses λ−j as a penalty, with a positive hop term and a fixed final refinement. It does not certify the displayed weight formula.
+* Definition 17 uses paths directed toward the meeting point; the second must be reversed. Theorem 2 explicitly includes this reversal. Weighted shortest-path reversal in the perturbed directed graph is not assumed.
+* The unconditional finite-graph constructor and Theorem 2 passed independent replay at 01d02b9. Theorem 11 is audited as a separate requested input; the v4 proof of 19 does not invoke it.
+
+The upper bound for Observation 1(c) and the case split for 1(a) hold on positive exact integral square-root chains. The numerical depth bound is independent of the equal-depth result, the lower-bound theorem and the distributed complexity estimates.
+
+Independent source review found that the second union in Lemma 38(2) includes every label in copy j. Part (3) requires an earlier label in that same copy to cut the later path. For f=2, d=9, copy 1 and leaves 1 and 2 already conflict. SourceChecks.lemma38_same_copy_obstruction derives False from these two requirements; its proof does not need a particular graph realization. The authorized correction is the lexicographic suffix documented in CORRECTIONS.md. The last spine vertex has no successor edge. The adopted witness takes no fault at that level.
+
+At 8b2f274, the independent checkpoint accepted Theorem 23 and the graph-level probability/representation for Corollary 22. The archived replay passed from a new extraction with an empty project build directory. At 64c20d9, new sourcewise overlay, label and subset-preserver bounds entered independent review. The positive-fault spanner branch also supplies a uniform (f+1)-factor reduction that is meaningful at f=0. ZeroFault.lemma32_zero_fault checks why the unqualified printed O(g+nf+n²f/σ) expression fails with f=0, σ=1 and an edgeless singleton preserver.
+
+Lemma 34 allows an arbitrary real-valued tiebreaking function while its CONGEST proof transmits sums in constant-size messages. A six-cycle (two disjoint three-edge branches) can put one small variable increment on the source side of the cut on the first branch and another on the destination side on the second branch. The two middle cut edges have fixed cost. The destination's parent compares the two private increments. Precision.no_finite_exact_comparison and branch_cost_iff check the communication and arithmetic ingredients. The six-cycle obstruction and bounded-precision positive variant both have independent receipts at b0dcd7f. This is a diagnostic of the written domain, not a disproof of the finite-precision applications.
+
+The centralized time for 29/3 requires an output convention. A compact answer can give off-path faults the original distance by default and record exceptions. Materializing one number for every triple has a different output cost. The compact solver, time bounds and word-model variants have independent receipts at 8466ccb.
