@@ -1,0 +1,1017 @@
+CP9 incremental replay. Unchanged Lean sources matched CP8 before replay.
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+replaying Geometry
+replaying Schedule
+replaying Charging
+replaying Load
+replaying Grid
+replaying Exact
+replaying Results
+replaying Hitting
+replaying Routes
+replaying Sampling
+replaying Folklore
+replaying Attainment
+replaying Transfer
+replaying Lifted
+replaying Shortcut
+replaying Corollary
+replaying SourcePaths
+replaying Shifts
+replaying Chords
+replaying Projection
+replaying Split
+replaying Tail
+replaying Copies
+replaying Anchors
+replaying Expansion
+replaying Scaling
+replaying Appendix
+replaying Pad
+replaying Critical
+replaying Scope
+replaying Fresh
+replaying Intersections
+replaying Spaced
+replaying Family
+replaying Layers
+replaying Cited
+replaying Weighted
+replaying WeightedFamily
+replaying Repair
+replaying Chains
+replaying ChainLoad
+replaying ForwardChain
+replaying Sparse
+replaying Boundary
+replaying Multipliers
+replaying LocalRepair
+def BH.Sample.Near : {V : Type} → (V → V → Prop) → ℕ → V → V → Prop :=
+fun {V} E L u v => ∃ m ≤ L, BH.Sample.Directed E u v m
+def BH.Sample.Anchors : {V : Type} → (V → V → Prop) → ℕ → Finset V → Prop :=
+fun {V} E L T =>
+  ∀ {u v : V} {m : ℕ},
+    BH.Sample.Directed E u v m →
+      BH.Sample.Near E L u v ∨ ∃ x ∈ T, BH.Sample.Near E L u x ∧ ∃ j < m, BH.Sample.Directed E x v j
+BH.Sample.simple_free {V : Type} {E : V → V → Prop} {u v : V} {r : ℕ} (p : BH.Sample.Directed E u v r) :
+  ∃ l, BH.Sample.Route (BH.Sample.Free E) u v 0 l ∧ l.Nodup ∧ l.length ≤ r
+'BH.Sample.simple_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.get_anchors {V : Type} [Fintype V] (E : V → V → Prop) (L m : ℕ)
+  (count : Fintype.card V * Fintype.card V * (Fintype.card V - L) ^ m < Fintype.card V ^ m) :
+  ∃ T, T.card ≤ m ∧ BH.Sample.Anchors E L T
+'BH.Sample.get_anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.S : ℕ → ℕ → ℕ :=
+fun n p => Nat.find ⋯
+BH.Sample.trivial_short {V : Type} [Fintype V] (E : V → V → Prop) (D : ℕ) (hd : Fintype.card V ≤ D) :
+  BH.Sample.Shortcut E ∅ D
+'BH.Sample.trivial_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.exists_worst (n p : ℕ) : ∃ D, BH.Sample.Worst n p D
+'BH.Sample.exists_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.S_spec (n p : ℕ) : BH.Sample.Worst n p (BH.Sample.S n p)
+'BH.Sample.S_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.S_min {n p D : ℕ} (h : BH.Sample.Worst n p D) : BH.Sample.S n p ≤ D
+'BH.Sample.S_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.S_pos {n : ℕ} (hn : 2 ≤ n) (p : ℕ) : 1 ≤ BH.Sample.S n p
+'BH.Sample.S_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.S_tiny {n : ℕ} (hn : n ≤ 1) (p : ℕ) : BH.Sample.S n p = 0
+'BH.Sample.S_tiny' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.lemma13 (n p : ℕ) (x : ℝ) (hx : 1 ≤ x) :
+  ↑(BH.Sample.S n ⌊↑p / x⌋₊) ≤ x * ↑(BH.Sample.S n p) * 16 * Real.log ↑n
+'BH.Sample.lemma13' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.Single : {V : Type} → BH.Sample.Network V → Prop :=
+fun {V} G => ∀ ⦃u v : V⦄ ⦃x y : ℝ⦄, G u v x → G u v y → x = y
+BH.Sample.unique_cost {V : Type} {G : BH.Sample.Network V} {u : V} (h : BH.Sample.Single G) {s t : V} {x y : ℝ}
+  {l : List V} (a : BH.Sample.Route G s t x l) (b : BH.Sample.Route G u t y l) : s = u ∧ x = y
+'BH.Sample.unique_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.bounded_lists {V : Type} [Fintype V] (n : ℕ) : ∃ B, ∀ (l : List V), l.length ≤ n → l ∈ B
+'BH.Sample.bounded_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.shorten {V : Type} {G : BH.Sample.Network V} {u v : V} [Fintype V] (hg : BH.Sample.Nonneg G) {x : ℝ}
+  {l : List V} (a : BH.Sample.Route G u v x l) : ∃ y q, BH.Sample.Route G u v y q ∧ y ≤ x ∧ q.length ≤ Fintype.card V
+'BH.Sample.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.attained {V : Type} {G : BH.Sample.Network V} {u v : V} [Fintype V] (hg : BH.Sample.Nonneg G)
+  (hs : BH.Sample.Single G) {x : ℝ} {l : List V} (a : BH.Sample.Route G u v x l) : ∃ w, BH.Sample.MinCost G u v w
+'BH.Sample.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.reachable_upper {V : Type} [Fintype V] (G : BH.Sample.Network V) (hg : BH.Sample.Nonneg G)
+  (hs : BH.Sample.Single G) (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) (hc : Fintype.card V = n) :
+  ∃ H,
+    H.card ≤ p ∧
+      BH.Sample.ExactDirected G H (BH.Sample.hops n p) ∧
+        ∀ (u v : V),
+          (∃ x l, BH.Sample.Route G u v x l) →
+            ∃ w l,
+              BH.Sample.MinCost G u v w ∧ BH.Sample.Route (BH.Sample.Added G H) u v w l ∧ l.length ≤ BH.Sample.hops n p
+'BH.Sample.reachable_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.split_or_stop {V : Type} (j k q : ℕ) (hj : j < k) (hk : k < q) (next : ℕ → Bool → Option V)
+  (distinct : ∀ i < q - 1, ∀ (x : V), next i true = some x → next i false ≠ some x) :
+  have S := {i ∈ Finset.range (q - 1) | ∀ (x : V), next i (decide (i < j)) = some x → next i (decide (i < k)) ≠ some x};
+  (↑k - ↑j) / ↑q ≤ ↑S.card / (↑q - 1)
+'BH.Source.split_or_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.simultaneous {Ω I : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure μ] (good : Set Ω) (mass : 1 / 2 ≤ μ.real good) (bad : I → Set Ω) (T : Finset I)
+  (n : ℕ) (hn : 3 ≤ n) (ht : T.card ≤ n ^ 4) (tail : ∀ i ∈ T, μ.real (bad i) ≤ 1 / ↑n ^ 8) :
+  ∃ ω ∈ good, ∀ i ∈ T, ω ∉ bad i
+'BH.Source.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Chains.Profile : {J V : Type} → Finset J → (J → ℕ → V) → ℕ → ℕ → Prop :=
+fun {J V} I P L b =>
+  (∀ (x : V), ∀ s < L, ∀ T ⊆ I, (∀ j ∈ T, P j s = x) → T.card ≤ b) ∧
+    ∀ (x y : V) (s d : ℕ),
+      0 < d → s + d < L → ∀ T ⊆ I, 1 < T.card → (∀ j ∈ T, P j s = x ∧ P j (s + d) = y) → T.card * (d + 1) ≤ L
+BH.Chains.chain_charge {k m L d z i j : ℕ} (offset : i + z = k * d + j) (hj : j < k) (far : d < L)
+  (same : d = 0 → m ≤ L) (many : 1 < m → 0 < d → m * (d + 1) ≤ L) : m * z ≤ k * L
+'BH.Chains.chain_charge' depends on axioms: [propext, Quot.sound]
+BH.Chains.expanded_load {J V : Type} {I : Finset J} {P : J → ℕ → V} {L b : ℕ} (K : ℕ) (base : BH.Chains.Profile I P L b)
+  (small : b ≤ L) :
+  have Q := fun j => BH.Chains.extend K (P j);
+  (∀ (x : V × Fin (K + 1)), ∀ s < (K + 1) * L, ∀ T ⊆ I, (∀ j ∈ T, Q j s = x) → T.card ≤ b) ∧
+    ∀ (x y : V × Fin (K + 1)) (s z : ℕ),
+      0 < z → s + z < (K + 1) * L → ∀ T ⊆ I, (∀ j ∈ T, Q j s = x ∧ Q j (s + z) = y) → T.card * z ≤ (K + 1) * L
+'BH.Chains.expanded_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Chains.padding (n p₁ L b p C : ℕ) (hp : 0 < p₁) (fits : p₁ ≤ n) (load : b * p₁ ≤ C * L * p) :
+  have k := n / p₁;
+  1 ≤ k ∧ k * p₁ + (n - k * p₁) = n ∧ n < 2 * k * p₁ ∧ b * n ≤ 2 * C * (k * L) * p
+'BH.Chains.padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Chains.chain : {V : Type} → BH.Graph V → (K : ℕ) → BH.Graph (V × Fin (K + 1)) :=
+fun {V} G K u v w => u.1 = v.1 ∧ ↑v.2 = ↑u.2 + 1 ∧ w = 0 ∨ ↑u.2 = K ∧ ↑v.2 = 0 ∧ G u.1 v.1 w
+def BH.Chains.first : {V : Type} → (K : ℕ) → V → V × Fin (K + 1) :=
+fun {V} K v => (v, 0)
+def BH.Chains.last : {V : Type} → (K : ℕ) → V → V × Fin (K + 1) :=
+fun {V} K v => (v, Fin.last K)
+def BH.Chains.extend : {V : Type} → (K : ℕ) → (ℕ → V) → ℕ → V × Fin (K + 1) :=
+fun {V} K p i => (p (i / (K + 1)), ⟨i % (K + 1), ⋯⟩)
+BH.Chains.project {V : Type} {G : BH.Graph V} {K : ℕ} {x y : V × Fin (K + 1)} {w : ℤ} {m : ℕ}
+  (p : BH.Walk (BH.Chains.chain G K) x y w m) : ∃ z, BH.Walk G x.1 y.1 w z ∧ ↑x.2 + m = (K + 1) * z + ↑y.2
+'BH.Chains.project' depends on axioms: [propext, Quot.sound]
+BH.Chains.internal {V : Type} {G : BH.Graph V} {K : ℕ} (u : V) (i : Fin (K + 1)) {t : V × Fin (K + 1)} {c : ℤ} {m : ℕ}
+  (p : BH.Walk (BH.Chains.chain G K) (u, i) t c m) : ∃ l, BH.Walk (BH.Chains.chain G K) (BH.Chains.first K u) t c l
+'BH.Chains.internal' depends on axioms: [propext]
+BH.Chains.lift {V : Type} {G : BH.Graph V} (K : ℕ) {x y : V} {w : ℤ} {m : ℕ} (p : BH.Walk G x y w m) :
+  ∃ l, BH.Walk (BH.Chains.chain G K) (BH.Chains.first K x) (BH.Chains.last K y) w l
+'BH.Chains.lift' depends on axioms: [propext]
+BH.Chains.shortest_iff {V : Type} {G : BH.Graph V} (K : ℕ) {x y : V} {w : ℤ} :
+  BH.Shortest (BH.Chains.chain G K) (BH.Chains.first K x) (BH.Chains.last K y) w ↔ BH.Shortest G x y w
+'BH.Chains.shortest_iff' depends on axioms: [propext, Quot.sound]
+BH.Chains.at_pos {V : Type} (K : ℕ) (p : ℕ → V) (s : ℕ) (i : Fin (K + 1)) :
+  BH.Chains.extend K p ((K + 1) * s + ↑i) = (p s, i)
+'BH.Chains.at_pos' depends on axioms: [propext, Quot.sound]
+BH.Chains.unique {V : Type} {G : BH.Graph V} (K : ℕ) {L : ℕ} {p : ℕ → V} (h : BH.UniqueWeighted G L p) :
+  BH.UniqueWeighted (BH.Chains.chain G K) ((K + 1) * L + K) (BH.Chains.extend K p)
+'BH.Chains.unique' depends on axioms: [propext, Quot.sound]
+@[reducible] def BH.Graph : Type → Type :=
+fun V => V → V → ℤ → Prop
+inductive BH.Walk : {V : Type} → BH.Graph V → V → V → ℤ → ℕ → Prop
+number of parameters: 2
+constructors:
+BH.Walk.nil : ∀ {V : Type} {G : BH.Graph V} (u : V), BH.Walk G u u 0 0
+BH.Walk.cons : ∀ {V : Type} {G : BH.Graph V} {u v t : V} {w c : ℤ} {m : ℕ},
+  G u v w → BH.Walk G v t c m → BH.Walk G u t (w + c) (m + 1)
+def BH.Shortest : {V : Type} → BH.Graph V → V → V → ℤ → Prop :=
+fun {V} G u v w => (∃ m, BH.Walk G u v w m) ∧ ∀ (c : ℤ) (m : ℕ), BH.Walk G u v c m → w ≤ c
+def BH.Aug : {V : Type} → BH.Graph V → Finset (V × V) → BH.Graph V :=
+fun {V} G H u v w => G u v w ∨ ∃ e ∈ H, (e.1 = u ∧ e.2 = v ∨ e.2 = u ∧ e.1 = v) ∧ BH.Shortest G u v w
+def BH.Exact : {V : Type} → BH.Graph V → Finset (V × V) → ℕ → Prop :=
+fun {V} G H D =>
+  (∀ e ∈ H, ∃ w, BH.Shortest G e.1 e.2 w) ∧
+    ∀ (u v : V) (w : ℤ), BH.Shortest G u v w → ∃ m ≤ D, BH.Walk (BH.Aug G H) u v w m
+structure BH.Calibration {V : Type} (G : BH.Graph V) (h : V → ℕ) (A : V → Prop) (f : V → ℤ) : Prop
+number of parameters: 5
+fields:
+  BH.Calibration.bound : ∀ {u v : V} {w : ℤ}, G u v w → f v ≤ f u + w
+  BH.Calibration.tight : ∀ {u v : V} {w : ℤ}, G u v w → f v = f u + w → A u → h v = h u + 1 ∧ A v
+constructor:
+  BH.Calibration.mk {V : Type} {G : BH.Graph V} {h : V → ℕ} {A : V → Prop} {f : V → ℤ}
+    (bound : ∀ {u v : V} {w : ℤ}, G u v w → f v ≤ f u + w)
+    (tight : ∀ {u v : V} {w : ℤ}, G u v w → f v = f u + w → A u → h v = h u + 1 ∧ A v) : BH.Calibration G h A f
+def BH.charge : {V : Type} → (V → ℕ) → (V → Prop) → ℕ → V × V → ℕ :=
+fun {V} h A i e => if A e.1 ∧ A e.2 ∧ i ≤ h e.1 ∧ i ≤ h e.2 then max (h e.1) (h e.2) - min (h e.1) (h e.2) else 0
+BH.expand {V : Type} {G : BH.Graph V} {h : V → ℕ} {A : V → Prop} {f : V → ℤ} {u v : V} {w : ℤ} {m : ℕ}
+  (b : BH.Calibration G h A f) (p : BH.Walk G u v w m) : f v ≤ f u + w ∧ (f v = f u + w → A u → h v = h u + m ∧ A v)
+'BH.expand' depends on axioms: [propext, Quot.sound]
+BH.charge_mono {V : Type} {h : V → ℕ} {A : V → Prop} {i j : ℕ} (hij : i ≤ j) (e : V × V) :
+  BH.charge h A j e ≤ BH.charge h A i e
+'BH.charge_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.charge_jump {V : Type} {h : V → ℕ} {A : V → Prop} {u v : V} (H : Finset (V × V)) {e : V × V} (he : e ∈ H) (hu : A u)
+  (hv : A v) (hl : h u ≤ h v) (hor : e.1 = u ∧ e.2 = v ∨ e.2 = u ∧ e.1 = v) :
+  h v + ∑ x ∈ H, BH.charge h A (h v) x ≤ h u + ∑ x ∈ H, BH.charge h A (h u) x
+'BH.charge_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.compress {V : Type} {G : BH.Graph V} {h : V → ℕ} {A : V → Prop} {f : V → ℤ} {u v : V} {w : ℤ} {m : ℕ}
+  (b : BH.Calibration G h A f) {H : Finset (V × V)} (p : BH.Walk (BH.Aug G H) u v w m) :
+  f v ≤ f u + w ∧ (f v = f u + w → A u → h v ≤ h u + m + ∑ x ∈ H, BH.charge h A (h u) x)
+'BH.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.packing {V J : Type} {G : BH.Graph V} {h : V → ℕ} [Fintype J] {H : Finset (V × V)} {D L C : ℕ}
+  (solution : BH.Exact G H D) (A : J → V → Prop)
+  (path :
+    ∀ (j : J), ∃ f u v w, BH.Calibration G h (A j) f ∧ A j u ∧ h u = 0 ∧ h v = L ∧ BH.Walk G u v w L ∧ f v = f u + w)
+  (load : ∀ (e : V × V), ∑ j, BH.charge h (A j) 0 e ≤ C) : Fintype.card J * L ≤ Fintype.card J * D + H.card * C
+'BH.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.chord : (ℕ → ℝ) → (ℕ → ℝ) → ℕ → ℝ :=
+fun x y i => √((x (i + 1) - x i) ^ 2 + (y (i + 1) - y i) ^ 2)
+def BH.Source.Safe : ℝ → ℕ → (ℕ → ℝ) → Prop :=
+fun R L d =>
+  ∀ (s : ℝ),
+    R / 3 ≤ s →
+      s ≤ 2 * R / 3 →
+        ∀ (x : ℕ → ℝ),
+          (∀ i < L, |x i| ≤ d i) → ∀ t ≤ L, 0 < s + ∑ i ∈ Finset.range t, x i ∧ s + ∑ i ∈ Finset.range t, x i < R
+BH.Source.order_pair (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (ang : b * c < a * d)
+  (p : a * c + b * d < a * a + b * b) (q : a * c + b * d < c * c + d * d) : c < a ∧ b < d
+'BH.Source.order_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.proposition6 (m : ℕ) (hm : 1 ≤ m) (r : ℝ) (x y : ℕ → ℝ)
+  (box : ∀ i ≤ m, 0 < x i ∧ 0 < y i ∧ x i ≤ r ^ 3 ∧ y i ≤ r ^ 3) (ord : ∀ i < m, y i * x (i + 1) < x i * y (i + 1))
+  (strict :
+    ∀ i < m,
+      x i * x (i + 1) + y i * y (i + 1) < x i * x i + y i * y i ∧
+        x i * x (i + 1) + y i * y (i + 1) < x (i + 1) * x (i + 1) + y (i + 1) * y (i + 1)) :
+  (∑ i ∈ Finset.range m, BH.Source.chord x y i) / ↑m ≤ 16 * r ^ 3 / (↑m + 1)
+'BH.Source.proposition6' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.safe_prefix {L : ℕ} {R : ℝ} {d : ℕ → ℝ} (hR : 0 < R) (hd : ∀ i < L, 0 ≤ d i)
+  (h : ∑ i ∈ Finset.range L, d i ≤ R / 4) : BH.Source.Safe R L d
+'BH.Source.safe_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.proposition7 {Ω : Type} [Fintype Ω] (d : Ω → ℕ → ℝ) (L : ℕ) (R M : ℝ) (hR : 0 < R) (scale : ↑L * M ≤ R / 8)
+  (hd : ∀ (w : Ω), ∀ i < L, 0 ≤ d w i) (avg : ∀ i < L, ∑ w, d w i ≤ ↑(Fintype.card Ω) * M) :
+  ∃ good, Fintype.card Ω ≤ 2 * good.card ∧ ∀ w ∈ good, BH.Source.Safe R L (d w)
+'BH.Source.proposition7' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Cited.softThird : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun C k n D => D ^ 3 ≤ C * n * (n.log2 + 1) ^ k
+def BH.Cited.theorem2Statement : Prop :=
+∃ C k,
+  ∀ (n : ℕ),
+    1 ≤ n →
+      ∀ (V : Type) [inst : Fintype V],
+        Fintype.card V = n →
+          ∀ (E : V → V → Prop), ∃ D H, BH.Cited.softThird C k n D ∧ H.card ≤ C * n ∧ BH.Sample.Shortcut E H D
+def BH.Cited.theorem4Statement : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∃ C k,
+      ∀ (n : ℕ),
+        1 ≤ n →
+          ∀ (V : Type) [inst : Fintype V],
+            Fintype.card V = n →
+              ∀ (G : BH.Sample.Network V),
+                BH.Sample.Nonneg G →
+                  BH.Sample.Single G → ∃ D H, BH.Cited.softThird C k n D ∧ H.card ≤ C * n ∧ BH.Sample.Approx G H D ε
+def BH.Cited.theorem4Literal : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∃ C k,
+      ∀ (n : ℕ),
+        1 ≤ n →
+          ∀ (V : Type) [inst : Fintype V],
+            Fintype.card V = n →
+              ∀ (G : BH.Sample.Network V),
+                BH.Sample.Nonneg G →
+                  BH.Sample.Single G →
+                    ∃ D H,
+                      BH.Cited.softThird C k n D ∧ H.card ≤ C * n ∧ BH.Sample.Shortcut (fun u v => ∃ c, G u v c) H D
+def BH.Cited.dot : ℤ × ℤ → ℤ × ℤ → ℤ :=
+fun x y => x.1 * y.1 + x.2 * y.2
+def BH.Cited.lemma8Statement : Prop :=
+∃ A r₀,
+  ∀ r ≥ r₀,
+    ∃ W,
+      r ^ 2 ≤ A * W.card ^ 3 ∧
+        W.card ^ 3 ≤ A * r ^ 2 ∧
+          (∀ x ∈ W, 0 < x.1 ∧ 0 < x.2 ∧ BH.Cited.dot x x ≤ ↑r ^ 2) ∧
+            ∀ x ∈ W, ∀ y ∈ W, x ≠ y → BH.Cited.dot x y < BH.Cited.dot x x
+BH.Cited.literal_of_two (h : BH.Cited.theorem2Statement) : BH.Cited.theorem4Literal
+'BH.Cited.literal_of_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.Worst : ℕ → ℕ → ℕ → Prop :=
+fun n p D =>
+  ∀ (V : Type) [inst : Fintype V], Fintype.card V ≤ n → ∀ (E : V → V → Prop), ∃ H, H.card ≤ p ∧ BH.Sample.Shortcut E H D
+def BH.Sample.Copies : {V : Type} → (k : ℕ) → (V → V → Prop) → Fin k × V → Fin k × V → Prop :=
+fun {V} k E u v => u.1 = v.1 ∧ E u.2 v.2
+BH.Sample.concat {V : Type} {E : V → V → Prop} {u v t : V} {m l : ℕ} (p : BH.Sample.Directed E u v m)
+  (q : BH.Sample.Directed E v t l) : BH.Sample.Directed E u t (m + l)
+'BH.Sample.concat' depends on axioms: [propext]
+BH.Sample.mapPath {V W : Type} {E : V → V → Prop} {F : W → W → Prop} (f : V → W)
+  (edge : ∀ (u v : V), E u v → F (f u) (f v)) {u v : V} {m : ℕ} (p : BH.Sample.Directed E u v m) :
+  BH.Sample.Directed F (f u) (f v) m
+'BH.Sample.mapPath' does not depend on any axioms
+BH.Sample.sameCopy {V : Type} {E : V → V → Prop} {k : ℕ} {u v : Fin k × V} {m : ℕ}
+  (p : BH.Sample.Directed (BH.Sample.Copies k E) u v m) : u.1 = v.1 ∧ BH.Sample.Directed E u.2 v.2 m
+'BH.Sample.sameCopy' does not depend on any axioms
+BH.Sample.copy_bound {n p D k : ℕ} (worst : BH.Sample.Worst n p D) (hk : 0 < k) : BH.Sample.Worst (n / k) (p / k) D
+'BH.Sample.copy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.A : ℕ :=
+64 ^ 4 * 160 ^ 3
+BH.theorem8 (n p : ℕ) (hn : 2 ≤ n) (hp : 1 ≤ p) :
+  ∃ V x E h,
+    Fintype.card V = n ∧
+      BH.Layered E h ∧
+        ∀ (H : Finset (V × V)) (D : ℕ),
+          H.card ≤ p →
+            BH.Sample.Shortcut E H D →
+              n ^ 4 ≤ BH.A * p ^ 3 * D ^ 4 ∧ ∀ (a : ℕ), n ≤ a * p → n ^ 5 ≤ BH.A * a * p ^ 4 * D ^ 4
+'BH.theorem8' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.theorem6 (n C : ℕ) (hn : 2 ≤ n) (hC : 1 ≤ C) :
+  ∃ V x E h,
+    Fintype.card V = n ∧
+      BH.Layered E h ∧
+        ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ C * n → BH.Sample.Shortcut E H D → n ≤ BH.A * C ^ 3 * D ^ 4
+'BH.theorem6' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.corollary1 (n C : ℕ) (hn : 2 ≤ n) (hC : 1 ≤ C) :
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧
+        (∀ (u v : V) (w : ℤ), G u v w → w = 1) ∧
+          ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ C * n → BH.Exact G H D → n ≤ BH.A * (2 * C) ^ 3 * D ^ 4
+'BH.corollary1' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.row : {m : ℕ} → ℕ → (Fin m → ℕ) → ℕ → ℕ :=
+fun {m} s x t => s + ∑ i with ↑i < t, x i
+def BH.Source.feasible : {m : ℕ} → ℕ → ℕ → ℕ → (Fin m → ℕ) → Prop :=
+fun {m} M C s x => (∀ (i : Fin m), x i ≤ C) ∧ ∀ t ≤ m, 1 ≤ BH.Source.row s x t ∧ BH.Source.row s x t ≤ M
+def BH.Source.common : {J V : Type} → [DecidableEq V] → (J → Finset V) → J → J → ℕ :=
+fun {J V} [DecidableEq V] paths a b => (paths a ∩ paths b).card
+BH.Source.lemma2 {m : ℕ} {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) (shift : Fin m → Ω → ℝ)
+  (meas : ∀ (i : Fin m), AEMeasurable (shift i) μ)
+  (free : ∀ (i : Fin m), MeasureTheory.NullSingletonClass (MeasureTheory.Measure.map (shift i) μ)) (D : Finset ℝ)
+  (M C : ℕ) (fit : 4 * (m + 1) * C ≤ M) :
+  ∀ᵐ (ω : Ω) ∂μ,
+    ∀ d ∈ D,
+      ∀ (s : ℕ),
+        1 ≤ s →
+          2 * s ≤ M →
+            ∃ a,
+              BH.Source.feasible M C s a ∧
+                (∀ (i : Fin m), ∀ b ≤ C, |↑(a i) + shift i ω - d| ≤ |↑b + shift i ω - d|) ∧
+                  ∀ (x : Fin m → ℕ),
+                    BH.Source.feasible M C s x →
+                      BH.Source.row s x m = BH.Source.row s a m →
+                        x ≠ a → ∑ i, (↑(a i) + shift i ω) ^ 2 < ∑ i, (↑(x i) + shift i ω) ^ 2
+'BH.Source.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.pair_load {J V : Type} [DecidableEq V] (paths : J → Finset V) (idx : J → ℕ) (z n q : ℕ) (hz : 0 < z) (u v : V)
+  (I : Finset J) (parallel : ∀ a ∈ I, ∀ b ∈ I, idx a = idx b → a ≠ b → Disjoint (paths a) (paths b))
+  (coherent :
+    ∀ a ∈ I, ∀ b ∈ I, u ∈ paths a → v ∈ paths a → u ∈ paths b → v ∈ paths b → z + 1 ≤ BH.Source.common paths a b)
+  (overlap :
+    ∀ a ∈ I,
+      ∀ b ∈ I,
+        idx a < idx b →
+          BH.Source.common paths a b ≤ 1 ∨
+            ↑(BH.Source.common paths a b) ≤ 8 * ↑q * Real.log ↑n / (↑(idx b) - ↑(idx a))) :
+  ↑{j ∈ I | u ∈ paths j ∧ v ∈ paths j}.card ≤ max (16 * ↑q * Real.log ↑n / ↑z) 1
+'BH.Source.pair_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Undirected : {V : Type} → BH.Graph V → Prop :=
+fun {V} G => ∀ (u v : V) (c : ℤ), G u v c → G v u c ∧ 0 < c ∧ u ≠ v ∧ ∀ (c' : ℤ), G u v c' → c = c'
+def BH.Hard : ℕ → ℕ → Prop :=
+fun n p =>
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧ ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ p → BH.Exact G H D → n ≤ 16 * ((10 * p).sqrt + 1) * D
+BH.undirected_grid {V : Type} (k w : ℕ) (h r : V → ℕ) : BH.Undirected (BH.grid k w h r)
+'BH.undirected_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.dense (n p : ℕ) (hn : 2 ≤ n) (hb : n ≤ 16 * ((10 * p).sqrt + 1)) : BH.Hard n p
+'BH.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.exact_lower (n p : ℕ) (hn : 2 ≤ n) : BH.Hard n p
+'BH.exact_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.Sampled : {V : Type} → (V → V → Prop) → ℕ → (T : Finset V) → ↥T → ↥T → Prop :=
+fun {V} E L T u v => BH.Sample.Near E L ↑u ↑v
+BH.Sample.expandNear {V W : Type} {E : V → V → Prop} {F : W → W → Prop} {L : ℕ} (f : V → W)
+  (edge : ∀ (u v : V), E u v → BH.Sample.Near F L (f u) (f v)) {u v : V} {m : ℕ} (p : BH.Sample.Directed E u v m) :
+  BH.Sample.Near F (m * L) (f u) (f v)
+'BH.Sample.expandNear' depends on axioms: [propext, Quot.sound]
+BH.Sample.chain {V : Type} {E : V → V → Prop} {L : ℕ} {T : Finset V} (a : BH.Sample.Anchors E L T) (u : ↥T) (v : V)
+  (m : ℕ) (p : BH.Sample.Directed E (↑u) v m) :
+  ∃ z, (∃ r, BH.Sample.Directed (BH.Sample.Sampled E L T) u z r) ∧ BH.Sample.Near E L (↑z) v
+'BH.Sample.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.liftSolution {V : Type} {E : V → V → Prop} {L : ℕ} {T : Finset V} (a : BH.Sample.Anchors E L T) (hl : 1 ≤ L)
+  {K : Finset (↥T × ↥T)} {D : ℕ} (sol : BH.Sample.Shortcut (BH.Sample.Sampled E L T) K D) :
+  ∃ H, H.card ≤ K.card ∧ BH.Sample.Shortcut E H ((D + 2) * L)
+'BH.Sample.liftSolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Family : ℕ → ℕ → ℕ → Prop :=
+fun n p L =>
+  ∃ V J x E h I P,
+    Fintype.card V = n ∧
+      BH.Layered E h ∧
+        (∀ (v : V), h v ≤ L) ∧
+          I.card = p ∧
+            (∀ j ∈ I, (∀ i ≤ L, h (P j i) = i) ∧ BH.UniqueRoute E L (P j)) ∧
+              Set.InjOn (fun j => (P j 0, P j L)) ↑I ∧
+                ∀ (u v : V) (s z : ℕ),
+                  0 < z → s + z ≤ L → ∀ T ⊆ I, (∀ j ∈ T, P j s = u ∧ P j (s + z) = v) → T.card * z ≤ L
+BH.family_grid {V : Type} [Fintype V] (a k p : ℕ) (hp : p ≤ a ^ 4) (h r : V → ℕ) (y : V → ℤ)
+  (hh : ∀ (v : V), h v ≤ 2 ^ k) (inj : ∀ (u v : V), 0 < h u → h u = h v → r u = r v → y u = y v → u = v)
+  (full :
+    ∀ i ≤ 2 ^ k, ∀ x < 2 * (8 * a), ∀ (z : ℤ), 0 ≤ z → z < 4 * (8 * ↑a) * (8 * ↑a) → ∃ v, h v = i ∧ r v = x ∧ y v = z) :
+  BH.Family (Fintype.card V) p (2 ^ k)
+'BH.family_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+inductive BH.Sample.Directed : {V : Type} → (V → V → Prop) → V → V → ℕ → Prop
+number of parameters: 2
+constructors:
+BH.Sample.Directed.nil : ∀ {V : Type} {E : V → V → Prop} (u : V), BH.Sample.Directed E u u 0
+BH.Sample.Directed.cons : ∀ {V : Type} {E : V → V → Prop} {u v t : V} {m : ℕ},
+  E u v → BH.Sample.Directed E v t m → BH.Sample.Directed E u t (m + 1)
+def BH.Sample.Shortcut : {V : Type} → (V → V → Prop) → Finset (V × V) → ℕ → Prop :=
+fun {V} E H D =>
+  (∀ e ∈ H, ∃ m, BH.Sample.Directed E e.1 e.2 m) ∧
+    ∀ (u v : V), (∃ m, BH.Sample.Directed E u v m) → ∃ m ≤ D, BH.Sample.Directed (fun a b => E a b ∨ (a, b) ∈ H) u v m
+def BH.Sample.Free : {V : Type} → (V → V → Prop) → BH.Sample.Network V :=
+fun {V} E u v w => E u v ∧ w = 0
+def BH.Sample.Approx : {V : Type} → BH.Sample.Network V → Finset (V × V) → ℕ → ℝ → Prop :=
+fun {V} G H D ε =>
+  (∀ e ∈ H, ∃ c, BH.Sample.MinCost G e.1 e.2 c) ∧
+    ∀ (u v : V) (w : ℝ),
+      BH.Sample.MinCost G u v w → ∃ c l, BH.Sample.Route (BH.Sample.Added G H) u v c l ∧ l.length ≤ D ∧ c ≤ (1 + ε) * w
+BH.Sample.forget {V : Type} {G : BH.Sample.Network V} {E : V → V → Prop} (sub : ∀ {u v : V} {w : ℝ}, G u v w → E u v)
+  {u v : V} {w : ℝ} {l : List V} (p : BH.Sample.Route G u v w l) : BH.Sample.Directed E u v l.length
+'BH.Sample.forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.free_min {V : Type} {E : V → V → Prop} {u v : V} {m : ℕ} (p : BH.Sample.Directed E u v m) :
+  BH.Sample.MinCost (BH.Sample.Free E) u v 0
+'BH.Sample.free_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.theorem3_approx {V : Type} [Fintype V] (G : BH.Sample.Network V) (hg : BH.Sample.Nonneg G) (n p : ℕ)
+  (hn : 1 ≤ n) (hp : 1 ≤ p) (hc : Fintype.card V = n) :
+  ∃ H, H.card ≤ p ∧ ∀ (ε : ℝ), 0 ≤ ε → BH.Sample.Approx G H (BH.Sample.hops n p) ε
+'BH.Sample.theorem3_approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.theorem1 {V : Type} [Fintype V] (E : V → V → Prop) (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p)
+  (hc : Fintype.card V = n) : ∃ H, H.card ≤ p ∧ BH.Sample.Shortcut E H (BH.Sample.hops n p)
+'BH.Sample.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Chains.orient : {V : Type} → BH.Graph V → (V → ℕ) → BH.Graph V :=
+fun {V} G h x y c => G x y c ∧ h y = h x + 1
+def BH.Chains.Expanded : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n p L b =>
+  ∃ V J x G h I P pad,
+    Fintype.card V + pad = n ∧
+      (∀ (u v : V) (c : ℤ), G u v c → h v = h u + 1 ∧ 0 ≤ c) ∧
+        (∀ (v : V), h v < L) ∧
+          I.card = p ∧
+            (∀ j ∈ I, (∀ i < L, h (P j i) = i) ∧ BH.UniqueWeighted G (L - 1) (P j)) ∧
+              Set.InjOn (fun j => (P j 0, P j (L - 1))) ↑I ∧
+                (∀ (x : V), ∀ s < L, ∀ T ⊆ I, (∀ j ∈ T, P j s = x) → T.card ≤ b) ∧
+                  ∀ (x y : V) (s z : ℕ),
+                    0 < z → s + z < L → ∀ T ⊆ I, (∀ j ∈ T, P j s = x ∧ P j (s + z) = y) → T.card * z ≤ L
+BH.Chains.forward {V : Type} {G : BH.Graph V} {h : V → ℕ} {x y : V} {c : ℤ} {m : ℕ} (p : BH.Walk G x y c m)
+  (adj : ∀ (u v : V) (w : ℤ), G u v w → h v = h u + 1 ∨ h u = h v + 1) :
+  h y ≤ h x + m ∧ (h y = h x + m → BH.Walk (BH.Chains.orient G h) x y c m)
+'BH.Chains.forward' depends on axioms: [propext, Quot.sound]
+BH.Chains.forget {V : Type} {G : BH.Graph V} {h : V → ℕ} {x y : V} {c : ℤ} {m : ℕ}
+  (p : BH.Walk (BH.Chains.orient G h) x y c m) : BH.Walk G x y c m
+'BH.Chains.forget' does not depend on any axioms
+BH.Chains.direct {V : Type} {G : BH.Graph V} {h : V → ℕ} {L : ℕ} {p : ℕ → V} (hp : BH.UniqueWeighted G L p)
+  (level : ∀ i ≤ L, h (p i) = i) (adj : ∀ (u v : V) (w : ℤ), G u v w → h v = h u + 1 ∨ h u = h v + 1) :
+  BH.UniqueWeighted (BH.Chains.orient G h) L p
+'BH.Chains.direct' depends on axioms: [propext, Quot.sound]
+BH.Chains.make {n n₁ p L b : ℕ} (w : BH.WeightedFamily n₁ p L b) (K : ℕ) (fit : (K + 1) * n₁ ≤ n) (small : b ≤ L + 1) :
+  BH.Chains.Expanded n p ((K + 1) * (L + 1)) b
+'BH.Chains.make' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.hits : {Ω : Type} → (ℕ → Ω → ℝ) → ℕ → Ω → Finset ℕ :=
+fun {Ω} D L ω => {i ∈ Finset.range L | D i ω = 0}
+def BH.Source.Past : {Ω X : Type} → [MeasurableSpace Ω] → (ℕ → Ω → X) → ℕ → Set Ω → Prop :=
+fun {Ω X} [MeasurableSpace Ω] draw t A =>
+  MeasurableSet A ∧ ∀ (ω ω' : Ω), (∀ i < t, draw i ω = draw i ω') → ω ∈ A → ω' ∈ A
+BH.Source.increasing_tail {Ω X : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure μ] (draw : ℕ → Ω → X) (bad : X → Prop) (f : X → ℝ) (D : ℕ → Ω → ℝ) (L : ℕ)
+  (a n : ℝ) (ha : 0 < a) (ha' : a ≤ 1) (hn : 3 ≤ n) (start : ∀ (ω ω' : Ω), D 0 ω = D 0 ω')
+  (meas : ∀ (i : ℕ), MeasurableSet {ω | D i ω = 0}) (step : ∀ (i : ℕ) (ω : Ω), D (i + 1) ω = D i ω + f (draw i ω))
+  (inc : ∀ (i : ℕ) (ω : Ω), 0 ≤ f (draw i ω)) (strict : ∀ (i : ℕ) (ω : Ω), bad (draw i ω) → 0 < f (draw i ω))
+  (fresh :
+    ∀ (t : ℕ), t + 1 < L → ∀ (A : Set Ω), BH.Source.Past draw t A → a * μ.real A ≤ μ.real (A ∩ {ω | bad (draw t ω)})) :
+  μ.real {ω | 8 * Real.log n / a < ↑(BH.Source.hits D L ω).card} ≤ 1 / n ^ 8
+'BH.Source.increasing_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.centered.{u_1} {ι : Type u_1} (I : Finset ι) (b : ℝ) (x y : ι → ℝ) (h : ∀ i ∈ I, |y i - b| ≤ |x i - b|)
+  (hs : ∑ i ∈ I, x i = ∑ i ∈ I, y i) :
+  ∑ i ∈ I, y i ^ 2 ≤ ∑ i ∈ I, x i ^ 2 ∧ (∑ i ∈ I, y i ^ 2 = ∑ i ∈ I, x i ^ 2 ↔ ∀ i ∈ I, |y i - b| = |x i - b|)
+'BH.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.angle_order (a b c d e f : ℝ) (hac : 0 < a) (hcc : 0 < c) (hec : 0 < e) (ij : b * c < a * d) (jk : d * e < c * f)
+  (ji : a * c + b * d < c * c + d * d) (jK : e * c + f * d < c * c + d * d) (ki : c * e + d * f < e * e + f * f)
+  (ik : c * a + d * b < a * a + b * b) (hb : 0 < b) (hd : 0 < d) (_hf : 0 < f) :
+  (a * e + b * f < c * e + d * f ∧ c * e + d * f < e * e + f * f) ∧
+    a * e + b * f < a * c + b * d ∧ a * c + b * d < a * a + b * b
+'BH.angle_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.weight : ℕ → ℕ → ℕ → ℕ → ℤ :=
+fun k w i x => 1 + 2 * ↑w * ↑w + BH.cost k i x
+def BH.Forward : {V : Type} → ℕ → ℕ → (V → ℕ) → (V → ℕ) → BH.Graph V :=
+fun {V} k w h r u v c => h v = h u + 1 ∧ ∃ x, r v = r u + x ∧ c = BH.weight k w (h u) x
+def BH.grid : {V : Type} → ℕ → ℕ → (V → ℕ) → (V → ℕ) → BH.Graph V :=
+fun {V} k w h r u v c => BH.Forward k w h r u v c ∨ BH.Forward k w h r v u c
+def BH.bias : ℕ → ℕ → ℕ → ℕ → ℤ :=
+fun k w d i => BH.weight k w i (BH.step k i d) - 2 * ↑d * ↑(BH.step k i d)
+def BH.potential : {V : Type} → ℕ → ℕ → ℕ → (V → ℕ) → (V → ℕ) → V → ℤ :=
+fun {V} k w d h r v => ∑ i ∈ Finset.range (h v), BH.bias k w d i + 2 * ↑d * ↑(r v)
+BH.step_bound (k i d : ℕ) : BH.step k i d ≤ d
+'BH.step_bound' depends on axioms: [propext, Quot.sound]
+BH.cost_nonneg (k i x : ℕ) : 0 ≤ BH.cost k i x
+'BH.cost_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.positive (k w i x : ℕ) : 0 < BH.weight k w i x
+'BH.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.local_gap {V : Type} {k w : ℕ} {h r : V → ℕ} {u v : V} {c : ℤ} (d : Fin w) (e : BH.Forward k w h r u v c) :
+  have f := BH.potential k w (↑d) h r;
+  f u < f v ∧ f v ≤ f u + c ∧ 0 < c ∧ (f v = f u + c ↔ r v = r u + BH.step k (h u) ↑d)
+'BH.local_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.calibrated {V : Type} {w : ℕ} (k : ℕ) (h r : V → ℕ) (j : BH.Label w) :
+  BH.Calibration (BH.grid k w h r) h (BH.onRoute k h r j) (BH.potential k w (↑j.2) h r)
+'BH.calibrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.walk_exists {V : Type} (G : BH.Graph V) (f : V → ℤ) (p : ℕ → V) (L : ℕ)
+  (next : ∀ t < L, ∃ c, G (p t) (p (t + 1)) c ∧ f (p (t + 1)) = f (p t) + c) :
+  ∃ c, BH.Walk G (p 0) (p L) c L ∧ f (p L) = f (p 0) + c
+'BH.walk_exists' depends on axioms: [propext, Quot.sound]
+BH.grid_lower {V : Type} (k w : ℕ) (h r : V → ℕ) (hh : ∀ (v : V), h v ≤ 2 ^ k)
+  (full : ∀ i ≤ 2 ^ k, ∀ y < 2 * w, ∃ v, h v = i ∧ r v = y) (D : ℕ) (H : Finset (V × V))
+  (sol : BH.Exact (BH.grid k w h r) H D) : w * w * 2 ^ k ≤ w * w * D + H.card * (5 * 2 ^ k)
+'BH.grid_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.block (n l b : ℕ) (hb : 0 < b) (h : n ≤ b * l) : 2 * (n - l) ^ b ≤ n ^ b
+'BH.Sample.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.union_count (n l b q r : ℕ) (hn : 0 < n) (hb : 0 < b) (h : n ≤ b * l) (hr : r < 2 ^ q) :
+  r * (n - l) ^ (b * q) < n ^ (b * q)
+'BH.Sample.union_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.sample {V I : Type} [Fintype V] (S : Finset I) (F : I → Finset V) (l m : ℕ) (large : ∀ i ∈ S, l ≤ (F i).card)
+  (prob : S.card * (Fintype.card V - l) ^ m < Fintype.card V ^ m) : ∃ T, T.card ≤ m ∧ ∀ i ∈ S, ∃ x ∈ T, x ∈ F i
+'BH.Sample.sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma4 {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
+  (draw : ℕ → Ω → ℝ) (x y : ℝ → ℤ) (d e : ℝ) (de : d < e) (small : e - d < 1)
+  (hx : ∀ t ∈ Set.Ioo 0 1, |↑(x t) + t - d| ≤ 1 / 2) (hy : ∀ t ∈ Set.Ioo 0 1, |↑(y t) + t - e| ≤ 1 / 2)
+  (ms : MeasurableSet {t | t ∈ Set.Ioo 0 1 ∧ x t ≠ y t}) (D : ℕ → Ω → ℝ) (L : ℕ) (n : ℝ) (hn : 3 ≤ n)
+  (start : ∀ (ω ω' : Ω), D 0 ω = D 0 ω') (meas : ∀ (i : ℕ), MeasurableSet {ω | D i ω = 0})
+  (step : ∀ (i : ℕ) (ω : Ω), D (i + 1) ω = D i ω + (↑(y (draw i ω)) - ↑(x (draw i ω))))
+  (support : ∀ (i : ℕ) (ω : Ω), draw i ω ∈ Set.Ioo 0 1)
+  (iid :
+    ∀ (i : ℕ),
+      i + 1 < L →
+        ∀ (A : Set Ω),
+          BH.Source.Past draw i A →
+            ∀ (B : Set ℝ),
+              MeasurableSet B →
+                B ⊆ Set.Ioo 0 1 → μ.real (A ∩ {ω | draw i ω ∈ B}) = MeasureTheory.volume.real B * μ.real A) :
+  μ.real {ω | 8 * Real.log n / (e - d) < ↑(BH.Source.hits D L ω).card} ≤ 1 / n ^ 8
+'BH.Source.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma4_far {Ω : Type} (draw : ℕ → Ω → ℝ) (d e : ℝ) (large : 1 ≤ e - d) (D : ℕ → Ω → ℝ) (L : ℕ)
+  (step : ∀ (i : ℕ) (ω : Ω), D (i + 1) ω = D i ω + (↑⌊e + 1 / 2 - draw i ω⌋ - ↑⌊d + 1 / 2 - draw i ω⌋)) (ω : Ω) :
+  (BH.Source.hits D L ω).card ≤ 1
+'BH.Source.lemma4_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma11 {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure μ]
+  (draw : ℕ → Ω → ℕ) (j k q : ℕ) (hj : j < k) (hk : k < q) (y : ℕ → ℝ) (up : ∀ t < q - 1, y t < y (t + 1))
+  (D : ℕ → Ω → ℝ) (L : ℕ) (n : ℝ) (hn : 3 ≤ n) (start : ∀ (ω ω' : Ω), D 0 ω = D 0 ω')
+  (meas : ∀ (i : ℕ), MeasurableSet {ω | D i ω = 0})
+  (step :
+    ∀ (i : ℕ) (ω : Ω),
+      D (i + 1) ω =
+        D i ω + if decide (draw i ω < j) ≠ decide (draw i ω < k) then y (draw i ω + 1) - y (draw i ω) else 0)
+  (support : ∀ (i : ℕ) (ω : Ω), draw i ω < q - 1)
+  (iid :
+    ∀ (i : ℕ),
+      i + 1 < L →
+        ∀ (A : Set Ω),
+          BH.Source.Past draw i A →
+            ∀ B ⊆ Finset.range (q - 1), μ.real (A ∩ {ω | draw i ω ∈ B}) = ↑B.card / (↑q - 1) * μ.real A)
+  (S : Ω → Finset ℕ) (meetY : ∀ (ω : Ω), S ω ⊆ BH.Source.hits D L ω) :
+  μ.real {ω | 8 * ↑q * Real.log n / (↑k - ↑j) < ↑(S ω).card} ≤ 1 / n ^ 8
+'BH.Source.lemma11' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.lemma7 (n p t : ℕ) (hp : 1 ≤ p) (ht : 1 ≤ t) (big : 16 * (8 * BH.Side p) ^ 3 * t ≤ n) :
+  have B := 16 * (8 * BH.Side p) ^ 3 * t;
+  10 * p < BH.Side p ^ 4 ∧ BH.Side p ^ 4 ≤ 160 * p ∧ ∃ L, 1 ≤ L ∧ L * B ≤ n ∧ n < 2 * L * B ∧ BH.Family n p L
+'BH.lemma7' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.lemma7_regime (n p t : ℕ) (hp : 1 ≤ p) (ht : 1 ≤ t) (small : 1310720 * p * t ≤ n) :
+  have B := 16 * (8 * BH.Side p) ^ 3 * t;
+  10 * p < BH.Side p ^ 4 ∧ BH.Side p ^ 4 ≤ 160 * p ∧ ∃ L, 1 ≤ L ∧ L * B ≤ n ∧ n < 2 * L * B ∧ BH.Family n p L
+'BH.lemma7_regime' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.rise : ℕ → ℕ → ℕ → ℤ :=
+fun k d t => ∑ i ∈ Finset.range t, BH.cost k i (BH.step k i d)
+def BH.base : ℕ → ℤ :=
+fun w => 1 + 2 * ↑w * ↑w
+def BH.liftGraph : {V : Type} → ℕ → ℕ → (V → ℕ) → (V → ℕ) → (V → ℤ) → BH.Graph V :=
+fun {V} k w h r y u v c => BH.Forward k w h r u v c ∧ y v = y u + c - BH.base w
+def BH.arc : {V : Type} → ℕ → ℕ → (V → ℕ) → (V → ℕ) → (V → ℤ) → V → V → Prop :=
+fun {V} k w h r y u v => ∃ c, BH.liftGraph k w h r y u v c
+@[reducible] def BH.Tag : ℕ → Type :=
+fun w => Fin (2 * w * w) × BH.Label w
+def BH.track : {V : Type} → {w : ℕ} → ℕ → (V → ℕ) → (V → ℕ) → (V → ℤ) → BH.Tag w → V → Prop :=
+fun {V} {w} k h r y j v => BH.onRoute k h r j.2 v ∧ y v = ↑↑j.1 + BH.rise k (↑j.2.2) (h v)
+BH.rise_bound (k d t : ℕ) (ht : t ≤ 2 ^ k) : 0 ≤ BH.rise k d t ∧ BH.rise k d t ≤ 2 * ↑d * ↑d
+'BH.rise_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.arc_layer {V : Type} (k w : ℕ) (h r : V → ℕ) (y : V → ℤ) : BH.Layered (BH.arc k w h r y) h
+'BH.arc_layer' depends on axioms: [propext]
+BH.lift_price {V : Type} (k w : ℕ) (h r : V → ℕ) (y : V → ℤ) :
+  BH.Priced (BH.liftGraph k w h r y) (BH.arc k w h r y) fun v => ↑(h v) * BH.base w + y v
+'BH.lift_price' depends on axioms: [propext]
+BH.track_load {V : Type} (k w : ℕ) (h r : V → ℕ) (y : V → ℤ) (hh : ∀ (u : V), h u ≤ 2 ^ k) (e : V × V) :
+  ∑ j, BH.charge h (BH.track k h r y j) 0 e ≤ 5 * 2 ^ k
+'BH.track_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.track_cal {V : Type} {w : ℕ} (k : ℕ) (h r : V → ℕ) (y : V → ℤ) (j : BH.Tag w) :
+  BH.Calibration (BH.liftGraph k w h r y) h (BH.track k h r y j) (BH.potential k w (↑j.2.2) h r)
+'BH.track_cal' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.arc_lower {V : Type} (k w : ℕ) (h r : V → ℕ) (y : V → ℤ) (hh : ∀ (v : V), h v ≤ 2 ^ k)
+  (full : ∀ i ≤ 2 ^ k, ∀ x < 2 * w, ∀ (z : ℤ), 0 ≤ z → z < 4 * ↑w * ↑w → ∃ v, h v = i ∧ r v = x ∧ y v = z) (D : ℕ)
+  (H : Finset (V × V)) (sol : BH.Sample.Shortcut (BH.arc k w h r y) H D) :
+  2 * w * w * (w * w) * 2 ^ k ≤ 2 * w * w * (w * w) * D + H.card * (5 * 2 ^ k)
+'BH.arc_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.disp : ℕ → ℕ → ℕ → ℕ :=
+fun k d t => ∑ i ∈ Finset.range t, BH.step k i d
+@[reducible] def BH.Label : ℕ → Type :=
+fun w => Fin w × Fin w
+def BH.onRoute : {V : Type} → {w : ℕ} → ℕ → (V → ℕ) → (V → ℕ) → BH.Label w → V → Prop :=
+fun {V} {w} k h r j u => r u = ↑j.1 + BH.disp k (↑j.2) (h u)
+BH.disp_succ (k d t : ℕ) : BH.disp k d (t + 1) = BH.disp k d t + BH.step k t d
+'BH.disp_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.disp_le {t k : ℕ} (d : ℕ) (ht : t ≤ 2 ^ k) : BH.disp k d t ≤ d
+'BH.disp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.step_mono (k i : ℕ) {d e : ℕ} (h : d ≤ e) : BH.step k i d ≤ BH.step k i e
+'BH.step_mono' depends on axioms: [propext, Quot.sound]
+BH.recover (k d e s z : ℕ) (hde : d ≤ e)
+  (hs : BH.disp k d (s + z) + BH.disp k e s = BH.disp k e (s + z) + BH.disp k d s) (i : ℕ) :
+  s ≤ i → i < s + z → BH.step k i d = BH.step k i e
+'BH.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.load_bound {V : Type} {w : ℕ} (k : ℕ) (h r : V → ℕ) (hh : ∀ (u : V), h u ≤ 2 ^ k) (e : V × V) :
+  ∑ j, BH.charge h (BH.onRoute k h r j) 0 e ≤ 5 * 2 ^ k
+'BH.load_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.scaleParam : ℕ → ℕ → ℕ :=
+fun n p => min p (n.log2 + 1)
+BH.scale_bounds {n p : ℕ} (hp : 1 ≤ p) :
+  1 ≤ BH.scaleParam n p ∧
+    BH.scaleParam n p ≤ p ∧
+      (p ≤ n.log2 + 1 → p * BH.scaleParam n p = p ^ 2) ∧ (n.log2 + 1 ≤ p → p * BH.scaleParam n p = p * (n.log2 + 1))
+'BH.scale_bounds' depends on axioms: [propext, Quot.sound]
+BH.necessary_layers {p n b M C : ℕ} (used : 1 ≤ b) (load : b * n ≤ C * M * p) : n ≤ C * M * p
+'BH.necessary_layers' does not depend on any axioms
+BH.local1 (n p : ℕ) (hp : 1 ≤ p) (fit : 4096 * p * (n.log2 + 1) ≤ n ^ 2) :
+  ∃ a L b,
+    p * BH.scaleParam n p < a ^ 2 ∧
+      a ^ 2 ≤ 4 * p * BH.scaleParam n p ∧
+        1 ≤ L ∧ L * (32 * a) ≤ n ∧ n < L * (64 * a) ∧ b * n ≤ 192 * L * p ∧ BH.WeightedFamily n p L b
+'BH.local1' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.local6 (n p : ℕ) (hp : 1 ≤ p) (hpn : p ≤ n) (large : 4096 * (n.log2 + 1) ≤ n) :
+  ∃ a M b,
+    p * BH.scaleParam n p < a ^ 2 ∧
+      a ^ 2 ≤ 4 * p * BH.scaleParam n p ∧
+        1 ≤ M ∧ 16 * M * a ≤ n ∧ n < 128 * M * a ∧ b * n ≤ 384 * M * p ∧ BH.Chains.Expanded n p M b
+'BH.local6' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.supply (n p : ℕ) (hp : 1 ≤ p) :
+  n ^ 2 < 8192 * p * (n.log2 + 1) ∨
+    ∃ L b, 1 ≤ L ∧ n ^ 2 ≤ 32768 * p * (n.log2 + 1) * L ^ 2 ∧ BH.WeightedFamily n (2 * p) L b
+'BH.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.uniform7 (n p t : ℕ) (hn : 2 ≤ n) (hp : 1 ≤ p) (ht : 1 ≤ t) :
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧
+        ∀ C ≤ t, ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ C * p → BH.Exact G H D → n ^ 2 ≤ 10240 * p * t * D ^ 2
+'BH.uniform7' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.uniform8 (n p t : ℕ) (hn : 2 ≤ n) (hp : 1 ≤ p) (ht : 1 ≤ t) :
+  ∃ V x E h,
+    Fintype.card V = n ∧
+      BH.Layered E h ∧
+        ∀ C ≤ t,
+          ∀ (H : Finset (V × V)) (D : ℕ),
+            H.card ≤ C * p →
+              BH.Sample.Shortcut E H D →
+                n ^ 4 ≤ BH.A * p ^ 3 * t ^ 3 * D ^ 4 ∧
+                  ∀ (a : ℕ), n ≤ a * t * p → n ^ 5 ≤ BH.A * a * p ^ 4 * t ^ 4 * D ^ 4
+'BH.uniform8' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.uniformC1 (n t : ℕ) (hn : 2 ≤ n) (ht : 1 ≤ t) :
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧
+        (∀ (u v : V) (w : ℤ), G u v w → w = 1) ∧
+          ∀ C ≤ t, ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ C * n → BH.Exact G H D → n ≤ BH.A * (2 * t) ^ 3 * D ^ 4
+'BH.uniformC1' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.eventual_factor (C n : ℕ) (big : 2 ^ C ≤ n) : C ≤ n.log2 + 1
+'BH.eventual_factor' depends on axioms: [propext, Quot.sound]
+BH.Sample.exact_vertex_count (n p D : ℕ) :
+  BH.Sample.Worst n p D ↔
+    ∀ (V : Type) [inst : Fintype V],
+      Fintype.card V = n → ∀ (E : V → V → Prop), ∃ H, H.card ≤ p ∧ BH.Sample.Shortcut E H D
+'BH.Sample.exact_vertex_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.act : Bool → ℝ → ℝ :=
+fun b x => if b = true then x else 0
+BH.Source.unique_projection {m : ℕ} (x y : Fin m → ℝ) (a b : ℝ) (p q : Fin m → Bool)
+  (best :
+    ∀ (i : Fin m) (t : Bool), t ≠ p i → BH.Source.act t (a * x i + b * y i) < BH.Source.act (p i) (a * x i + b * y i))
+  (sameX : ∑ i, BH.Source.act (q i) (x i) = ∑ i, BH.Source.act (p i) (x i))
+  (sameY : ∑ i, BH.Source.act (q i) (y i) = ∑ i, BH.Source.act (p i) (y i)) : q = p
+'BH.Source.unique_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma9 {m : ℕ} (j : ℕ) (a b : ℝ) (x y : ℕ → ℝ) (index : Fin m → ℕ)
+  (left : ∀ (i : Fin m), index i < j → a * x (index i) + b * y (index i) < a * x (index i + 1) + b * y (index i + 1))
+  (right : ∀ (i : Fin m), j ≤ index i → a * x (index i + 1) + b * y (index i + 1) < a * x (index i) + b * y (index i))
+  (q : Fin m → Bool)
+  (sx :
+    ∑ i, BH.Source.act (q i) (x (index i + 1) - x (index i)) =
+      ∑ i, BH.Source.act (decide (index i < j)) (x (index i + 1) - x (index i)))
+  (sy :
+    ∑ i, BH.Source.act (q i) (y (index i + 1) - y (index i)) =
+      ∑ i, BH.Source.act (decide (index i < j)) (y (index i + 1) - y (index i))) :
+  q = fun i => decide (index i < j)
+'BH.Source.lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma10 (j k q : ℕ) (hj : j < k) (hk : k < q) :
+  have S := {t ∈ Finset.range (q - 1) | decide (t < j) ≠ decide (t < k)};
+  S.card = k - j ∧ (↑k - ↑j) / ↑q ≤ ↑S.card / (↑q - 1)
+'BH.Source.lemma10' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.repaired1 (n p t : ℕ) (hp : 1 ≤ p) (ht : 1 ≤ t) (big : 32 * ((p * t).sqrt + 1) ≤ n) :
+  ∃ a L b,
+    p * t < a ^ 2 ∧
+      a ^ 2 ≤ 4 * p * t ∧
+        1 ≤ L ∧
+          L * (32 * a) ≤ n ∧
+            n < L * (64 * a) ∧ b * n ≤ n + 64 * L * p ∧ (t ≤ p → b * n ≤ 192 * L * p) ∧ BH.WeightedFamily n p L b
+'BH.repaired1' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.theorem7 (n p : ℕ) (hn : 2 ≤ n) (hp : 1 ≤ p) :
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧ ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ p → BH.Exact G H D → n * n ≤ 10240 * p * D * D
+'BH.theorem7' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.theorem5 (C n : ℕ) (hC : 1 ≤ C) (hn : 2 ≤ n) :
+  ∃ V x G,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧ ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ C * n → BH.Exact G H D → n ≤ 10240 * C * D * D
+'BH.theorem5' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def BH.Sample.Network : Type → Type :=
+fun V => V → V → ℝ → Prop
+inductive BH.Sample.Route : {V : Type} → BH.Sample.Network V → V → V → ℝ → List V → Prop
+number of parameters: 2
+constructors:
+BH.Sample.Route.nil : ∀ {V : Type} {G : BH.Sample.Network V} (x : V), BH.Sample.Route G x x 0 []
+BH.Sample.Route.cons : ∀ {V : Type} {G : BH.Sample.Network V} {u v t : V} {w c : ℝ} {l : List V},
+  G u v w → BH.Sample.Route G v t c l → BH.Sample.Route G u t (w + c) (u :: l)
+def BH.Sample.MinCost : {V : Type} → BH.Sample.Network V → V → V → ℝ → Prop :=
+fun {V} G u v w => (∃ l, BH.Sample.Route G u v w l) ∧ ∀ (c : ℝ) (l : List V), BH.Sample.Route G u v c l → w ≤ c
+def BH.Sample.Added : {V : Type} → BH.Sample.Network V → Finset (V × V) → BH.Sample.Network V :=
+fun {V} G H u v w => G u v w ∨ (u, v) ∈ H ∧ BH.Sample.MinCost G u v w
+def BH.Sample.Nonneg : {V : Type} → BH.Sample.Network V → Prop :=
+fun {V} G => ∀ ⦃u v : V⦄ ⦃w : ℝ⦄, G u v w → 0 ≤ w
+def BH.Sample.Valid : {V : Type} → BH.Sample.Network V → Finset V → Finset (V × V) :=
+fun {V} G T => {e ∈ T ×ˢ T | ∃ c, BH.Sample.MinCost G e.1 e.2 c}
+BH.Sample.join {V : Type} {G : BH.Sample.Network V} {u v t : V} {w c : ℝ} {l l' : List V}
+  (a : BH.Sample.Route G u v w l) (b : BH.Sample.Route G v t c l') : BH.Sample.Route G u t (w + c) (l ++ l')
+'BH.Sample.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.cut {V : Type} {G : BH.Sample.Network V} {u v t : V} {w : ℝ} {l l' : List V}
+  (a : BH.Sample.Route G u t w (l ++ v :: l')) :
+  ∃ b d, BH.Sample.Route G u v b l ∧ BH.Sample.Route G v t d (v :: l') ∧ w = b + d
+'BH.Sample.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.nonneg {V : Type} {G : BH.Sample.Network V} {u v : V} {w : ℝ} {l : List V} (hg : BH.Sample.Nonneg G)
+  (a : BH.Sample.Route G u v w l) : 0 ≤ w
+'BH.Sample.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.simple {V : Type} {G : BH.Sample.Network V} {u t : V} {w : ℝ} {l : List V} (hg : BH.Sample.Nonneg G)
+  (p : BH.Sample.Route G u t w l)
+  (best : ∀ (b : ℝ) (q : List V), BH.Sample.Route G u t b q → b ≤ w → l.length ≤ q.length) : l.Nodup
+'BH.Sample.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.choose_simple {V : Type} {G : BH.Sample.Network V} {u t : V} {w : ℝ} (hg : BH.Sample.Nonneg G)
+  (hw : BH.Sample.MinCost G u t w) : ∃ l, BH.Sample.Route G u t w l ∧ l.Nodup
+'BH.Sample.choose_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.lift {V : Type} {G : BH.Sample.Network V} {u v : V} {w : ℝ} {l : List V} (H : Finset (V × V))
+  (p : BH.Sample.Route G u v w l) : BH.Sample.Route (BH.Sample.Added G H) u v w l
+'BH.Sample.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.splice {V : Type} {G : BH.Sample.Network V} {u t : V} {w : ℝ} {x y : V} {a b z : List V} {H : Finset (V × V)}
+  (p : BH.Sample.Route G u t w (a ++ x :: (b ++ y :: z))) (hw : BH.Sample.MinCost G u t w) (he : (x, y) ∈ H) :
+  BH.Sample.Route (BH.Sample.Added G H) u t w (a ++ x :: y :: z) ∧ ∃ e, BH.Sample.MinCost G x y e
+'BH.Sample.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.bridge {V : Type} {G : BH.Sample.Network V} {u t : V} {w : ℝ} {x y : V} {a b z : List V} {T : Finset V}
+  (p : BH.Sample.Route G u t w (a ++ x :: (b ++ y :: z))) (hw : BH.Sample.MinCost G u t w) (hx : x ∈ T) (hy : y ∈ T) :
+  BH.Sample.Route (BH.Sample.Added G (BH.Sample.Valid G T)) u t w (a ++ x :: y :: z)
+'BH.Sample.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.via_sample {V : Type} {G : BH.Sample.Network V} {u t : V} {w : ℝ} {l : List V} {x y : V} {T : Finset V}
+  {B : ℕ} (p : BH.Sample.Route G u t w l) (hw : BH.Sample.MinCost G u t w) (hl : 2 * B ≤ l.length) (hx : x ∈ T)
+  (hy : y ∈ T) (ha : x ∈ List.take B l) (hz : y ∈ List.drop (l.length - B) l) :
+  ∃ q, BH.Sample.Route (BH.Sample.Added G (BH.Sample.Valid G T)) u t w q ∧ q.length ≤ 2 * B
+'BH.Sample.via_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.rounds : ℕ → ℕ :=
+fun n => 2 * (n.log2 + 1) + 1
+def BH.Sample.ExactDirected : {V : Type} → BH.Sample.Network V → Finset (V × V) → ℕ → Prop :=
+fun {V} G H D =>
+  (∀ e ∈ H, ∃ c, BH.Sample.MinCost G e.1 e.2 c) ∧
+    ∀ (u v : V) (w : ℝ), BH.Sample.MinCost G u v w → ∃ l, BH.Sample.Route (BH.Sample.Added G H) u v w l ∧ l.length ≤ D
+def BH.Sample.hops : ℕ → ℕ → ℕ :=
+fun n p => 2 * (2 * n * BH.Sample.rounds n / p.sqrt + 1)
+BH.Sample.rounds_large (n : ℕ) : n * n * 2 < 2 ^ BH.Sample.rounds n
+'BH.Sample.rounds_large' depends on axioms: [propext, Quot.sound]
+BH.Sample.hitting {V : Type} [Fintype V] (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) (hc : Fintype.card V = n) {I : Type}
+  [Fintype I] (F : I → Finset V) (hc' : Fintype.card I ≤ n * n * 2) :
+  ∃ T, T.card * T.card ≤ p ∧ ∀ (i : I), 2 * n * BH.Sample.rounds n / p.sqrt + 1 ≤ (F i).card → ∃ x ∈ T, x ∈ F i
+'BH.Sample.hitting' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.theorem3 {V : Type} [Fintype V] (G : BH.Sample.Network V) (hg : BH.Sample.Nonneg G) (n p : ℕ) (hn : 1 ≤ n)
+  (hp : 1 ≤ p) (hc : Fintype.card V = n) : ∃ H, H.card ≤ p ∧ BH.Sample.ExactDirected G H (BH.Sample.hops n p)
+'BH.Sample.theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Sample.chunk : ℕ → ℝ → ℕ :=
+fun n x => ⌊16 * x * Real.log ↑n / 3⌋₊
+BH.Sample.exp_hit {r L m : ℕ} (hr : 0 < r) (hL : L ≤ r) (h : 2 * ↑r * Real.log ↑r < ↑m * ↑L) :
+  r * r * (r - L) ^ m < r ^ m
+'BH.Sample.exp_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Sample.chunk_bound {n : ℕ} {x : ℝ} (hn : 2 ≤ n) (hx : 1 ≤ x) (big : 16 * x * Real.log ↑n < ↑n) :
+  1 ≤ BH.Sample.chunk n x ∧
+    2 * ↑n * Real.log ↑n < ↑(n / ⌈x⌉₊) * ↑(BH.Sample.chunk n x) ∧ 3 * ↑(BH.Sample.chunk n x) ≤ 16 * x * Real.log ↑n
+'BH.Sample.chunk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.step : ℕ → ℕ → ℕ → ℕ :=
+fun x x_1 x_2 => Nat.brecOn (motive := fun x => ℕ → ℕ → ℕ) x BH.step._f x_1 x_2
+def BH.shift : ℕ → ℕ → ℕ :=
+fun x x_1 => Nat.brecOn (motive := fun x => ℕ → ℕ) x BH.shift._f x_1
+def BH.cost : ℕ → ℕ → ℕ → ℤ :=
+fun k i x => ↑(2 ^ k) * ↑x ^ 2 + (↑(2 ^ k) - 1 - 2 * ↑(BH.shift k i)) * ↑x
+BH.bounds (k i d : ℕ) : 2 ^ k * BH.step k i d ≤ d + BH.shift k i ∧ d + BH.shift k i < 2 ^ k * (BH.step k i d + 1)
+'BH.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.slope (k i d x : ℕ) :
+  have a := BH.step k i d;
+  |↑x - ↑a| ≤ BH.cost k i x - BH.cost k i a - 2 * ↑d * (↑x - ↑a)
+'BH.slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.total (k d : ℕ) : ∑ i ∈ Finset.range (2 ^ k), BH.step k i d = d
+'BH.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.granularity (k i d e : ℕ) (h : BH.step k i d = BH.step k i e) : e + 1 ≤ d + 2 ^ k
+'BH.granularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.gap (k s z d e : ℕ) (hz : 0 < z) (hde : d ≤ e) (h : ∀ (i : ℕ), s ≤ i → i < s + z → BH.step k i d = BH.step k i e) :
+  e * (z + 2) ≤ d * (z + 2) + 4 * 2 ^ k
+'BH.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.sparse_obstruction {n ℓ : ℕ} {A B : ℝ} (hn : 0 < n) (hb : 0 ≤ B) (large : Real.exp ((A * B) ^ 2) < ↑n)
+  (layers : ↑ℓ * √(Real.log ↑n) ≤ A * ↑n) {V J : Type} [DecidableEq V] (I : Finset J) (paths : J → Finset V)
+  (used : ∃ j ∈ I, (paths j).Nonempty) (load : ∀ (v : V), ↑{j ∈ I | v ∈ paths j}.card ≤ B * ↑ℓ / ↑n) : False
+'BH.Source.sparse_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.dense_obstruction {n ℓ : ℕ} {A : ℝ} (hn : 0 < n) (hl : 1 ≤ ℓ) (large : Real.exp (A ^ 2) < ↑n)
+  (layers : ↑ℓ * √(↑n ^ 2) * √(Real.log ↑n) ≤ A * ↑n) : False
+'BH.Source.dense_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.Best : Finset ℝ → ℝ → ℝ → ℝ → Prop :=
+fun C d t x => x ∈ C ∧ ∀ y ∈ C, |x + t - d| ≤ |y + t - d|
+BH.Source.proposition1 {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) {m : ℕ} (shift : Fin m → Ω → ℝ)
+  (meas : ∀ (i : Fin m), AEMeasurable (shift i) μ)
+  (free : ∀ (i : Fin m), MeasureTheory.NullSingletonClass (MeasureTheory.Measure.map (shift i) μ)) (C D : Finset ℝ)
+  (hC : C.Nonempty) : ∀ᵐ (ω : Ω) ∂μ, ∀ (i : Fin m), ∀ d ∈ D, ∃! x, BH.Source.Best C d (shift i ω) x
+'BH.Source.proposition1' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.unique_displacements {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) {m : ℕ}
+  (shift : Fin m → Ω → ℝ) (meas : ∀ (i : Fin m), AEMeasurable (shift i) μ)
+  (free : ∀ (i : Fin m), MeasureTheory.NullSingletonClass (MeasureTheory.Measure.map (shift i) μ)) (C D : Finset ℝ)
+  (hC : C.Nonempty) :
+  ∀ᵐ (ω : Ω) ∂μ,
+    ∀ d ∈ D,
+      ∃ a,
+        (∀ (i : Fin m), BH.Source.Best C d (shift i ω) (a i)) ∧
+          ∀ (x : Fin m → ℝ),
+            (∀ (i : Fin m), x i ∈ C) →
+              ∑ i, (x i + shift i ω) = ∑ i, (a i + shift i ω) →
+                x ≠ a → ∑ i, (a i + shift i ω) ^ 2 < ∑ i, (x i + shift i ω) ^ 2
+'BH.Source.unique_displacements' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Side : ℕ → ℕ :=
+fun p => (10 * p).sqrt.sqrt + 1
+def BH.Resistance : ℕ → ℕ → Prop :=
+fun n p =>
+  ∃ V x E h,
+    Fintype.card V = n ∧
+      BH.Layered E h ∧
+        ∀ (H : Finset (V × V)) (D : ℕ), H.card ≤ p → BH.Sample.Shortcut E H D → n ≤ 64 * BH.Side p ^ 3 * D
+BH.side_large (p : ℕ) : 10 * p < BH.Side p * BH.Side p * (BH.Side p * BH.Side p)
+'BH.side_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.side_small (p : ℕ) (hp : 1 ≤ p) : BH.Side p ^ 4 ≤ 160 * p
+'BH.side_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.trivial_resist (n p : ℕ) (hn : 2 ≤ n) (small : n ≤ 64 * BH.Side p ^ 3) : BH.Resistance n p
+'BH.trivial_resist' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.shortcut_lower (n p : ℕ) (hn : 2 ≤ n) : BH.Resistance n p
+'BH.shortcut_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.proposition2 {M C L s i : ℕ} (hs : 1 ≤ s) (hs' : 2 * s ≤ M) (fit : 4 * L * C ≤ M) (hi : i + 1 < L) (x : ℕ → ℕ)
+  (hx : ∀ j < i, x j ≤ C) :
+  {a | a ≤ C ∧ 1 ≤ s + ∑ j ∈ Finset.range i, x j + a ∧ s + ∑ j ∈ Finset.range i, x j + a ≤ M} = {a | a ≤ C}
+'BH.Source.proposition2' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.translate_disjoint {A : Type} [AddRightCancelSemigroup A] (p q step : ℕ → A) (m n : ℕ) (hne : p 0 ≠ q 0)
+  (hp : ∀ (i : ℕ), i + 1 < m → p (i + 1) = p i + step i) (hq : ∀ (i : ℕ), i + 1 < n → q (i + 1) = q i + step i) :
+  Disjoint {u | u.1 < m ∧ u.2 = p u.1} {u | u.1 < n ∧ u.2 = q u.1}
+'BH.Source.translate_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.proposition4 (p q step : ℕ → ℤ) (m : ℕ) (hne : p 0 ≠ q 0)
+  (hp : ∀ (i : ℕ), i + 1 < m → p (i + 1) = p i + step i) (hq : ∀ (i : ℕ), i + 1 < m → q (i + 1) = q i + step i) :
+  Disjoint {u | u.1 < m ∧ u.2 = p u.1} {u | u.1 < m ∧ u.2 = q u.1}
+'BH.Source.proposition4' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.proposition8 (p q step : ℕ → ℤ × ℤ) (m n : ℕ) (hne : p 0 ≠ q 0)
+  (hp : ∀ (i : ℕ), i + 1 < m → p (i + 1) = p i + step i) (hq : ∀ (i : ℕ), i + 1 < n → q (i + 1) = q i + step i) :
+  Disjoint {u | u.1 < m ∧ u.2 = p u.1} {u | u.1 < n ∧ u.2 = q u.1}
+'BH.Source.proposition8' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.incidence {J : Type} (I : Finset J) (idx : J → ℕ) (inj : Set.InjOn idx ↑I) (z n q : ℕ) (hz : 0 < z)
+  (overlap : ∀ a ∈ I, ∀ b ∈ I, idx a < idx b → ↑z * (↑(idx b) - ↑(idx a)) ≤ 8 * ↑q * Real.log ↑n) :
+  ↑I.card ≤ max (16 * ↑q * Real.log ↑n / ↑z) 1
+'BH.Source.incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+@[reducible] def BH.Spaced : ℕ → Type :=
+fun a => Fin (2 * (8 * a) * (8 * a)) × Fin (8 * a) × Fin a
+def BH.tag : {a : ℕ} → BH.Spaced a → BH.Tag (8 * a) :=
+fun {a} j => (j.1, j.2.1, ⟨8 * ↑j.2.2, ⋯⟩)
+def BH.UniqueRoute : {V : Type} → (V → V → Prop) → ℕ → (ℕ → V) → Prop :=
+fun {V} E L p =>
+  (∀ i < L, E (p i) (p (i + 1))) ∧
+    ∀ (u : V) (i j : ℕ), BH.Sample.Directed E (p 0) u i → BH.Sample.Directed E u (p L) j → i + j = L ∧ u = p i
+BH.spaced_load {V : Type} {a : ℕ} (k : ℕ) (h r : V → ℕ) (y : V → ℤ) (u v : V) (z : ℕ) (hz : 0 < z) (hv : h v = h u + z)
+  (hz' : z ≤ 2 ^ k) (T : Finset (BH.Spaced a))
+  (mem : ∀ j ∈ T, BH.track k h r y (BH.tag j) u ∧ BH.track k h r y (BH.tag j) v) : T.card * z ≤ 2 ^ k
+'BH.spaced_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.unique_track {V : Type} {k w : ℕ} {h r : V → ℕ} {y : V → ℤ}
+  (inj : ∀ (u v : V), 0 < h u → h u = h v → r u = r v → y u = y v → u = v) (j : BH.Tag w) (p : ℕ → V)
+  (route : ∀ t ≤ 2 ^ k, h (p t) = t ∧ BH.track k h r y j (p t)) : BH.UniqueRoute (BH.arc k w h r y) (2 ^ k) p
+'BH.unique_track' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Chains.no_expansion {n p L b : ℕ} (w : BH.WeightedFamily n p L b) : BH.Chains.Expanded n p (L + 1) b
+'BH.Chains.no_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Chains.repaired6 (n p t : ℕ) (hp : 1 ≤ p) (ht : 1 ≤ t) (htp : t ≤ p) (hpn : p ≤ n) (large : 4096 * t ≤ n) :
+  ∃ a M b,
+    p * t < a ^ 2 ∧
+      a ^ 2 ≤ 4 * p * t ∧ 1 ≤ M ∧ 16 * M * a ≤ n ∧ n < 128 * M * a ∧ b * n ≤ 384 * M * p ∧ BH.Chains.Expanded n p M b
+'BH.Chains.repaired6' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Chains.logarithmic (n p : ℕ) (hp : 1 ≤ p) (hpn : p ≤ n) (large : 4096 * (p.log2 + 1) ≤ n) :
+  ∃ a M b,
+    p * (p.log2 + 1) < a ^ 2 ∧
+      a ^ 2 ≤ 4 * p * (p.log2 + 1) ∧
+        1 ≤ M ∧ 16 * M * a ≤ n ∧ n < 128 * M * a ∧ b * n ≤ 384 * M * p ∧ BH.Chains.Expanded n p M b
+'BH.Chains.logarithmic' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.half_step (C : ℤ) (d t : ℝ) (hd : 1 ≤ d) (hd' : d ≤ ↑C) (ht : t ∈ Set.Ioo 0 1) (x : ℤ)
+  (best : ∀ (y : ℤ), 0 ≤ y → y ≤ C → |↑x + t - d| ≤ |↑y + t - d|) : |↑x + t - d| ≤ 1 / 2
+'BH.Source.half_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.lemma3 (d e : ℝ) (de : d ≤ e) (x y : ℝ → ℤ) (hx : ∀ t ∈ Set.Ioo 0 1, |↑(x t) + t - d| ≤ 1 / 2)
+  (hy : ∀ t ∈ Set.Ioo 0 1, |↑(y t) + t - e| ≤ 1 / 2) :
+  ENNReal.ofReal (min (e - d) 1) ≤ MeasureTheory.volume {t | t ∈ Set.Ioo 0 1 ∧ x t ≠ y t}
+'BH.Source.lemma3' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.Source.meet : {Ω : Type} → (Ω → Finset ℕ) → ℕ → ℕ → Set Ω :=
+fun {Ω} S i m => {ω | i ∈ S ω ∧ (∀ j ∈ S ω, i ≤ j) ∧ i + m ∈ S ω}
+BH.Source.exp_margin (a : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1) : 1 - a ≤ Real.exp (-(a + a ^ 2 / 4))
+'BH.Source.exp_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.tail (a n : ℝ) (ha : 0 < a) (ha' : a ≤ 1) (hn : 3 ≤ n) : (1 - a) ^ ⌊8 * Real.log n / a⌋₊ ≤ 1 / n ^ 8
+'BH.Source.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.overlap_tail (a n : ℝ) (ha : 0 < a) (ha' : a ≤ 1) (hn : 3 ≤ n) (prob : ℕ → ℝ) (h₀ : prob 0 ≤ 1)
+  (cond : ∀ (i : ℕ), prob (i + 1) ≤ (1 - a) * prob i) : prob ⌊8 * Real.log n / a⌋₊ ≤ 1 / n ^ 8
+'BH.Source.overlap_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.Source.contiguous_tail {Ω : Type} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure μ] (L : ℕ) (S : Ω → Finset ℕ) (a n : ℝ) (ha : 0 < a) (ha' : a ≤ 1) (hn : 3 ≤ n)
+  (bounded : ∀ (ω : Ω), S ω ⊆ Finset.range L)
+  (contig : ∀ (ω : Ω) (i j k : ℕ), i ∈ S ω → k ∈ S ω → i ≤ j → j ≤ k → j ∈ S ω)
+  (hm : ∀ (i m : ℕ), MeasurableSet (BH.Source.meet S i m))
+  (fresh :
+    ∀ (i m : ℕ),
+      i + m + 1 < L → μ.real (BH.Source.meet S i m ∩ {ω | i + m + 1 ∈ S ω}) ≤ (1 - a) * μ.real (BH.Source.meet S i m)) :
+  μ.real {ω | 8 * Real.log n / a < ↑(S ω).card} ≤ 1 / n ^ 8
+'BH.Source.contiguous_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure BH.Priced {V : Type} (G : BH.Graph V) (E : V → V → Prop) (P : V → ℤ) : Prop
+number of parameters: 4
+fields:
+  BH.Priced.edge : ∀ {u v : V} {c : ℤ}, G u v c → E u v ∧ P v = P u + c
+  BH.Priced.cost : ∀ {u v : V}, E u v → ∃ c, G u v c
+constructor:
+  BH.Priced.mk {V : Type} {G : BH.Graph V} {E : V → V → Prop} {P : V → ℤ}
+    (edge : ∀ {u v : V} {c : ℤ}, G u v c → E u v ∧ P v = P u + c) (cost : ∀ {u v : V}, E u v → ∃ c, G u v c) :
+    BH.Priced G E P
+def BH.unit : {V : Type} → (V → V → Prop) → BH.Graph V :=
+fun {V} E u v w => (E u v ∨ E v u) ∧ w = 1
+def BH.Layered : {V : Type} → (V → V → Prop) → (V → ℕ) → Prop :=
+fun {V} E h => ∀ ⦃u v : V⦄, E u v → h v = h u + 1
+BH.telescopes {V : Type} {E : V → V → Prop} {G : BH.Graph V} {P : V → ℤ} {u v : V} {m : ℕ} {w : ℤ} (b : BH.Priced G E P)
+  (p : BH.Walk G u v w m) : BH.Sample.Directed E u v m ∧ P v = P u + w
+'BH.telescopes' depends on axioms: [propext, Quot.sound]
+BH.path_cost {V : Type} {E : V → V → Prop} {G : BH.Graph V} {P : V → ℤ} {u v : V} {m : ℕ} (b : BH.Priced G E P)
+  (p : BH.Sample.Directed E u v m) : ∃ w, BH.Walk G u v w m ∧ P v = P u + w
+'BH.path_cost' depends on axioms: [propext, Quot.sound]
+BH.shortest_price {V : Type} {E : V → V → Prop} {G : BH.Graph V} {P : V → ℤ} {u v : V} {m : ℕ} (b : BH.Priced G E P)
+  (p : BH.Sample.Directed E u v m) : ∃ w, BH.Shortest G u v w ∧ P v = P u + w
+'BH.shortest_price' depends on axioms: [propext, Quot.sound]
+BH.priced_shortcuts {V : Type} {E : V → V → Prop} {G : BH.Graph V} {P : V → ℤ} (b : BH.Priced G E P)
+  {H : Finset (V × V)} {D : ℕ} (sol : BH.Sample.Shortcut E H D) : BH.Exact G H D
+'BH.priced_shortcuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.unit_walk {V : Type} {E : V → V → Prop} {h : V → ℕ} {u v : V} {m : ℕ} {w : ℤ} (lay : BH.Layered E h)
+  (p : BH.Walk (BH.unit E) u v w m) : ↑(h v) ≤ ↑(h u) + w ∧ (↑(h v) = ↑(h u) + w → BH.Sample.Directed E u v m)
+'BH.unit_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.unit_min {V : Type} {E : V → V → Prop} {h : V → ℕ} {u v : V} {m : ℕ} (lay : BH.Layered E h)
+  (p : BH.Sample.Directed E u v m) : BH.Shortest (BH.unit E) u v ↑m ∧ h v = h u + m
+'BH.unit_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.unit_transfer {V : Type} {E : V → V → Prop} {h : V → ℕ} (lay : BH.Layered E h) {H : Finset (V × V)} {D : ℕ}
+  (sol : BH.Exact (BH.unit E) H D) : ∃ K, K.card ≤ 2 * H.card ∧ BH.Sample.Shortcut E K D
+'BH.unit_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.spread : {a : ℕ} → BH.Label a → BH.Label (8 * a) :=
+fun {a} j => (⟨↑j.1, ⋯⟩, ⟨8 * ↑j.2, ⋯⟩)
+def BH.UniqueWeighted : {V : Type} → BH.Graph V → ℕ → (ℕ → V) → Prop :=
+fun {V} G L p =>
+  (∀ i < L, ∃ c, G (p i) (p (i + 1)) c) ∧
+    ∃ c,
+      BH.Shortest G (p 0) (p L) c ∧
+        ∀ (u : V) (i j : ℕ) (c₁ c₂ : ℤ),
+          BH.Walk G (p 0) u c₁ i → BH.Walk G u (p L) c₂ j → c₁ + c₂ = c → i + j = L ∧ u = p i
+BH.weighted_load {V : Type} {a : ℕ} (k : ℕ) (h r : V → ℕ) (u v : V) (z : ℕ) (hz : 0 < z) (hv : h v = h u + z)
+  (hz' : z ≤ 2 ^ k) (T : Finset (BH.Label a))
+  (mem : ∀ j ∈ T, BH.onRoute k h r (BH.spread j) u ∧ BH.onRoute k h r (BH.spread j) v) : T.card * (z + 1) ≤ 2 ^ k + 1
+'BH.weighted_load' depends on axioms: [propext, Classical.choice, Quot.sound]
+BH.unique_weighted {V : Type} {k w : ℕ} {h r : V → ℕ} (inj : ∀ (u v : V), 0 < h u → h u = h v → r u = r v → u = v)
+  (j : BH.Label w) (p : ℕ → V) (route : ∀ t ≤ 2 ^ k, h (p t) = t ∧ BH.onRoute k h r j (p t)) :
+  BH.UniqueWeighted (BH.grid k w h r) (2 ^ k) p
+'BH.unique_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+def BH.WeightedFamily : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n p L b =>
+  ∃ V J x G h I P,
+    Fintype.card V = n ∧
+      BH.Undirected G ∧
+        (∀ (v : V), h v ≤ L) ∧
+          (∀ (u v : V) (c : ℤ), G u v c → h v = h u + 1 ∨ h u = h v + 1) ∧
+            I.card = p ∧
+              (∀ j ∈ I, (∀ i ≤ L, h (P j i) = i) ∧ BH.UniqueWeighted G L (P j)) ∧
+                Set.InjOn (fun j => (P j 0, P j L)) ↑I ∧
+                  (∀ (u v : V) (s z : ℕ),
+                      0 < z → s + z ≤ L → ∀ T ⊆ I, (∀ j ∈ T, P j s = u ∧ P j (s + z) = v) → T.card * (z + 1) ≤ L + 1) ∧
+                    ∀ (u : V), ∀ s ≤ L, ∀ T ⊆ I, (∀ j ∈ T, P j s = u) → T.card ≤ b
+BH.weighted_family {V : Type} [Fintype V] (a b k p : ℕ) (hp : p ≤ a * b) (hb : b ≤ a) (h r : V → ℕ)
+  (hh : ∀ (v : V), h v ≤ 2 ^ k) (inj : ∀ (u v : V), 0 < h u → h u = h v → r u = r v → u = v)
+  (full : ∀ i ≤ 2 ^ k, ∀ x < 2 * (8 * a), ∃ v, h v = i ∧ r v = x) : BH.WeightedFamily (Fintype.card V) p (2 ^ k) b
+'BH.weighted_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+L=4 w=4 unique=16 peak_charge=6 single_edges_tested=780
+L=8 w=5 unique=25 peak_charge=14 single_edges_tested=0
+L=8 w=12 unique=144 peak_charge=18 single_edges_tested=0
+L=32 w=3 unique=9 peak_charge=62 single_edges_tested=0
+directed L=2, w=5, unique=1250, peak_charge=2, limit=10
+directed L=4, w=3, unique=162, peak_charge=6, limit=20
+directed L=8, w=4, unique=512, peak_charge=14, limit=40
+directed L=16, w=2, unique=32, peak_charge=30, limit=80
+L10 local boundary case (37322299, 151449015) actual 1/499 < 2/500, proposed 2/499
+chain offsets and joint charge checked on 160 grids
+157 theorem reports checked
+Results imports Charging, Exact, Grid, Load, Schedule
+Corollary imports Charging, Exact, Folklore, Grid, Hitting, Lifted, Load, Routes, Sampling, Schedule, Shortcut, Transfer
+Attainment imports Folklore, Hitting, Routes, Sampling
+Layers imports Charging, Exact, Family, Folklore, Grid, Hitting, Lifted, Load, Routes, Sampling, Schedule, Shortcut, Spaced, Transfer
+Appendix imports Anchors, Attainment, Copies, Expansion, Folklore, Hitting, Routes, Sampling, Scaling, Tail
+Repair imports Charging, Exact, Grid, Load, Schedule, Weighted, WeightedFamily
+LocalRepair imports ChainLoad, Chains, Charging, Exact, ForwardChain, Grid, Load, Repair, Schedule, Sparse, Weighted, WeightedFamily
+Multipliers imports Charging, Corollary, Exact, Folklore, Grid, Hitting, Lifted, Load, Results, Routes, Sampling, Schedule, Shortcut, Transfer
+46 modules match stored replay, no placeholder tokens or unexpected printed axioms
+repair 4096 1 layers 33 peak vertex load 1 pair charge 32
+repair 12000 5 layers 33 peak vertex load 1 pair charge 32
+repair 32768 500 layers 9 peak vertex load 7 pair charge 8
+repair 65536 5000 layers 9 peak vertex load 21 pair charge 8
+repair 4096 1200 layers 2 peak vertex load 12 pair charge 1

@@ -1,0 +1,57 @@
+name: Folklore Sampling CP9
+on:
+  push:
+    branches: ['codex/folklore-sampling-v3-cp9']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify archive and extracted source
+        working-directory: Folklore Sampling is Optimal for Exact Hopsets
+        run: |
+          echo '84a1037e5e85420786d3ceb6d4a4d7e668a859a494207aad3a01df195327fecc  BH-v3-CP09.tar.gz' | sha256sum -c -
+          python3 - <<'PY'
+          import pathlib, tarfile
+          source = pathlib.Path('cp9')
+          with tarfile.open('BH-v3-CP09.tar.gz') as archive:
+              assert sorted(archive.getnames()) == sorted(f.name for f in source.iterdir())
+              for entry in archive:
+                  assert entry.isfile() and archive.extractfile(entry).read() == (source / entry.name).read_bytes()
+          PY
+          cd cp9
+          sha256sum -c ARCHIVE_CONTENTS
+          sha256sum -c SHA256SUMS
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          mk_all-check: "false"
+          axiom-audit: "false"
+      - name: Compile, replay, check signatures and run finite examples
+        run: |
+          set -o pipefail
+          lake env bash "Folklore Sampling is Optimal for Exact Hopsets/cp9/check.sh" 2>&1 | tee "$RUNNER_TEMP/folklore-replay.txt"
+          cd "Folklore Sampling is Optimal for Exact Hopsets/cp9"
+          python3 - "$RUNNER_TEMP/folklore-replay.txt" <<'PY'
+          import pathlib, re, sys
+          run = pathlib.Path(sys.argv[1]).read_text()
+          recorded = pathlib.Path("replay.txt").read_text()
+          for pattern, count in [
+              (r"^replaying (.+)$", 46),
+              (r"^'([^']+)' ((?:depends on axioms:|does not depend on any axioms).*)$", 157),
+          ]:
+              actual = re.findall(pattern, run, re.M)
+              expected = re.findall(pattern, recorded, re.M)
+              assert len(expected) == count and set(expected) <= set(actual)
+              if count == 157:
+                  assert sorted(actual[-count:]) == sorted(expected)
+          PY
