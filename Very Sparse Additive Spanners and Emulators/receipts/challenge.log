@@ -1,0 +1,10 @@
+3003 rational exponent checks including endpoints passed
+triangular p=4 q=5 n=625 ordered pairs=390625 unique shortest paths, max strip hits=2, Q empty, loss=124
+triangular p=4 q=6 n=1296 ordered pairs=1679616 unique shortest paths, max strip hits=2, Q empty, loss=215
+triangular p=5 q=5 n=3125 ordered pairs=9765625 unique shortest paths, max strip hits=2, Q empty, loss=624
+ladder q=2 p=7 n=128 sources=128 max strip entries=2 dG=63 dH=127 excess=64 nominal=8
+ladder q=2 p=11 n=2048 sources=2048 max strip entries=2 dG=1023 dH=2047 excess=1024 nominal=8
+ladder q=3 p=7 n=2187 sources=2187 max strip entries=2 dG=728 dH=1214 excess=486 nominal=27
+ladder q=4 p=7 n=16384 sources=5 max strip entries=2 dG=4095 dH=6143 excess=2048 nominal=64
+9560 parameter runs over 1195 graphs, all labeled simple graphs of orders 1..5 plus seeded samples
+PASS

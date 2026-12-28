@@ -1,0 +1,1162 @@
+[
+  {
+    "page": "7",
+    "source": "Theorem 1 · first spanner",
+    "status": "Proved",
+    "module": "Tradeoffs",
+    "declaration": "first_tradeoff",
+    "note": "All real ε in [0,1]. At most 16 n^(1+ε) edges and additive error 6(2L+8) n^((1−ε)/2). The proof uses a revised strip rule.",
+    "line": 59,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Theorem 1",
+      "start": "357",
+      "end": "362",
+      "sha256": "00ee38207a6aaf9ca007c3c47e72f9921fed3aa45228699395278508c15df1ce"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Theorem 2 · emulator",
+    "status": "Proved",
+    "module": "Tradeoffs",
+    "declaration": "emulator_tradeoff",
+    "note": "All real ε in [0,1/5]. At most (16+20R²) n^(1+ε) edges and additive error (132L+562) n^((1−2ε)/3). Shortcuts join reachable terminals only.",
+    "line": 77,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "Theorem 2",
+      "start": "403",
+      "end": "411",
+      "sha256": "23a84145afa508b84383e0cf55003648a82f4348b8f216a8e7757adf73f1e2eb"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Theorem 3 · second spanner",
+    "status": "Proved",
+    "module": "Tradeoffs",
+    "declaration": "second_tradeoff",
+    "note": "All real ε in [0,1/4]. At most (16+48R) n^(1+ε) edges and additive error (132L+562) n^((2−5ε)/3). Uses the terminal-pair construction.",
+    "line": 93,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "Theorem 3",
+      "start": "412",
+      "end": "419",
+      "sha256": "1feefd9a104f3cb6ea81c519a7af5c46fa3662ad4e42055b51a9e711afcd2133"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Definitions 1–2 · additive case",
+    "status": "Proved",
+    "module": "First",
+    "declaration": "Spans",
+    "note": "Finite simple undirected graphs on the same type, subgraph order and both edist inequalities. No assumption of connectivity. Mixed and multiplicative cases are background.",
+    "line": 8,
+    "file": "SparseV1/First.lean",
+    "sha256": "6f84817fcd527cd697db919652bd426bbc219d9b89e83a6386bc549c62229256",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "distance semantics",
+      "start": "200",
+      "end": "209",
+      "sha256": "df1ab62fab885fe782650b4c93452b29d5b4f5be3c20d20ac2f47b8e71c05467"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Definition 1 · emulator semantics",
+    "status": "Proved",
+    "module": "Final",
+    "declaration": "Emulates",
+    "note": "Weights are G distances summed on E walks. An infimum over walks handles disconnection. See weight, weighted, noncontract and lift_path.",
+    "line": 63,
+    "file": "SparseV1/Final.lean",
+    "sha256": "67442bc095e1d7b9129083c6da5df4499fc551ad439eb8c76ac42043929b031c",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "distance semantics",
+      "start": "200",
+      "end": "209",
+      "sha256": "df1ab62fab885fe782650b4c93452b29d5b4f5be3c20d20ac2f47b8e71c05467"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Shortest paths · finite ranking",
+    "status": "Proved",
+    "module": "Choice",
+    "declaration": "ranked_exists",
+    "note": "A vertex weight greater than the total of all earlier weights distinguishes different vertex sets.",
+    "line": 192,
+    "file": "SparseV1/Choice.lean",
+    "sha256": "ab75b04bc70c553748c3bf25ae044079a903b15c0bc9797cf956317239806a5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Shortest paths · simultaneous tie rule",
+    "status": "Proved",
+    "module": "Choice",
+    "declaration": "best_exists",
+    "note": "For every pair in the same component there is a shortest track of minimum trace weight. Best.restrict splices any cheaper subsegment into the whole path.",
+    "line": 196,
+    "file": "SparseV1/Choice.lean",
+    "sha256": "ab75b04bc70c553748c3bf25ae044079a903b15c0bc9797cf956317239806a5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Shortest paths · consistency and reversal",
+    "status": "Proved",
+    "module": "Choice",
+    "declaration": "shared",
+    "note": "Two chosen paths containing a pair of vertices agree between them in either direction. The distance from the first vertex determines the order on the common trace.",
+    "line": 155,
+    "file": "SparseV1/Choice.lean",
+    "sha256": "ab75b04bc70c553748c3bf25ae044079a903b15c0bc9797cf956317239806a5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Shortest paths · full catalogue",
+    "status": "Proved",
+    "module": "Choice",
+    "declaration": "catalogue",
+    "note": "The pool contains the short designated paths and has interval intersections. Best.available includes every short restriction. Applies to arbitrary finite graphs.",
+    "line": 186,
+    "file": "SparseV1/Choice.lean",
+    "sha256": "ab75b04bc70c553748c3bf25ae044079a903b15c0bc9797cf956317239806a5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Alternative tie rule in the revised proof",
+    "status": "Repaired",
+    "module": "Track",
+    "declaration": "track_exists",
+    "note": "Choose a shortest walk minimizing absent edges for the final strip graph. Splicing shows that an exact shortcut forces its first edge to be present. No global consistent tie-breaking assumption enters the main results.",
+    "line": 35,
+    "file": "SparseV1/Track.lean",
+    "sha256": "84dafd91ae5f918da9b51435dff8d5d4af37d376d7cf06fe43c2151149780c51",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "4",
+    "source": "Algorithm 1 · clustering",
+    "status": "Proved",
+    "module": "Original",
+    "declaration": "cluster",
+    "note": "Existence of a maximal packing with internal centers and exactly e vertices per star. Every star can be chosen in any order because its vertices are disjoint from earlier stars. No time bound.",
+    "line": 14,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=4",
+    "source_range": {
+      "scope": "clusters",
+      "start": "216",
+      "end": "225",
+      "sha256": "7108002b6389e19bf8d1724a024a304566da23a5df757196c7cbc83212f9f7fb"
+    }
+  },
+  {
+    "page": "4",
+    "source": "Claim 1 · residual edges",
+    "status": "Proved",
+    "module": "Original",
+    "declaration": "claim_one",
+    "note": "Counts the actual undirected edges induced by unmarked vertices, at most ne. Only unmarked centers must satisfy the stopping degree condition.",
+    "line": 56,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=4",
+    "source_range": {
+      "scope": "Claim 1",
+      "start": "235",
+      "end": "236",
+      "sha256": "e2cdab429499c6132471ff77bb3c506963ce6a81f29e89da7845b9bfc6dd9172"
+    }
+  },
+  {
+    "page": "4",
+    "source": "Clustering used in the new proofs",
+    "status": "Repaired",
+    "module": "SubsetPlusTwoConstruction",
+    "declaration": "clusteringCertificate_exists",
+    "note": "Disjoint e-neighbor clusters allow an external center. Keep star edges, internal edges and all edges with a free endpoint, at most 2ne. Each missing edge then has clustered endpoints.",
+    "line": 12,
+    "file": "SparseV1/SubsetPlusTwoConstruction.lean",
+    "sha256": "c1e0fe2e9eec329037d68c5cd975e9e7b9eda97079f9f9f979d7f0b994e1546c",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=4",
+    "source_range": {
+      "scope": "clusters",
+      "start": "216",
+      "end": "225",
+      "sha256": "7108002b6389e19bf8d1724a024a304566da23a5df757196c7cbc83212f9f7fb"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Algorithm 2 · exact loop",
+    "status": "Proved",
+    "module": "Original",
+    "declaration": "finish",
+    "note": "History adds paths meeting at most m strips and exactly m clean clusters. The finite candidate family R supplies the length cutoff. For m positive some legal history stops. No global path-selection hypothesis is needed for this combinatorial fact.",
+    "line": 97,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "strip selection",
+      "start": "244",
+      "end": "255",
+      "sha256": "c2a01fa2a5e96f1859a7bfa94e048bfe70231880ae2fc5b814c06ecabb410bc1"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Lemma 1 · printed choice rule",
+    "status": "Proved",
+    "module": "Original",
+    "declaration": "strip_union_bound",
+    "note": "Every legal history in a nested geodesic catalogue has a covering subgraph with at most 2n edges. Clustering.measure bounds the number of clusters for e ≥ 1. Choice.catalogue supplies the geometric condition.",
+    "line": 191,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "Lemma 1",
+      "start": "258",
+      "end": "258",
+      "sha256": "038d70584ddb87767d403589f73d165733e1a2602f420727233d4506390b4d9a"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Definition 3 · clean clusters",
+    "status": "Proved",
+    "module": "Strip",
+    "declaration": "clean",
+    "note": "Subtract every cluster meeting the union of the strip vertex sets. meet, area and seg are the underlying finite-set operations.",
+    "line": 25,
+    "file": "SparseV1/Strip.lean",
+    "sha256": "83bbcc296529a464204a857fb2d4f251794bed7de90033a49adb8fd31f9324b2",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "multiplicative spanner",
+      "start": "276",
+      "end": "282",
+      "sha256": "b15097ca0c7c9e55cb2fe4fa1a77f0b013fb5a26d01429016d38532f366e070c"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Strip creation used in all three proofs",
+    "status": "Repaired",
+    "module": "Strip",
+    "declaration": "create",
+    "note": "Construct an extremal state maximizing dirty clusters. A segment touching at least m plus its old-vertex exits in new clusters could be bought using buy and gain. Saturation rules this out. Every subfamily of t strips touches at least mt clusters.",
+    "line": 128,
+    "file": "SparseV1/Strip.lean",
+    "sha256": "83bbcc296529a464204a857fb2d4f251794bed7de90033a49adb8fd31f9324b2",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "strip selection",
+      "start": "244",
+      "end": "255",
+      "sha256": "c2a01fa2a5e96f1859a7bfa94e048bfe70231880ae2fc5b814c06ecabb410bc1"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Multiplicative subroutine [2]",
+    "status": "Proved",
+    "module": "Mult",
+    "declaration": "small_mult",
+    "note": "Maximize edges subject to high girth. A short complementary path witnesses coverage of every missing edge. Moore.moore_edge_bound yields at most 4n edges and edge stretch 2L. Only the required specialization is proved.",
+    "line": 11,
+    "file": "SparseV1/Mult.lean",
+    "sha256": "d616973f6e8d9537802bc864acb5e461c01bc3acc7fe4f2fc5c9d0edaeed374a",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "multiplicative spanner",
+      "start": "276",
+      "end": "282",
+      "sha256": "b15097ca0c7c9e55cb2fe4fa1a77f0b013fb5a26d01429016d38532f366e070c"
+    }
+  },
+  {
+    "page": "6",
+    "source": "Lemma 2 · direct hits fail",
+    "status": "Counterexample",
+    "module": "Run",
+    "declaration": "loss",
+    "note": "Lean triangular ladder. The x row has no direct strip or clean-cluster hits. Its input distance is B−1 and both output distances are 2(B−1). Take k = 1. See family for unbounded loss.",
+    "line": 64,
+    "file": "SparseV1/Run.lean",
+    "sha256": "2852577dd6af7d7572bf4435fdc77e17168e007c092a69a5f190648813af0134",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=6",
+    "source_range": {
+      "scope": "Lemma 2",
+      "start": "283",
+      "end": "286",
+      "sha256": "534487460058dd520f1ccf2ebe338ffb333bf9f66ec7a7c850eb2a0992653867"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Ladder · consistency of choices",
+    "status": "Proved",
+    "module": "Rail",
+    "declaration": "coherent",
+    "note": "Any two geodesics with the same endpoints have the same vertex set. Their order follows from distance from the start. EmptyRun.select supplies existence.",
+    "line": 193,
+    "file": "SparseV1/Rail.lean",
+    "sha256": "c7c363102caea524c76a93d277667e7819d95e9c55cac380aad349f708a3af80",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "3",
+    "source": "Ladder · interval intersections",
+    "status": "Proved",
+    "module": "Rail",
+    "declaration": "interval",
+    "note": "An internal vertex separates the two sides. Every geodesic containing the endpoints contains the segment. Applies even above the cutoff. See catalogue for short paths.",
+    "line": 151,
+    "file": "SparseV1/Rail.lean",
+    "sha256": "c7c363102caea524c76a93d277667e7819d95e9c55cac380aad349f708a3af80",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=3",
+    "source_range": {
+      "scope": "consistent paths",
+      "start": "191",
+      "end": "199",
+      "sha256": "afd6d274cf10c96c8fd002431d87b70ff499d05b3ea8652b57cf43f0ff4dc02f"
+    }
+  },
+  {
+    "page": "4",
+    "source": "Ladder · columns",
+    "status": "Proved",
+    "module": "Columns",
+    "declaration": "clustering",
+    "note": "All q-vertex columns are disjoint stars centered at y. They cover the graph, so the stopping condition holds and no unclustered edges remain.",
+    "line": 23,
+    "file": "SparseV1/Columns.lean",
+    "sha256": "953753352540e2d45953cadc9493d19015534c3a8699fe5e1fcc898d265e2279",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=4",
+    "source_range": {
+      "scope": "clusters",
+      "start": "216",
+      "end": "225",
+      "sha256": "7108002b6389e19bf8d1724a024a304566da23a5df757196c7cbc83212f9f7fb"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Ladder · actual strip choices",
+    "status": "Proved",
+    "module": "Columns",
+    "declaration": "all_strips",
+    "note": "Each y–z edge is an eligible strip with one fresh cluster and no earlier intersection. See no_clean and stopped for termination.",
+    "line": 54,
+    "file": "SparseV1/Columns.lean",
+    "sha256": "953753352540e2d45953cadc9493d19015534c3a8699fe5e1fcc898d265e2279",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "strip selection",
+      "start": "244",
+      "end": "255",
+      "sha256": "c2a01fa2a5e96f1859a7bfa94e048bfe70231880ae2fc5b814c06ecabb410bc1"
+    }
+  },
+  {
+    "page": "5",
+    "source": "Ladder · multiplicative greedy order",
+    "status": "Proved",
+    "module": "Order",
+    "declaration": "order",
+    "note": "Every omitted tree edge separates its endpoints in every partial tree. Insert this tree first. Each remaining edge has stretch two, and the tree costs at most 2n edges. Proves the edge criterion for every stretch ≥ 2.",
+    "line": 66,
+    "file": "SparseV1/Order.lean",
+    "sha256": "8a94f96fdc3f75565a742d7d163a8a2d8578d74af9cf6e3d4cc172e6307104df",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=5",
+    "source_range": {
+      "scope": "multiplicative spanner",
+      "start": "276",
+      "end": "282",
+      "sha256": "b15097ca0c7c9e55cb2fe4fa1a77f0b013fb5a26d01429016d38532f366e070c"
+    }
+  },
+  {
+    "page": "6",
+    "source": "Ladder · graph distances",
+    "status": "Proved",
+    "module": "Chain",
+    "declaration": "row",
+    "note": "Input column and retained-graph height bound progress per edge. Explicit paths attain those lower bounds on the x row.",
+    "line": 66,
+    "file": "SparseV1/Chain.lean",
+    "sha256": "98d4d305a0e76f009d731006a702f3e121d78d216868a242256757796dcbfdb8",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=6",
+    "source_range": {
+      "scope": "Lemma 2",
+      "start": "283",
+      "end": "286",
+      "sha256": "534487460058dd520f1ccf2ebe338ffb333bf9f66ec7a7c850eb2a0992653867"
+    }
+  },
+  {
+    "page": "6",
+    "source": "Lemma 2 · sufficient local premise",
+    "status": "Repaired",
+    "module": "LocalRepair",
+    "declaration": "corrected",
+    "note": "Cover only the starts of missing steps by radius-three neighborhoods of t exact strips or diameter-two clusters. At edge stretch s the additive loss is at most (9s+6)t. Taking t = O(k) recovers the conclusion.",
+    "line": 25,
+    "file": "SparseV1/LocalRepair.lean",
+    "sha256": "bb82b2f777f51c7caa37398883fdd85493264e5be9daf7727c92a627631ada4e",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=6",
+    "source_range": {
+      "scope": "Lemma 2",
+      "start": "283",
+      "end": "286",
+      "sha256": "534487460058dd520f1ccf2ebe338ffb333bf9f66ec7a7c850eb2a0992653867"
+    }
+  },
+  {
+    "page": "6",
+    "source": "Lemma 2 · routing repair",
+    "status": "Repaired",
+    "module": "Route",
+    "declaration": "route_cost",
+    "note": "A label is a clean cluster or a strip enlarged by all its touched clusters. Jump to the last occurrence of the label and pay one base step. Each label costs at most 2L+8. The route proof does not count direct hits alone.",
+    "line": 75,
+    "file": "SparseV1/Route.lean",
+    "sha256": "cdc175878c691dc4b852a8cc34ab9ca3d8497664bb6db149776ded63f5d459d2",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=6",
+    "source_range": {
+      "scope": "Lemma 2",
+      "start": "283",
+      "end": "286",
+      "sha256": "534487460058dd520f1ccf2ebe338ffb333bf9f66ec7a7c850eb2a0992653867"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Lemma 3 · short remainder",
+    "status": "Counterexample",
+    "module": "Original",
+    "declaration": "short_remainder",
+    "note": "Lean proves a one-vertex example for every positive cutoff, m=2 and k=1. The last incomplete block need not force any distance. See the review for growing examples.",
+    "line": 350,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Lemma 3",
+      "start": "339",
+      "end": "354",
+      "sha256": "76639a2337b974692ed0fe74b2997ecb09f6048ced7ec8a62542e90462ac46a0"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Lemma 3 · unbounded violation",
+    "status": "Counterexample",
+    "module": "Remainder",
+    "declaration": "remainder_family",
+    "note": "One complete graph for every requested size threshold and constant. Take a single cluster, d = n and m = 2. A path of length one meets one clean cluster and no strips.",
+    "line": 8,
+    "file": "SparseV1/Remainder.lean",
+    "sha256": "80c325c340ce50e16224634aeb7d4d4081e106d2e9283edb25090c5c775edd49",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Lemma 3",
+      "start": "339",
+      "end": "354",
+      "sha256": "76639a2337b974692ed0fe74b2997ecb09f6048ced7ec8a62542e90462ac46a0"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Lemma 3 · retained range",
+    "status": "Repaired",
+    "module": "Original",
+    "declaration": "lemma_three",
+    "note": "The original stopping rule gives length ≥ kd/(4m) when k ≥ 4m and fewer than k/2 strips are hit. The proof uses interval intersections and available short segments supplied by Choice.",
+    "line": 337,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Lemma 3",
+      "start": "339",
+      "end": "354",
+      "sha256": "76639a2337b974692ed0fe74b2997ecb09f6048ced7ec8a62542e90462ac46a0"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Lemma 3 · original stopping rule",
+    "status": "Repaired",
+    "module": "Original",
+    "declaration": "blocks",
+    "note": "Under availability of short designated subsegments and interval intersection, kd ≤ length·m + (hits+m)d. See lemma_three for the kd/(4m) bound when k≥4m and hits<k/2. Uses a clean pivot.",
+    "line": 274,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Lemma 3",
+      "start": "339",
+      "end": "354",
+      "sha256": "76639a2337b974692ed0fe74b2997ecb09f6048ced7ec8a62542e90462ac46a0"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Lemma 3 · replacement bound",
+    "status": "Repaired",
+    "module": "Count",
+    "declaration": "sections",
+    "note": "Split a segment of length at most qd into sections. At most (q+1)m plus exits clean clusters are met. distinct_exits injects exits into the nearby strips for paths chosen by track_exists.",
+    "line": 9,
+    "file": "SparseV1/Count.lean",
+    "sha256": "6e9cac12c653923479c78f87c437612ccca0b86536fa9064dffdd887f3a88646",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Lemma 3",
+      "start": "339",
+      "end": "354",
+      "sha256": "76639a2337b974692ed0fe74b2997ecb09f6048ced7ec8a62542e90462ac46a0"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Claim 2 · capped number of clean clusters",
+    "status": "Proved",
+    "module": "Original",
+    "declaration": "claim_two",
+    "note": "A prefix meeting exactly m clean clusters would still be eligible. In claim_three the strip-count hypothesis follows from packing and n ≤ m²e. The cutoff n includes all geodesics.",
+    "line": 261,
+    "file": "SparseV1/Original.lean",
+    "sha256": "db0367e6a54ee62db7d64e0f6286943f9fba4286d9e2939da8a84adfaf66db48",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Theorem 1 · alternate integer construction",
+    "status": "Repaired",
+    "module": "First",
+    "declaration": "theorem_one",
+    "note": "For n ≤ m²e a revised purchase rule yields at most 3m route labels. The next entries treat the source construction separately.",
+    "line": 12,
+    "file": "SparseV1/First.lean",
+    "sha256": "6f84817fcd527cd697db919652bd426bbc219d9b89e83a6386bc549c62229256",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Theorem 1",
+      "start": "357",
+      "end": "362",
+      "sha256": "00ee38207a6aaf9ca007c3c47e72f9921fed3aa45228699395278508c15df1ce"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Algorithm 3 · edge bound",
+    "status": "Proved",
+    "module": "Printed",
+    "declaration": "before",
+    "note": "The exact union of the multiplicative graph, all induced strip edges and all unclustered-to-unclustered edges adds at most 2n + ne. Consecutive vertices are the only adjacent pairs on a geodesic.",
+    "line": 45,
+    "file": "SparseV1/Printed.lean",
+    "sha256": "e0ce6bd25a32bcf7f9b7619943f2e138c8e72aa8049fac5938b21445183d7d25",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Claim 3 · local charging",
+    "status": "Repaired",
+    "module": "Printed",
+    "declaration": "claim_three_path",
+    "note": "If a step is absent, at least one endpoint is clustered. A clean cluster or an intersecting strip provides an anchor within three input edges. Charge all strips, including those reached indirectly.",
+    "line": 93,
+    "file": "SparseV1/Printed.lean",
+    "sha256": "e0ce6bd25a32bcf7f9b7619943f2e138c8e72aa8049fac5938b21445183d7d25",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Claim 3 · all legal outputs",
+    "status": "Repaired",
+    "module": "Printed",
+    "declaration": "claim_three",
+    "note": "For any compliant paths, cluster packing, stopped strip history and multiplicative subgraph with edge stretch s, the additive error is at most 2m(9s+6).",
+    "line": 132,
+    "file": "SparseV1/Printed.lean",
+    "sha256": "e0ce6bd25a32bcf7f9b7619943f2e138c8e72aa8049fac5938b21445183d7d25",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Algorithm 3 · simultaneous witnesses",
+    "status": "Proved",
+    "module": "Printed",
+    "declaration": "algorithm_three",
+    "note": "Supply path choices, clustering, history, stopping and a multiplicative graph with at most 4n edges. The cutoff n represents infinity on shortest paths.",
+    "line": 155,
+    "file": "SparseV1/Printed.lean",
+    "sha256": "e0ce6bd25a32bcf7f9b7619943f2e138c8e72aa8049fac5938b21445183d7d25",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "7",
+    "source": "Claim 3 · real parameters",
+    "status": "Repaired",
+    "module": "Consequences",
+    "declaration": "first_printed",
+    "note": "The printed selection rules with ceilings give 14 n^(1+ε) edges and error at most 4(18L+6) n^((1−ε)/2). Proof bypasses the false Lemma 2.",
+    "line": 11,
+    "file": "SparseV1/Consequences.lean",
+    "sha256": "647bd68164a7fdf86b691fa5252cee126b6eec9cec8bfcc499544fc2c1384b5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=7",
+    "source_range": {
+      "scope": "Algorithm 3 and Claim 3",
+      "start": "363",
+      "end": "400",
+      "sha256": "262a2816367db6074592d89dd0701a305cf1984f4f480dc483f749f8d57ccd67"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Alternative hitting construction",
+    "status": "Proved",
+    "module": "Zone",
+    "declaration": "all_hits",
+    "note": "Iterated half-coverage for the revised zones gives (floor(2n/r)+1)k selected vertices when the number of demands is below 2^k.",
+    "line": 6,
+    "file": "SparseV1/Zone.lean",
+    "sha256": "0fea846e0a5e6af72815bd2949a7d8d8fcd60f301432b4df2f87769e76097ac3",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "hitting and subset",
+      "start": "420",
+      "end": "440",
+      "sha256": "77b8b6f73fe62832917b9d282374abfba853832f752e293179a40944a1229446"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Lemma 4 · greedy work",
+    "status": "Proved",
+    "module": "Greedy",
+    "declaration": "greedy_bound",
+    "note": "Every maximizing run has a geometric residual bound and an incidence-table operation bound. greedy_run proves existence for every fuel value.",
+    "line": 60,
+    "file": "SparseV1/Greedy.lean",
+    "sha256": "293b3b9458540b2c41932d0890a9d8208e8b831d06d7621fa960c689f366a9e8",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "hitting and subset",
+      "start": "420",
+      "end": "440",
+      "sha256": "77b8b6f73fe62832917b9d282374abfba853832f752e293179a40944a1229446"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Lemma 4 · hitting every demand",
+    "status": "Proved",
+    "module": "Greedy",
+    "declaration": "lemma_four",
+    "note": "For |Q| < 2^k and minimum size at least r > 0, floor(n/r)+1 rounds per bit suffice. Choose k = 1+floor(log₂ |Q|) for a nonempty family. Empty families can stop immediately.",
+    "line": 104,
+    "file": "SparseV1/Greedy.lean",
+    "sha256": "293b3b9458540b2c41932d0890a9d8208e8b831d06d7621fa960c689f366a9e8",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "hitting and subset",
+      "start": "420",
+      "end": "440",
+      "sha256": "77b8b6f73fe62832917b9d282374abfba853832f752e293179a40944a1229446"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Lemma 4 · random sample",
+    "status": "Proved",
+    "module": "Greedy",
+    "declaration": "sampling",
+    "note": "Among uniform tuples of (floor(n/r)+1)k draws with replacement, at most |Q|/2^k of the mass misses some set. Choose the extra bits according to the desired confidence.",
+    "line": 135,
+    "file": "SparseV1/Greedy.lean",
+    "sha256": "293b3b9458540b2c41932d0890a9d8208e8b831d06d7621fa960c689f366a9e8",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "hitting and subset",
+      "start": "420",
+      "end": "440",
+      "sha256": "77b8b6f73fe62832917b9d282374abfba853832f752e293179a40944a1229446"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Terminal-pair replacement for [12]",
+    "status": "Proved",
+    "module": "SubsetPlusTwoFold",
+    "declaration": "integer_subset_construction",
+    "note": "Actual terminal pairs get +2 for at most 8ns edges if |T|≤s² and s≥1. The text's stronger terminal-to-all definition is not used. Public CGK proof dependencies are included and audited.",
+    "line": 90,
+    "file": "SparseV1/SubsetPlusTwoFold.lean",
+    "sha256": "ee4194bee85c19ced4b6613c5bf5005721d813a3cbe78905ab703ec8b387ea24",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "hitting and subset",
+      "start": "420",
+      "end": "440",
+      "sha256": "77b8b6f73fe62832917b9d282374abfba853832f752e293179a40944a1229446"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Ladder · exact parameters",
+    "status": "Proved",
+    "module": "Failure",
+    "declaration": "parameters",
+    "note": "At ε = 1/p for p = 5 or 4 and n = q^p, the printed e, m, d are q, 1, q. Includes the real exponents μ and Δ.",
+    "line": 25,
+    "file": "SparseV1/Failure.lean",
+    "sha256": "3615995969161281c7d508f331f7bb930833d744395be0335b9fc1b6e3253838",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "parameters",
+      "start": "441",
+      "end": "468",
+      "sha256": "501667e20f0b7a38b0bdbd94d7880b5e9958e7ee79ec8ab5194aba70aa1f5ea5"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 4 · demand rule",
+    "status": "Counterexample",
+    "module": "Run",
+    "declaration": "run",
+    "note": "Lean checks a legal empty-demand run. Every geodesic hits at most two strips and no clean clusters. For q ≥ 5 the threshold is never reached. Open EmptyRun for all conditions.",
+    "line": 40,
+    "file": "SparseV1/Run.lean",
+    "sha256": "2852577dd6af7d7572bf4435fdc77e17168e007c092a69a5f190648813af0134",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Ladder · qualifying paths",
+    "status": "Proved",
+    "module": "Columns",
+    "declaration": "atMostTwo",
+    "note": "A path can visit a strip only in an endpoint column. See contact for the internal-vertex argument.",
+    "line": 102,
+    "file": "SparseV1/Columns.lean",
+    "sha256": "953753352540e2d45953cadc9493d19015534c3a8699fe5e1fcc898d265e2279",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 4 and 5 · empty continuations",
+    "status": "Proved",
+    "module": "Run",
+    "declaration": "continuations",
+    "note": "The demand family is empty independently of the demand generator. Empty T is a hitting set. No terminal pair exists, and the empty graph meets even the source-to-all condition. This uses the natural empty-family extension of hittingSet.",
+    "line": 104,
+    "file": "SparseV1/Run.lean",
+    "sha256": "2852577dd6af7d7572bf4435fdc77e17168e007c092a69a5f190648813af0134",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 4 · first crossing",
+    "status": "Proved",
+    "module": "Demands",
+    "declaration": "requests",
+    "note": "For each reachable ordered pair triggering the guard, choose the least triggering prefix. If both tests fire, the strip branch takes priority. Empty inputs create no requests.",
+    "line": 64,
+    "file": "SparseV1/Demands.lean",
+    "sha256": "8bee1e69554858ee889b0bfa3aa2f8a873b6b5d7d25b8279de81335340f5a0a0",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 4 · terminal selection",
+    "status": "Proved",
+    "module": "Size",
+    "declaration": "algorithm_four",
+    "note": "Construct the ranked paths, legal clustering, saturated history and bounded hitting set together. This proves selection and coverage only.",
+    "line": 101,
+    "file": "SparseV1/Size.lean",
+    "sha256": "6488aa6cb68a5f6efc9940935427760e5ffc60ea54fbfabf46fdbc96919e3e6d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Claim 4 · demand lower bound",
+    "status": "Repaired",
+    "module": "Demands",
+    "declaration": "demand_size",
+    "note": "The radius-two neighborhood contains every touched cluster. The other branch uses repaired Lemma 3 when d ≥ 4m, and nonemptiness otherwise. In both cases 32 times the demand size exceeds m³e².",
+    "line": 16,
+    "file": "SparseV1/Demands.lean",
+    "sha256": "8bee1e69554858ee889b0bfa3aa2f8a873b6b5d7d25b8279de81335340f5a0a0",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Claim 4 · number of demands",
+    "status": "Proved",
+    "module": "Demands",
+    "declaration": "query_bounds",
+    "note": "At most n² distinct demands. Every selected prefix has the proved size bound. No assumption of an exact threshold crossing.",
+    "line": 72,
+    "file": "SparseV1/Demands.lean",
+    "sha256": "8bee1e69554858ee889b0bfa3aa2f8a873b6b5d7d25b8279de81335340f5a0a0",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 4 · greedy terminals",
+    "status": "Proved",
+    "module": "Size",
+    "declaration": "claim_four_hits",
+    "note": "At most 32(floor(2n/(m³e²))+1)R terminals suffice for the original requests. Includes empty and singleton families.",
+    "line": 10,
+    "file": "SparseV1/Size.lean",
+    "sha256": "6488aa6cb68a5f6efc9940935427760e5ffc60ea54fbfabf46fdbc96919e3e6d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 4 · emulator edges",
+    "status": "Proved",
+    "module": "Consequences",
+    "declaration": "emulator_size",
+    "note": "At most (14+20480R²)n^(1+ε) edges using all reachable terminal pairs and the printed filters. See claim_four_emulator for the integer bound.",
+    "line": 33,
+    "file": "SparseV1/Consequences.lean",
+    "sha256": "647bd68164a7fdf86b691fa5252cee126b6eec9cec8bfcc499544fc2c1384b5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 4 · subset edges",
+    "status": "Conditional",
+    "module": "Consequences",
+    "declaration": "spanner_size",
+    "note": "At most (14+36 A R²)n^(1+ε) edges under the explicit external [12] edge allowance with a uniform A. The main Theorem 3 has no such premise.",
+    "line": 51,
+    "file": "SparseV1/Consequences.lean",
+    "sha256": "647bd68164a7fdf86b691fa5252cee126b6eec9cec8bfcc499544fc2c1384b5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 5 · unbounded loss",
+    "status": "Counterexample",
+    "module": "Failure",
+    "declaration": "family",
+    "note": "For each upper endpoint and all C, j, N, a graph of size n ≥ N has an allowed run losing more than C L^j q where q = n^Δ. The same loss exceeds C L^j for Lemma 2. This refutes a universal output guarantee. The existence theorems survive.",
+    "line": 38,
+    "file": "SparseV1/Failure.lean",
+    "sha256": "3615995969161281c7d508f331f7bb930833d744395be0335b9fc1b6e3253838",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "Claim 5",
+      "start": "552",
+      "end": "594",
+      "sha256": "65e18de82ce74cf32292c137a321277887dfd13a21515999025aaeac4ebfe28a"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 4 · replacement hitting step",
+    "status": "Repaired",
+    "module": "Zone",
+    "declaration": "select",
+    "note": "Hit all large zones for subsegments of one chosen path per ordered reachable pair. There are at most n²(n+1)² possible indices. light and zone_close yield short routes outside terminal neighborhoods.",
+    "line": 102,
+    "file": "SparseV1/Zone.lean",
+    "sha256": "0fea846e0a5e6af72815bd2949a7d8d8fcd60f301432b4df2f87769e76097ac3",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Claim 4 · revised zone construction",
+    "status": "Repaired",
+    "module": "Final",
+    "declaration": "terminal_square",
+    "note": "Write d=m²e and threshold=m³e². The terminal count is at most (floor(2n/threshold)+1)R. Use n≤threshold²e for the emulator or n≤threshold·e² for the spanner. See terminal_linear and Count.volume.",
+    "line": 123,
+    "file": "SparseV1/Final.lean",
+    "sha256": "67442bc095e1d7b9129083c6da5df4499fc551ad439eb8c76ac42043929b031c",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Claim 4",
+      "start": "518",
+      "end": "551",
+      "sha256": "0c9abf48a120fa0721dae7180124379048a505157e315901562eb7fd828d3dd7"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 5 · ordered access",
+    "status": "Repaired",
+    "module": "Bridge",
+    "declaration": "bridge",
+    "note": "The first and last vertices within distance d+4 in the built graph of any terminal are ordered. Outside portions are cheap except for a single step each. prepare gives either a direct bound or an ordered terminal-pair route.",
+    "line": 10,
+    "file": "SparseV1/Bridge.lean",
+    "sha256": "2532348c84c92081be4725cc4b6fc0384ba5026d3a3388990f9e2d18834d0f68",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "Claim 5",
+      "start": "552",
+      "end": "594",
+      "sha256": "65e18de82ce74cf32292c137a321277887dfd13a21515999025aaeac4ebfe28a"
+    }
+  },
+  {
+    "page": "10",
+    "source": "Claim 5 · relaxed terminal error",
+    "status": "Repaired",
+    "module": "Consequences",
+    "declaration": "flexible_error",
+    "note": "In the ordered construction, an additional graph with terminal-pair error at most d increases the proved error allowance by at most d. It need only preserve distances between terminals.",
+    "line": 73,
+    "file": "SparseV1/Consequences.lean",
+    "sha256": "647bd68164a7fdf86b691fa5252cee126b6eec9cec8bfcc499544fc2c1384b5d",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=10",
+    "source_range": {
+      "scope": "terminal error",
+      "start": "595",
+      "end": "598",
+      "sha256": "896635a091389d7742448f3fe4ee6936c4c626473781753310350f1f748e4adb"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Emulator continuation · revised inputs",
+    "status": "Repaired",
+    "module": "Final",
+    "declaration": "theorem_two",
+    "note": "Keep the base and join reachable terminal pairs, with weights given by input distances. The shortcut walk, edge count, and noncontraction are proved in Final.",
+    "line": 154,
+    "file": "SparseV1/Final.lean",
+    "sha256": "67442bc095e1d7b9129083c6da5df4499fc551ad439eb8c76ac42043929b031c",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "9",
+    "source": "Algorithm 5 · revised spanner inputs",
+    "status": "Repaired",
+    "module": "Final",
+    "declaration": "theorem_three",
+    "note": "Union with a checked terminal-pair subgraph. Apply edist monotonicity and the ordered route. Integer theorem then uses terminal_linear.",
+    "line": 162,
+    "file": "SparseV1/Final.lean",
+    "sha256": "67442bc095e1d7b9129083c6da5df4499fc551ad439eb8c76ac42043929b031c",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=9",
+    "source_range": {
+      "scope": "Algorithm 4 and continuations",
+      "start": "469",
+      "end": "517",
+      "sha256": "9b2be4e6a58b5aa54766516a497f201eef3daa50888dc51a01325859cea9d212"
+    }
+  },
+  {
+    "page": "8",
+    "source": "Parameter choices and rounding",
+    "status": "Proved",
+    "module": "Tradeoffs",
+    "declaration": "distortion_round",
+    "note": "Use ceilings of n^ε and n^μ. product and rounded control all endpoint cases, including μ=0. Real powers are formal. The explicit logarithmic factors imply the paper's soft-O notation.",
+    "line": 35,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=8",
+    "source_range": {
+      "scope": "parameters",
+      "start": "441",
+      "end": "468",
+      "sha256": "501667e20f0b7a38b0bdbd94d7880b5e9958e7ee79ec8ab5194aba70aa1f5ea5"
+    }
+  },
+  {
+    "page": "1",
+    "source": "Abstract and comparison ranges",
+    "status": "Background",
+    "module": "Tradeoffs",
+    "declaration": "first_tradeoff",
+    "note": "The three upper bounds are the main mathematical claims. Historical comparisons and external results are outside this proof.",
+    "line": 59,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=1",
+    "source_range": null
+  },
+  {
+    "page": "11",
+    "source": "Conclusion and references",
+    "status": "Background",
+    "module": "Tradeoffs",
+    "declaration": "second_tradeoff",
+    "note": "No optimality or open-problem resolution is asserted. Bibliography occupies pages 11–12. The source word index covers all twelve pages.",
+    "line": 93,
+    "file": "SparseV1/Tradeoffs.lean",
+    "sha256": "c99f19e15606235acac43a10a4980a56bafee0f420bc339d3e752507ba8ac3a1",
+    "pdf": "https://arxiv.org/pdf/1505.05630v1#page=11",
+    "source_range": null
+  }
+]

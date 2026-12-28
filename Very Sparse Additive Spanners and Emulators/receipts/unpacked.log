@@ -1,0 +1,179 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+✔ [2065/2105] Built SparseV1.Hitting (7.4s)
+✔ [2066/2105] Built SparseV1.Neighborhoods (2.6s)
+✔ [2067/2105] Built SparseV1.PathEdges (2.3s)
+✔ [2068/2105] Built SparseV1.SubsetPlusTwoCore (3.7s)
+✔ [2069/2105] Built SparseV1.SubsetPlusTwoCharging (4.0s)
+✔ [2070/2105] Built SparseV1.SubsetPlusTwoPaths (4.8s)
+✔ [2071/2105] Built SparseV1.Moore (7.1s)
+✔ [2072/2105] Built SparseV1.SubsetPlusTwoIncidence (2.9s)
+✔ [2073/2105] Built SparseV1.Mult (3.4s)
+✔ [2074/2105] Built SparseV1.SubsetPlusTwoClustering (3.1s)
+✔ [2075/2105] Built SparseV1.Track (3.5s)
+✔ [2076/2105] Built SparseV1.SubsetPlusTwoPacking (3.6s)
+✔ [2077/2105] Built SparseV1.Strip (3.4s)
+✔ [2078/2105] Built SparseV1.SubsetPlusTwoConstruction (3.6s)
+✔ [2079/2105] Built SparseV1.SubsetPlusTwoPurchase (2.4s)
+✔ [2080/2105] Built SparseV1.SubsetPlusTwoParameters (3.5s)
+✔ [2081/2105] Built SparseV1.SubsetPlusTwoFold (2.3s)
+✔ [2082/2105] Built SparseV1.Route (2.9s)
+✔ [2083/2105] Built SparseV1.LocalRepair (2.8s)
+✔ [2084/2105] Built SparseV1.Count (3.5s)
+✔ [2085/2105] Built SparseV1.First (2.6s)
+✔ [2086/2105] Built SparseV1.Original (6.7s)
+✔ [2087/2105] Built SparseV1.Zone (5.1s)
+✔ [2088/2105] Built SparseV1.Choice (6.9s)
+✔ [2089/2105] Built SparseV1.Bridge (7.3s)
+✔ [2090/2105] Built SparseV1.Greedy (8.2s)
+✔ [2091/2105] Built SparseV1.Remainder (4.1s)
+✔ [2092/2105] Built SparseV1.Final (5.6s)
+✔ [2093/2105] Built SparseV1.Rail (14s)
+✔ [2094/2105] Built SparseV1.Tradeoffs (4.7s)
+✔ [2095/2105] Built SparseV1.Chain (8.2s)
+✔ [2096/2105] Built SparseV1.Printed (4.1s)
+✔ [2097/2105] Built SparseV1.Columns (3.2s)
+✔ [2098/2105] Built SparseV1.Order (4.4s)
+✔ [2099/2105] Built SparseV1.Demands (4.6s)
+✔ [2100/2105] Built SparseV1.Run (4.4s)
+✔ [2101/2105] Built SparseV1.Size (4.0s)
+✔ [2102/2105] Built SparseV1.Failure (3.5s)
+✔ [2103/2105] Built SparseV1.Consequences (3.6s)
+✔ [2104/2105] Built SparseV1 (2.5s)
+Build completed successfully (2105 jobs).
+Axiom audit passed: 786 declarations defined in SparseV1 modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SparseV1.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.first_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.emulator_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.second_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.theorem_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.theorem_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.create' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.sections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.cluster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.lemma_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.strip_union_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.lemma_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.short_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.continuations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.coherent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Rail.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.corrected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.ranked_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.best_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.Best.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.before' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.exact_strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.algorithm_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.demand_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.query_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.greedy_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.greedy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.lemma_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_four_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.algorithm_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_four_emulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.claim_four_spanner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.remainder_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.first_printed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.emulator_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.spanner_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseV1.Original.flexible_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+SparseV1.Original.first_printed.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] (G : SimpleGraph V)
+  (hn : 0 < Fintype.card V) (ε : ℝ) (lo : 0 ≤ ε) (hi : ε ≤ 1) :
+  have n := Fintype.card V;
+  have b := 1 / 2 - ε / 2;
+  have e := param n ε;
+  have m := param n b;
+  ∃ w C S M s r,
+    Original.Ranked w ∧
+      Original.Clustering G e C ∧
+        Original.History (Original.pool G w n) C m S ∧
+          Original.Stopped (Original.pool G w n) C S m ∧
+            M ≤ G ∧
+              M.edgeFinset.card ≤ 4 * n ∧
+                (∀ (x y : V), G.Adj x y → M.edist x y ≤ ↑(2 * scale n)) ∧
+                  Spans G (Original.preliminary G M C S) s r ∧
+                    ↑s ≤ 14 * ↑n ^ (1 + ε) ∧ ↑r ≤ 4 * (18 * ↑(scale n) + 6) * ↑n ^ b
+SparseV1.Original.emulator_size.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {G M : SimpleGraph V}
+  {C R S : Family V} {T : Finset V} (hn : 0 < Fintype.card V) (ε : ℝ) (lo : 0 ≤ ε) (_hi : ε ≤ 1 / 5) :
+  have n := Fintype.card V;
+  have e := param n ε;
+  have m := param n (1 / 6 - 5 * ε / 6);
+  Original.Clustering G e C →
+    Original.Catalogue G R (rad m e) →
+      Original.History R C m S →
+        M ≤ G →
+          M.edgeFinset.card ≤ 4 * n →
+            T.card ≤ 32 * terminals n m e →
+              ↑(Original.preliminary G M C S ⊔ Original.terminalEdges G T).edgeFinset.card ≤
+                (14 + 20480 * ↑(rounds n) ^ 2) * ↑n ^ (1 + ε)
+SparseV1.Original.spanner_size.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {G M : SimpleGraph V} {C R S : Family V}
+  {T : Finset V} (hn : 0 < Fintype.card V) (ε : ℝ) (lo : 0 ≤ ε) (_hi : ε ≤ 1 / 4) (U : SimpleGraph V) (A : ℕ) :
+  have n := Fintype.card V;
+  have e := param n ε;
+  have m := param n (1 / 3 - 4 * ε / 3);
+  Original.Clustering G e C →
+    Original.Catalogue G R (rad m e) →
+      Original.History R C m S →
+        M ≤ G →
+          M.edgeFinset.card ≤ 4 * n →
+            T.card ≤ 32 * terminals n m e →
+              (∀ (s : ℕ), 0 < s → T.card * rounds n ≤ s ^ 2 → U.edgeFinset.card ≤ A * n * s) →
+                ↑(Original.preliminary G M C S ⊔ U).edgeFinset.card ≤ (14 + 36 * ↑A * ↑(rounds n) ^ 2) * ↑n ^ (1 + ε)
+SparseV1.Original.flexible_error.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {e m : ℕ} (G : SimpleGraph V)
+  (he : 0 < e) (hm : 0 < m) :
+  have n := Fintype.card V;
+  have d := rad m e;
+  ∃ K T,
+    T.card ≤ terminals n m e ∧
+      ∀ U ≤ G,
+        (∀ u ∈ T, ∀ v ∈ T, U.edist u v ≤ G.edist u v + ↑d) →
+          Spans G (K ⊔ U) (8 * n * e + U.edgeFinset.card) (error n d + d)
+SparseV1.Original.lemma_four.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {r : ℕ} (P : Family V) (hr : 0 < r)
+  (hd : ∀ q ∈ P, r ≤ q.card) (k : ℕ) (hk : Finset.card P < 2 ^ k) :
+  have n := Fintype.card V;
+  have t := (n / r + 1) * k;
+  ∃ S c,
+    Original.Greedy P t S ∅ c ∧ S.card ≤ t ∧ c ≤ (n + 1) * k * Original.scan n (Finset.card P) ∧ ∀ q ∈ P, ∃ v ∈ S, v ∈ q
+SparseV1.Original.sampling.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {r : ℕ} (P : Family V) (hr : 0 < r)
+  (hd : ∀ q ∈ P, r ≤ q.card) (k : ℕ) :
+  let n := Fintype.card V;
+  let t := (n / r + 1) * k;
+  have bad := {f | ∃ q ∈ P, ∀ (i : Fin ((Fintype.card V / r + 1) * k)), f i ∉ q};
+  2 ^ k * bad.card ≤ Finset.card P * n ^ t
+SparseV1.Original.remainder_family (A N : ℕ) :
+  ∃ n ≥ N,
+    ∃ C w f,
+      Original.Ranked w ∧
+        Original.Clustering ⊤ n C ∧
+          Original.Catalogue ⊤ (Original.pool ⊤ w n) n ∧
+            Original.History (Original.pool ⊤ w n) C 2 ∅ ∧
+              Original.Stopped (Original.pool ⊤ w n) C ∅ 2 ∧
+                Original.Best ⊤ w f 0 1 ∧
+                  f 0 ≠ f 1 ∧
+                    (meet (clean C ∅) (seg f 0 1)).card = 1 ∧
+                      (meet ∅ (seg f 0 1)).card = 0 ∧ A * (1 - 0) * 2 < (meet (clean C ∅) (seg f 0 1)).card * n
+3003 rational exponent checks including endpoints passed
+triangular p=4 q=5 n=625 ordered pairs=390625 unique shortest paths, max strip hits=2, Q empty, loss=124
+triangular p=4 q=6 n=1296 ordered pairs=1679616 unique shortest paths, max strip hits=2, Q empty, loss=215
+triangular p=5 q=5 n=3125 ordered pairs=9765625 unique shortest paths, max strip hits=2, Q empty, loss=624
+ladder q=2 p=7 n=128 sources=128 max strip entries=2 dG=63 dH=127 excess=64 nominal=8
+ladder q=2 p=11 n=2048 sources=2048 max strip entries=2 dG=1023 dH=2047 excess=1024 nominal=8
+ladder q=3 p=7 n=2187 sources=2187 max strip entries=2 dG=728 dH=1214 excess=486 nominal=27
+ladder q=4 p=7 n=16384 sources=5 max strip entries=2 dG=4095 dH=6143 excess=2048 nominal=64
+9560 parameter runs over 1195 graphs, all labeled simple graphs of orders 1..5 plus seeded samples
+PASS
