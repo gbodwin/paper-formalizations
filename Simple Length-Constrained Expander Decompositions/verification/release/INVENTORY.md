@@ -164,17 +164,17 @@ Cost ≤ φN. Both equalities using φ in the proof need inequalities.
 
 [`sparseCut_size_bound`](../../LengthExpander/Cuts.lean)
 
-### [Definition A.1](https://arxiv.org/pdf/2510.10227v1#page=14) · Literal universal encoding impossible
+### [Definition A.1](https://arxiv.org/pdf/2510.10227v1#page=14) · Approved ordered representation
 
-The undirected matching cannot in general represent ordered demands. Supplied literal matching data and a universal alternative with separate outgoing and incoming copies are both supported. The latter is a change to the representation.
+Use separate outgoing and incoming representatives. For every ordered pair (u,v) the number of stage edges from the outgoing fiber of u to the incoming fiber of v is exactly Dᵢ(u,v). The printed single-pool rule fails for a one-way unit.
 
-[`asymmetric_demand_not_undirected_count`](../../LengthExpander/SourceCorrections.lean) · [`twoWay_exceeds_copy_capacity`](../../LengthExpander/SourceCorrections.lean) · [`literal`](../../LengthExpander/AppendixProposal.lean) · [`demandAllocation`](../../LengthExpander/DirectedDemandMatching.lean) · [`familyGraph`](../../LengthExpander/DemandMatchingFamily.lean)
+[`demandAllocation`](../../LengthExpander/DirectedDemandMatching.lean) · [`DemandAllocation`](../../LengthExpander/DirectedDemandMatching.lean) · [`graph_matching`](../../LengthExpander/DirectedDemandMatching.lean) · [`approved_A1`](../../LengthExpander/ApprovedMatching.lean) · [`graph_edge_projection`](../../LengthExpander/DirectedDemandMatching.lean) · [`card_directedCopies`](../../LengthExpander/DirectedDemandMatching.lean) · [`familyGraph`](../../LengthExpander/DemandMatchingFamily.lean) · [`asymmetric_demand_not_undirected_count`](../../LengthExpander/SourceCorrections.lean)
 
-### [Lemma A.2](https://arxiv.org/pdf/2510.10227v1#page=15) · Verified on supplied matchings and in both role graphs
+### [Lemma A.2](https://arxiv.org/pdf/2510.10227v1#page=15) · Verified at both approved graph orders
 
-For witnesses evaluated at their actual prefixes, given a realization on N copies, its simple union is s-parallel greedy. For unrestricted ordered inputs the complete representation uses 2N vertices and each graph selecting one role per copy uses N. No assertion that every ordered demand has the printed realization.
+At the actual prefixes the full 2N-vertex union and every induced graph selecting one role per copy on N vertices are real s-parallel greedy in reverse stage order. The conditional result for supplied single-pool matchings also holds.
 
-[`union_A2`](../../LengthExpander/AppendixBridge.lean) · [`literal_trace`](../../LengthExpander/AppendixProposal.lean) · [`directed_trace`](../../LengthExpander/AppendixProposal.lean) · [`layer_zero`](../../LengthExpander/AppendixProposal.lean) · [`parallelGreedy`](../../LengthExpander/SequentialDemandGeometry.lean) · [`parallelGreedy_comap`](../../LengthExpander/HereditaryDensity.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean)
+[`approved_A2`](../../LengthExpander/ApprovedMatching.lean) · [`parallelGreedy`](../../LengthExpander/SequentialDemandGeometry.lean) · [`parallelGreedy_comap`](../../LengthExpander/HereditaryDensity.lean) · [`role_inj`](../../LengthExpander/RoleSelection.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`union_A2`](../../LengthExpander/AppendixBridge.lean) · [`literal_trace`](../../LengthExpander/AppendixProposal.lean)
 
 ### [Definition A.3](https://arxiv.org/pdf/2510.10227v1#page=15) · Existence and arbitrary matchings
 

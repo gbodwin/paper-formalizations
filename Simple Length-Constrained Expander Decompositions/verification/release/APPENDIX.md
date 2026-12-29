@@ -1,10 +1,16 @@
 # Approved Appendix corrections and exact counterexamples
 
+## Approved representation in A.1–A.2
+
+Use the disjoint outgoing and incoming representatives of each copy for every ordered input. The [formal statements](../../LengthExpander/ApprovedMatching.lean) count the stage edges separately for each ordered pair and retain the real s-parallel-greedy condition for both the full graph and every induced selection of one role per copy. The full graph has 2N vertices. Each selection has N. See the [ledger](../../CORRECTION_LEDGER.md) for the triangle examples and the proof using actual prefixes.
+
+The original single-pool matching is also analyzed below to make the failures of the printed claims precise. Its graph and the new graph can have different arboricities. All statements about the original matching are conditional on its existence.
+
 ## Replacement Definition A.5
 
 > Keep the given copy matchings. For each positive integer j, form the simple graph of copy edges occurring in at least j matchings. On the original vertices, take a maximum-size integral A-respecting demand supported on projections of distinct copies at graph distance one or two in this graph. Sum these demands over the nonempty graphs. The empty sum is zero.
 
-The two possible distances are exactly the parent–child and sibling configurations used in A.3. This replaces the scaled average in A.5. It keeps the matching family, its simple union, its arboricity and the coefficient in A.6 wherever the printed A.1 representation exists. The sum in A.6 need not respect A on arbitrary repeated inputs. A.6 only asserts mass. In the cut application at most one layer contains an edge, so the result respects A. The checked results include both the literal representation whenever supplied and the two-role alternative for arbitrary ordered inputs. The latter changes A.1, as detailed in the [ledger](../../CORRECTION_LEDGER.md).
+The two possible distances are exactly the parent–child and sibling configurations used in A.3. This replaces the scaled average in A.5. It keeps the matching family, its simple union, its arboricity and the coefficient in A.6 wherever the printed A.1 representation exists. The sum in A.6 need not respect A on arbitrary repeated inputs. A.6 only asserts mass. In the cut application at most one layer contains an edge, so the result respects A. The checked results include both the literal representation whenever supplied and the approved two-role representation for arbitrary ordered inputs. The latter changes A.1, as detailed in the [ledger](../../CORRECTION_LEDGER.md).
 
 ## A.6 · original statement and obstruction
 
@@ -78,4 +84,4 @@ The repaired stagewise geometry prevents any copy edge from recurring. A pair st
 
 The [integrated module](../../LengthExpander/AppendixProposal.lean) preserves every definition and proof in the independently checked proposal. Only the root import and introductory comment changed. The original file had SHA-256 c51ff7b26b0628eae069a932ae75f7556b9d8ab045ad270b0ba40a2d44e0d24e. From line 4 to the end the common SHA-256 is bd317f5cb85c5d95011550da7e0bc5513164143a2a7090d1f9fbc0200d7b01dc. Lean numbers layers from zero, testing frequency > j, with a final empty layer. This gives exactly the positive layers above because empty layers support only zero.
 
-[AppendixBridge.lean](../../LengthExpander/AppendixBridge.lean) proves the reverse-order property for any supplied stage matchings, constructs perfect pairings for augmented child sets, and deduces the precise inequality M ≤ 4KW from the layered demand. This is the same input used for the arithmetic in [Lemma 4.2](../../LengthExpander/GenericUnion.lean). That original Lean theorem still calls its earlier independent volume proof. No dependency of the earlier 56 modules changed.
+[AppendixBridge.lean](../../LengthExpander/AppendixBridge.lean) proves the reverse-order property for any supplied stage matchings, constructs perfect pairings for augmented child sets, and deduces the precise inequality M ≤ 4KW from the layered demand. This is the same input used for the arithmetic in [Lemma 4.2](../../LengthExpander/GenericUnion.lean). That original Lean theorem still calls its earlier independent volume proof. The 58 modules from the preceding checkpoint are unchanged. The new ApprovedMatching module makes the two approved statements explicit.
