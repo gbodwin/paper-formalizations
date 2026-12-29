@@ -1,0 +1,33 @@
+name: Directed Flow-Cut Gap v3
+on:
+  push:
+    branches: ['codex/flow-cut-v3-threshold']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          mk_all-check: "false"
+          axiom-audit: "false"
+      - name: Fetch pinned mathlib dependencies
+        working-directory: Improved Upper Bounds for the Directed Flow-Cut Gap
+        run: |
+          mapfile -t modules < <(awk '/^import Mathlib\./ {print $2}' *.lean */*.lean | sort -u)
+          lake exe cache get "${modules[@]}"
+      - name: Strict build, recursive axiom audit and fresh kernel replay
+        working-directory: Improved Upper Bounds for the Directed Flow-Cut Gap
+        run: bash scripts/verify.sh

@@ -1,0 +1,10 @@
+Greg Bodwin and Luba Samborska
+Improved Upper Bounds for the Directed Flow-Cut Gap
+https://arxiv.org/pdf/2604.03412v3
+arXiv:2604.03412v3 [cs.DS] 9 Jul 2026
+35 PDF pages
+Web reader extraction, numbered L0 through L2445, UTF-8 with LF after each line
+Byte length 112235
+SHA-256 ba10b4b442a38217799d4d1517fd133d307e13ecc287ae83c3d7f81851412a28
+This hash covers the reader's numbered text, including page tags and extraction
+artifacts. It is not a digest of the PDF bytes or a TeX download.
