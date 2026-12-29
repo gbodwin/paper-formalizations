@@ -1,0 +1,5 @@
+Graphs 2097152, distinct records 2060368, nonsingletons 15536, graphs in nonsingletons 52320, largest class 36
+Legal ordered queries in nonsingletons 39273696, diagonal 5610528, disconnected 282816, nonexact 3430260, positive stretch exactly three 127260
+Class/failure cases with one compatible graph 26160, violations when also maximizing over illegal graphs 0
+Violations under arbitrary labels on both sides 161712
+{"command": ["../fidelity-exhaustive"], "exit": 0, "elapsed_ns": 1713175166, "user_s": 1.5756510000000001, "system_s": 0.136931, "peak_child_KiB": 50688}

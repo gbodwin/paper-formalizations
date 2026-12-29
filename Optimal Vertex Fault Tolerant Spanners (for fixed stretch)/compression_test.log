@@ -1,0 +1,4 @@
+{"case": "all K4,4 subgraphs", "f": 1, "inputs": 65536, "distinct_codes": 65536, "max_class": 1}
+{"case": "all K5,5 matching complements", "f": 1, "inputs": 120, "distinct_codes": 1, "max_class": 120, "nontrivial_classes": 1, "legal_fault_scenarios": 26, "checked_decoder_answers": 2600}
+{"case": "first 64 K7,7 matching complements", "f": 2, "inputs": 64, "distinct_codes": 1, "max_class": 64, "nontrivial_classes": 1, "legal_fault_scenarios": 1129, "checked_decoder_answers": 221284}
+{"command": ["python3", "compression_test.py"], "exit": 0, "elapsed_ns": 14921977577, "user_s": 14.444477, "system_s": 0.44045399999999996, "peak_child_KiB": 91652}

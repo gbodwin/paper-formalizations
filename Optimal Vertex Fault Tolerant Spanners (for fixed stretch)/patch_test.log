@@ -1,0 +1,3 @@
+32768 graphs on six vertices with overlap on labels 2 and 3, 14967 records, 5328 survival tests, 160 failures legal only in the source
+The same record fails an intentionally illegal query deleting the only edge at vertex 4 in the target.
+{"command": ["python3", "patch_test.py"], "exit": 0, "elapsed_ns": 1838010158, "user_s": 1.585883, "system_s": 0.24864399999999998, "peak_child_KiB": 48324}

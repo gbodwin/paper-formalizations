@@ -1,0 +1,37 @@
+first_line	last_line	first_pdf_page	last_pdf_page	claim
+0	104	1	3	Abstract, motivation, comparisons, open problems and outline
+105	128	3	3	Theorem 1
+129	140	3	3	Theorem 2
+141	156	3	4	Theorem 3
+157	166	4	4	Theorem 4
+167	184	4	4	Theorem 5
+185	269	4	6	Abstract, motivation, comparisons, open problems and outline
+270	280	6	6	Definitions 1–2
+281	304	6	6	Algorithm 1 and Theorem 6
+305	309	6	7	Theorem 1
+310	313	7	7	Conjecture 1
+314	321	7	7	Abstract, motivation, comparisons, open problems and outline
+322	328	7	7	Lemmas 1 and 5
+329	336	7	7	Walk notation and Definition 3
+337	361	7	8	Lemma 2
+362	429	8	9	Lemma 3 and k=2 combination
+430	437	9	9	Lemma 4 [50]
+438	492	9	9	Theorem 2
+493	509	9	9	Theorem 3
+510	592	9	11	Proof outline and blockades
+593	602	11	11	Theorem 2
+603	619	11	11	Theorem 3
+620	737	11	15	References
+738	899	15	17	Lemmas 1 and 5
+900	923	17	17	Proof outline and blockades
+924	994	17	19	Definition 4
+995	1032	19	19	Lemma 6
+1033	1074	19	20	Lemma 7
+1075	1265	20	21	Lemma 8
+1266	1463	21	22	Lemma 9
+1464	1580	22	23	Lemma 10
+1581	1626	23	23	Theorem 1 combination
+1627	1677	23	24	Theorem 2
+1678	1729	24	25	Theorem 3
+1730	1749	25	25	Theorem 4
+1730	1752	25	25	Theorem 5

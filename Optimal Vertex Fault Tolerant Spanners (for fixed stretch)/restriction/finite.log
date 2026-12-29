@@ -1,0 +1,7 @@
+vertex tie-order control passed on two length-three detours
+edge tie-order control passed on two length-three detours
+ordered inputs 17208
+rejected-edge deletion checks 35244
+selected subsequences 451904
+vertex restrictions 272816
+{"command": ["python3", "finite.py"], "exit": 0, "elapsed_ns": 1379950170, "user_s": 1.357985, "system_s": 0.018965, "peak_child_KiB": 8704}

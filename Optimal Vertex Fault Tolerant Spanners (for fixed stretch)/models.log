@@ -1,0 +1,2 @@
+{"blowups": 54, "common-domain answer checks": 392, "critical edges": 3360, "fault scenarios": 878592, "greedy runs": 99984, "skips": 11952, "surviving ordered pairs": 10835088, "weighted inputs": 4166}
+{"command": ["python3", "models.py"], "exit": 0, "elapsed_ns": 8684988349, "user_s": 8.62187, "system_s": 0.043414999999999995, "peak_child_KiB": 13056}

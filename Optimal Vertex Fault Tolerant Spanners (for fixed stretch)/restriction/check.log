@@ -1,0 +1,11 @@
+fee591e99e4ddd8318737b00336d44c1335ea392f7764ca335847741dd85db08  Check.lean
+11d182f76f4a24fd0e75c3e3fb4d23b88186c35086fcf7d8184c8484d4c2bc9c  /workspace/work/restriction/obj/Restriction.olean
+'RerunCheck.regularPremise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RerunCheck.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Restriction.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 23 declarations defined in Restriction.
+Checked 10823 reachable constants for FixedStretch.Restriction.reduction. No general bound used.
+Checked 11334 reachable constants for RerunCheck.regularPremise. No general bound used.
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "-o", "/workspace/work/restriction/obj/Check.olean", "Check.lean"], "exit": 0, "elapsed_ns": 3688324085, "user_s": 3.225549, "system_s": 0.589731, "peak_child_KiB": 2065416}
+replaying Check
+{"command": ["leanchecker", "-v", "Check"], "exit": 0, "elapsed_ns": 2725243055, "user_s": 0.8822019999999999, "system_s": 1.835365, "peak_child_KiB": 1725580}

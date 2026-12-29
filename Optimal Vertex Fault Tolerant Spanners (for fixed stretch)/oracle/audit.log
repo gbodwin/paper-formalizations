@@ -1,0 +1,11 @@
+0ab88a87962560e519c6edc7a4a025e25dd50d2c63660bd52d3f2faa2b839270  Audit.lean
+72b6344be49ef5063a7dd1c04a7390708e0566c9643263cf08813ecc71185355  /workspace/work/ledger/obj/Oracle.olean
+'FixedStretch.Oracle.reader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Oracle.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Oracle.six_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audited 14 declarations defined in Oracle.
+Checked 14710 reachable constants for FixedStretch.Oracle.fits
+Checked 6094 reachable constants for FixedStretch.Oracle.six_bits
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "-o", "/workspace/work/ledger/obj/Audit.olean", "Audit.lean"], "exit": 0, "elapsed_ns": 2886493980, "user_s": 2.437695, "system_s": 0.46795499999999995, "peak_child_KiB": 2046652}
+replaying Audit
+{"command": ["leanchecker", "-v", "Audit"], "exit": 0, "elapsed_ns": 2458907380, "user_s": 0.73773, "system_s": 1.717933, "peak_child_KiB": 1719972}

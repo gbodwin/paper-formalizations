@@ -1,0 +1,74 @@
+d96bada2c2197476d9478f426156a856f5bc87acfeb959b5663a340b90d282de  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners.lean
+f07adf7791fbb744b946b56e6194923923d78597bc85a7a8f82371968bbe9eda  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/BlockingSet.lean
+58afd8592d472f436d2219fa1a0171b38b6edfc55a8680e6101f450b92d89f36  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Corollary.lean
+379cadffde0b95e5d5d74895cca33c5babee598a4bb81850d26e0465acf999ec  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Distance.lean
+621a7fed2d4e8ce77e2dcaf3337e42b206d44735dc576f944de1a6a7134d0888  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Extremal.lean
+e09976876c5e40b1f514f9fb04045740557489f48c4085937a946392b75d4b55  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/FiniteBound.lean
+ad859ea1c54d3c9dc070837f084bd1b6ea8081514720a153fadea089ce136a79  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Greedy.lean
+c5121ee367d569a1b9efad3dcab4edf1def660f1386fab1a2738d47737b8904f  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Main.lean
+7d05778ca99479da73743f0fc1e94f0cf07f80fa2479956b4db0b8cedf5daf1d  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Moore.lean
+bd96a0d689214a3ca65adf1749927df3af6c579329040509280aefc073e39669  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Padding.lean
+ddd2d4377a84adb542592971bbd3b8e6d8f73059c944a8a0273f1de52ecaf97c  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/PaperTheorem.lean
+4f3e9535e03f8f0b1ba97cc6c994356ed0c74b74212090eaf22049725eb5e683  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Sampling.lean
+1b3e98f032cec3cf8ebe636b5a09e7fed84f36880de55bf41f65734436318d99  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/ShortestPaths.lean
+ea9412280cf28dbb292f0b953c6e90746c7565b17d8af7faf97be941ca4f9799  ./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Weighted.lean
+bc50b1a713e43c80bb8855b57573faeb6ff15111629fc6f462ec34a84f57abe2  ./LICENSE
+7fe5708b830f3b4b1aef095bceafc5bf804959ed6922c1c4feb9f70382d32a88  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch.lean
+e543cff4ac41f786213736ef56ae6bf16be0ec2b8cf2e41b61e2478a7351261a  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Blowup.lean
+2271466f484309c915f0a33475b73f9352409a3aa6cf4db2bf41a1dba7c08a18  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Budget.lean
+bb63472a58b8206b10a5830d5d6d63202f7cf2db613bce0b8cf5461f79e56ae0  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/BudgetSum.lean
+a288b52a28aa3e8274c63aa1cac31a9caad95edcec7406254829bc22e55d6d15  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cascade.lean
+19ea0562b05f404d7396bc670744eb89d3e296e5c6f05f8602827f869e4e0ac6  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cells.lean
+9de4020252c645616b43c6e890b6ee42e88c0838a6c1c8b328d9e904c26b743d  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Charge.lean
+0188a6a9a53845ad3501e919f1042456df176dc4a8a50faa6dcfbacc732b0295  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Compression.lean
+d2c69deb4b8cf41590da6e4832ff1d5477d2dc7258b237ccfba1f0645f8f47c4  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Contraction.lean
+1eae560392d70e782d8e4517f6a33fa5fc7dddf50b207a6003dce6940ae47142  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Conventions.lean
+434f01904db3842980ea2c467c437021e5a5030462380d8d671a99365dea3ee5  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Counterexamples.lean
+b725cf6f6fafb8a6921bc9cee9f89215937ceeb69d4b67b5d200d0fc55f1be6d  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Dense.lean
+475bcc873d5f29353175a0df6705e13fc49fa812e66deaa43d41a97d60c555b4  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Diagonal.lean
+8ca289b60d0a31e7ea558a006a2b04426a7e888a784fcfa11ffca35b29a063b3  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Families.lean
+613dfddbe5f8f5132dadb676ab3f2e3374de43ee6b6ff273567e0b10106d0864  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Grouping.lean
+66b0951425a066deb931043b3333dfc42c0f9e41c634ebacfc6d252af93e9d66  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hereditary.lean
+900f517033265255faa1f4a2a9216e93261d54550db13acdf77462d01f0886cc  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hexagon.lean
+e13c28850bcd70a1f512dc395fa2fedc4d1003d260400b5229466abe076f6fa1  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/HostRate.lean
+0e01ae83611e09ea789e2c985a33666db021e50d9fbbc6b645b2036fa43c5ec0  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Incidence.lean
+8a613097bdbba50e1430efc08e15108ad75e96cb6de0be9de4c6ac23bc6f8114  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/LastRole.lean
+c4bf5adc559224c18d21c3f7f82a0c7ec10a3fe09a698f652af6e9bd5c8af316  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Lights.lean
+dc4352660722e929421644c39c6ae72877be6ae5c622eb3067e64f8e56dcfa53  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Marks.lean
+7bea7976dc69c6d8fe901432d454429d38956f88906890b62db68f5f2e154be0  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Maximal.lean
+c9483e2e6f9d2431d02b074f37320d32406b6ddddca4d2ca23974c140fa4b440  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Meets.lean
+7f7904b56def326d96163e91c8e22342976e8b1e652531bb196c2efb62189363  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/MetricBridge.lean
+6df1db8d2ad1664ae2f9a21400b2c81ba896e118f75cd14edc52998663a7410a  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Numeric.lean
+1ba1b25dff95f81e1f6c2f1cb0e4ccbf30e70a9efc6cf9711434fcb461f5cb9c  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PackCore.lean
+18a170649b25e4901f9681d51dfa6872c5d1ffb4ee4de784209775dd3c3d1235  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Palette.lean
+f2b792e0f4625320c9a55b5faa8413e60f7b534930bf0cd3cb198c1573f68f8a  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Panels.lean
+4ce234527522fc270c4ac3cb2f36a99ca21f4416e20fb1829e89dce8aae1dd8b  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchCode.lean
+5c3a317a6622f20daac2698780557a1143abb4af60dbf33a02c587a2e0bc6d9f  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchPrice.lean
+048c1dddb55025a43af5609a5467f90301e4529d4d117d732238f75dc407288a  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Patches.lean
+252a26a61d535c174416ba3867e7bfb922e586d7835f7fe05844583c1589dd27  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PayPack.lean
+42fec84e79364be87be4ef36d5b5429440c35926ae562e4e97dc31dab62dbbbc  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Protocol.lean
+043ce5e100ce0b72071b5755aecd8a432da2d5e462f462fdabb22d62009b245f  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Quadrangle.lean
+95621fee2ff41b77d2e7d4781cd0d12132be7a45159d8365e1eef8272aea4ca7  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Queries.lean
+953f3ce253dca2796be50d3ee028e7a9df9d7062cccd1fde4306c87ff9492c4d  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rates.lean
+2a39e1e160bfc6a72f809fa1c763a9c4aaf0bbb5928dedaa18c330acd6088880  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/RealRates.lean
+2e6021e5cd2cc903a2d319dc56052a0918c91d41f0b50b7e66d832c317d36942  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rectangles.lean
+652af42afb2297b3516f6af5edc72f76815104b03257e59093e4d8b7a79a5a11  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Regularize.lean
+10d07c4d25b02771d1c49c97017af9c4718b82783e9ae52e7281f49249c8bcfd  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Round.lean
+fa38a7951deaf7be2b95e31d6635c86683580bcd5407833960228420f1795dfa  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Shares.lean
+9ddf3b82078995747f34d5d3ffb5289ff294c7ad632f9a3f7c72c1e15ff9d6b2  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Sketch.lean
+62888a10f52799195e3d9670a023e654af51f8e839d58f608b86b0e74d2d7f74  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Survivors.lean
+ecbe3105a6f6fec24c947f7ffce8d73f5eea1160875edf9abc2f7ce59eec423d  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Tail.lean
+c96db4086013508c3cc4022d0e4347926890cd31e779b2b6561286db94940def  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/ThreeRounds.lean
+7c1e936a87a3141f2895625b5d53313c0378d58626cf0dab9292486f7293f16c  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Thresholds.lean
+a3d34a6ee497280d7270510c604ab6afd6192f213c8f98295ee469f0b0f3939a  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Transfer.lean
+eb8401375752502fa6674319958ffdeea2eb41354fe5036eb4e5fdba48e450c9  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Uniform.lean
+4b7121e857dc70c1e009f2d34b9a30dda4caf39c3167f3d8acb72fa2e1af30fb  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Upper.lean
+73ba06d48ce522aa26254fe486bf3b70d3b8aadee60032a1d4a926733cb94b08  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/WalkBound.lean
+a1417842896946ca0d5da0e38a7664bea0289854cc0b8c4a5298c1b86f89b23b  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Wedges.lean
+a4e6bd7d5441e7715f7434db370cb19a5fc4feac403d66ef03ec0f3e5972b925  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Audit.lean
+09ff7dd7fe47b200ac8c393591ce38b44df22ebcbe2900cbc2de9dd332e97d68  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Fidelity.lean
+db4f13f3806e00201d2c4c11322abf5296f6531672ab9d410241b7e5707604a6  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/measure.py
+ec6b64ff9950eeda85dfa2d4f51203c2aef6b8db0a08d16c85b1415a54cfb23e  ./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/run.sh
+615d78a994009475b0e34cd0cd67325b2d863ae37e9f42d8ded7f9d575bf4b2f  ./lake-manifest.json
+a340327676eaca1678a9cfdbbc7271967be40dd60414aea8f56306c1afe85dff  ./lakefile.toml
+8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632  ./lean-toolchain

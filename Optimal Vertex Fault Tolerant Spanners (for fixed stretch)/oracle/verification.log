@@ -1,0 +1,11 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+b66ee5e82d4fd0b32c40e9c86ae85f66f109d0b411233f3eee703c1b09813295  Oracle.lean
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "-o", "/workspace/work/ledger/obj/Oracle.olean", "Oracle.lean"], "exit": 0, "elapsed_ns": 1488568515, "user_s": 1.451015, "system_s": 0.412786, "peak_child_KiB": 2044484}
+72b6344be49ef5063a7dd1c04a7390708e0566c9643263cf08813ecc71185355  /workspace/work/ledger/obj/Oracle.olean
+replaying Oracle
+{"command": ["leanchecker", "-v", "Oracle"], "exit": 0, "elapsed_ns": 2866683731, "user_s": 0.9284509999999999, "system_s": 1.927157, "peak_child_KiB": 1721224}
+replaying Oracle with --fresh
+{"command": ["leanchecker", "--fresh", "-v", "Oracle"], "exit": 0, "elapsed_ns": 169071565158, "user_s": 166.148248, "system_s": 2.64514, "peak_child_KiB": 1919340}
+72b6344be49ef5063a7dd1c04a7390708e0566c9643263cf08813ecc71185355  /workspace/work/ledger/obj/Oracle.olean
+b66ee5e82d4fd0b32c40e9c86ae85f66f109d0b411233f3eee703c1b09813295  Oracle.lean
+Project inputs rechecked

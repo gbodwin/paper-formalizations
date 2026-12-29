@@ -1,0 +1,5 @@
+1000 budgets checked including 775 nonliteral cases with five deductions each
+12 scale, transfer and path checks. 6 patch and J checks using symbolic threshold substitution.
+These are separate arithmetic checks. They do not instantiate an entire asymptotic oracle.
+Absolute squared coefficient 107667467658621707034714502931043844096
+{"command": ["python3", "account_test.py"], "exit": 0, "elapsed_ns": 1025863555, "user_s": 1.015304, "system_s": 0.010059, "peak_child_KiB": 8832}

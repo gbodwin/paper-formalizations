@@ -1,0 +1,18 @@
+n=0 f=0 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=0 f=1 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=0 f=2 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=1 f=0 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=1 f=1 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=1 f=2 ordered_source_tests=0 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=2 f=0 ordered_source_tests=2 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=2 f=1 ordered_source_tests=3 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=2 f=2 ordered_source_tests=3 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=3 f=0 ordered_source_tests=56 compatible_pairs=6 compatible_triples=4 reader_queries=216
+n=3 f=1 ordered_source_tests=140 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=3 f=2 ordered_source_tests=182 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=3 f=3 ordered_source_tests=189 compatible_pairs=0 compatible_triples=0 reader_queries=0
+n=4 f=0 ordered_source_tests=4032 compatible_pairs=727 compatible_triples=8452 reader_queries=428960
+n=4 f=1 ordered_source_tests=16128 compatible_pairs=87 compatible_triples=136 reader_queries=52512
+n=4 f=2 ordered_source_tests=31248 compatible_pairs=6 compatible_triples=0 reader_queries=1344
+n=4 f=6 ordered_source_tests=45927 compatible_pairs=6 compatible_triples=0 reader_queries=1536
+K3 plus one private leaf attachment passes for actual f=1 and fails for arbitrary labels.

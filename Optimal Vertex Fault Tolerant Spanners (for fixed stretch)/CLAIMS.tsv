@@ -1,0 +1,11 @@
+v1_lines	claim	files	declarations_or_scope
+62,105–128,270–309	Definitions 1–2, Algorithm 1, Theorems 1 and 6	FixedStretch/Upper.lean, FixedStretch/Conventions.lean	theorem1, theorem1_closed, theorem6
+129–156,310–313,430–509,593–619,1627–1729	Theorems 2–3 and girth premise	FixedStretch/Blowup.lean, FixedStretch/Families.lean, FixedStretch/Queries.lean	vertex_critical, edge_three_critical, edge_critical, Critical.rigid, theorems2_4, theorems3_5
+135–137,430–437	Lemma 4 and special cases	FixedStretch/Incidence.lean, FixedStretch/Quadrangle.lean, FixedStretch/Hexagon.lean	lemma4, girth_three, Hex.girth_five, confirmed
+157–184,1730–1752	Theorems 4–5, k≥2, f fixed before the tail	FixedStretch/Rates.lean, FixedStretch/RealRates.lean, FixedStretch/Conventions.lean	theorem4_real, theorem5_real, theorem5_fixed
+167–184,1750–1751	C.3 and stronger uniform reading at stretch three	FixedStretch/Counterexamples.lean, FixedStretch/Uniform.lean, review/Review.lean	Examples.shared_decoder, Transfer.unweighted_oracle, Transfer.not_uniform, Review.coexist
+185–186,200–201	Unweighted oracle and exact lossless bit cost	oracle/Oracle.lean	Oracle.graph_code, Oracle.reader, Oracle.fits, Oracle.six_bits
+322–328,738–903	Lemmas 1 and 5, inherited order	FixedStretch/Regularize.lean, restriction/Restriction.lean, restriction/Check.lean	Reg.lemma5, Restriction.discard, Restriction.induced_rerun, Restriction.reduction, RerunCheck.regularPremise
+329–429	Lemmas 2–3, repeated edges	FixedStretch/WalkBound.lean, FixedStretch/Meets.lean, FixedStretch/MetricBridge.lean, FixedStretch/Counterexamples.lean	lemma2, lemma3, Consumer.four_count, Examples.repeated
+510–592,904–1074,1266–1463	Definition 4 and Lemmas 6, 7, 9	FixedStretch/Meets.lean, FixedStretch/Survivors.lean	Clear, meets, lemma6, lemma7, lemma9
+1075–1265,1464–1626	Lemmas 8, 10 and final combination	FixedStretch/WalkBound.lean, FixedStretch/Hereditary.lean	lemma8, lemma10, regular_bound, walk_upper

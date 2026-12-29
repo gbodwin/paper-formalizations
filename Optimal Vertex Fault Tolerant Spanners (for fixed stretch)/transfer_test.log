@@ -1,0 +1,7 @@
+Ordered wedge tests 1024 on 512 incidence sets, plus 4 nonvacuous final bounds
+Three-round scans 512 transcripts 329 rounds certifying absences 872
+Terminal surviving-walk checks for all pairs of failed labels 22680
+Unordered terminal checks with overlapping axes 8820
+Exact cap and threshold arithmetic cases 10
+Maximal packing checks on 612 inputs {'hot': 839, 'pairs': 6279, 'omitted': 45212}
+{"command": ["python3", "transfer_test.py"], "exit": 0, "elapsed_ns": 1564130223, "user_s": 1.517103, "system_s": 0.045208, "peak_child_KiB": 27696}

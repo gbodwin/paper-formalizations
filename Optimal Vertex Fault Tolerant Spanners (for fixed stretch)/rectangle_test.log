@@ -1,0 +1,5 @@
+Recovered 1024 simple graphs on 5 vertices
+Inputs 9 vertices, f 1 legal sets in union 37 in both 1 ordered endpoint answers 2997 exclusive edge checks on one-sided queries 612
+Inputs 18 vertices, f 2 legal sets in union 2026 in both 46 ordered endpoint answers 656424 exclusive edge checks on one-sided queries 68040
+Small-subset and palette inequalities checked on 91 integer cases
+{"command": ["python3", "rectangle_test.py"], "exit": 0, "elapsed_ns": 3340358482, "user_s": 3.315664, "system_s": 0.019332, "peak_child_KiB": 10112}

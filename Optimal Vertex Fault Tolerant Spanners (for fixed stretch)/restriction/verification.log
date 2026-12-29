@@ -1,0 +1,11 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+41444469ccc2d82a57010ec257806a425864414ba2e501b772051a8471afc966  Restriction.lean
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "-o", "/workspace/work/restriction/obj/Restriction.olean", "Restriction.lean"], "exit": 0, "elapsed_ns": 1753945044, "user_s": 1.8448470000000001, "system_s": 0.450474, "peak_child_KiB": 2056552}
+11d182f76f4a24fd0e75c3e3fb4d23b88186c35086fcf7d8184c8484d4c2bc9c  /workspace/work/restriction/obj/Restriction.olean
+replaying Restriction
+{"command": ["leanchecker", "-v", "Restriction"], "exit": 0, "elapsed_ns": 2331295932, "user_s": 0.788327, "system_s": 1.353539, "peak_child_KiB": 1727112}
+replaying Restriction with --fresh
+{"command": ["leanchecker", "--fresh", "-v", "Restriction"], "exit": 0, "elapsed_ns": 188574606611, "user_s": 186.016227, "system_s": 2.249554, "peak_child_KiB": 1926236}
+11d182f76f4a24fd0e75c3e3fb4d23b88186c35086fcf7d8184c8484d4c2bc9c  /workspace/work/restriction/obj/Restriction.olean
+41444469ccc2d82a57010ec257806a425864414ba2e501b772051a8471afc966  Restriction.lean
+Project inputs rechecked

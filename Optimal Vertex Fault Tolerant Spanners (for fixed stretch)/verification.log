@@ -1,0 +1,299 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/BlockingSet.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Corollary.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Distance.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Extremal.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/FiniteBound.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Greedy.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Main.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Moore.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Padding.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/PaperTheorem.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Sampling.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/ShortestPaths.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Weighted.lean: OK
+./LICENSE: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Blowup.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Budget.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/BudgetSum.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cascade.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cells.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Charge.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Compression.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Contraction.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Conventions.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Counterexamples.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Dense.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Diagonal.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Families.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Grouping.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hereditary.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hexagon.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/HostRate.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Incidence.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/LastRole.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Lights.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Marks.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Maximal.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Meets.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/MetricBridge.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Numeric.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PackCore.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Palette.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Panels.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchCode.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchPrice.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Patches.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PayPack.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Protocol.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Quadrangle.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Queries.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rates.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/RealRates.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rectangles.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Regularize.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Round.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Shares.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Sketch.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Survivors.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Tail.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/ThreeRounds.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Thresholds.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Transfer.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Uniform.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Upper.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/WalkBound.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Wedges.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Audit.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Fidelity.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/measure.py: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/run.sh: OK
+./lake-manifest.json: OK
+./lakefile.toml: OK
+./lean-toolchain: OK
+✔ [2303/2368] Built VFTSpanners.BlockingSet (1.7s)
+✔ [2304/2368] Built VFTSpanners.Weighted (2.2s)
+✔ [2305/2368] Built VFTSpanners.Sampling (2.2s)
+✔ [2306/2368] Built VFTSpanners.Greedy (2.6s)
+✔ [2307/2368] Built VFTSpanners.FiniteBound (28s)
+✔ [2308/2368] Built VFTSpanners.Extremal (4.2s)
+✔ [2309/2368] Built VFTSpanners.Padding (2.2s)
+✔ [2310/2368] Built VFTSpanners.Main (2.3s)
+✔ [2311/2368] Built VFTSpanners.Moore (3.9s)
+✔ [2312/2368] Built VFTSpanners.Distance (1.0s)
+✔ [2313/2368] Built VFTSpanners.ShortestPaths (1.8s)
+✔ [2314/2368] Built VFTSpanners.PaperTheorem (1.7s)
+✔ [2315/2368] Built VFTSpanners.Corollary (2.1s)
+✔ [2316/2368] Built FixedStretch.Upper (2.5s)
+✔ [2317/2368] Built FixedStretch.Meets (2.6s)
+✔ [2318/2368] Built FixedStretch.Blowup (2.8s)
+✔ [2319/2368] Built FixedStretch.Queries (2.7s)
+✔ [2320/2368] Built FixedStretch.Survivors (2.9s)
+✔ [2321/2368] Built FixedStretch.MetricBridge (2.5s)
+✔ [2322/2368] Built FixedStretch.Families (2.7s)
+✔ [2323/2368] Built FixedStretch.Marks (3.1s)
+✔ [2324/2368] Built FixedStretch.Conventions (2.2s)
+✔ [2325/2368] Built FixedStretch.Grouping (2.4s)
+✔ [2326/2368] Built FixedStretch.Charge (3.0s)
+✔ [2327/2368] Built FixedStretch.Rates (2.8s)
+✔ [2328/2368] Built FixedStretch.Sketch (3.9s)
+✔ [2329/2368] Built FixedStretch.Incidence (6.9s)
+✔ [2330/2368] Built FixedStretch.Counterexamples (4.0s)
+✔ [2331/2368] Built FixedStretch.WalkBound (4.5s)
+✔ [2332/2368] Built FixedStretch.RealRates (4.0s)
+✔ [2333/2368] Built FixedStretch.Compression (3.1s)
+✔ [2334/2368] Built FixedStretch.Quadrangle (4.5s)
+✔ [2335/2368] Built FixedStretch.Palette (8.5s)
+✔ [2336/2368] Built FixedStretch.Regularize (9.9s)
+✔ [2337/2368] Built FixedStretch.HostRate (8.9s)
+✔ [2338/2368] Built FixedStretch.Hexagon (7.6s)
+✔ [2339/2368] Built FixedStretch.Hereditary (2.5s)
+✔ [2340/2368] Built FixedStretch.Dense (2.9s)
+✔ [2341/2368] Built FixedStretch.Budget (3.1s)
+✔ [2342/2368] Built FixedStretch.Rectangles (3.4s)
+✔ [2343/2368] Built FixedStretch.Diagonal (4.0s)
+✔ [2344/2368] Built FixedStretch.Transfer (2.9s)
+✔ [2345/2368] Built FixedStretch.Contraction (2.9s)
+✔ [2346/2368] Built FixedStretch.Protocol (3.2s)
+✔ [2347/2368] Built FixedStretch.Wedges (3.7s)
+✔ [2348/2368] Built FixedStretch.Patches (2.6s)
+✔ [2349/2368] Built FixedStretch.Round (3.6s)
+✔ [2350/2368] Built FixedStretch.Cells (2.7s)
+✔ [2351/2368] Built FixedStretch.Cascade (2.9s)
+✔ [2352/2368] Built FixedStretch.LastRole (2.5s)
+✔ [2353/2368] Built FixedStretch.ThreeRounds (6.9s)
+✔ [2354/2368] Built FixedStretch.PatchCode (3.8s)
+✔ [2355/2368] Built FixedStretch.BudgetSum (2.9s)
+✔ [2356/2368] Built FixedStretch.Tail (3.3s)
+✔ [2357/2368] Built FixedStretch.Panels (2.8s)
+✔ [2358/2368] Built FixedStretch.Maximal (3.2s)
+✔ [2359/2368] Built FixedStretch.Shares (3.4s)
+✔ [2360/2368] Built FixedStretch.Lights (3.3s)
+✔ [2361/2368] Built FixedStretch.PackCore (5.4s)
+✔ [2362/2368] Built FixedStretch.PayPack (2.9s)
+✔ [2363/2368] Built FixedStretch.PatchPrice (3.3s)
+✔ [2364/2368] Built FixedStretch.Numeric (3.5s)
+✔ [2365/2368] Built FixedStretch.Thresholds (6.6s)
+✔ [2366/2368] Built FixedStretch.Uniform (2.7s)
+✔ [2367/2368] Built FixedStretch (2.4s)
+Build completed successfully (2368 jobs).
+{"command": ["lake", "--wfail", "build", "FixedStretch"], "exit": 0, "elapsed_ns": 174736582031, "user_s": 239.383513, "system_s": 42.690998, "peak_child_KiB": 2893976}
+{"command": ["lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true", "Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Fidelity.lean"], "exit": 0, "elapsed_ns": 5333103557, "user_s": 4.569485, "system_s": 1.188618, "peak_child_KiB": 2842864}
+Axiom audit passed: 195 declarations defined in VFTSpanners modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 1100 declarations defined in FixedStretch modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FixedStretch.theorem1_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorems2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorems3_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.regular_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.actual_four_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Reg.lemma5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.induced_blocking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.walk_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.confirmed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Examples.bad_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Examples.shared_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.four_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.query_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem4_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.near_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.replace_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.decoder_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.host_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.host_uniform_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.stretch_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.palette' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.subquadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.scan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.all_graphs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.supersaturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.few_saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.threeRounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.bill_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.eventually_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.eventually_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.tariff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.total_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.unweighted_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.localBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.not_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"command": ["lake", "env", "lean", "-DautoImplicit=false", "-DwarningAsError=true", "Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Audit.lean"], "exit": 0, "elapsed_ns": 4825500180, "user_s": 3.887149, "system_s": 1.05741, "peak_child_KiB": 2842872}
+replaying FixedStretch with --fresh
+{"command": ["lake", "env", "leanchecker", "--fresh", "-v", "FixedStretch"], "exit": 0, "elapsed_ns": 491145119508, "user_s": 483.382612, "system_s": 6.060701, "peak_child_KiB": 2836852}
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/BlockingSet.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Corollary.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Distance.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Extremal.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/FiniteBound.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Greedy.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Main.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Moore.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Padding.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/PaperTheorem.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Sampling.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/ShortestPaths.lean: OK
+./A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Weighted.lean: OK
+./LICENSE: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Blowup.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Budget.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/BudgetSum.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cascade.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Cells.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Charge.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Compression.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Contraction.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Conventions.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Counterexamples.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Dense.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Diagonal.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Families.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Grouping.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hereditary.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Hexagon.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/HostRate.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Incidence.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/LastRole.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Lights.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Marks.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Maximal.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Meets.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/MetricBridge.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Numeric.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PackCore.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Palette.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Panels.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchCode.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PatchPrice.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Patches.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/PayPack.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Protocol.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Quadrangle.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Queries.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rates.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/RealRates.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Rectangles.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Regularize.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Round.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Shares.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Sketch.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Survivors.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Tail.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/ThreeRounds.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Thresholds.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Transfer.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Uniform.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Upper.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/WalkBound.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/FixedStretch/Wedges.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Audit.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Fidelity.lean: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/measure.py: OK
+./Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/run.sh: OK
+./lake-manifest.json: OK
+./lakefile.toml: OK
+./lean-toolchain: OK

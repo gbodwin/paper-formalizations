@@ -1,0 +1,104 @@
+Input manifest checked
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Axiom audit passed: 195 declarations defined in VFTSpanners modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 1100 declarations defined in FixedStretch modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FixedStretch.theorem1_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorems2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorems3_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.regular_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.actual_four_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.lemma4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.girth_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Reg.lemma5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.induced_blocking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.walk_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.confirmed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Examples.bad_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Examples.shared_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.four_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Consumer.query_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem4_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.theorem5_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.near_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.replace_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.decoder_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.host_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.host_uniform_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Grouping.stretch_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.palette' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.subquadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Rectangle.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.scan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.all_graphs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.supersaturation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.few_saturated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.entropy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.threeRounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.bill_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.eventually_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.eventually_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.tariff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.total_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.unweighted_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.localBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedStretch.Transfer.not_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "Optimal Vertex Fault Tolerant Spanners (for fixed stretch)/checks/Audit.lean"], "exit": 0, "elapsed_ns": 3505800217, "user_s": 2.666234, "system_s": 0.932207, "peak_child_KiB": 2838308}
+'Review.exactTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.coexist' depends on axioms: [propext, Classical.choice, Quot.sound]
+Review.exactTail reaches 16309 constants, LocalBounds=false, localBounds=false, tariff=true, axioms=[Quot.sound,
+ Classical.choice,
+ propext]
+Review.coexist reaches 32695 constants, LocalBounds=false, localBounds=false, tariff=true, axioms=[Quot.sound,
+ Classical.choice,
+ propext]
+FixedStretch.Transfer.unweighted_oracle reaches 16516 constants, LocalBounds=false, localBounds=false, tariff=true, axioms=[Quot.sound,
+ Classical.choice,
+ propext]
+FixedStretch.Transfer.localBounds reaches 16051 constants, LocalBounds=true, localBounds=true, tariff=true, axioms=[Quot.sound,
+ Classical.choice,
+ propext]
+FixedStretch.Transfer.not_uniform reaches 16518 constants, LocalBounds=true, localBounds=true, tariff=true, axioms=[Quot.sound,
+ Classical.choice,
+ propext]
+{"command": ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "-o", "review-objects/Review.olean", "Review.lean"], "exit": 0, "elapsed_ns": 7654732051, "user_s": 7.381278, "system_s": 0.717004, "peak_child_KiB": 2888640}
+replaying Review
+{"command": ["leanchecker", "-v", "Review"], "exit": 0, "elapsed_ns": 2902760711, "user_s": 1.209204, "system_s": 1.68258, "peak_child_KiB": 2468144}
+86f5909b45c14063c9fff419e873685caf2f2757a079945651c0488f4317e3aa  review-objects/Review.olean
+Input manifest rechecked
