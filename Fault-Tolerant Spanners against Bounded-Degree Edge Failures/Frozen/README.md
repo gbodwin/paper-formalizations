@@ -1,0 +1,5 @@
+# Bounded-Degree Edge Failures · private scoped candidate 56
+
+This directory contains only the Lean project import closure for the physical split and randomized transfer and its verification evidence. See BDEF-Physical-v56.md and Crosswalk.csv for the precise scope and corrections. This is not a complete edition of all earlier alternative branches. No publication is authorized here.
+
+Use the pinned Lean and leanchecker executables, GNU coreutils, Bash and Python 3. From a clean extraction run bash replay.sh. This reproduction script compiles all 297 project modules. Verification.log records the original incremental build and fresh kernel replay using hash-matched inherited objects. The original log and manifest do not imply a second full source rebuild of unchanged dependencies at this checkpoint. Only the three standard Lean axioms listed in Audit56.lean are allowed. The origin.csv object hashes identify the original build inputs, not a reproducibility requirement on regenerated binaries. The audit driver is trusted tooling outside the project module count.

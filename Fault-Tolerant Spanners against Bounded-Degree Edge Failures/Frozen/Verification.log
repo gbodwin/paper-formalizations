@@ -1,0 +1,973 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+BDEF-Coordinated-v55.tar.gz: OK
+Matched 281 inherited module sources and objects
+Compiling Chart56
+e1b9e1d42698e0750f1bc5d5473f22d505c8f335a0d9606a2c20c8d129cab31f  Chart56.lean
+ff6abe293c6dd884cb9922ced67b3c372731d072d1ea5fd39b35513757edb9ae  Chart56.olean
+replaying Chart56
+Compiling Power56
+de173fec294b9c1cf7be3bd787ebe6f25300ed0e3929d6b3d318d17922523ebf  Power56.lean
+5a6394facef6a8201e2d2774aec4de32af08f5bfc3ed593f0e1dff230d4021ab  Power56.olean
+replaying Power56
+Compiling Charge56
+1d9e9d6cbaf5f7a405e772a08ee76a7882a3ed2757d6409b3b080b4afeb0b0e3  Charge56.lean
+cdab0b08721070398d31583d781cd7223b7d85d8c5e3f8558335b3baef1d98b9  Charge56.olean
+replaying Charge56
+Compiling Service56
+489d3f08c651e00a87077f4dccb87f2842c32aff00d60381287570b3ef34430b  Service56.lean
+a9c54309e73d0f17ee90fa1b0b40dc68b0597286091bc1b174844b696029dc7d  Service56.olean
+replaying Service56
+Compiling Sweep56
+4250c729bb0fd832e67f89a55a2bee39289daee4fd7825e8eecc38b30fa489ed  Sweep56.lean
+acd7f65549982e48d60757629b560dca3860834cf2c8149bd3eb10ad49b6d692  Sweep56.olean
+replaying Sweep56
+Compiling Deletion56
+7d4014e5288cd23ce51b012c28db66738685b8e4ce909fd82eb69d447b1712f3  Deletion56.lean
+774aecb603d49774b7b147ea3c446a058df70f0e6575d55ce245bd3e4bf0457c  Deletion56.olean
+replaying Deletion56
+Compiling Numbers56
+10f05c52927293befd8098e23f8b7e02aa24d3e3b0b9f23601acc09e34e9eae4  Numbers56.lean
+79dd2c262d529d3b92c4aa0d449905f887469e73c6320a1131b139a4aaf03c9a  Numbers56.olean
+replaying Numbers56
+Compiling Price56
+80eb7bc8607ec0134ae62bff28611c19c6f41965338249369060025404303362  Price56.lean
+14624aeb8254bc407af6b01719c48b7d3bcb08ea337d7f82f92090a40630e498  Price56.olean
+replaying Price56
+Compiling Tune56
+0fb04ab3cdcaecb69c44d9319983365f2e12d1809cc6c1cbaa68b5d9d3f12376  Tune56.lean
+37e09555921cba5b888fb8785b4178432ba6b144438c47fc25c7b8c107198080  Tune56.olean
+replaying Tune56
+Compiling Split56
+b29a3ebf6852f5b9d474e92aa71bbe50e5c1ed2279aa57344d9b1288759a824b  Split56.lean
+6fbce6a2837d87db2b9a9547ef6dca7607f365f666a7c7da36a532d010c9f010  Split56.olean
+replaying Split56
+Compiling Pick56
+e283ac91b3ad892ae9992de8b6d429ac1af333bb15c6e6c967f5c8201cd2e358  Pick56.lean
+2a412e0dcc75ba217a1922eb8b42aab43d8d7109af440ab95a7fce34867f4841  Pick56.olean
+replaying Pick56
+Compiling Run56
+1d352745653500c24508e949d49b917f4ba353789a33ecb04e3e301a0643c07e  Run56.lean
+c5e5f8d0ebe3937bce4324cdfe1c52494d138bfc1aea97a581a6dcad52baec2f  Run56.olean
+replaying Run56
+Compiling Result56
+442c62b6fd94e94a6de120b3d1c8add2b85d4e0f1783ac023863b19676becd98  Result56.lean
+45705995a63065eb6bb3f73847817eba71aab2ae91f3db8cf86b246f359fdb40  Result56.olean
+replaying Result56
+Compiling Work56
+91a80a2be4f7520087a0a9fb8878cb5cd3c308e178609baf31d5185f1a1835ff  Work56.lean
+6157868f9b812ed2f5681a5fd7cc2278716caa4ed4d8ec5cfe897df11b130baa  Work56.olean
+replaying Work56
+Compiling Tapes56
+257509118c8106fc288a6bd480c110a371cc7e6a4f4db26a6563c47a1140e655  Tapes56.lean
+52332a67cd3af8646d5b24733a27f5ef78eb8ae42c5aeba72b2506a2a53b932c  Tapes56.olean
+replaying Tapes56
+Compiling Budget56
+f9ce144531bf8a4707360e816f5237e5a6af4f06e6c1da2d615760c3054e3b51  Budget56.lean
+d43ccd17e9be7e8499661847c92e4aa9929ba93da00c8c98df7ea1a433bf0897  Budget56.olean
+replaying Budget56
+replaying Budget56 with --fresh
+JointCover checked 111 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Color checked 28 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Fabric checked 88 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Grid checked 132 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Pad checked 64 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Bounds checked 28 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Paper checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Potential checked 52 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Decompose checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Pack checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Neighborhood checked 45 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+SparseHost checked 38 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Transfer checked 14 declarations including private and generated ones, recursive axioms [Quot.sound,
+ propext,
+ Classical.choice]
+Traces checked 51 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Ports checked 54 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Match checked 48 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Degree checked 28 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Tree checked 54 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Moving checked 31 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Slices checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+PortCut checked 35 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Rigidity checked 44 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Uniform checked 54 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Regime checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Aligned checked 36 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Fill checked 53 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Pointwise checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Ceiling checked 32 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+FixedSize checked 31 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Literal checked 96 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Implication checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Stage checked 52 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Run checked 31 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Regulated checked 25 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Calls checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Peel checked 59 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Algorithm checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Cycles checked 33 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Biclique checked 37 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Forced checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+GirthScale checked 15 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Consequence checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Saturation checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Comparison checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Ordinary checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+GirthResult checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Components checked 42 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+HostSample checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Factorial checked 20 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+ProductLaw checked 23 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RoundedPaths checked 16 declarations including private and generated ones, recursive axioms [Quot.sound,
+ propext,
+ Classical.choice]
+PathSupport checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RandomCover checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RandomStage checked 17 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RandomRun checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+SamplingAudit checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+RandomSpanner checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Approximate checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Coins checked 13 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Exponential checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+LocalGraph checked 51 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+DenseLaw checked 37 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+MixBank checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Mixing checked 28 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+LocalRouter checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+GoodSample checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+PathUnion checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Sparsify checked 25 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Calibration checked 23 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+FlowSupply checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Conditioning checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+TwoStage checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Balance checked 36 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Inventory checked 30 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Contraction checked 15 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+WalkSelect checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+WalkRouter checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Exposure checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Banks checked 29 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+BridgeLaw checked 46 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+ThreeHop checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Extension checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+WalkTransfer checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+SparseFamily checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Tagged checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+JointWalk checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+SignedSum checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Center checked 26 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Cancel checked 13 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Explore checked 42 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Toll checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Moment checked 27 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Dyadic checked 27 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Frequency checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Deviation checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+RowAction checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Contracted checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+TraceLaw checked 52 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+TraceScale checked 22 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+SparseCalls checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+ThinFamily checked 12 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+LogRange checked 30 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+TraceTransfer checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+ClusterLaw checked 19 declarations including private and generated ones, recursive axioms [Quot.sound,
+ propext,
+ Classical.choice]
+ClusterTags checked 25 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+ClusterStage checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Patterns checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+RenameEdges checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Branch checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+ComparisonTree checked 17 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+MatchedMoment checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Scalar checked 17 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+ScalarMoment checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Lattice checked 42 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Approx checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Bilinear checked 15 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+NetTrace checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+NetForms checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+DenseMoment checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+SharpMoment checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+SharpLaw checked 55 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+SharpScale checked 40 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Couple checked 38 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+ProductER checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+DoubleRoute checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RationalScale checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+RandomGraph checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+MixedLaw checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Reindex checked 25 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+MixedCover checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+MixedStage checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Cells checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+PrefixLaw checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+BinaryLaw checked 34 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Tickets35 checked 22 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Deficit35 checked 27 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Normalize35 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Sample35 checked 6 declarations including private and generated ones, recursive axioms [Quot.sound,
+ propext,
+ Classical.choice]
+Union35 checked 11 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Section35 checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Row36 checked 53 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Extract36 checked 109 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Split36 checked 35 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Loops36 checked 38 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Project36 checked 11 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Menu36 checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Loss36 checked 13 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Apply36 checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Stage36 checked 1 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Stack36 checked 21 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Suffix36 checked 32 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Roads37 checked 45 declarations including private and generated ones, recursive axioms [propext]
+Usage37 checked 21 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Stub37 checked 17 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Scale37 checked 51 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Average37 checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Mirror37 checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Counter37 checked 29 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Simple37 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Objective37 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Call37 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Rational37 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Encode37 checked 11 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Exact37 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Join38 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Virtual38 checked 35 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Transfer38 checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Round38 checked 32 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Sequence38 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Sparse38 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Absence38 checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Variance38 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Failure38 checked 23 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Couple38 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Band38 checked 13 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Host38 checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Batch38 checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Radix46 checked 32 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Tape46 checked 63 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Lottery46 checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Stages46 checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Budget46 checked 17 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Costs46 checked 6 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Joint46 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Driver46 checked 31 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Batch checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+HostScale checked 2 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Pair47 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Cover47 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Residual47 checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Embed47 checked 28 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Schedule47 checked 50 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Simultaneous47 checked 2 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Joint47 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Scale47 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Split27 checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Barrier27 checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Greedy27 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Rounds27 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Assembly27 checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Layers28 checked 37 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Charges28 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Passage28 checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Short28 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Bridge28 checked 38 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Scale28 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Cover28 checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Historic48 checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Failure48 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Rates48 checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Arithmetic48 checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Witness48 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Local48 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Limit48 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Repair48 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Normalize48 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Blocks49 checked 23 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Toll49 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Expand49 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Forced49 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Example49 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Singleton49 checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Prune49 checked 21 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Schedule49 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Repair49 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Gate49 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Uniform49 checked 2 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Together49 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Depth51 checked 36 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Balls51 checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Price51 checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Window51 checked 21 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Limits51 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Joint51 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Assign51 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Direct51 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Uniform51 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Repair52 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Halve52 checked 40 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Greedy52 checked 17 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Wave52 checked 30 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Solve52 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Star52 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Tagged52 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Rate52 checked 12 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Attempt52 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Cover53 checked 11 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Law53 checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Drive53 checked 30 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Uniform53 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Live53 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Work53 checked 22 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Budget53 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Slab53 checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Series53 checked 35 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Picker53 checked 20 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Finish53 checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Dial54 checked 26 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Price54 checked 10 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Run54 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Conditional54 checked 2 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Selector54 checked 9 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Same54 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Pass55 checked 23 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Pack55 checked 19 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Joint55 checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Pieces55 checked 6 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Law55 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Overlap55 checked 15 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Cover55 checked 8 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Apply55 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Bound55 checked 5 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Shift39 checked 24 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Front39 checked 39 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Optimal39 checked 16 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Separate55 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Oracle55 checked 14 declarations including private and generated ones, recursive axioms [Quot.sound,
+ propext,
+ Classical.choice]
+Loop55 checked 15 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Splice55 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Exchange55 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Clear55 checked 7 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Chart56 checked 126 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Power56 checked 12 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Charge56 checked 3 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Service56 checked 4 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Sweep56 checked 9 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Deletion56 checked 59 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Numbers56 checked 16 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Price56 checked 10 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Tune56 checked 12 declarations including private and generated ones, recursive axioms [propext, Quot.sound]
+Split56 checked 10 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Pick56 checked 14 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Run56 checked 15 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Result56 checked 2 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Work56 checked 21 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Tapes56 checked 18 declarations including private and generated ones, recursive axioms [propext,
+ Quot.sound,
+ Classical.choice]
+Budget56 checked 1 declarations including private and generated ones, recursive axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Total declarations checked 6065
+Pure56.universal {N h p b T q r : Nat} {G : Repair52.Graph N} {J : Type} [DecidableEq J]
+  {Z : Pure56.BoxList J (Fin N) b T} {js : List J} {C M : Nat} (pad : Pure56.PaddedPower id (Pure56.power G h) js Z q r)
+  {paths : Grid.Wire J Pad.Word → Repair52.Graph N}
+  (embed : JointCover.Embeds (Pure56.wireEnds Z) id (List.flatMap (Pure56.arcs Z) js) G M C paths) (bb : p + p ≤ b)
+  (X : Repair52.Graph N) (localX : Moving.Local (Coordinate.Adj G) h X) (cap : Coordinate.Directed id X p) :
+  ∃ a, JointCover.Routes (List.get X) id (LocalGraph.vs (List.length X)) G 1 (2 * T * M) (C * (2 * T)) a
+'Pure56.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.bins {N h s b W q B : Nat} {G : Repair52.Graph N} {M C : Nat} (hw : 0 < b) (big : W ≤ q * b) (pos : 0 < s * h)
+  (test :
+    ∀ (X : Repair52.Graph N),
+      Moving.Local (Coordinate.Adj G) h X →
+        Coordinate.Directed id X b → ∃ a, JointCover.Routes (List.get X) id (LocalGraph.vs (List.length X)) G 1 M C a)
+  (wide : 2 * M ≤ s * h) (hi : q * (4 * C) ≤ B) : Coordinate.Expands G W h s B
+'Pure56.bins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.sweep {N h k m b T t q : Nat} {G : Repair52.Graph N} {J : Type} [DecidableEq J]
+  {Z : Pure56.BoxList J (Fin N) b T} {js : List J} (pad : Pure56.PaddedPower id (Pure56.power G h) js Z q (4 * k))
+  (pm : 0 < m) (pk : 0 < k) (big : N ≤ m ^ k) (rate : N * Pure56.demand q b T < 2 ^ t) :
+  match Pure56.tryCut G Z js k h t with
+  | some S => Repair52.Pay id G S (LocalGraph.vs N) (Pure56.radius k h) k m (Pure56.demand q b T)
+  | none =>
+    ∃ paths,
+      JointCover.Embeds (Pure56.wireEnds Z) id (List.flatMap (Pure56.arcs Z) js) G (Pure56.length k h)
+        (t * Pure56.length k h) paths
+'Pure56.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.trial {N h s W B : Nat} (z : Pure56.Tune N W h s B) (G : Repair52.Graph N) :
+  match Pure56.step z G with
+  | some S => Pure56.paid z G S
+  | none => Coordinate.Expands G W h s B
+'Pure56.trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.physical {N h s W B : Nat} {input : Repair52.Graph N} (z : Pure56.Tune N W h s B) (nd : List.Nodup input) :
+  Pure56.correct z input (Pure56.splitGraph z input)
+'Pure56.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.exactPrice {N h k b T : Nat} :
+  Pure56.bill N k T h b = h * N * (4096 * T * Prose51.L N * (k * k) * ((k + 1) * (k + 1)) * b) * Pure56.root N k ^ 3
+'Pure56.exactPrice' depends on axioms: [propext, Quot.sound]
+Pure56.root_cap {N u : Nat} (hn : 0 < N) : (Pure56.root N (Pure56.depth u) ^ 3) ^ u ^ 2 ≤ N
+'Pure56.root_cap' depends on axioms: [propext, Quot.sound]
+Pure56.boundPrice {N h W u : Nat} (ok : Pure56.reserve N ≤ W) (ul : u ≤ Prose51.L N) :
+  Pure56.bill N (Pure56.depth u) (3 * u) h (Pure56.breadth N W) ≤ h * N * W * Pure56.root N (Pure56.depth u) ^ 3
+'Pure56.boundPrice' depends on axioms: [propext, Quot.sound]
+Pure56.decompose {N t W D u x : Nat} {input : Repair52.Graph N} {f : Nat}
+  (z : Prose51.Scale N t (Prose51.threshold N (Pure56.loss N D) D) u x) (hn : 0 < N) (pd : 0 < D) (pf : 1 ≤ f)
+  (fn : f ≤ N) (lw : f * x ^ 10 ≤ W) (up : W ≤ f * (x + 1) ^ 10) (nd : List.Nodup input)
+  (loop : ∀ (e : LocalGraph.E N), e ∈ input → e.fst ≠ e.snd) :
+  have a := Pure56.config z hn pd pf fn lw up;
+  have c := Pure56.splitGraph a input;
+  (Pure56.root N (Pure56.depth u) ^ 3) ^ u ^ 2 ≤ N ∧
+    List.length c.fst ≤ D * u * N * W * Pure56.root N (Pure56.depth u) ^ 3 ∧
+      Pack55.cutOK input u W (Pure56.loss N D) D f x (D * Prose51.L N) c
+'Pure56.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.theorem13 {N t D : Nat} {input : Repair52.Graph N} {f β : Nat} (hn : 0 < N) (pd : 0 < D) (ht : 1 ≤ t)
+  (pf : 1 ≤ f) (ch : Prose51.mode D β) (nd : List.Nodup input)
+  (loop : ∀ (e : LocalGraph.E N), e ∈ input → e.fst ≠ e.snd) :
+  Branch38.risk (Pure56.launch input hn pd ht pf) (Pure56.claim input f t D) (N * N * 2) (N ^ 5)
+'Pure56.theorem13' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.theorem14 {N s D A : Nat} {input : Repair52.Graph N} {f β ell : Nat} (hn : 0 < N) (pd : 0 < D) (pf : 1 ≤ f)
+  (he : 0 < ell) (ch : Prose51.mode D β) (nd : List.Nodup input)
+  (loop : ∀ (e : LocalGraph.E N), e ∈ input → e.fst ≠ e.snd) (hi : ExactOrder.Improvement N s A ell) :
+  Branch38.risk (Pure56.launch input hn pd ⋯ pf) (Pack55.improved input f s (Pure56.loss N D) D (D * Prose51.L N) A ell)
+    (N * N * 2) (N ^ 5)
+'Pure56.theorem14' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.polynomial {N h s W B : Nat} {input : Repair52.Graph N} (z : Pure56.Tune N W h s B) (nd : List.Nodup input)
+  (hn : 0 < N) (rounds : z.t = 4 * Prose51.L N) :
+  Pure56.probesAll z (List.length input + 1) input ≤ Pure56.splitBudget N
+'Pure56.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.tapes {N W q B : Nat} {G : Repair52.Graph N} {H : Nat} {J : Type} [DecidableEq J] {js : List J}
+  {ts : J → List (Fin N)} (pad : Select49.Padded G js ts q) (qn : q ≤ N) (pw : 0 < W) (top : W ≤ N * N)
+  (d : ClusterLaw.Draw (Select49.order ts)) : Pure56.spent G js ts W B H q d ≤ Pure56.drawBudget N
+'Pure56.tapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pure56.fullBudget {N t W D u x : Nat} {input : Repair52.Graph N} {f β : Nat}
+  (z : Prose51.Scale N t (Prose51.threshold N (Pure56.loss N D) D) u x) (hn : 0 < N) (pd : 0 < D) (pf : 1 ≤ f)
+  (fn : f ≤ N) (lw : f * x ^ 10 ≤ W) (up : W ≤ f * (x + 1) ^ 10) (ch : Prose51.mode D β) (nd : List.Nodup input) :
+  have cfg := Pure56.config z hn pd pf fn lw up;
+  have G := (Pure56.splitGraph cfg input).snd;
+  have cs := Grow53.concrete D u x G;
+  ∀ (g : ClusterLaw.Draw (Select49.order cs.get)),
+    Pure56.probesAll cfg (List.length input + 1) input +
+        Pure56.spent G (List.finRange cs.length) cs.get W (Pure56.loss N D) (Prose51.span D u) (Pack55.measured cs) g ≤
+      Pure56.splitBudget N + Pure56.drawBudget N
+'Pure56.fullBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Proof56 audit passed
