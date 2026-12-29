@@ -1,0 +1,4 @@
+sourcewise example 524289 vertices 724 scale 362 threshold 123 trials 178227 unsaturated draws
+directed split 3 4374 queries
+undirected 4 4096 graphs 23724 connected pairs 5940 finite internal replacements 120 interior charges
+undirected 5 59049 graphs 573540 connected pairs 225990 finite internal replacements 6210 interior charges

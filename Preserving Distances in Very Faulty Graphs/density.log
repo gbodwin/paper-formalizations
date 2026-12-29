@@ -1,0 +1,5 @@
+integer sphere segments 3600 distinct collisions 3408 one crossed distance equal 0 both equal 0
+example h source target other-source other-target radius-squared crossed-squares (2, (0, 0), (-4, 2), (0, 2), (-4, 0), 20, (16, 16))
+exact pivot tests 11826
+active subrelations 65536 containing a label collision 59056
+digit strings 10368 raw repeats 7562 augmented repeats 0 translated positions 60011

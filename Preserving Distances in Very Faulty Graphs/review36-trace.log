@@ -1,0 +1,51 @@
+Axiom audit passed: 17 declarations defined in Review36 modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Review36.audited visits 710 project declarations, required [VeryFaulty.Unit.Review36.adjacent,
+ VeryFaulty.Unit.Review36.bracket,
+ VeryFaulty.Unit.Review36.attach,
+ VeryFaulty.Unit.Switch.realizeLarge,
+ VeryFaulty.Unit.Switch.near,
+ VeryFaulty.Unit.Switch.force,
+ VeryFaulty.Unit.Matching.build,
+ VeryFaulty.Unit.Switch.splitBox,
+ VeryFaulty.Unit.Switch.Shell.bound,
+ VeryFaulty.Unit.AB.repaired,
+ VeryFaulty.Unit.AB.exact_pruning,
+ VeryFaulty.Unit.AB.layered,
+ VeryFaulty.Unit.AB.unique,
+ VeryFaulty.Unit.AB.survives,
+ VeryFaulty.Unit.AB.missing,
+ VeryFaulty.Unit.AB.glue,
+ VeryFaulty.Unit.AB.grid,
+ VeryFaulty.Unit.AB.double,
+ VeryFaulty.Unit.AB.lower,
+ VeryFaulty.Unit.Identify.shield,
+ VeryFaulty.Unit.Identify.sites,
+ VeryFaulty.Unit.Identify.lemmaB7,
+ VeryFaulty.Unit.OracleFamily.resize], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Review36.audited :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ Z β,
+        Fintype.card Z.V = n ∧
+          n ≤ β ^ 190000 ∧
+            ∀ (State : Type) [inst : Fintype State] (bits : ℕ),
+              Fintype.card State < 2 ^ (bits + 1) →
+                ∀ (enc : VeryFaulty.Edges Z.V → State) (dec : State → VeryFaulty.Edges Z.V → Set ℕ),
+                  (∀ (r : Z.R), VeryFaulty.Unit.Approx enc dec (Z.E r) Z.s Z.t 3 β) → n ^ 21 ≤ bits ^ 20
+def VeryFaulty.Unit.Approx : {V : Type} →
+  [DecidableEq V] →
+    {State : Type} →
+      (VeryFaulty.Edges V → State) → (State → VeryFaulty.Edges V → Set ℕ) → VeryFaulty.Edges V → V → V → ℕ → ℕ → Prop :=
+fun {V} [DecidableEq V] {State} enc dec G s t f β =>
+  ∀ ⦃F : VeryFaulty.Edges V⦄,
+    F ⊆ G →
+      Finset.card F ≤ f →
+        ∀ (a : ℕ),
+          (VeryFaulty.Within (G \ F) VeryFaulty.Unit.one s t a → a + β ∈ dec (enc G) F) ∧
+            (a ∈ dec (enc G) F → VeryFaulty.Within (G \ F) VeryFaulty.Unit.one s t (a + β))
+def VeryFaulty.Unit.OracleFamily.Requires : VeryFaulty.Unit.OracleFamily → ℕ → ℕ → Prop :=
+fun A β k =>
+  ∀ (State : Type) [inst : Fintype State] (bits : ℕ),
+    Fintype.card State < 2 ^ (bits + 1) →
+      ∀ (enc : VeryFaulty.Edges A.V → State) (dec : State → VeryFaulty.Edges A.V → Set ℕ),
+        (∀ (r : A.R), VeryFaulty.Unit.Approx enc dec (A.E r) A.s A.t 3 β) → k ≤ bits

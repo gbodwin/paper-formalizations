@@ -1,0 +1,4 @@
+Five-vertex inputs with a finite cross distance tested after pruning 996
+Exact tangent graph, with unused terminals and all connectors checked 256
+Additive example, fixed demands, seven retained turns 11440
+B.6 exponent comparisons passed

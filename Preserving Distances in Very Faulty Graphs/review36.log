@@ -1,0 +1,5 @@
+RUN lake env lean -DwarningAsError=true -DautoImplicit=false -R ./checks -o .lake/build/lib/lean/Review36.olean ./checks/Review36.lean
+{"command": ["lake", "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", "-R", "./checks", "-o", ".lake/build/lib/lean/Review36.olean", "./checks/Review36.lean"], "elapsed_ns": 2604000227, "user_s": 2.178621, "sys_s": 0.777318, "maxrss_KiB": 1858196, "status": 0}
+RUN lake env leanchecker --fresh -v Review36
+replaying Review36 with --fresh
+{"command": ["lake", "env", "leanchecker", "--fresh", "-v", "Review36"], "elapsed_ns": 129814143510, "user_s": 127.896654, "sys_s": 1.827265, "maxrss_KiB": 1723292, "status": 0}

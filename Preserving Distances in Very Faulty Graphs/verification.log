@@ -1,0 +1,1116 @@
+ae0980e4de7ab0e46d55b3b8b9ff49d0f606779095c26b4477c82b88e1b4c69a Additive.lean
+e120404418553973f313666eb53eabf9c79edecf2c95b4af765f8768e8c5229a Amplify.lean
+18b62a1f716bc26533cceb583d6ed73653f33d0d34a64ffa84a29b2933c22c61 BFS.lean
+b1a9a12a94bac439c3482f574d6b657d52a70aa9665bfda6a583317d27daf694 Bridge.lean
+79adbc9693585f1ec32f471b6a036a7d3e7d9ddd0ae7ee23e7d3a706558c0dcd Bundle.lean
+4f7fadb98d4b9dda547215015d699432838cd7aa8bbf0605c7b48e52c58d7ad3 Chaining.lean
+078e4995e42f24df5fbced0d907222c560d3f1128ce555d1fc9c3f14c89bb0b2 Chance.lean
+414c9d98da938d3b872cd9f1cedb3e30fca9fb78130c2fda9b13d94711795c0c Chunks.lean
+8136c43c1589739c4aa4a5f843d4b30e6b10e889f4d4e33d40d36f6283f699e1 Comb.lean
+920ac46959463da094c8b4f4c53cdafd1c91f70875edd765c67a421e6eb5be4a Compression.lean
+a1a4ea8a1725b3af067a84b76ed6cb3abeb59110d5ab0ba03e7e8e74862d6a80 Core.lean
+79b8642f0373fa61b5423acc22f3e067b506a87c88c248d07d3591045c521fe4 Corridor.lean
+d2e573f7c7b7b2e9a17c6992a04f9f64728905324bcd2d25e6ed3e8ffa06505c Crossing.lean
+0a0d0a01206cfff2aff8ca560b0ec1362cd7309613019185d9108b740bdf09c1 Diagnostics.lean
+48d611bb4fc62bea209ed53d7610d7b53ed1a83fe3fa934e455e351421fd2ab1 Directed.lean
+4059bb1a532547e83c10fae21cef6c0b0189da577ab7152409d1fc73704417d3 ExactPair.lean
+c5bfff54012642a1a24a666f002620e92f890253333419d61b505632666c2c55 Experiment.lean
+d83e8bd996b187795d02c5a7015ca1a9e47b698cfa0c528621e914ec5a288781 Families.lean
+84db0c9e1bc27d436c1f18e6109394a055eead795771b3d45f8d73160fadf61e Full.lean
+98a565bd5237a653d59396e15c616c4bb5d93ae05992a4e5e58470039f06c60f Glue.lean
+d3c494bc753371e8e0e332078788377cc16cd31044f431488eff156d29fbf127 Hitting.lean
+9af1c2977f1c5822a011a5d6e5ba99cd05e700b65310e8bb516ef04ffb991f67 Interaction.lean
+eae25b8a6a9f20da561631a625eba9b9e8f1dbb1ef2edc8aa61426165aa0b89c Join.lean
+2bebfbddb60388b18c677f9d26043b1096d3d4768b7aea6d6ca4bc8b60a7730a Literal.lean
+3b74256fed16dc98a77e4793f851151b2a03bda36071e65cb3808712c0bc6557 Matching.lean
+3eb2cb4b2b023c39c166936cadaf038df33da54bb94d0ef19318956ae5d9a040 Metric.lean
+61ad3631b8ddd62e9f55c6907bb6f31cdeff84ef5385bf61fe8120397cd2f2b6 Oracle.lean
+0d5dfcb07afd00285e43b6d83023d1fb26bcf6aff4f975df219d06bbb8624c31 OracleFamily.lean
+be8a42722174bc62fd55a31df03800f17c3f4d89c0b4c40ac37375ba59499fab Owners.lean
+f2a55f4fbb507820c873005c875bc70497971bb06cda1f1f817bb902f77a9f6d Parabola.lean
+2bf1895198774e83d970799c2c26677474135b8b13bb1558500b85e17ef1233b Probability.lean
+639c1c4d856058288be6c0957b22ff44b9bb49a72ab7583d65e200be0c2a8c97 Probes.lean
+a7fd3f645eb0f0d20fc671b9b6dadc73f6644f844102b45a38bd252248cfd7f2 Product.lean
+42be252809e82760f598b7261cca43b3882f4cf33772e7b76aeaac0af067907f Prune.lean
+37e00d70fa922e89d61b23c349aaad0b6dc84dd9074437396aed5184c1a8685d Rates.lean
+bf69b0e848f42ea89e0c89b3a9a4f2adc9cd75a7eeb4211686e778438360cdad Round.lean
+fa23915a903ed30505ef13f4d2d3661c847a7baabb0365869d46dd654cc90c42 Routes.lean
+221fc3ef128b58ebc0942a65af4457b43658b5d30f7853d1e2d3573b6a425922 Scaling.lean
+5269e038d2556963890a4adc513d8e5863c4ceda9da37007a5141be09142fb7d Scope.lean
+fdbcfb67a5f7d1cfdefa18b6ea6a5bec71fb031f4938159e45b72150a599c45b Selector.lean
+d5e2a9110a54380ff2971a3dd738b2733fb2bd543ada5d8048c378627707c195 Sourcewise.lean
+12e0a36b92198d7877bf03537b6dd166812b663b0d73b81d5b9fcdb27f886497 Subdivision.lean
+457020e8881a18769a2a44941709aebc1fe50e63f40b4c1428153b8434b5c79b Tangent.lean
+d9cda73b5e080d9e32b25c4cc474bc531a40cbfa7008174216e64eedf4a2509f TangentGap.lean
+5ea297ea466ccc595a87baa86995dc965fc111b450b0f406544e0349f75bb614 TrackGap.lean
+fd4d1c1b7f3f2a3689837cb4369ff3f7469dbd5392236e75373ca99d522c2558 TrackSize.lean
+1bbbdc68278ed031d99b4dcc2f42ee90e971cceee6f092b98d304c96637447d4 Tracks.lean
+fc3adc8ba202e281e52722fa538456466442f067425f2e8814256eda706bfb55 Transfer.lean
+7b543c09a9c1887da71aa94c7494947c794402eb64ab3a00444212ab861d3c0e Tree.lean
+fe515e46d86d236f3189fb30ffcbae7498a76ec560bdc1e82f621f8d28cec7f7 TwoFault.lean
+755e271a4bb49d7744ce0a8107d06abdc039dba6703897d5f657a91fb097d53d Unit.lean
+1b2b09acd899fcff47adf37e383160ab3dcddc5a0a250d7b14ec87c81701a034 Walk.lean
+0ffd076acad669252272b78ca469a12784ddbbb920fbb99dd1fa7b72a7e4b99a WeightedLower.lean
+6b091c0a7dd1c0e65ce8b5bba006560c7baa51ff0ae49a2237f498762ecf2a34 WeightedUpper.lean
+028e141c0cbbc828f5e7a99161d632e55848250284f0fb8a5730531e1e286086 Work.lean
+719cbade9745b0def8c0fbc1f30028a41aafced29de346dd2c0ced2a0de20fc5 VeryFaulty.lean
+106e251a17c662cfcde9df1d79afa995cd8782b5a7b36ec04370ad448db96f2b B3.lean
+bf99005f8b358805611f595be000ce41bd173febde89dda5c40030a0c34d7909 B6.lean
+f8ae6bd87352f3125c5c3151ff3e3c099f6cdc5398e689b22dbe3871093bffb6 Demands.lean
+01280cf9c1b3851bf008bf2809cfb425c9666b15e440d313c58974bd8bb38506 Family.lean
+028c467af32f37e7aeab42712f65dc466020550fccbd568515d61c10152246d0 Prune.lean
+0a63355c6917bf469ab3427d3f2b70689237da88f6553d1699b14da6e50335ba Reduction.lean
+e5d708e7965dde32030980bb91482b6fc512cb077bab89e688f8134c6acc1935 Terminals.lean
+d4251558cb95fec332e75c6dcbf3b53041a79f6014430358db3091be483ee646 Auxiliary.lean
+84f9621f57049efd8c0b71e56868c87d36fd4c51c3320101162f49c43ac5bae1 Digits.lean
+0ddb067aaa7093ca0a52ba2f6c0c9de79e6aa1ddd5133076fe50441715c03b71 Orient.lean
+2bf02347b326b690e698028d9fb0ba95fa47a59a62d427a6c3b640e0ad65c3d3 Records.lean
+eccaf801c8eed9052e36db813ed30efe0bf2ae848d3e00639b586e7abb3cc1b1 Tradeoff.lean
+04bfd8ed8af97f26fcd5cd068cbc00f89d971823c93f4e9e3ec47b1c9ab04a51 Conclusions.lean
+5944528a599bff92f70bbdbfc134dbcf966f688c6b7ce661d9d66c0c794aacfc Grid.lean
+2f4f618ca4b1799e666cdc8473d1e5d5eb00a39635d576f103f9e74b8d93178b Lower.lean
+a0c8bcb847ae5d046b4b7840c302c2976e55945cf03b597d517502027cc8d3a5 Network.lean
+64106aa888a95b4939e1a4c427ca8cd5510dd40ad67397ae5029ba9b05ab2552 Ranks.lean
+5e1b52b0f5f6ded774cc10061d896d9847f89070fc350145a1d2fcfb3c81c44a Repair.lean
+a3f29e8a7c151252d12993d25d9bfe556b233e25b363a8b595189b67d2f4b29c Route.lean
+f5694c256ea168917735caef4c0d2f9838408fa3bd130c25082db7582946e0f4 Size.lean
+1536e186e9431fae70c2fdab53f6c15667dde040f1ee419c61985ff2700c5bb4 Detour.lean
+524d4875181b7e3826f1990248258188e8e98195d7c25cb9adefaf718380ce0a Build.lean
+d9e91fec02c61d7303fbac044a144e1282c74e17e1412c15e7a8fabf72e1eeec Good.lean
+084a64a704b45427f940389287cc5c0911753ac48cbbc84a95246d95475c085f Identify.lean
+5fe8f34e17b09418f70b796aeb6343085fd552b27c4186f560e9625d9c914b09 Layout.lean
+ea032299392d281f47218306acbe1c491b436afa9c7050e2f51f25c795fc935d Rates.lean
+fc5cbf80ee0ccae7cc8358a53b5eeae1378dc6705aa9e93306c02701a74957e4 Spacing.lean
+4332097c4e6564688b6c4eb8835be06061538aebe3db8502ffbeffad49efa1af Transfer.lean
+ff705d8b5d95386922e2e71e995a9222bdfe015385b842e09b2d7297c0605a63 Ledger.lean
+dc07d98c49021163df43367497e3fdc2f3fc36133ae4a9aab89fc4f5bbf43c83 Algorithm.lean
+3b15a1fbdb63fdda38126914d43d054073e80514571ec5cef03577793cca096c Full.lean
+d9939da6d929206920be618dc45b193fc2de963571e599cc3a3e46d6937cda13 Greedy.lean
+faecf313a0f728f9bf0f28adaaac13215e2d500739af708b4d46e9ffb71a3406 Round.lean
+5e94cf48b01ff27fc9c2e105bfb000bc81d5987c6dcaeebe4df41feddc48bbd4 Rule.lean
+65b4533afafce7d5ff52950e57459acc683ba4632129563472f36a726713f83e Sample.lean
+71ae3b0f885fbe9e89e2999330e85a717eda85a5e3b1623ae346e2b39d1bdb10 Selected.lean
+0bde053d9473bca17d709fee60705312035ace51b0e2c3630bf152fd0177be72 Ties.lean
+5a6da631c250a10784ec34d8a7db1e3f9669f56ae36b1a2210ffd644b4015e8d Bind.lean
+3077ab4aca276cccff550acc355f23ccad96bbbe3a1cfec3c2699cb3a5b040ac Double.lean
+677082a0297c110f4b09ae3d9039f91020a760748ca70d6ca0f04f47b333812f Gap.lean
+7cbb14ce9a733fd6944fd0d6de7d42a1d954bf85e1b4d8b6aa5b5fd273542a8c Glue.lean
+829fbec16f095f6edd6da9ab2d99b74e69cd14454895d0748f67c0f7394bc49a Ownership.lean
+e96a4347ec197b7cf415ca0ae559700084dbf0f2121c44e0f78cc137a5760bd7 Premise.lean
+8d5a64c67d2af3401aa4cc24d3a5c7b232a40346291b55d054796ebacd787662 Product.lean
+b7daed437c8d4d96987330b13694e5da2570214baf7e08361594417a8fe361fa Rates.lean
+7500b16871916a28448543e05c0d069721c23a2e7ba3f624e44f566eb6ada181 Size.lean
+3d6ee905760cf63ff873c2e7211ef5dbe5ea5788d03e00aefcfba5ee5a15dadf Sphere.lean
+d552168c98084d1347acc861552dee8e507edb66ee12ac62c02bc7153613545e Obstacle.lean
+4ccb4a3a72c8f2329e526c65662dc62b7144d3c1616509609a09c3e71be7ec7a Active.lean
+b2794af7b90e62584be81a44d3256035fe8c0310b61f2bd216f05d5d29954218 Digits.lean
+d3e2ffcd04f3d7b962dd7b8dadc28c79118a6eb8f2c9df12ba7d491c2196a627 Encoded.lean
+19ce528b691a5c7861a8d28d0c4dc757f74dc1f94cd65f37bc86ac8d616d4388 Geometry.lean
+b29ed94ab2d1f253de3db90a8a9f8d540cf1b0f69244184a5633cd73dfd6144f Loss.lean
+1a829c0dba8db211e66f0f00d5142bb8c483930d1fb733bf71c0fa8b5fa18525 Rank.lean
+9cf6f52ea6a4a8cb5261d604e9220177f980f2d08b3421001e3a0ad32ca764c1 Scalar.lean
+20a2aa3c4b9a0fc205f6f59dda714303c9ffb7f17fe7d9ec12c68d1b9004bcc5 Specialize.lean
+32b6175fec94784c238eeb479a40f14ff8289867ddc2e64bfae2bd333219829a Template.lean
+0e6ab8fa6210a715db698487051bfa95f460f981d9f4910cb6e119ed70a9f063 Density.lean
+9ccd54c4e3148ecd0d2fcfee1eea3290419ba896c1822eafc61352ec52cb5bdb Budget.lean
+1dc979a20b38c16bda2108e541cde4a4e1b683d5d6629327cc9c1ffa5cee2e5f Bypass.lean
+c05804446de3bd02fffd1b1aa04a881c91081b5b860f745290bf0518dbc35276 Copies.lean
+356a5d03e72c8c608dced06416e58b46773257c432d6f32218484d9d47d981da Count.lean
+7cf705a8fb4153890e51dc1f40121b2c862d0af5ca6d5d3e0133dd9080430f3b Dense.lean
+adc9ffe573dd89b0bab74ac9547e81f8fa3d5f10b2c76778e08b64a8ee6f8a0d Family.lean
+9972d5c4361b07fe7b5d6faee1948d3071f8d231ead7708e89b75385c9807e44 Jump.lean
+b79d15373bc5b85b1dcf363aeaadcaebc1b2dc4596178b133eebfdd5c976e8f1 Middle.lean
+15b7d3ba9f69f886b809db7fa575ec468b56d3ed56fee50f7e76f3d7f397f37e Realize.lean
+25d832ffa5cbcae86b2e907b3baa77ff38cdc41be72458027867d58c6d494457 Router.lean
+7d909ed3daa97bef27f388d4fce5ed8aca3f40da4c0381e6cb2950b68b6d82ce Shell.lean
+354d46e300da7e84962989c1e115ee32048a042745d0f6a07aa78ea0e732960d Split.lean
+a3e452e43545711365b6315e0ef63f29a638674d994ba73dccb7fbb5d1558828 Two.lean
+a021bf003e9ee97489a66ec9b5679ce8fb8dc8ecb23c0185b6a4925864f4d97c Switch.lean
+RUN lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+{"command": ["lean", "--version"], "elapsed_ns": 286748064, "user_s": 0.067979, "sys_s": 0.042054, "maxrss_KiB": 88780, "status": 0}
+RUN lake --wfail build Switch
+✔ [1013/1141] Built VeryFaulty.Walk (2.8s)
+✔ [1014/1141] Built VeryFaulty.Tree (2.9s)
+✔ [1015/1141] Built VeryFaulty.Unit (1.3s)
+✔ [1016/1141] Built VeryFaulty.Bridge (1.6s)
+✔ [1017/1141] Built Conclusions.Records (2.2s)
+✔ [1018/1141] Built VeryFaulty.Routes (2.7s)
+✔ [1019/1141] Built VeryFaulty.WeightedUpper (2.7s)
+✔ [1020/1141] Built VeryFaulty.Crossing (5.2s)
+✔ [1021/1141] Built VeryFaulty.Comb (4.1s)
+✔ [1022/1141] Built Detour.Ranks (2.8s)
+✔ [1023/1141] Built VeryFaulty.Hitting (3.1s)
+✔ [1024/1141] Built VeryFaulty.Directed (2.7s)
+✔ [1025/1141] Built VeryFaulty.Join (2.5s)
+✔ [1026/1141] Built VeryFaulty.WeightedLower (2.6s)
+✔ [1027/1141] Built VeryFaulty.Prune (1.0s)
+✔ [1028/1141] Built VeryFaulty.Selector (3.5s)
+✔ [1029/1141] Built VeryFaulty.Core (2.0s)
+✔ [1030/1141] Built VeryFaulty.Round (2.5s)
+✔ [1031/1141] Built Detour.Grid (4.0s)
+✔ [1032/1141] Built Conclusions.Orient (3.9s)
+✔ [1033/1141] Built VeryFaulty.Chaining (2.1s)
+✔ [1034/1141] Built VeryFaulty.Compression (2.5s)
+✔ [1035/1141] Built VeryFaulty.BFS (2.5s)
+✔ [1036/1141] Built VeryFaulty.Sourcewise (2.5s)
+✔ [1037/1141] Built Conclusions.Digits (2.7s)
+✔ [1038/1141] Built Detour.Network (4.1s)
+✔ [1039/1141] Built Conclusions.Tradeoff (2.9s)
+✔ [1040/1141] Built VeryFaulty.Scaling (2.3s)
+✔ [1041/1141] Built VeryFaulty.Product (2.0s)
+✔ [1042/1141] Built VeryFaulty.Additive (1.9s)
+✔ [1043/1141] Built Detour.Size (2.3s)
+✔ [1044/1141] Built VeryFaulty.Chance (1.5s)
+✔ [1045/1141] Built VeryFaulty.Amplify (2.4s)
+✔ [1046/1141] Built Detour.Route (1.8s)
+✔ [1047/1141] Built VeryFaulty.Metric (1.7s)
+✔ [1048/1141] Built VeryFaulty.Experiment (2.3s)
+✔ [1049/1141] Built Detour.Lower (1.5s)
+✔ [1050/1141] Built Detour.Repair (1.4s)
+✔ [1051/1141] Built VeryFaulty.Glue (1.8s)
+✔ [1052/1141] Built VeryFaulty.Probability (2.0s)
+✔ [1053/1141] Built VeryFaulty.Transfer (1.9s)
+✔ [1054/1141] Built Ties.Rule (1.5s)
+✔ [1055/1141] Built VeryFaulty.Work (1.6s)
+✔ [1056/1141] Built VeryFaulty.Oracle (1.0s)
+✔ [1057/1141] Built Ties.Round (1.9s)
+✔ [1058/1141] Built Ledger.Identify (2.1s)
+✔ [1059/1141] Built VeryFaulty.Full (2.1s)
+✔ [1060/1141] Built Ties.Sample (1.8s)
+✔ [1061/1141] Built VeryFaulty.Rates (2.1s)
+✔ [1062/1141] Built Switch.Jump (2.3s)
+✔ [1063/1141] Built Ledger.Spacing (2.2s)
+✔ [1064/1141] Built VeryFaulty.Owners (2.9s)
+✔ [1065/1141] Built Switch.Middle (2.0s)
+✔ [1066/1141] Built VeryFaulty.Diagnostics (3.1s)
+✔ [1067/1141] Built Ledger.Good (3.1s)
+✔ [1068/1141] Built Ties.Algorithm (4.2s)
+✔ [1069/1141] Built Switch.Count (3.2s)
+✔ [1070/1141] Built Ties.Greedy (3.4s)
+✔ [1071/1141] Built VeryFaulty.Literal (4.3s)
+✔ [1072/1141] Built VeryFaulty.Subdivision (4.6s)
+✔ [1073/1141] Built Ties.Full (2.4s)
+✔ [1074/1141] Built VeryFaulty.Scope (2.6s)
+✔ [1075/1141] Built Ledger.Transfer (6.4s)
+✔ [1076/1141] Built Ties.Selected (1.8s)
+✔ [1077/1141] Built VeryFaulty.Interaction (2.1s)
+✔ [1078/1141] Built VeryFaulty.Families (2.4s)
+✔ [1079/1141] Built VeryFaulty.Probes (2.2s)
+✔ [1080/1141] Built Ledger.Layout (2.1s)
+✔ [1081/1141] Built VeryFaulty.Corridor (3.0s)
+✔ [1082/1141] Built Ledger.Build (1.5s)
+✔ [1083/1141] Built VeryFaulty.Tracks (1.5s)
+✔ [1084/1141] Built Obstacle.Double (1.7s)
+✔ [1085/1141] Built VeryFaulty.TrackGap (1.6s)
+✔ [1086/1141] Built VeryFaulty.Parabola (1.4s)
+✔ [1087/1141] Built VeryFaulty.TrackSize (1.2s)
+✔ [1088/1141] Built VeryFaulty.OracleFamily (1.4s)
+✔ [1089/1141] Built Obstacle.Bind (1.5s)
+✔ [1090/1141] Built VeryFaulty.Matching (2.4s)
+✔ [1091/1141] Built VeryFaulty.Bundle (2.4s)
+✔ [1092/1141] Built VeryFaulty.Tangent (2.6s)
+✔ [1093/1141] Built Obstacle.Product (3.7s)
+✔ [1094/1141] Built VeryFaulty.TangentGap (1.8s)
+✔ [1095/1141] Built VeryFaulty.Chunks (2.4s)
+✔ [1096/1141] Built VeryFaulty.TwoFault (1.9s)
+✔ [1097/1141] Built Obstacle.Gap (3.2s)
+✔ [1098/1141] Built Obstacle.Sphere (1.6s)
+✔ [1099/1141] Built Obstacle.Ownership (1.8s)
+✔ [1100/1141] Built VeryFaulty.ExactPair (2.7s)
+✔ [1101/1141] Built Density.Rank (2.0s)
+✔ [1102/1141] Built Switch.Shell (2.0s)
+✔ [1103/1141] Built VeryFaulty (1.4s)
+✔ [1104/1141] Built Obstacle.Glue (2.5s)
+✔ [1105/1141] Built Density.Geometry (2.4s)
+✔ [1106/1141] Built Switch.Copies (2.4s)
+✔ [1107/1141] Built Auxiliary.Terminals (2.6s)
+✔ [1108/1141] Built Switch.Bypass (2.7s)
+✔ [1109/1141] Built Obstacle.Size (2.9s)
+✔ [1110/1141] Built Switch.Two (1.9s)
+✔ [1111/1141] Built Auxiliary.Prune (1.8s)
+✔ [1112/1141] Built Density.Specialize (2.5s)
+✔ [1113/1141] Built Obstacle.Premise (1.9s)
+✔ [1114/1141] Built Auxiliary.B6 (2.4s)
+✔ [1115/1141] Built Switch.Router (2.5s)
+✔ [1116/1141] Built Obstacle.Rates (2.2s)
+✔ [1117/1141] Built Auxiliary.Demands (2.2s)
+✔ [1118/1141] Built Density.Loss (2.9s)
+✔ [1119/1141] Built Switch.Realize (1.7s)
+✔ [1120/1141] Built Switch.Split (1.9s)
+✔ [1121/1141] Built Density.Active (1.8s)
+✔ [1122/1141] Built Density.Digits (1.7s)
+✔ [1123/1141] Built Density.Template (1.7s)
+✔ [1124/1141] Built Density.Scalar (2.2s)
+✔ [1125/1141] Built Switch.Budget (2.9s)
+✔ [1126/1141] Built Density.Encoded (1.5s)
+✔ [1127/1141] Built Switch.Dense (1.5s)
+✔ [1128/1141] Built Switch.Family (1.4s)
+✔ [1129/1141] Built Auxiliary.B3 (12s)
+✔ [1130/1141] Built Auxiliary.Family (1.3s)
+✔ [1131/1141] Built Ledger.Rates (1.4s)
+✔ [1132/1141] Built Auxiliary.Reduction (1.2s)
+✔ [1133/1141] Built Auxiliary (1.1s)
+✔ [1134/1141] Built Conclusions (1.0s)
+✔ [1135/1141] Built Detour (1.0s)
+✔ [1136/1141] Built Ledger (1.1s)
+✔ [1137/1141] Built Ties (1.0s)
+✔ [1138/1141] Built Obstacle (1.1s)
+✔ [1139/1141] Built Density (1.0s)
+✔ [1140/1141] Built Switch (1.0s)
+Build completed successfully (1141 jobs).
+{"command": ["lake", "--wfail", "build", "Switch"], "elapsed_ns": 98960182908, "user_s": 240.485368, "sys_s": 48.630682, "maxrss_KiB": 1901460, "status": 0}
+RUN lake env lean -DwarningAsError=true ./checks/Audit.lean
+Axiom audit passed: 1957 declarations defined in VeryFaulty modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 123 declarations defined in Auxiliary modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 87 declarations defined in Conclusions modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 269 declarations defined in Detour modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed: 155 declarations defined in Ledger modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed: 154 declarations defined in Ties modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed: 232 declarations defined in Obstacle modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Axiom audit passed: 137 declarations defined in Density modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+Axiom audit passed: 338 declarations defined in Switch modules; allowed axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.theorem41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.theorem43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.theorem44_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.theorem44_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.Directed.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.Directed.lemma46' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theoremB9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem34_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem35_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem36_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.theorem21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.theorem28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.randomized21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.randomized28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.Directed.directed_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.rate34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.rate35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.rate36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Zero.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Diamond.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Ownership.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.lemma22_scans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.full21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Source.full28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.lemmaB1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Comb.height_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Weighted.lemma42_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Diamond.real_choices' depends on axioms: [propext, Quot.sound]
+'VeryFaulty.Diagnostics.Diamond.blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Diamond.repaired_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Zero.zero42' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Zero.secondary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Diagnostics.Ownership.interaction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Ownership.iff_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Ownership.inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.thin_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.selection36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.selection_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Subdivision.full_b8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Subdivision.dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Subdivision.scope_b8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.family34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.family35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.unbounded35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.probes36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.probes44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Corridor.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tracks.route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tracks.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tracks.code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Parabola.tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tracks.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.OracleFamily.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.OracleFamily.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.OracleFamily.theorem36' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.OracleFamily.theorem36 (n : ℕ) (hn : 100000 ^ 1820 ≤ n) :
+  ∃ Z β,
+    Fintype.card Z.V = n ∧
+      n ≤ β ^ 1821 ∧
+        ∀ (State : Type) [inst : Fintype State] (bits : ℕ),
+          Fintype.card State < 2 ^ (bits + 1) →
+            ∀ (enc : VeryFaulty.Edges Z.V → State) (dec : State → VeryFaulty.Edges Z.V → Set ℕ),
+              (∀ (r : Z.R), VeryFaulty.Unit.Approx enc dec (Z.E r) Z.s Z.t 3 β) → n ^ 21 ≤ bits ^ 20
+'VeryFaulty.Unit.Tangent.blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tangent.inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Matching.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Bundle.shield' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Tracks.rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.theorem34' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.theorem35 (u n : ℕ) (hu : 2 ^ 15364 + 3000000 ≤ u) (hn : u ^ 30733 ≤ n) :
+  ∃ A β,
+    Fintype.card A.V = n ∧
+      n ≤ β ^ 30734 ∧
+        VeryFaulty.Unit.Clean A.E ∧
+          A.s ≠ A.t ∧
+            ∀ (H : VeryFaulty.Edges A.V),
+              VeryFaulty.FT A.E H VeryFaulty.Unit.one {(A.s, A.t)} 2 β → n ^ 10001 ≤ Finset.card H ^ 10000
+VeryFaulty.Unit.theorem34 (p : ℕ) (hp : 0 < p) :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ A,
+        Fintype.card A.V = n ∧
+          VeryFaulty.Unit.Clean A.E ∧
+            A.s ≠ A.t ∧
+              ∀ (H : VeryFaulty.Edges A.V),
+                VeryFaulty.FT A.E H VeryFaulty.Unit.one {(A.s, A.t)} 2 0 → n ^ (11 * p - 1) ≤ Finset.card H ^ (10 * p)
+'VeryFaulty.Unit.Appendix.Core.hard_pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.Core.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.lemmaB3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.lemmaB6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.sparse_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.supply34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Appendix.supply35' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Appendix.lemmaB3 :
+  ∃ G,
+    (∀ (n : ℕ),
+        (G n).n = n ∧
+          (G n).Bip ∧
+            VeryFaulty.Unit.Forced (G n).E (G n).X (G n).Y (G n).L ∧
+              (G n).S.card = (G n).d ∧ (G n).T.card = (G n).d ∧ Disjoint (G n).S (G n).T) ∧
+      ∀ (p : ℕ),
+        0 < p →
+          ∃ N,
+            ∀ n ≥ N, VeryFaulty.Unit.Appendix.Exact.Floor (G n).d n ∧ n ^ (11 * p - 1) ≤ Finset.card (G n).E ^ (10 * p)
+VeryFaulty.Unit.Appendix.lemmaB6 : ∃ G N, (∀ (n : ℕ), (G n).n = n) ∧ ∀ n ≥ N, (G n).Conditions n
+def VeryFaulty.Unit.Appendix.Core.Conditions : VeryFaulty.Unit.Appendix.Core → ℕ → Prop :=
+fun A n =>
+  A.n = n ∧
+    VeryFaulty.Unit.Clean A.E ∧
+      0 < A.d ∧
+        VeryFaulty.Unit.Appendix.Additive.Sized A.d n ∧
+          A.S.card = A.d ∧
+            A.T.card = A.d ∧
+              Disjoint A.S A.T ∧
+                A.P ⊆ A.S ×ˢ A.T ∧
+                  (∀ z ∈ A.P,
+                      VeryFaulty.Walk A.E VeryFaulty.Unit.one z.1 z.2 A.L ∧ VeryFaulty.Unit.Far A.E z.1 z.2 A.L) ∧
+                    (∀ s ∈ A.S, ∀ t ∈ A.T, VeryFaulty.Unit.Far A.E s t A.L) ∧
+                      ∀ H ⊆ A.E, Finset.card H ^ 20000 < n ^ 20001 → A.Miss n H
+def VeryFaulty.Unit.Appendix.Core.Miss : (A : VeryFaulty.Unit.Appendix.Core) → ℕ → VeryFaulty.Edges A.V → Prop :=
+fun A n H => ∃ z ∈ A.P, ∀ (a : ℕ), VeryFaulty.Walk H VeryFaulty.Unit.one z.1 z.2 a → n < (a - A.L) ^ 30734
+VeryFaulty.Unit.Appendix.sparse_failure {G : ℕ → VeryFaulty.Unit.Appendix.Core} {N : ℕ}
+  (ok : ∀ n ≥ N, (G n).Conditions n) (H : (n : ℕ) → VeryFaulty.Edges (G n).V) (sub : ∀ (n : ℕ), H n ⊆ (G n).E)
+  (small : VeryFaulty.Unit.Appendix.Sparse fun n => Finset.card (H n)) : ∃ M, ∀ n ≥ M, (G n).Miss n (H n)
+VeryFaulty.Unit.Appendix.supply34 (p : ℕ) (hp : 0 < p) : ∃ t, ∀ n ≥ t, VeryFaulty.Unit.Premise34 p 4 n
+VeryFaulty.Unit.Appendix.supply35 : ∃ t, ∀ n ≥ t, VeryFaulty.Unit.Premise35 20000 30735 4 n
+'VeryFaulty.Unit.Tradeoff.linear_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Tradeoff.linear_error (p r f c : ℕ) (hp : 0 < p) (hu : p ≤ 2 * r) (hf : 4 * r ≤ p * f) :
+  ∃ N,
+    ∀ n ≥ N,
+      ∃ A,
+        Fintype.card A.V = n ∧
+          VeryFaulty.Unit.Clean A.E ∧
+            A.s ≠ A.t ∧
+              ∀ (H : VeryFaulty.Edges A.V) (β : ℕ),
+                VeryFaulty.FT A.E H VeryFaulty.Unit.one {(A.s, A.t)} f β →
+                  Finset.card H ^ r ≤ c * n ^ (2 * r - p) → p * f ≤ 4 * r * β
+'VeryFaulty.Digits.directed_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.directed_edges (n f : ℕ) (hn : 2 ≤ n) (hf : 2 ≤ f) :
+  ∃ G w s t,
+    (∀ (z : Fin n × Fin n), 0 ≤ w z) ∧
+      (∀ (x : Fin n), (x, x) ∉ G) ∧
+        s ≠ t ∧ ∀ (H : Finset (Fin n × Fin n)), VeryFaulty.Weighted.FT Prod.mk G H w {(s, t)} f → (n / 2) ^ 2 ≤ H.card
+'VeryFaulty.Digits.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.bound {n k d : ℕ} (D : VeryFaulty.Digits.Table k d) (hd : 0 < d) (z : Fin n × Fin n) :
+  d * VeryFaulty.Crossing.cost k z ≤ VeryFaulty.Digits.label D z ∧ VeryFaulty.Digits.label D z < d * (6 * k + 1)
+'VeryFaulty.Digits.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.read {n k d : ℕ} (dir two : Bool) (h : 2 * k ≤ n) (hk : 0 < k) (D : VeryFaulty.Digits.Table k d)
+  (i j : Fin k) (b : ℕ) :
+  VeryFaulty.Digits.query dir k (VeryFaulty.Crossing.graph h two fun x => true) (VeryFaulty.Digits.label D)
+      (VeryFaulty.Crossing.L h (VeryFaulty.Crossing.zero hk)) (VeryFaulty.Crossing.target h hk two j)
+      (VeryFaulty.Digits.view dir k (VeryFaulty.Crossing.faults n two i j)) b ↔
+    d * VeryFaulty.Crossing.price i j + ↑(D i j) ≤ b
+'VeryFaulty.Digits.square_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.square_states {n k : ℕ} (dir : Bool) (h : 2 * k ≤ n) (hk : 0 < k) (d f : ℕ) (hf : 2 ≤ f)
+  {State : Type} [Fintype State] (enc : VeryFaulty.Cost (Fin n) → State)
+  (dec : State → VeryFaulty.Edges (Fin n) → Set ℕ)
+  (ok : ∀ (D : VeryFaulty.Digits.Table k d), VeryFaulty.Digits.Sound dir true h hk f enc dec D) :
+  d ^ (k * k) ≤ Fintype.card State
+'VeryFaulty.Digits.linear_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.linear_states {n k : ℕ} (dir : Bool) (h : 2 * k ≤ n) (hk : 0 < k) (d : ℕ) {State : Type}
+  [Fintype State] (enc : VeryFaulty.Cost (Fin n) → State) (dec : State → VeryFaulty.Edges (Fin n) → Set ℕ)
+  (ok : ∀ (D : VeryFaulty.Digits.Table k d), VeryFaulty.Digits.Sound dir false h hk 1 enc dec D) :
+  d ^ k ≤ Fintype.card State
+'VeryFaulty.Digits.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Digits.charge {a b m : ℕ} {State : Type} [Fintype State] (size : Fintype.card State < 2 ^ (b + 1))
+  (lb : (2 ^ a) ^ m ≤ Fintype.card State) : a * m ≤ b
+'VeryFaulty.Weighted.Records.one_fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Weighted.Records.one_fault {V A : Type} [Fintype V] [DecidableEq A] (e : V → V → A) (G : Finset A)
+  (w : A → ℝ) (hw : ∀ z ∈ G, 0 ≤ w z) (s t : V) :
+  ∃ S,
+    S.names ⊆ G ∧
+      S.names.card + 1 ≤ Fintype.card V ∧
+        ∀ (F : Finset A),
+          F.card ≤ 1 →
+            ∀ (r : ℝ), VeryFaulty.Weighted.Records.decode S F r ↔ VeryFaulty.Weighted.Within e (G \ F) w s t r
+'VeryFaulty.Detour.unique_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.unique_step {d r : ℕ} : Function.Injective fun z => VeryFaulty.Detour.step z.1 ↑z.2
+'VeryFaulty.Detour.trace_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.trace_score {e : VeryFaulty.Detour.Point × VeryFaulty.Detour.Point} {p q : VeryFaulty.Detour.Point}
+  {m : ℕ} (a : ℕ) (path : VeryFaulty.Detour.Trace e p q m) :
+  VeryFaulty.Detour.lhs a p q ≤ VeryFaulty.Detour.rhs a p q m ∧
+    (VeryFaulty.Detour.lhs a p q = VeryFaulty.Detour.rhs a p q m →
+      q = VeryFaulty.Detour.go p a m ∧ ∀ i < m, (VeryFaulty.Detour.go p a i, VeryFaulty.Detour.go p a (i + 1)) ≠ e)
+'VeryFaulty.Detour.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.price {d r : ℕ} {e : VeryFaulty.Detour.Point × VeryFaulty.Detour.Point}
+  {a b : VeryFaulty.Detour.Job d r} {m : ℕ} (same : a.1 = b.1)
+  (path : VeryFaulty.Detour.Trace e (VeryFaulty.Detour.start a) (VeryFaulty.Detour.loc b (VeryFaulty.Detour.K r)) m) :
+  VeryFaulty.Detour.K r + VeryFaulty.Detour.w a ≤ m + VeryFaulty.Detour.w b ∧
+    (VeryFaulty.Detour.K r + VeryFaulty.Detour.w a = m + VeryFaulty.Detour.w b →
+      VeryFaulty.Detour.w a = VeryFaulty.Detour.w b ∧ ∀ i < VeryFaulty.Detour.K r, VeryFaulty.Detour.step a i ≠ e)
+'VeryFaulty.Detour.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.pay {d r : ℕ} (z : VeryFaulty.Detour.Job d r) (i : Fin (VeryFaulty.Detour.K r))
+  (u a b v : VeryFaulty.Detour.Job d r) (hr : VeryFaulty.Detour.row u = VeryFaulty.Detour.row a)
+  (hc : VeryFaulty.Detour.col b = VeryFaulty.Detour.col v) (m l : ℕ)
+  (t :
+    VeryFaulty.Detour.Trace (VeryFaulty.Detour.step z ↑i) (VeryFaulty.Detour.start a)
+      (VeryFaulty.Detour.loc b (VeryFaulty.Detour.K r)) m)
+  (h :
+    VeryFaulty.Detour.need z (VeryFaulty.Detour.rank u) + 3 + VeryFaulty.Detour.entry a + m +
+        (VeryFaulty.Detour.K r + VeryFaulty.Detour.slot v) ≤
+      l + VeryFaulty.Detour.slot u + VeryFaulty.Detour.exitTime b) :
+  VeryFaulty.Detour.need z (VeryFaulty.Detour.rank v + 1) ≤ l + 1
+'VeryFaulty.Detour.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.advance {d r : ℕ} {z : VeryFaulty.Detour.Job d r} {i : Fin (VeryFaulty.Detour.K r)}
+  {x y : VeryFaulty.Detour.Node d r} {l : ℕ} (s : VeryFaulty.Detour.Safe z i x l)
+  (h : VeryFaulty.Detour.Survive z i x y) : VeryFaulty.Detour.Safe z i y (l + 1)
+'VeryFaulty.Detour.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.barrier {d r : ℕ} (z : VeryFaulty.Detour.Job d r) (i : Fin (VeryFaulty.Detour.K r)) {l : ℕ}
+  (p :
+    VeryFaulty.Source.Path (VeryFaulty.Detour.Survive z i) (VeryFaulty.Detour.Node.base 0)
+      (VeryFaulty.Detour.Node.base (VeryFaulty.Detour.M d r)) l) :
+  VeryFaulty.Detour.M d r + VeryFaulty.Detour.toll d r < l
+'VeryFaulty.Detour.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.budget (d : ℕ) (hd : 0 < d) : (VeryFaulty.Detour.nodes d (d ^ 5)).card ≤ 41 * d ^ 23
+'VeryFaulty.Detour.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.available {d r : ℕ} (z : VeryFaulty.Detour.Job d r) :
+  VeryFaulty.Source.Path (VeryFaulty.Detour.Live z) (VeryFaulty.Detour.Node.base 0)
+    (VeryFaulty.Detour.Node.base (VeryFaulty.Detour.M d r)) (VeryFaulty.Detour.M d r + VeryFaulty.Detour.toll d r)
+'VeryFaulty.Detour.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.witness {d r : ℕ} (z : VeryFaulty.Detour.Job d r) :
+  VeryFaulty.Source.Path
+    (VeryFaulty.Detour.InGraph (Finset.erase (VeryFaulty.Detour.graph d r) (VeryFaulty.Detour.failed z)))
+    (VeryFaulty.Detour.src d r) (VeryFaulty.Detour.dst d r) (VeryFaulty.Detour.M d r + VeryFaulty.Detour.toll d r)
+'VeryFaulty.Detour.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.force {d r : ℕ} {H : VeryFaulty.Edges (VeryFaulty.Detour.V d r)}
+  (ok :
+    VeryFaulty.Detour.Preserves (VeryFaulty.Detour.graph d r) H (VeryFaulty.Detour.src d r) (VeryFaulty.Detour.dst d r))
+  (z : VeryFaulty.Detour.Job d r) (i : Fin (VeryFaulty.Detour.K r)) : VeryFaulty.Detour.critical (z, i) ∈ H
+'VeryFaulty.Detour.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.lower {d r : ℕ} {H : VeryFaulty.Edges (VeryFaulty.Detour.V d r)}
+  (ok :
+    VeryFaulty.Detour.Preserves (VeryFaulty.Detour.graph d r) H (VeryFaulty.Detour.src d r)
+      (VeryFaulty.Detour.dst d r)) :
+  d ^ 4 * r * r * VeryFaulty.Detour.K r ≤ Finset.card H
+'VeryFaulty.Detour.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.family (d : ℕ) (hd : 0 < d) :
+  d ^ 14 + 1 ≤ Fintype.card (VeryFaulty.Detour.V d (d ^ 5)) ∧
+    Fintype.card (VeryFaulty.Detour.V d (d ^ 5)) ≤ 41 * d ^ 23 ∧
+      VeryFaulty.Detour.src d (d ^ 5) ≠ VeryFaulty.Detour.dst d (d ^ 5) ∧
+        ∀ (H : VeryFaulty.Edges (VeryFaulty.Detour.V d (d ^ 5))),
+          VeryFaulty.Detour.Preserves (VeryFaulty.Detour.graph d (d ^ 5)) H (VeryFaulty.Detour.src d (d ^ 5))
+              (VeryFaulty.Detour.dst d (d ^ 5)) →
+            d ^ 24 ≤ Finset.card H
+'VeryFaulty.Detour.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.at_scale (C N d : ℕ) (hc : 41 * C < d) (hn : N ≤ d) :
+  ∃ A x x_1 G s t,
+    N ≤ Fintype.card A ∧
+      s ≠ t ∧
+        (∀ (x : A), (x, x) ∉ G) ∧
+          ∀ (H : VeryFaulty.Edges A), VeryFaulty.Detour.Preserves G H s t → C * Fintype.card A < Finset.card H
+'VeryFaulty.Detour.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.no_linear (C N : ℕ) :
+  ∃ A x x_1 G s t,
+    N ≤ Fintype.card A ∧
+      s ≠ t ∧
+        (∀ (x : A), (x, x) ∉ G) ∧
+          ∀ (H : VeryFaulty.Edges A), VeryFaulty.Detour.Preserves G H s t → C * Fintype.card A < Finset.card H
+def VeryFaulty.Detour.Preserves : {A : Type} →
+  [DecidableEq A] → VeryFaulty.Edges A → VeryFaulty.Edges A → A → A → Prop :=
+fun {A} [DecidableEq A] G H s t =>
+  H ⊆ G ∧
+    ∀ F ⊆ G,
+      Finset.card F ≤ 1 →
+        ∀ (m : ℕ),
+          VeryFaulty.Source.Path (VeryFaulty.Detour.InGraph (G \ F)) s t m →
+            ∃ b ≤ m, VeryFaulty.Source.Path (VeryFaulty.Detour.InGraph (H \ F)) s t b
+inductive VeryFaulty.Detour.Arc : {d r : ℕ} → VeryFaulty.Detour.Node d r → VeryFaulty.Detour.Node d r → Prop
+number of parameters: 2
+constructors:
+VeryFaulty.Detour.Arc.main : ∀ {d r : ℕ} (i : ℕ),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.base i) (VeryFaulty.Detour.Node.base (i + 1))
+VeryFaulty.Detour.Arc.take : ∀ {d r : ℕ} (u : VeryFaulty.Detour.Job d r),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.base (VeryFaulty.Detour.rank u))
+    (VeryFaulty.Detour.Node.enter (VeryFaulty.Detour.row u) (VeryFaulty.Detour.slot u))
+VeryFaulty.Detour.Arc.grow : ∀ {d r : ℕ} (x : VeryFaulty.Detour.Group d × Fin r) (i : ℕ),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.enter x i) (VeryFaulty.Detour.Node.enter x (i + 1))
+VeryFaulty.Detour.Arc.into : ∀ {d r : ℕ} (a : VeryFaulty.Detour.Job d r),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.enter (VeryFaulty.Detour.row a) (VeryFaulty.Detour.entry a))
+    (VeryFaulty.Detour.Node.grid (VeryFaulty.Detour.start a))
+VeryFaulty.Detour.Arc.hop : ∀ {d r : ℕ} (p : VeryFaulty.Detour.Point) (b : ℕ),
+  0 < b →
+    VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.grid p) (VeryFaulty.Detour.Node.grid (VeryFaulty.Detour.go p b 1))
+VeryFaulty.Detour.Arc.out : ∀ {d r : ℕ} (b : VeryFaulty.Detour.Job d r),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.grid (VeryFaulty.Detour.loc b (VeryFaulty.Detour.K r)))
+    (VeryFaulty.Detour.Node.leave (VeryFaulty.Detour.col b) (VeryFaulty.Detour.exitTime b))
+VeryFaulty.Detour.Arc.rise : ∀ {d r : ℕ} (x : VeryFaulty.Detour.Group d × Fin r) (i : ℕ),
+  VeryFaulty.Detour.Arc (VeryFaulty.Detour.Node.leave x i) (VeryFaulty.Detour.Node.leave x (i + 1))
+VeryFaulty.Detour.Arc.back : ∀ {d r : ℕ} (v : VeryFaulty.Detour.Job d r),
+  VeryFaulty.Detour.Arc
+    (VeryFaulty.Detour.Node.leave (VeryFaulty.Detour.col v) (VeryFaulty.Detour.K r + VeryFaulty.Detour.slot v))
+    (VeryFaulty.Detour.Node.base (VeryFaulty.Detour.rank v + 1))
+'VeryFaulty.Detour.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Detour.repaired {A : Type} [Fintype A] [DecidableEq A] (G : VeryFaulty.Edges A) (s t : A) :
+  ∃ H,
+    VeryFaulty.Detour.Preserves G H s t ∧
+      Finset.card H ^ 2 ≤ (32 * Fintype.card A * VeryFaulty.Source.logBudget (Fintype.card A) 1) ^ 2 * Fintype.card A
+'VeryFaulty.Unit.Identify.lemmaB4' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.lemmaB4 {V I J A B : Type} {K : VeryFaulty.Edges V} {X : I → V} {Y : J → V} {L : ℕ} {u : I → A}
+  {v : J → B} (D : VeryFaulty.Unit.Identify.Layout X Y u v) [DecidableEq V] (P : VeryFaulty.Edges A)
+  (Q : VeryFaulty.Edges B) (hon : VeryFaulty.Unit.Identify.On K D.Z) (h : VeryFaulty.Unit.Forced K X Y L) :
+  VeryFaulty.Unit.Separated (VeryFaulty.Unit.Identify.unionGraph D P K Q) X Y L ∧
+    ∀ e ∈ K,
+      ∃ i j,
+        VeryFaulty.Walk (VeryFaulty.Unit.Identify.unionGraph D P K Q) VeryFaulty.Unit.one (X i) (Y j) L ∧
+          ¬VeryFaulty.Walk ((VeryFaulty.Unit.Identify.unionGraph D P K Q).erase e) VeryFaulty.Unit.one (X i) (Y j) L
+'VeryFaulty.Unit.Identify.lemmaB7' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.lemmaB7 {d g : ℕ} {I : Type} (hd : 0 < d) (z : I → Fin d)
+  (h : VeryFaulty.Unit.Identify.Spaced z g) (i : I) :
+  VeryFaulty.Unit.Identify.Selected (VeryFaulty.Unit.Identify.tree d \ VeryFaulty.Unit.Identify.cut (z i))
+    (VeryFaulty.Unit.Identify.root hd) (fun x => VeryFaulty.Unit.Identify.leaf (z x)) i
+    (VeryFaulty.Unit.Identify.radius (z i)) g
+'VeryFaulty.Unit.Identify.lemmaB7_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.lemmaB7_all {d : ℕ} (hd : 0 < d) (i : Fin d) :
+  VeryFaulty.Unit.Identify.Selected (VeryFaulty.Unit.Identify.tree d \ VeryFaulty.Unit.Identify.cut i)
+    (VeryFaulty.Unit.Identify.root hd) VeryFaulty.Unit.Identify.leaf i (VeryFaulty.Unit.Identify.radius i) 2
+'VeryFaulty.Unit.Identify.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.count {d g : ℕ} {I : Type} [Fintype I] (z : I → Fin d)
+  (apart : VeryFaulty.Unit.Identify.Spaced z (g + 1))
+  (cover :
+    ∀ (a : Fin d),
+      ∃ i,
+        VeryFaulty.Unit.Identify.radius a ≤ VeryFaulty.Unit.Identify.radius (z i) + g ∧
+          VeryFaulty.Unit.Identify.radius (z i) ≤ VeryFaulty.Unit.Identify.radius a + g) :
+  d ≤ Fintype.card I * (2 * g + 1) ∧ Fintype.card I * (g + 1) ≤ 3 * d + g + 1
+'VeryFaulty.Unit.Identify.shield' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.shield {A I : Type} {P : VeryFaulty.Edges A} {u : I → A} {r : A} {i : I} {a g : ℕ}
+  {V J B : Type} {K : VeryFaulty.Edges V} {X : I → V} {Y : J → V} {Q : VeryFaulty.Edges B} {v : J → B} {t : B} {j : J}
+  {b L : ℕ} (D : VeryFaulty.Unit.Identify.Layout X Y u v) [DecidableEq V] (hon : VeryFaulty.Unit.Identify.On K D.Z)
+  (sep : VeryFaulty.Unit.Separated K X Y L) (left : VeryFaulty.Unit.Identify.Selected P r u i a g)
+  (right : VeryFaulty.Unit.Identify.Selected Q t v j b g) (far : VeryFaulty.Unit.Far K (X i) (Y j) (L + g)) :
+  VeryFaulty.Unit.Far (VeryFaulty.Unit.Identify.unionGraph D P K Q) (D.left r) (D.right t) (a + L + b + g)
+'VeryFaulty.Unit.Identify.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.transfer {I J V : Type} [DecidableEq V] {X : I → V} {Y : J → V} {K : VeryFaulty.Edges V}
+  {L g k β d e : ℕ} {z : I → Fin d} {w : J → Fin e}
+  (M :
+    VeryFaulty.Unit.Identify.Layout X Y (fun i => VeryFaulty.Unit.Identify.leaf (z i)) fun j =>
+      VeryFaulty.Unit.Identify.leaf (w j))
+  (hd : 0 < d) (he : 0 < e) (hz : VeryFaulty.Unit.Identify.Spaced z g) (hw : VeryFaulty.Unit.Identify.Spaced w g)
+  (hon : VeryFaulty.Unit.Identify.On K M.Z) (inner : VeryFaulty.Unit.Inner K X Y L g k) (small : β < g)
+  (H : VeryFaulty.Edges V)
+  (pres :
+    VeryFaulty.FT
+      (VeryFaulty.Unit.Identify.unionGraph M (VeryFaulty.Unit.Identify.tree d) K (VeryFaulty.Unit.Identify.tree e)) H
+      VeryFaulty.Unit.one {(M.left (VeryFaulty.Unit.Identify.root hd), M.right (VeryFaulty.Unit.Identify.root he))} 2
+      β) :
+  k ≤ Finset.card (H ∩ K)
+'VeryFaulty.Unit.Identify.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.exact {I J V : Type} [DecidableEq V] {X : I → V} {Y : J → V} {K : VeryFaulty.Edges V}
+  {L d e : ℕ} {z : I → Fin d} {w : J → Fin e}
+  (M :
+    VeryFaulty.Unit.Identify.Layout X Y (fun i => VeryFaulty.Unit.Identify.leaf (z i)) fun j =>
+      VeryFaulty.Unit.Identify.leaf (w j))
+  (hd : 0 < d) (he : 0 < e) (hz : Function.Injective z) (hw : Function.Injective w)
+  (hon : VeryFaulty.Unit.Identify.On K M.Z) (forced : VeryFaulty.Unit.Forced K X Y L) (H : VeryFaulty.Edges V)
+  (pres :
+    VeryFaulty.FT
+      (VeryFaulty.Unit.Identify.unionGraph M (VeryFaulty.Unit.Identify.tree d) K (VeryFaulty.Unit.Identify.tree e)) H
+      VeryFaulty.Unit.one {(M.left (VeryFaulty.Unit.Identify.root hd), M.right (VeryFaulty.Unit.Identify.root he))} 2
+      0) :
+  K ⊆ H
+'VeryFaulty.Unit.Identify.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.build {W I J : Type} {d e L g k β : ℕ} [Fintype W] [Fintype I] [Fintype J] [DecidableEq W]
+  {X : I → W} {Y : J → W} {K : VeryFaulty.Edges W} (hx : Function.Injective X) (hy : Function.Injective Y)
+  (apart : ∀ (i : I) (j : J), X i ≠ Y j) (h : VeryFaulty.Unit.Inner K X Y L g k) (small : β < g) (hd : 0 < d)
+  (he : 0 < e) (cap : Fintype.card I * g ≤ d) (cap' : Fintype.card J * g ≤ e) :
+  2 *
+        Fintype.card
+          (VeryFaulty.Unit.Identify.Space W (VeryFaulty.Unit.Identify.Vertex d) (VeryFaulty.Unit.Identify.Vertex e)) =
+      2 * Fintype.card W + (3 * d ^ 2 + 5 * d) + (3 * e ^ 2 + 5 * e) ∧
+    ∃ G,
+      VeryFaulty.Unit.Clean G ∧
+        ∃ s t,
+          s ≠ t ∧
+            ∀
+              (H :
+                VeryFaulty.Edges
+                  (VeryFaulty.Unit.Identify.Space W (VeryFaulty.Unit.Identify.Vertex d)
+                    (VeryFaulty.Unit.Identify.Vertex e))),
+              VeryFaulty.FT G H VeryFaulty.Unit.one {(s, t)} 2 β → k ≤ Finset.card (H ∩ VeryFaulty.Unit.lift Sum.inl K)
+'VeryFaulty.Unit.Identify.viaB3' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.viaB3 {A : VeryFaulty.Unit.Appendix.Core} (h : VeryFaulty.Unit.Forced A.E A.X A.Y A.L)
+  (pos : 0 < A.d) (size : VeryFaulty.Unit.Appendix.Exact.Floor A.d A.n) :
+  VeryFaulty.Unit.Identify.Outcome A.n 0 (Finset.card A.E)
+'VeryFaulty.Unit.Identify.viaB6' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.viaB6 {A : VeryFaulty.Unit.Appendix.Core} {g k : ℕ} (h : A.Hard g k) (pos : 0 < A.d)
+  (hn : 0 < A.n) (size : VeryFaulty.Unit.Appendix.Additive.Sized A.d A.n) (larger : A.n < g ^ 30734) :
+  ∃ β, β ^ 30734 ≤ A.n ∧ A.n < (β + 1) ^ 30734 ∧ VeryFaulty.Unit.Identify.Outcome A.n β k
+'VeryFaulty.Unit.Identify.additive' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.additive {n u : ℕ} (hu : 2 ^ 15364 + 3000000 ≤ u) (hn : u ^ 30734 ≤ n) :
+  ∃ β k, β ^ 30734 ≤ n ∧ n < (β + 1) ^ 30734 ∧ n ^ 20001 ≤ k ^ 20000 ∧ VeryFaulty.Unit.Identify.Outcome n β k
+'VeryFaulty.Unit.Identify.Greedy.overwrite' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.Greedy.overwrite {d : ℕ} (i : Fin d) (b : ℕ) :
+  {i} \ VeryFaulty.Unit.Identify.Greedy.band b i = ∅
+'VeryFaulty.Unit.Identify.Greedy.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.Greedy.finish {d : ℕ} (b : ℕ) (G U : Finset (Fin d)) :
+  ∃ H n, VeryFaulty.Unit.Identify.Greedy.Run b G U H n
+'VeryFaulty.Unit.Identify.Greedy.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.Greedy.invariant {d b : ℕ} {G U H : Finset (Fin d)} {n : ℕ}
+  (r : VeryFaulty.Unit.Identify.Greedy.Run b G U H n) (h : VeryFaulty.Unit.Identify.Greedy.Inv b G U) :
+  VeryFaulty.Unit.Identify.Greedy.Inv b H ∅ ∧ n ≤ U.card ∧ H.card = G.card + n
+'VeryFaulty.Unit.Identify.Greedy.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Identify.Greedy.complete {d b : ℕ} {H : Finset (Fin d)} (hd : 0 < d) {n : ℕ}
+  (r : VeryFaulty.Unit.Identify.Greedy.Run b ∅ Finset.univ H n) :
+  n = H.card ∧
+    n ≤ d ∧
+      d ≤ H.card * (2 * b + 1) ∧
+        H.card * (b + 1) ≤ 3 * d + b + 1 ∧
+          ∀ (i : ↥H),
+            VeryFaulty.Unit.Identify.Selected (VeryFaulty.Unit.Identify.tree d \ VeryFaulty.Unit.Identify.cut ↑i)
+              (VeryFaulty.Unit.Identify.root hd) (fun x => VeryFaulty.Unit.Identify.leaf ↑x) i
+              (VeryFaulty.Unit.Identify.radius ↑i) (b + 1)
+'VeryFaulty.Source.Tie.lex' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.lex {V : Type} (ρ : V ↪ ℕ) : VeryFaulty.Source.Tie.Rule V
+'VeryFaulty.Source.Tie.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.ordered {V : Type} [Fintype V] : VeryFaulty.Source.Tie.Rule V
+'VeryFaulty.Source.Tie.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.unchanged {V : Type} {R : VeryFaulty.Source.Rel V} {sym : Bool} {F : VeryFaulty.Edges V} {s t : V}
+  {S T : Finset V} {a : ℕ} (π : VeryFaulty.Source.Tie.Rule V) [DecidableEq V]
+  (pl : VeryFaulty.Source.Plan (π.pick R t) S t T) (hs : s ∈ S)
+  (p : VeryFaulty.Source.Best (VeryFaulty.Source.alive R sym F) s t (a + 1))
+  (h : ∀ e ∈ F, ¬VeryFaulty.Source.internal sym t T (VeryFaulty.Source.Near (π.pick R t) t 1 T) e) :
+  VeryFaulty.Source.Last (π.pick (VeryFaulty.Source.alive R sym F) t) s t (VeryFaulty.Source.Near (π.pick R t) t 1 T) a
+'VeryFaulty.Source.Tie.same_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.same_suffix {V : Type} {R : VeryFaulty.Source.Rel V} {sym : Bool} {F : VeryFaulty.Edges V}
+  {s t x : V} {T E : Finset V} {a b c : ℕ} (π : VeryFaulty.Source.Tie.Rule V)
+  (p : VeryFaulty.Source.Best (VeryFaulty.Source.alive R sym F) s t (a + 1))
+  (q : VeryFaulty.Source.Path (π.pick (VeryFaulty.Source.alive R sym F) t) s x b)
+  (r : VeryFaulty.Source.Path (VeryFaulty.Source.prune (π.pick (VeryFaulty.Source.alive R sym F) t) t T E) x t (c + 1))
+  (eq : b + c = a) :
+  have Q := VeryFaulty.Source.alive (VeryFaulty.Source.prune R t T E) sym (VeryFaulty.Source.rest sym F t T E);
+  VeryFaulty.Source.Best Q x t (c + 1) ∧
+    VeryFaulty.Source.Path (VeryFaulty.Source.Tie.both (π.pick (VeryFaulty.Source.alive R sym F) t) (π.pick Q t)) x t
+      (c + 1)
+'VeryFaulty.Source.Tie.long' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.long {V : Type} [Fintype V] {t : V} {T : Finset V} {P : VeryFaulty.Source.Rel V} {E : Finset V}
+  {s x : V} {a b c : ℕ} (p : VeryFaulty.Source.Best P s t (a + 1)) (q : VeryFaulty.Source.Path P s x b)
+  (r : VeryFaulty.Source.Path (VeryFaulty.Source.prune P t T E) x t (c + 1)) (eq : b + c = a) :
+  c ≤ (VeryFaulty.Source.candidates P (VeryFaulty.Source.Tie.interior P t T E) s t).card
+'VeryFaulty.Source.Tie.with_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.with_sample {V : Type} [Fintype V] [DecidableEq V] {R : VeryFaulty.Source.Rel V} {t : V}
+  {S T : Finset V} {f L : ℕ} (π : VeryFaulty.Source.Tie.Rule V) (pl : VeryFaulty.Source.Plan (π.pick R t) S t T)
+  (sym : Bool) (W : Finset V)
+  (hitW :
+    ∀ (z : VeryFaulty.Source.Scenario V (f + 1)),
+      L ≤ (VeryFaulty.Source.Tie.suffixes π R sym t T z).card →
+        ∃ x ∈ W, x ∈ VeryFaulty.Source.Tie.suffixes π R sym t T z)
+  (J : Finset V) :
+  VeryFaulty.Source.Tie.Endings π (VeryFaulty.Source.prune R t T (VeryFaulty.Source.Near (π.pick R t) t 1 T)) sym
+      (VeryFaulty.Source.Near (π.pick R t) t L T ∪ W) t J f →
+    VeryFaulty.Source.Tie.Endings π R sym S t (VeryFaulty.Source.Near (π.pick R t) t 1 T ∪ J) (f + 1)
+'VeryFaulty.Source.Tie.run_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.run_correct {V : Type} [Fintype V] [DecidableEq V] {k L D : ℕ} (π : VeryFaulty.Source.Tie.Rule V)
+  (R : VeryFaulty.Source.Rel V) (sym : Bool) (S : Finset V) (t : V) (f : ℕ)
+  (hk : D * Fintype.card (VeryFaulty.Source.Scenario V f) ≤ 2 ^ k) (hk' : 0 < k) (hd : 0 < D) (hl : 2 ≤ L)
+  (hn : L ^ 2 ^ f ≤ Fintype.card V) (hs : S.card * L ^ 2 ^ f ≤ 8 * Fintype.card V * k) :
+  VeryFaulty.Source.Chance D f fun z =>
+    have E := VeryFaulty.Source.Tie.runTarget π sym t L k f R S z;
+    E.card * L * L ^ 2 ^ f + 8 * Fintype.card V * k * L ≤ 16 * Fintype.card V * k * L ^ 2 ^ f ∧
+      VeryFaulty.Source.Tie.AllRounds π sym t L k f R S z
+'VeryFaulty.Source.Tie.randomized21' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.randomized21 {V : Type} [Fintype V] [DecidableEq V] (π : VeryFaulty.Source.Tie.Rule V)
+  (R : VeryFaulty.Source.Rel V) (sym : Bool) (S : Finset V) (f c : ℕ) (valid : VeryFaulty.Source.Valid sym R)
+  (hS : 0 < S.card) :
+  ∃ L,
+    0 < L ∧
+      VeryFaulty.Source.WHP (Fintype.card V) c fun z =>
+        let k := VeryFaulty.Source.trials (Fintype.card V) f c;
+        have H := VeryFaulty.Source.Tie.run π R sym S f L k z;
+        VeryFaulty.Source.Sourcewise R sym S f H ∧
+          VeryFaulty.Source.Tie.Retains π R sym S f H ∧
+            (2 ≤ L → ∀ (t : V), VeryFaulty.Source.Tie.AllRounds π sym t L k f R S z) ∧
+              Finset.card H ^ 2 ^ f ≤ S.card * (32 * Fintype.card V * k) ^ 2 ^ f * Fintype.card V ^ (2 ^ f - 1)
+'VeryFaulty.Source.Tie.lemma24' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.lemma24 {V : Type} [Fintype V] [DecidableEq V] {R : VeryFaulty.Source.Rel V} {S : Finset V}
+  {sym : Bool} {t : V} {k f L : ℕ} (π : VeryFaulty.Source.Tie.Rule V) {z : (VeryFaulty.Source.tape V L k f).Ω}
+  (h : VeryFaulty.Source.Tie.AllRounds π sym t L k f R S z) :
+  VeryFaulty.Source.Tie.Recorded π sym t L k (VeryFaulty.Source.Tie.runTarget π sym t L k f R S z) f R S z
+'VeryFaulty.Source.Tie.last_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.last_mem {V : Type} {R : VeryFaulty.Source.Rel V} {S E : Finset V} {sym : Bool} {t : V} {f : ℕ}
+  (π : VeryFaulty.Source.Tie.Rule V) (h : VeryFaulty.Source.Tie.Endings π R sym S t E f) {s x : V}
+  {F : VeryFaulty.Edges V} {a : ℕ} (hs : s ∈ S) (hf : Finset.card F ≤ f)
+  (p : VeryFaulty.Source.Best (VeryFaulty.Source.alive R sym F) s t (a + 1))
+  (q : VeryFaulty.Source.Path (π.pick (VeryFaulty.Source.alive R sym F) t) s x a) : x ∈ E
+'VeryFaulty.Source.Tie.same_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.Tie.same_output {V : Type} {R : VeryFaulty.Source.Rel V} {S : Finset V} {sym : Bool} {t : V} {f : ℕ}
+  (π : VeryFaulty.Source.Tie.Rule V) {H : VeryFaulty.Edges V} (sw : VeryFaulty.Source.Sourcewise R sym S f H)
+  (kept : VeryFaulty.Source.Tie.Retains π R sym S f H) {F : VeryFaulty.Edges V} {s : V} {a : ℕ} (hs : s ∈ S)
+  (hf : Finset.card F ≤ f) (p : VeryFaulty.Source.Best (VeryFaulty.Source.alive R sym F) s t a) :
+  VeryFaulty.Source.Path
+    (VeryFaulty.Source.Tie.both (π.pick (VeryFaulty.Source.alive R sym F) t)
+      (π.pick (VeryFaulty.Source.alive (VeryFaulty.Source.arcs sym H) sym F) t))
+    s t a
+'VeryFaulty.Unit.AB.unique' depends on axioms: [propext]
+VeryFaulty.Unit.AB.unique {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h)
+  {r w : VeryFaulty.Unit.Tracks.RouteId S A C} {x y : VeryFaulty.Unit.AB.Port P A C h}
+  (a : VeryFaulty.Unit.AB.Own T r x y) (b : VeryFaulty.Unit.AB.Own T w x y) : r = w
+'VeryFaulty.Unit.AB.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.survives {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) (o : C) [Fintype S]
+  [Fintype A] [Fintype P] [Fintype C] (hh : 0 < h) (z : VeryFaulty.Unit.Tracks.RouteId S A C → Bool) (c : C) (s t : S)
+  (a b : A) (hz : z (c, s, t, a, b) = true) :
+  VeryFaulty.Walk (VeryFaulty.Unit.AB.core T o z) VeryFaulty.Unit.one (VeryFaulty.Unit.AB.left T o (s, t))
+    (VeryFaulty.Unit.AB.right (VeryFaulty.Unit.Tracks.y T (c, s, t, a, b))) (VeryFaulty.Unit.AB.dist h)
+'VeryFaulty.Unit.AB.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.missing {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) (o : C) [DecidableEq C]
+  [DecidableEq A] (c : C) (s t : S) (a b : A) [Fintype S] [Fintype A] [Fintype P] [Fintype C]
+  (z : VeryFaulty.Unit.Tracks.RouteId S A C → Bool) (hz : z (c, s, t, a, b) = false) :
+  VeryFaulty.Unit.Far (VeryFaulty.Unit.AB.core T o z) (VeryFaulty.Unit.AB.left T o (s, t))
+    (VeryFaulty.Unit.AB.right (VeryFaulty.Unit.Tracks.y T (c, s, t, a, b))) (VeryFaulty.Unit.AB.dist h + h)
+'VeryFaulty.Unit.AB.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.disjoint {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) (o : C) [Fintype S]
+  [Fintype A] [Fintype P] [Fintype C] {r w : VeryFaulty.Unit.Tracks.RouteId S A C} (ne : r ≠ w) :
+  Disjoint (VeryFaulty.Unit.AB.owned T o r) (VeryFaulty.Unit.AB.owned T o w)
+'VeryFaulty.Unit.AB.exact_pruning' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.exact_pruning {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) (o : C)
+  [Fintype S] [Fintype A] [Fintype P] [Fintype C] :
+  VeryFaulty.Unit.AB.core T o =
+    VeryFaulty.Unit.pruning (VeryFaulty.Unit.AB.core T o fun x => true) (VeryFaulty.Unit.AB.owned T o)
+'VeryFaulty.Unit.AB.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.repaired {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) (o : C) [Fintype S]
+  [Fintype A] [Fintype P] [Fintype C] [DecidableEq C] [DecidableEq A] (hh : 0 < h) :
+  VeryFaulty.Unit.Code
+    (VeryFaulty.Unit.pruning (VeryFaulty.Unit.AB.core T o fun x => true) (VeryFaulty.Unit.AB.owned T o))
+    (VeryFaulty.Unit.AB.left T o) VeryFaulty.Unit.AB.right VeryFaulty.Unit.Tracks.x (VeryFaulty.Unit.Tracks.y T)
+    (VeryFaulty.Unit.AB.dist h) h
+'VeryFaulty.Unit.AB.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.distinct {S P A C : Type} {h : ℕ} (T : VeryFaulty.Unit.Tracks.System S P A h) [Fintype S] [Fintype A]
+  [Fintype P] [Fintype C] [DecidableEq C] [DecidableEq A] (hh : 0 < h) (c : C) :
+  Function.Injective fun r => (VeryFaulty.Unit.Tracks.x r, VeryFaulty.Unit.Tracks.y T r)
+'VeryFaulty.Unit.AB.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.double {d g : ℕ} (hd : 0 < d) {J : Type} (z : J ↪ Fin d × Fin d)
+  (short : ∀ (x : J), VeryFaulty.Unit.Identify.radius (z x).2 + g ≤ 3 * d)
+  (apart :
+    ∀ (x y : J),
+      x ≠ y →
+        (z x).1 = (z y).1 →
+          VeryFaulty.Unit.Identify.radius (z x).2 + g ≤ VeryFaulty.Unit.Identify.radius (z y).2 ∨
+            VeryFaulty.Unit.Identify.radius (z y).2 + g ≤ VeryFaulty.Unit.Identify.radius (z x).2)
+  (x : J) :
+  VeryFaulty.Unit.Identify.Selected (VeryFaulty.Unit.AB.tree2 hd \ VeryFaulty.Unit.AB.fail2 hd (z x).1 (z x).2)
+    (VeryFaulty.Unit.AB.top hd) (fun j => VeryFaulty.Unit.AB.pin hd (z j).1 (z j).2) x
+    (VeryFaulty.Unit.AB.stem (z x).1 + VeryFaulty.Unit.Identify.radius (z x).2) g
+'VeryFaulty.Unit.AB.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.lower {V I J R : Type} {d e g : ℕ} [DecidableEq V] {X : I → V} {Y : J → V} {u : I → Fin d}
+  {v : J ↪ Fin e × Fin e} {he : 0 < e}
+  (M :
+    VeryFaulty.Unit.Identify.Layout X Y (fun i => VeryFaulty.Unit.Identify.leaf (u i)) fun j =>
+      VeryFaulty.Unit.AB.pin he (v j).1 (v j).2)
+  [Fintype V] [Fintype R] {H : (R → Bool) → VeryFaulty.Edges V} {x : R → I} {y : R → J} {L β : ℕ} (hd : 0 < d)
+  (su : VeryFaulty.Unit.Identify.Spaced u g) (shorter : ∀ (j : J), VeryFaulty.Unit.Identify.radius (v j).2 + g ≤ 3 * e)
+  (apart :
+    ∀ (i j : J),
+      i ≠ j →
+        (v i).1 = (v j).1 →
+          VeryFaulty.Unit.Identify.radius (v i).2 + g ≤ VeryFaulty.Unit.Identify.radius (v j).2 ∨
+            VeryFaulty.Unit.Identify.radius (v j).2 + g ≤ VeryFaulty.Unit.Identify.radius (v i).2)
+  (hon : ∀ (b : R → Bool), VeryFaulty.Unit.Identify.On (H b) M.Z) (h : VeryFaulty.Unit.Code H X Y x y L g)
+  (hg : 2 * β < g) : ∃ Z, Fintype.card Z.V = Fintype.card V ∧ Z.Requires β (Fintype.card R)
+'VeryFaulty.Unit.AB.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.glue {V I J R : Type} {d e m L g β : ℕ} {X : I → V} {Y : J → V} {H : (R → Bool) → VeryFaulty.Edges V}
+  {x : R → I} {y : R → J} [Fintype V] [Fintype I] [Fintype J] [Fintype R] [DecidableEq V] (hx : Function.Injective X)
+  (hy : Function.Injective Y) (ne : ∀ (i : I) (j : J), X i ≠ Y j) (h : VeryFaulty.Unit.Code H X Y x y L g)
+  (hg : 2 * β < g) (hd : 0 < d) (he : 0 < e) (hi : Fintype.card I * g ≤ d) (hj : Fintype.card J ≤ e * m)
+  (hm : m * g < e) : ∃ Z, Fintype.card Z.V ≤ Fintype.card V + 4 * d ^ 2 + 10 * e ^ 3 ∧ Z.Requires β (Fintype.card R)
+'VeryFaulty.Unit.AB.rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.rates {h : ℕ} (hh : 2 ^ 60 ≤ h) :
+  Fintype.card (VeryFaulty.Unit.AB.Starts h × VeryFaulty.Unit.AB.Starts h) = h ^ 950 ∧
+    h ^ 1267 ≤ Fintype.card (VeryFaulty.Unit.AB.Copies h × VeryFaulty.Unit.AB.Points h × VeryFaulty.Unit.AB.Points h) ∧
+      Fintype.card (VeryFaulty.Unit.AB.Copies h × VeryFaulty.Unit.AB.Points h × VeryFaulty.Unit.AB.Points h) ≤
+          2 ^ 50 * h ^ 1267 ∧
+        Fintype.card
+            (VeryFaulty.Unit.Tracks.RouteId (VeryFaulty.Unit.AB.Starts h) (VeryFaulty.Unit.AB.Dirs h)
+              (VeryFaulty.Unit.AB.Copies h)) =
+          h ^ 1947
+'VeryFaulty.Unit.AB.premise' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.premise {h : ℕ} (hh : 2 ^ 60 ≤ h) :
+  Fintype.card (VeryFaulty.Unit.AB.PadV h) = h ^ 1902 ∧
+    ∃ G O X Y y,
+      Function.Injective X ∧
+        Function.Injective Y ∧
+          (∀ (i : VeryFaulty.Unit.AB.Sources h) (j : VeryFaulty.Unit.AB.Targets h), X i ≠ Y j) ∧
+            (Function.Injective fun r => (VeryFaulty.Unit.Tracks.x r, y r)) ∧
+              (∀ (r : VeryFaulty.Unit.AB.Demands h), O r ⊆ G) ∧
+                (∀ (r w : VeryFaulty.Unit.AB.Demands h), r ≠ w → Disjoint (O r) (O w)) ∧
+                  VeryFaulty.Unit.Code (VeryFaulty.Unit.pruning G O) X Y VeryFaulty.Unit.Tracks.x y
+                    (VeryFaulty.Unit.AB.dist h) h
+'VeryFaulty.Unit.AB.instance36' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.instance36 {h β : ℕ} (hh : 2 ^ 160 ≤ h) (hg : 2 * β < h) :
+  ∃ Z, Fintype.card Z.V ≤ h ^ 1903 ∧ Z.Requires β (h ^ 1947)
+'VeryFaulty.Unit.AB.theorem36' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.AB.theorem36 {u n : ℕ} (hu : 2 ^ 160 ≤ u) (hn : u ^ 3806 ≤ n) :
+  ∃ Z β,
+    Fintype.card Z.V = n ∧
+      n ≤ β ^ 3807 ∧
+        ∀ (State : Type) [inst : Fintype State] (bits : ℕ),
+          Fintype.card State < 2 ^ (bits + 1) →
+            ∀ (enc : VeryFaulty.Edges Z.V → State) (dec : State → VeryFaulty.Edges Z.V → Set ℕ),
+              (∀ (r : Z.R), VeryFaulty.Unit.Approx enc dec (Z.E r) Z.s Z.t 3 β) → n ^ 101 ≤ bits ^ 100
+'VeryFaulty.Unit.Density.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.eliminate {K : Type} [DecidableEq K] {F : Finset K} {k : K} {x a b : K → ℤ} (hk : k ∈ F)
+  (hne : x k ≠ 0) (zero : VeryFaulty.Unit.Density.pair F x b = 0) :
+  VeryFaulty.Unit.Density.pair (F.erase k) (VeryFaulty.Unit.Density.elimRow x a k) b = 0 ↔
+    VeryFaulty.Unit.Density.pair F a b = 0
+'VeryFaulty.Unit.Density.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.bound {I J K U : Type} [Fintype I] (R : I → J → Prop) [Fintype U] (lab : I → J → U) {q : ℕ}
+  {F : Finset K} {a : I → K → ℤ} {b : J → K → ℤ} {T : Finset J} (h : VeryFaulty.Unit.Density.Compatible R lab F a b T)
+  (high : ∀ j ∈ T, Fintype.card I ≤ 2 * q * (VeryFaulty.Unit.Density.rows R j).card) :
+  Fintype.card I * T.card ≤ (4 * q) ^ (F.card + 1) * Fintype.card U
+'VeryFaulty.Unit.Density.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.density {I J K U : Type} [Fintype I] (R : I → J → Prop) [Fintype U] (lab : I → J → U) {q : ℕ}
+  {F : Finset K} {a : I → K → ℤ} {b : J → K → ℤ} {T : Finset J} (h : VeryFaulty.Unit.Density.Compatible R lab F a b T)
+  (dense : Fintype.card I * T.card ≤ q * VeryFaulty.Unit.Density.mass R T) :
+  Fintype.card I * T.card ≤ (4 * q) ^ (F.card + 2) * Fintype.card U
+'VeryFaulty.Unit.Density.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.rigid {K : Type} [Fintype K] {x y u v : VeryFaulty.Unit.Density.Vec K} {r w : ℤ} (hw : 0 < w)
+  (a : VeryFaulty.Unit.Density.distSq x y = r) (b : VeryFaulty.Unit.Density.distSq u v = r)
+  (c : VeryFaulty.Unit.Density.distSq x v = r) (d : VeryFaulty.Unit.Density.distSq u y = r)
+  (meet : ∀ (k : K), w * x k + y k = w * u k + v k) : x = u ∧ y = v
+'VeryFaulty.Unit.Density.sphereBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.sphereBound {K I J U C : Type} [Fintype K] [Fintype I] [Fintype U] (R : I → J → Prop)
+  (lab : I → J → U) (x : I → VeryFaulty.Unit.Density.Vec K) (y : J → VeryFaulty.Unit.Density.Vec K) (tag : J → C)
+  (hx : Function.Injective x) (hy : Function.Injective fun j => (tag j, y j)) {w r : ℤ} (hw : 0 < w) {T : Finset J}
+  (rad : ∀ (i : I), ∀ j ∈ T, R i j → VeryFaulty.Unit.Density.distSq (x i) (y j) = r)
+  (record :
+    ∀ (i : I) (j : J) (u : I) (v : J),
+      j ∈ T →
+        v ∈ T → R i j → R u v → lab i j = lab u v → tag j = tag v ∧ ∀ (k : K), w * x i k + y j k = w * x u k + y v k)
+  {q : ℕ} (dense : Fintype.card I * T.card ≤ q * VeryFaulty.Unit.Density.mass R T) :
+  Fintype.card I * T.card ≤ (4 * q) ^ (Fintype.card K + 4) * Fintype.card U
+'VeryFaulty.Unit.Density.productBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.productBound {D M h : ℕ} {I J C U A : Type} (f : A ↪ VeryFaulty.Unit.Matching.Box D M)
+  [Fintype I] [Fintype U] (hh : 1 < h) (ρ : ℕ) (flat : ∀ (a : A), VeryFaulty.Unit.Matching.norm (f a) = ρ)
+  (s : I ↪ VeryFaulty.Unit.Matching.Box D M × VeryFaulty.Unit.Matching.Box D M)
+  (t : J ↪ C × VeryFaulty.Unit.AB.Grid D M h × VeryFaulty.Unit.AB.Grid D M h) (R : I → J → Prop) (T : Finset J)
+  (lab : I → J → U) (read : U → C × VeryFaulty.Unit.AB.Grid D M h × VeryFaulty.Unit.AB.Grid D M h)
+  (realize :
+    ∀ (i : I),
+      ∀ j ∈ T,
+        R i j →
+          ∃ a,
+            (t j).2 = VeryFaulty.Unit.Density.move f (s i) a (Fin.last h) ∧
+              read (lab i j) = ((t j).1, VeryFaulty.Unit.Density.move f (s i) a ⟨1, ⋯⟩))
+  {q : ℕ} (dense : Fintype.card I * T.card ≤ q * VeryFaulty.Unit.Density.mass R T) :
+  Fintype.card I * T.card ≤ (4 * q) ^ (2 * D + 4) * Fintype.card U
+'VeryFaulty.Unit.Density.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.loss {n p m a l : ℕ} (ha : 0 < a) (hl : 0 < l) (large : 8 ^ (2 * (a * l)) < n)
+  (many : n ^ (l + 1) ≤ p ^ l) (count : ∀ (q : ℕ), p ≤ q * m → p ≤ (4 * q) ^ a * n) :
+  n * m ^ (2 * (a * l)) < p ^ (2 * (a * l))
+'VeryFaulty.Unit.Density.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.obstruction {I J C U A : Type} {D M h : ℕ} [Fintype I] [Fintype U]
+  (f : A ↪ VeryFaulty.Unit.Matching.Box D M) (hh : 1 < h) (ρ : ℕ)
+  (flat : ∀ (a : A), VeryFaulty.Unit.Matching.norm (f a) = ρ)
+  (s : I ↪ VeryFaulty.Unit.Matching.Box D M × VeryFaulty.Unit.Matching.Box D M)
+  (t : J ↪ C × VeryFaulty.Unit.AB.Grid D M h × VeryFaulty.Unit.AB.Grid D M h) (R : I → J → Prop) (T : Finset J)
+  (lab : I → J → U) (read : U → C × VeryFaulty.Unit.AB.Grid D M h × VeryFaulty.Unit.AB.Grid D M h)
+  (realize :
+    ∀ (i : I),
+      ∀ j ∈ T,
+        R i j →
+          ∃ a,
+            (t j).2 = VeryFaulty.Unit.Density.move f (s i) a (Fin.last h) ∧
+              read (lab i j) = ((t j).1, VeryFaulty.Unit.Density.move f (s i) a ⟨1, ⋯⟩))
+  {n l B : ℕ} (dim : D ≤ B) (hl : 0 < l) (space : Fintype.card U ≤ n) (large : 8 ^ (2 * ((2 * B + 4) * l)) < n)
+  (many : n ^ (l + 1) ≤ (Fintype.card I * T.card) ^ l) :
+  n * VeryFaulty.Unit.Density.mass R T ^ (2 * ((2 * B + 4) * l)) < (Fintype.card I * T.card) ^ (2 * ((2 * B + 4) * l))
+'VeryFaulty.Unit.Density.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.active {I J C A : Type} {D M h : ℕ} [Fintype I] (hh : 1 < h)
+  (f : A ↪ VeryFaulty.Unit.Matching.Box D M) (ρ : ℕ) (flat : ∀ (a : A), VeryFaulty.Unit.Matching.norm (f a) = ρ)
+  (s : I ↪ VeryFaulty.Unit.Matching.Box D M × VeryFaulty.Unit.Matching.Box D M)
+  (t : J ↪ C × VeryFaulty.Unit.AB.Grid D M h × VeryFaulty.Unit.AB.Grid D M h) (R : I → J → Prop) (T : Finset J)
+  (dir : I → J → A × A)
+  (endpoints : ∀ (i : I), ∀ j ∈ T, R i j → (t j).2 = VeryFaulty.Unit.Density.move f (s i) (dir i j) (Fin.last h))
+  {n l B : ℕ} (dim : D ≤ B) (hl : 0 < l) (space : (VeryFaulty.Unit.Density.used hh f s t R T dir).card ≤ n)
+  (large : 8 ^ (2 * ((2 * B + 4) * l)) < n) (many : n ^ (l + 1) ≤ (Fintype.card I * T.card) ^ l) :
+  n * VeryFaulty.Unit.Density.mass R T ^ (2 * ((2 * B + 4) * l)) < (Fintype.card I * T.card) ^ (2 * ((2 * B + 4) * l))
+'VeryFaulty.Unit.Density.gridDim' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.gridDim {D M h : ℕ} (hh : 1 < h) (hm : 0 < M) {n B : ℕ}
+  (fits : Fintype.card (VeryFaulty.Unit.AB.Grid D M h) ≤ n) (scale : n ≤ h ^ B) : D ≤ B
+'VeryFaulty.Unit.Density.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.fixed {I J C A : Type} {h : ℕ} [Fintype I] (hh : 2 ^ 60 ≤ h) {m : ℕ}
+  (f : A ↪ VeryFaulty.Unit.Matching.Box 25 m) (ρ : ℕ) (flat : ∀ (a : A), VeryFaulty.Unit.Matching.norm (f a) = ρ)
+  (s : I ↪ VeryFaulty.Unit.Matching.Box 25 m × VeryFaulty.Unit.Matching.Box 25 m)
+  (t : J ↪ C × VeryFaulty.Unit.AB.Grid 25 m h × VeryFaulty.Unit.AB.Grid 25 m h) (R : I → J → Prop) (T : Finset J)
+  (dir : I → J → A × A)
+  (endpoints : ∀ (i : I), ∀ j ∈ T, R i j → (t j).2 = VeryFaulty.Unit.Density.move f (s i) (dir i j) (Fin.last h))
+  (space : (VeryFaulty.Unit.Density.used ⋯ f s t R T dir).card ≤ h ^ 1902) (many : h ^ 2217 ≤ Fintype.card I * T.card) :
+  h ^ 1902 * VeryFaulty.Unit.Density.mass R T ^ 756 < (Fintype.card I * T.card) ^ 756
+'VeryFaulty.Unit.Density.template' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.template {A : Type} [Nonempty A] {h : ℕ} (hh : 2 ^ 60 ≤ h) (f : A ↪ VeryFaulty.Unit.AB.Starts h)
+  (flat : ∀ (a b : A), VeryFaulty.Unit.Matching.norm (f a) = VeryFaulty.Unit.Matching.norm (f b))
+  (R : VeryFaulty.Unit.AB.Sources h → VeryFaulty.Unit.AB.Targets h → Prop)
+  (canonical :
+    ∀ (i : VeryFaulty.Unit.AB.Sources h) (j : VeryFaulty.Unit.AB.Targets h),
+      R i j →
+        ∃ r, VeryFaulty.Unit.Tracks.x r = i ∧ VeryFaulty.Unit.Tracks.y (VeryFaulty.Unit.AB.layered f flat h) r = j) :
+  h ^ 1902 * VeryFaulty.Unit.Density.mass R Finset.univ ^ 756 <
+    (Fintype.card (VeryFaulty.Unit.AB.Sources h) * Fintype.card (VeryFaulty.Unit.AB.Targets h)) ^ 756
+'VeryFaulty.Unit.Density.sequenceLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.sequenceLoss (H : ℕ → ℕ) (large : ∃ a, ∀ i ≥ a, 2 ^ 60 ≤ H i) (D : ℕ → Type)
+  [∀ (i : ℕ), Nonempty (D i)] (f : (i : ℕ) → D i ↪ VeryFaulty.Unit.AB.Starts (H i))
+  (flat : ∀ (i : ℕ) (a b : D i), VeryFaulty.Unit.Matching.norm ((f i) a) = VeryFaulty.Unit.Matching.norm ((f i) b))
+  (R : (i : ℕ) → VeryFaulty.Unit.AB.Sources (H i) → VeryFaulty.Unit.AB.Targets (H i) → Prop)
+  (canonical :
+    ∀ (i : ℕ) (s : VeryFaulty.Unit.AB.Sources (H i)) (t : VeryFaulty.Unit.AB.Targets (H i)),
+      R i s t →
+        ∃ r,
+          VeryFaulty.Unit.Tracks.x r = s ∧ VeryFaulty.Unit.Tracks.y (VeryFaulty.Unit.AB.layered (f i) ⋯ (H i)) r = t) :
+  ¬VeryFaulty.Unit.Density.NearFull (fun i => H i ^ 1902)
+      (fun i => Fintype.card (VeryFaulty.Unit.AB.Sources (H i)) * Fintype.card (VeryFaulty.Unit.AB.Targets (H i)))
+      fun i => VeryFaulty.Unit.Density.mass (R i) Finset.univ
+'VeryFaulty.Unit.Density.Scalar.pack_line' depends on axioms: [propext]
+VeryFaulty.Unit.Density.Scalar.pack_line {D : ℕ} (q i : ℕ) (x a : Fin D → ℕ) :
+  (VeryFaulty.Unit.Density.Scalar.pack q D fun k => x k + i * a k) =
+    VeryFaulty.Unit.Density.Scalar.pack q D x + i * VeryFaulty.Unit.Density.Scalar.pack q D a
+'VeryFaulty.Unit.Density.Scalar.pack_inj' depends on axioms: [propext, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.pack_inj {D q : ℕ} (x y : Fin D → ℕ) (hx : ∀ (k : Fin D), x k < 2 * q)
+  (hy : ∀ (k : Fin D), y k < 2 * q) (c : ∀ (k : Fin D), x k < q ↔ y k < q)
+  (e : VeryFaulty.Unit.Density.Scalar.pack q D x = VeryFaulty.Unit.Density.Scalar.pack q D y) : x = y
+'VeryFaulty.Unit.Density.Scalar.recover_digits' depends on axioms: [propext, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.recover_digits {D q : ℕ} {x y : VeryFaulty.Unit.Density.Scalar.Dig D}
+  (hx : ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), x k < 2 * q)
+  (hy : ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), y k < 2 * q)
+  (c : VeryFaulty.Unit.Density.Scalar.color q x = VeryFaulty.Unit.Density.Scalar.color q y)
+  (e : VeryFaulty.Unit.Density.Scalar.code q x = VeryFaulty.Unit.Density.Scalar.code q y) : x = y
+'VeryFaulty.Unit.Density.Scalar.noOverflow' depends on axioms: [propext, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.noOverflow {D h M : ℕ} (x a : VeryFaulty.Unit.Density.Scalar.Dig D)
+  (hx : ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), x k < (h + 1) * M)
+  (ha : ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), a k ≤ M) {i : ℕ} (hi : i ≤ h)
+  (k : VeryFaulty.Unit.Density.Scalar.Axis D) : VeryFaulty.Unit.Density.Scalar.line x a i k < 2 * ((h + 1) * M)
+'VeryFaulty.Unit.Density.Scalar.massClone' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.massClone {I J B : Type} [Fintype I] [Fintype J] [Fintype B] (R : I → J → Prop)
+  (c : I → J → B) :
+  VeryFaulty.Unit.Density.mass (VeryFaulty.Unit.Density.Scalar.clone R c) Finset.univ =
+    VeryFaulty.Unit.Density.mass R Finset.univ
+'VeryFaulty.Unit.Density.Scalar.scalarBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.scalarBound {I J C U : Type} {D h q : ℕ} (R : I → J → Prop)
+  (x : I ↪ VeryFaulty.Unit.Density.Scalar.Dig D) (t : J ↪ C × ℕ × ℕ) (a : I → J → VeryFaulty.Unit.Density.Scalar.Dig D)
+  (lab : I → J → U) [Fintype I] [Fintype J] [Fintype U] (hh : 1 < h) (r : ℤ)
+  (sphere : ∀ (i : I) (j : J), R i j → VeryFaulty.Unit.Density.sq (VeryFaulty.Unit.Density.Scalar.vec (a i j)) = r)
+  (small :
+    ∀ (i : I) (j : J),
+      R i j →
+        ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), VeryFaulty.Unit.Density.Scalar.line (x i) (a i j) h k < 2 * q)
+  (ends :
+    ∀ (i : I) (j : J),
+      R i j → VeryFaulty.Unit.Density.Scalar.code q (VeryFaulty.Unit.Density.Scalar.line (x i) (a i j) h) = (t j).2)
+  (read :
+    ∀ (i : I) (j : J) (u : I) (v : J),
+      R i j →
+        R u v →
+          lab i j = lab u v →
+            (t j).1 = (t v).1 ∧
+              VeryFaulty.Unit.Density.Scalar.code q (VeryFaulty.Unit.Density.Scalar.line (x i) (a i j) 1) =
+                VeryFaulty.Unit.Density.Scalar.code q (VeryFaulty.Unit.Density.Scalar.line (x u) (a u v) 1))
+  {b : ℕ} (dense : Fintype.card I * Fintype.card J ≤ b * VeryFaulty.Unit.Density.mass R Finset.univ) :
+  Fintype.card I * Fintype.card J ≤ (4 * (b * 2 ^ (2 * D))) ^ (2 * D + 4) * Fintype.card U
+'VeryFaulty.Unit.Density.Scalar.encoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.encoded {I J C U : Type} [Fintype I] [Fintype J] [Fintype U] {D h M : ℕ} (hh : 1 < h)
+  (R : I → J → Prop) (x : I ↪ VeryFaulty.Unit.Density.Scalar.Dig D) (t : J ↪ C × ℕ × ℕ)
+  (a : I → J → VeryFaulty.Unit.Density.Scalar.Dig D) (lab : I → J → U) (r : ℤ)
+  (start : ∀ (i : I) (k : VeryFaulty.Unit.Density.Scalar.Axis D), x i k < (h + 1) * M)
+  (direction : ∀ (i : I) (j : J), R i j → ∀ (k : VeryFaulty.Unit.Density.Scalar.Axis D), a i j k ≤ M)
+  (sphere : ∀ (i : I) (j : J), R i j → VeryFaulty.Unit.Density.sq (VeryFaulty.Unit.Density.Scalar.vec (a i j)) = r)
+  (ends :
+    ∀ (i : I) (j : J),
+      R i j →
+        VeryFaulty.Unit.Density.Scalar.code ((h + 1) * M) (VeryFaulty.Unit.Density.Scalar.line (x i) (a i j) h) =
+          (t j).2)
+  (read :
+    ∀ (i : I) (j : J) (u : I) (v : J),
+      R i j →
+        R u v →
+          lab i j = lab u v →
+            (t j).1 = (t v).1 ∧
+              VeryFaulty.Unit.Density.Scalar.code ((h + 1) * M) (VeryFaulty.Unit.Density.Scalar.line (x i) (a i j) 1) =
+                VeryFaulty.Unit.Density.Scalar.code ((h + 1) * M) (VeryFaulty.Unit.Density.Scalar.line (x u) (a u v) 1))
+  {n l B : ℕ} (dim : D ≤ B) (hl : 0 < l) (space : Fintype.card U ≤ n) (large : 8 ^ (2 * ((2 * B + 4) * (2 * l))) < n)
+  (room : VeryFaulty.Unit.Density.Scalar.factor B ^ (2 * l + 1) ≤ n)
+  (many : n ^ (l + 1) ≤ (Fintype.card I * Fintype.card J) ^ l) :
+  n * VeryFaulty.Unit.Density.mass R Finset.univ ^ (2 * ((2 * B + 4) * (2 * l))) <
+    (Fintype.card I * Fintype.card J) ^ (2 * ((2 * B + 4) * (2 * l)))
+'VeryFaulty.Unit.Switch.lemmaB8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VeryFaulty.Unit.Switch.test1902' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Switch.lemmaB8 :
+  ∃ n s t m g,
+    (∀ (b : ℕ), ∃ a, ∀ i ≥ a, b ≤ n i) ∧
+      VeryFaulty.Unit.Density.NearFull n (fun i => s i * t i) m ∧
+        ∃ a,
+          ∀ i ≥ a,
+            1 < n i ∧
+              g i ^ 90000 = n i ∧
+                (s i * g i) ^ 2 = n i ∧
+                  (t i * g i) ^ 3 = n i ^ 2 ∧
+                    m i ≤ s i * t i ∧
+                      n i ^ 22 ≤ m i ^ 20 ∧ VeryFaulty.Unit.Switch.Realizes (n i) (s i) (t i) (m i) (g i)
+def VeryFaulty.Unit.Switch.Realizes : ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n s t m g =>
+  ∃ V A B D x x_1 x_2 x_3 G O X Y x_4 y l,
+    Fintype.card V = n ∧
+      Fintype.card A = s ∧
+        Fintype.card B = t ∧
+          Fintype.card D = m ∧
+            Function.Injective X ∧
+              Function.Injective Y ∧
+                (∀ (i : A) (j : B), X i ≠ Y j) ∧
+                  (Function.Injective fun r => (x_4 r, y r)) ∧
+                    (∀ (r : D), O r ⊆ G) ∧
+                      (∀ (r w : D), r ≠ w → Disjoint (O r) (O w)) ∧
+                        VeryFaulty.Unit.Code (VeryFaulty.Unit.pruning G O) X Y x_4 y l g ∧
+                          ∀ (z : D → Bool) (a : A) (b : B),
+                            VeryFaulty.Walk (VeryFaulty.Unit.pruning G O z) VeryFaulty.Unit.one (X a) (Y b) (l + g)
+structure VeryFaulty.Unit.Code {V I J R : Type} (K : (R → Bool) → VeryFaulty.Edges V) (X : I → V) (Y : J → V)
+  (x : R → I) (y : R → J) (L g : ℕ) : Prop
+number of parameters: 11
+fields:
+  VeryFaulty.Unit.Code.clean : ∀ (b : R → Bool), VeryFaulty.Unit.Clean (K b)
+  VeryFaulty.Unit.Code.sep : ∀ (b : R → Bool), VeryFaulty.Unit.Separated (K b) X Y L
+  VeryFaulty.Unit.Code.yes : ∀ (b : R → Bool) (r : R),
+      b r = true → VeryFaulty.Walk (K b) VeryFaulty.Unit.one (X (x r)) (Y (y r)) L
+  VeryFaulty.Unit.Code.no : ∀ (b : R → Bool) (r : R),
+      b r = false → VeryFaulty.Unit.Far (K b) (X (x r)) (Y (y r)) (L + g)
+constructor:
+  VeryFaulty.Unit.Code.mk {V I J R : Type} {K : (R → Bool) → VeryFaulty.Edges V} {X : I → V} {Y : J → V} {x : R → I}
+    {y : R → J} {L g : ℕ} (clean : ∀ (b : R → Bool), VeryFaulty.Unit.Clean (K b))
+    (sep : ∀ (b : R → Bool), VeryFaulty.Unit.Separated (K b) X Y L)
+    (yes : ∀ (b : R → Bool) (r : R), b r = true → VeryFaulty.Walk (K b) VeryFaulty.Unit.one (X (x r)) (Y (y r)) L)
+    (no : ∀ (b : R → Bool) (r : R), b r = false → VeryFaulty.Unit.Far (K b) (X (x r)) (Y (y r)) (L + g)) :
+    VeryFaulty.Unit.Code K X Y x y L g
+{"command": ["lake", "env", "lean", "-DwarningAsError=true", "./checks/Audit.lean"], "elapsed_ns": 4774014617, "user_s": 4.475779, "sys_s": 0.669051, "maxrss_KiB": 1884492, "status": 0}
+RUN lake env leanchecker --fresh -v Switch
+replaying Switch with --fresh
+{"command": ["lake", "env", "leanchecker", "--fresh", "-v", "Switch"], "elapsed_ns": 141045043271, "user_s": 138.785117, "sys_s": 2.017176, "maxrss_KiB": 1775220, "status": 0}

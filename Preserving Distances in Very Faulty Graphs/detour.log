@@ -1,0 +1,7 @@
+d=1 r=1 order=0 vertices=41 arcs=36 failures=1 forced=1
+d=1 r=2 order=0 vertices=521 arcs=1285 failures=4 forced=16
+d=2 r=1 order=7 vertices=2825 arcs=3075 failures=16 forced=16
+d=2 r=2 order=0 vertices=24065 arcs=41524 failures=64 forced=256
+d=2 r=2 order=97 vertices=24065 arcs=41524 failures=64 forced=256
+d=2 r=3 order=29 vertices=86857 arcs=244719 failures=144 forced=1296
+d=3 r=1 order=1 vertices=66583 arcs=68391 failures=81 forced=81

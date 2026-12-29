@@ -1,0 +1,6 @@
+gap 2 C,R,I,J 2 2 1 1 L 69 nodes 796 edges 763 terminals 9 9 demands 16 extreme bit tests 32 cross tests 3240
+gap 4 C,R,I,J 2 2 1 1 L 229 nodes 2524 edges 2171 terminals 9 9 demands 16 extreme bit tests 32 cross tests 3240
+gap 2 C,R,I,J 1 2 1 2 L 69 nodes 622 edges 673 terminals 4 16 demands 16 extreme bit tests 32 cross tests 2560
+gap 2 C,R,I,J 2 2 1 2 L 69 nodes 2427 edges 2634 terminals 9 36 demands 64 extreme bit tests 128 cross tests 1620
+gap 2 C,R,I,J 1 1 2 2 L 69 nodes 1690 edges 2233 terminals 4 4 demands 16 extreme bit tests 32 cross tests 640
+integer count checks passed

@@ -1,0 +1,18 @@
+VeryFaulty.Unit.Density.sequenceLoss visits 125 project declarations, required [VeryFaulty.Unit.Density.active,
+ VeryFaulty.Unit.Density.fixed,
+ VeryFaulty.Unit.Density.loss,
+ VeryFaulty.Unit.Density.productBound,
+ VeryFaulty.Unit.Density.rigid,
+ VeryFaulty.Unit.Density.eliminate,
+ VeryFaulty.Unit.Density.density,
+ VeryFaulty.Unit.Density.prune,
+ VeryFaulty.Unit.AB.layered,
+ VeryFaulty.Unit.AB.rates], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.Density.Scalar.encoded visits 76 project declarations, required [VeryFaulty.Unit.Density.Scalar.scalarBound,
+ VeryFaulty.Unit.Density.Scalar.digit,
+ VeryFaulty.Unit.Density.Scalar.massClone,
+ VeryFaulty.Unit.Density.Scalar.recover_digits,
+ VeryFaulty.Unit.Density.Scalar.noOverflow,
+ VeryFaulty.Unit.Density.rigid,
+ VeryFaulty.Unit.Density.density,
+ VeryFaulty.Unit.Density.loss], axioms [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+rows 32 two ambiguous ends 8 non-spherical negative control passed
+gap 3 cuts per query {3: 2, 2: 4, 1: 2} distinct answer vectors 256 BFS tests 2048
+gap 4 cuts per query {3: 2, 2: 4, 1: 2} distinct answer vectors 256 BFS tests 2048

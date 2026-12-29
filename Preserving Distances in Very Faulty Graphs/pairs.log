@@ -1,0 +1,6 @@
+Tangent 2 distinct internal edges 512
+two selectors 256 demands, 252 with both cuts, 512 block deletions, g = 1
+Tangent 3 distinct internal edges 8748
+Unique minimum walks 2916
+two selectors 64 demands, 62 with both cuts, 192 block deletions, g = 2
+Exponent comparisons passed

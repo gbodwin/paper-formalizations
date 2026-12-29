@@ -1,0 +1,13 @@
+VeryFaulty.Unit.AB.theorem36 visits 527 project declarations, required [VeryFaulty.Unit.AB.premise,
+ VeryFaulty.Unit.AB.exact_pruning,
+ VeryFaulty.Unit.AB.sphere,
+ VeryFaulty.Unit.AB.layered,
+ VeryFaulty.Unit.AB.unique,
+ VeryFaulty.Unit.AB.survives,
+ VeryFaulty.Unit.AB.missing,
+ VeryFaulty.Unit.AB.rates,
+ VeryFaulty.Unit.AB.double,
+ VeryFaulty.Unit.AB.lower,
+ VeryFaulty.Unit.AB.glue,
+ VeryFaulty.Unit.Identify.shield,
+ VeryFaulty.Unit.Identify.lemmaB7], axioms [propext, Classical.choice, Quot.sound]

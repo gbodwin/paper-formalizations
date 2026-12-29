@@ -1,0 +1,44 @@
+RUN lake env lean -DwarningAsError=true -DautoImplicit=false -R ./checks -o .lake/build/lib/lean/Review.olean ./checks/Review.lean
+'Review.viaB3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.viaB6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.exactCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.theorem34 visits 337 project declarations, required [VeryFaulty.Unit.Tangent.inner], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.Unit.theorem35 visits 493 project declarations, required [VeryFaulty.Unit.Tracks.rich], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.Unit.OracleFamily.theorem36 visits 413 project declarations, required [VeryFaulty.Unit.Tracks.code], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.Unit.Appendix.lemmaB3 visits 207 project declarations, required [VeryFaulty.Unit.Appendix.Core.prune], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.Unit.Appendix.lemmaB6 visits 373 project declarations, required [VeryFaulty.Unit.Appendix.Core.gap], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+Review.viaB3 visits 425 project declarations, required [VeryFaulty.Unit.family34,
+ VeryFaulty.Unit.Appendix.lemmaB3], axioms [propext, Classical.choice, Quot.sound]
+Review.viaB6 visits 563 project declarations, required [VeryFaulty.Unit.family35,
+ VeryFaulty.Unit.Appendix.Additive.build], axioms [propext, Classical.choice, Quot.sound]
+Review.exactCount visits 10 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.full21 visits 177 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Source.full28 visits 199 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.theorem31 visits 212 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Unit.theoremB9 visits 198 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Weighted.theorem41 visits 38 project declarations, required [], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.theorem43 visits 102 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.theorem44_edges visits 98 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.theorem44_bits visits 93 project declarations, required [], axioms [propext, Classical.choice, Quot.sound]
+VeryFaulty.Weighted.Directed.upper visits 43 project declarations, required [], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+VeryFaulty.Weighted.Directed.directed_lower visits 108 project declarations, required [], axioms [propext,
+ Classical.choice,
+ Quot.sound]
+{"command": ["lake", "env", "lean", "-DwarningAsError=true", "-DautoImplicit=false", "-R", "./checks", "-o", ".lake/build/lib/lean/Review.olean", "./checks/Review.lean"], "elapsed_ns": 3367630333, "user_s": 2.461098, "sys_s": 0.9752299999999999, "maxrss_KiB": 1880392, "status": 0}
+RUN lake env leanchecker --fresh -v Review
+replaying Review with --fresh
+{"command": ["lake", "env", "leanchecker", "--fresh", "-v", "Review"], "elapsed_ns": 129264258437, "user_s": 127.003796, "sys_s": 2.163816, "maxrss_KiB": 1748268, "status": 0}

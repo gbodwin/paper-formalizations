@@ -1,0 +1,188 @@
+{
+  "lean": "4.34.0",
+  "mathlib": "5ed2965256430c3649e86755f9576b54eca72435",
+  "checks": "Fresh standalone directory build, recursive audit and kernel replays. Timings are local. Command paths are relative to this directory.",
+  "unchanged_lean_files": 137,
+  "prior_release_sha256": "4fce78aeee5a557eb899c5010043f90659edc6b7bae47d7250da04270b81376c",
+  "prior_source_supplement_sha256": "f7be1e3075a271b4c52824ef1aa9ff95a89685b37eff0d60c0c5d92ad55be74f",
+  "axiom_audit_by_module_group": {
+    "VeryFaulty": 1957,
+    "Auxiliary": 123,
+    "Conclusions": 87,
+    "Detour": 269,
+    "Ledger": 155,
+    "Ties": 154,
+    "Obstacle": 232,
+    "Density": 137,
+    "Switch": 338,
+    "Review2": 27,
+    "Review36": 17
+  },
+  "allowed": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "verified_test_logs": [
+    "selector-review.log",
+    "coverage.log",
+    "source-gate.log"
+  ],
+  "runs": [
+    {
+      "command": [
+        "lean",
+        "--version"
+      ],
+      "elapsed_ns": 190069814,
+      "user_s": 0.07038,
+      "sys_s": 0.040982,
+      "maxrss_KiB": 87248,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "--wfail",
+        "build",
+        "Switch"
+      ],
+      "elapsed_ns": 103126887930,
+      "user_s": 252.285404,
+      "sys_s": 49.456589,
+      "maxrss_KiB": 1908528,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "./checks/Audit.lean"
+      ],
+      "elapsed_ns": 5041875376,
+      "user_s": 4.532609,
+      "sys_s": 0.8116939999999999,
+      "maxrss_KiB": 1886120,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "-v",
+        "Switch"
+      ],
+      "elapsed_ns": 142564548360,
+      "user_s": 139.033813,
+      "sys_s": 2.526605,
+      "maxrss_KiB": 1775600,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-R",
+        "./checks",
+        "-o",
+        ".lake/build/lib/lean/Review.olean",
+        "./checks/Review.lean"
+      ],
+      "elapsed_ns": 3694598556,
+      "user_s": 2.478037,
+      "sys_s": 0.9658089999999999,
+      "maxrss_KiB": 1853504,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "-v",
+        "Review"
+      ],
+      "elapsed_ns": 138675114827,
+      "user_s": 136.150342,
+      "sys_s": 1.897345,
+      "maxrss_KiB": 1749864,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-R",
+        "./checks",
+        "-o",
+        ".lake/build/lib/lean/Review2.olean",
+        "./checks/Review2.lean"
+      ],
+      "elapsed_ns": 2837436009,
+      "user_s": 2.073523,
+      "sys_s": 0.947434,
+      "maxrss_KiB": 1800600,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "-v",
+        "Review2"
+      ],
+      "elapsed_ns": 133903466064,
+      "user_s": 131.306539,
+      "sys_s": 1.944024,
+      "maxrss_KiB": 1698428,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-R",
+        "./checks",
+        "-o",
+        ".lake/build/lib/lean/Review36.olean",
+        "./checks/Review36.lean"
+      ],
+      "elapsed_ns": 3359241766,
+      "user_s": 2.607134,
+      "sys_s": 0.908369,
+      "maxrss_KiB": 1842136,
+      "status": 0
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "-v",
+        "Review36"
+      ],
+      "elapsed_ns": 133363000968,
+      "user_s": 130.737055,
+      "sys_s": 1.908989,
+      "maxrss_KiB": 1720396,
+      "status": 0
+    }
+  ]
+}
