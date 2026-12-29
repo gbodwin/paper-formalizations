@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   check:
-    if: github.ref != 'refs/heads/checkpoint/subset-plus2-cgk13-20261015' && github.head_ref != 'checkpoint/subset-plus2-cgk13-20261015' && github.ref != 'refs/heads/integration/conditional-plus6-ci-20261015' && github.head_ref != 'integration/conditional-plus6-ci-20261015'
+    if: github.ref != 'refs/heads/checkpoint/subset-plus2-cgk13-20261015' && github.head_ref != 'checkpoint/subset-plus2-cgk13-20261015' && github.ref != 'refs/heads/integration/conditional-plus6-ci-20261015' && github.head_ref != 'integration/conditional-plus6-ci-20261015' && github.ref != 'refs/heads/verification/sparsification-bernoulli-6e555bb'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,3 +31,86 @@ jobs:
         run: lake env lean scripts/AxiomAudit.lean
       - name: Replay every project module through the Lean kernel
         run: bash scripts/KernelCheck.sh
+
+  finite-sampling:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/verification/sparsification-bernoulli-6e555bb'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE: 34bda2f53bb8bd31cb7fb8322bf1499dc002d459
+      SOURCE: 5b61b78ac4014baf67e319cf47598b05691048f5
+      TREE: 543185bcbf62d7a7315d25034777f85faedf96f6
+      PAPER: A Note on Distance-Preserving Graph Sparsification
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5b61b78ac4014baf67e319cf47598b05691048f5
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify source and unchanged base
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evidence"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse HEAD^{tree})" = "$TREE"
+          git diff --exit-code "$BASE" HEAD -- . ":(exclude)$PAPER/supplement/" ":(exclude)$PAPER/README.md"
+          git rev-parse HEAD HEAD^ HEAD^{tree} | tee "$RUNNER_TEMP/evidence/identity.txt"
+          git diff --name-status "$BASE" HEAD | tee "$RUNNER_TEMP/evidence/changes.txt"
+          cd "$PAPER/supplement"
+          sha256sum -c sources.sha256
+          python3 check_small.py
+      - name: Install authenticated Lean 4.34.0 and pinned dependencies
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.34.0/lean-4.34.0-linux.tar.zst -o lean.tar.zst
+          echo 'caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b  lean.tar.zst' | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.34.0-linux/bin" >> "$GITHUB_PATH"
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          for p in json.load(open("lake-manifest.json"))["packages"]:
+              d = pathlib.Path(".lake/packages") / p["name"]
+              d.mkdir(parents=True)
+              def git(*args):
+                  subprocess.run(["git", *args], cwd=d, check=True)
+              git("init", "-q")
+              git("remote", "add", "origin", p["url"])
+              git("fetch", "--depth=1", "origin", p["rev"])
+              git("checkout", "--detach", p["rev"])
+          PY
+      - name: Retrieve mathlib dependency cache
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Algebra.BigOperators.Group.Finset.Piecewise Mathlib.Algebra.BigOperators.Ring.Finset
+      - name: Strict compilation, individual replays and recursive axiom audit
+        run: |
+          set -euo pipefail
+          bash "$PAPER/supplement/verify.sh" "$RUNNER_TEMP/evidence"
+          git diff --exit-code HEAD
+          cd "$RUNNER_TEMP"/evidence/sampling.*
+          grep -Fx 'PASS sampling supplement' verification.log
+          grep -F '61 actual-owner project declarations, 61 covered declarations' audit.log
+          grep -F '17425 recursively visited constants' audit.log
+      - name: Replay the supplement from an empty environment
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"/evidence/sampling.*
+          export LEAN_PATH="$(cat search-path.txt)"
+          leanchecker -v --fresh SourceApplications 2>&1 | tee fresh.log
+          grep -Fx 'replaying SourceApplications with --fresh' fresh.log
+          grep -E '  [A-Za-z]+\.olean$' verification.log | sha256sum -c -
+          echo "PASS full replay at $SOURCE" | tee -a fresh.log
+      - name: Preserve sampling evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-sampling-5b61b78
+          path: |
+            ${{ runner.temp }}/evidence/
+            !${{ runner.temp }}/evidence/**/*.olean
+          if-no-files-found: error
+          retention-days: 5
