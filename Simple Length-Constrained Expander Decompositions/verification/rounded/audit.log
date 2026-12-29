@@ -1,0 +1,96 @@
++ lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
++ git rev-parse HEAD
+127f4cbd344c41818108ce5b6c9326abb3de08a2
++ git -C .lake/packages/mathlib rev-parse HEAD
+5ed2965256430c3649e86755f9576b54eca72435
++ cd 'Simple Length-Constrained Expander Decompositions'
++ sha256sum -c verification/rounded/sources.sha256
+LengthExpander.lean: OK
+LengthExpander/BipartiteCounterexample.lean: OK
+LengthExpander/CutSequenceMatching.lean: OK
+LengthExpander/Cuts.lean: OK
+LengthExpander/DecompositionReduction.lean: OK
+LengthExpander/DegreeDecomposition.lean: OK
+LengthExpander/DegreeUnion.lean: OK
+LengthExpander/DeletionCount.lean: OK
+LengthExpander/DemandExtraction.lean: OK
+LengthExpander/DemandMatchingFamily.lean: OK
+LengthExpander/Demands.lean: OK
+LengthExpander/DensityBound.lean: OK
+LengthExpander/DirectDecomposition.lean: OK
+LengthExpander/DirectedDemandMatching.lean: OK
+LengthExpander/DispersedPairGeometry.lean: OK
+LengthExpander/DispersionCount.lean: OK
+LengthExpander/FiniteTermination.lean: OK
+LengthExpander/FixedSizeSampling.lean: OK
+LengthExpander/ForestCover.lean: OK
+LengthExpander/ForestPartition.lean: OK
+LengthExpander/HereditaryDensity.lean: OK
+LengthExpander/HikerCount.lean: OK
+LengthExpander/Hikers.lean: OK
+LengthExpander/IncreasingPaths.lean: OK
+LengthExpander/IntegralDispersion.lean: OK
+LengthExpander/ListDemands.lean: OK
+LengthExpander/MatchingMetricBridge.lean: OK
+LengthExpander/MatchingPermutations.lean: OK
+LengthExpander/Metric.lean: OK
+LengthExpander/NonnegativeCutSequence.lean: OK
+LengthExpander/OrientationDispersion.lean: OK
+LengthExpander/PairingLists.lean: OK
+LengthExpander/ParallelGreedy.lean: OK
+LengthExpander/PushforwardDemand.lean: OK
+LengthExpander/RealCutSequence.lean: OK
+LengthExpander/RealDegreeTheorems.lean: OK
+LengthExpander/RealParameterArboricity.lean: OK
+LengthExpander/RealUnionSparsity.lean: OK
+LengthExpander/RealUnionWitness.lean: OK
+LengthExpander/RescalingCounterexample.lean: OK
+LengthExpander/RoundedCutBounds.lean: OK
+LengthExpander/ScaledIntegralExtraction.lean: OK
+LengthExpander/SequentialDemandGeometry.lean: OK
+LengthExpander/SharpCutCounterexamples.lean: OK
+LengthExpander/SourceCorrections.lean: OK
+LengthExpander/SparseOrder.lean: OK
+LengthExpander/SparseOrientation.lean: OK
+LengthExpander/UnionBoundConstants.lean: OK
+LengthExpander/UnionSparsity.lean: OK
+LengthExpander/UnionWitness.lean: OK
+verification/Audit.lean: OK
+verification/rounded/Check.lean: OK
++ lake env bash -c 'cd "$1"; exec ../.lake/packages/mathlib/.lake/build/bin/mk_all --check --lib LengthExpander' _ 'Simple Length-Constrained Expander Decompositions'
+No update necessary
++ lake env lean 'Simple Length-Constrained Expander Decompositions/verification/Audit.lean'
+PASS: 649 LengthExpander declarations; allowed axioms [propext, Classical.choice, Quot.sound]
+'LengthExpander.increasing_walk_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.exists_finite_maximal_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceCorrections.asymmetric_demand_not_undirected_count' depends on axioms: [propext]
+'LengthExpander.SourceCorrections.half_not_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env lean 'Simple Length-Constrained Expander Decompositions/verification/rounded/Check.lean'
+LengthExpander.evenThreshold_eq {s : ℝ} (hs : 2 ≤ s) : LengthExpander.evenThreshold s = 2 * ⌊(s + 1) / 2⌋₊
+LengthExpander.evenThreshold_exponent {s : ℝ} (hs : 2 ≤ s) :
+  2 / ↑(LengthExpander.evenThreshold s) ≤ 2 / ↑⌊s⌋₊ ∧ 2 / ↑(LengthExpander.evenThreshold s) ≤ 3 / s
+LengthExpander.rounded_union.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s : ℝ)
+  (Cs : List (LengthExpander.EdgeLength V)) (hCs : LengthExpander.NonnegativeCuts Cs) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hvol : 0 < LengthExpander.sequenceVolume G A h s w Cs) :
+  LengthExpander.SparseCut G U w A (2 * h) ((s - 1) / 2)
+    (512 * ↑(LengthExpander.evenThreshold s) *
+          ↑(LengthExpander.weightSize A) ^ (2 / ↑(LengthExpander.evenThreshold s)) *
+        LengthExpander.cutCost G U (LengthExpander.totalCut Cs) /
+      ↑(LengthExpander.sequenceVolume G A h s w Cs))
+    (LengthExpander.realUnionCut Cs s)
+LengthExpander.rounded_decomposition.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s φ : ℝ) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hφ : 0 ≤ φ) :
+  ∃ C,
+    LengthExpander.IsDecomposition G U w A h s φ
+      (8 * ↑(LengthExpander.evenThreshold s) *
+        (2 * ↑(LengthExpander.weightSize A)) ^ (2 / ↑(LengthExpander.evenThreshold s)))
+      C
+'LengthExpander.rounded_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.rounded_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
++ lake env leanchecker -v LengthExpander.RoundedCutBounds
+replaying LengthExpander.RoundedCutBounds
++ echo PASS
+PASS
