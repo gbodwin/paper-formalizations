@@ -1,0 +1,38 @@
+name: Folklore Sampling CP11
+on:
+  push:
+    branches: ['codex/folklore-sampling-v3-cp11']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check CP11 archive
+        working-directory: Folklore Sampling is Optimal for Exact Hopsets
+        run: |
+          echo '661ec6ea5a86391a0db7cb637e13962952089ff9e2fa0dd7e0ff1d5635285a05  BH-v3-CP11.tar.gz' | sha256sum -c -
+          mkdir "$RUNNER_TEMP/folklore11"
+          tar xzf BH-v3-CP11.tar.gz -C "$RUNNER_TEMP/folklore11"
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          mk_all-check: "false"
+          axiom-audit: "false"
+      - name: Replay CP11 and compare sources
+        run: |
+          lake env bash "$RUNNER_TEMP/folklore11/verify.sh"
+          cd "Folklore Sampling is Optimal for Exact Hopsets"
+          cmp BH-v3-CP09.tar.gz "$RUNNER_TEMP/folklore11/cp10/BH-v3-CP09.tar.gz"
+          cmp cp11/Crosswalk.md "$RUNNER_TEMP/folklore11/Crosswalk.md"
+          for source in cp9/*.lean cp10/modules/*.lean cp11/modules/*.lean; do
+            cmp "$source" "$RUNNER_TEMP/folklore11/$source"
+          done
