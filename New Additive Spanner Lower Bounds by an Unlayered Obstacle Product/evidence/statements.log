@@ -1,0 +1,282 @@
+Unlayered.theorem1 : Unlayered.Theorem1Upper ∧ Unlayered.Theorem1Lower
+Unlayered.RealBounds.theorem2 : ∀ (k : ℕ → ℝ),
+  Unlayered.RealBounds.SubRoot k →
+    ∀ (b : ℝ) (N : ℕ),
+      ∃ n ≥ N,
+        ∃ G,
+          ∀ (H : Unlayered.Graph n), Unlayered.RealBounds.Budget H b → ¬Unlayered.RealBounds.Meets G H Finset.univ (k n)
+Unlayered.theorem3 : Unlayered.Theorem3Upper ∧ Unlayered.Theorem3Lower
+Unlayered.RealBounds.theorem4 : ∀ (k : ℝ) (p : ℕ → ℕ),
+  Unlayered.SuperRoot p →
+    (∀ (n : ℕ), p n ≤ n * n) →
+      ∀ (b : ℝ) (N : ℕ),
+        ∃ n ≥ N,
+          ∃ G P,
+            P.card = p n ∧
+              ∀ (H : Unlayered.Graph n), Unlayered.RealBounds.Budget H b → ¬Unlayered.RealBounds.Meets G H P k
+Unlayered.RealBounds.theorem5 : ∃ A B,
+  ∀ (b : ℝ),
+    ↑B ≤ b →
+      ∀ (N : ℕ), ∃ n ≥ N, ∃ G d, 0 ≤ d ∧ ↑n ≤ (↑A * b ^ 80 * d) ^ 7 ∧ Unlayered.RealBounds.HardAt G Finset.univ b d
+Unlayered.RealBounds.theorem6 : ∃ C,
+  ∀ (b : ℝ),
+    ↑C ≤ b →
+      ∃ B, ∀ (N : ℕ), ∃ n ≥ N, ∃ G P, n ≤ B * P.card ^ 2 ∧ P.card ^ 2 ≤ B * n ∧ Unlayered.RealBounds.HardAt G P b b
+def Unlayered.RealBounds.Budget : {n : ℕ} → Unlayered.Graph n → ℝ → Prop :=
+fun {n} H b => ↑(Unlayered.edges H).card ≤ b * ↑n
+def Unlayered.RealBounds.HardAt : {n : ℕ} → Unlayered.Graph n → Finset (Fin n × Fin n) → ℝ → ℝ → Prop :=
+fun {n} G P b d =>
+  ∀ H ≤ G,
+    Unlayered.RealBounds.Budget H b →
+      ∃ p ∈ P,
+        SimpleGraph.Reachable G p.1 p.2 ∧
+          (SimpleGraph.Reachable H p.1 p.2 → ↑(SimpleGraph.dist G p.1 p.2) + d ≤ ↑(SimpleGraph.dist H p.1 p.2))
+def Unlayered.RealBounds.Meets : {n : ℕ} → Unlayered.Graph n → Unlayered.Graph n → Finset (Fin n × Fin n) → ℝ → Prop :=
+fun {n} G H P k =>
+  H ≤ G ∧
+    ∀ p ∈ P,
+      SimpleGraph.Reachable G p.1 p.2 →
+        SimpleGraph.Reachable H p.1 p.2 ∧ ↑(SimpleGraph.dist H p.1 p.2) ≤ ↑(SimpleGraph.dist G p.1 p.2) + k
+def Unlayered.RealBounds.SubRoot : (ℕ → ℝ) → Prop :=
+fun k => (∀ (n : ℕ), 0 ≤ k n) ∧ ∀ (B : ℝ), 0 < B → ∃ N, ∀ n ≥ N, (B * k n) ^ 7 < ↑n
+def Unlayered.SuperRoot : (ℕ → ℕ) → Prop :=
+fun p => ∀ (B : ℕ), ∃ N, ∀ n ≥ N, B * n < p n ^ 2
+@Unlayered.Inner.deviation : ∀ {r i dx dy d X₀ Y₀ : ℤ},
+  0 ≤ Y₀ →
+    2 * Y₀ + r ≤ 2 * X₀ →
+      0 ≤ r →
+        2 * dx ≤ r → dy - d * Y₀ ≤ -i * (dx - d * X₀) → dy - d * Y₀ ≤ -(i - 1) * (dx - d * X₀) → dy ≤ i * (d * X₀ - dx)
+@Unlayered.Inner.graphDistanceWalk : ∀ {r c i : ℤ} {V : Type u_1} {G : SimpleGraph V} {x y : V → ℤ} {s t : V},
+  2 * c ^ 2 + 2 * c ≤ r →
+    Unlayered.Inner.Valid c i →
+      Unlayered.Inner.Uses G x y r c →
+        ∀ (p : G.Walk s t) (k : ℤ),
+          2 * (x t - x s - k * Unlayered.Inner.X r c i) ≤ r →
+            y t - y s - k * Unlayered.Inner.Y c i ≤
+              i * ((↑p.length - k) * Unlayered.Inner.X r c i - (x t - x s - k * Unlayered.Inner.X r c i))
+def Unlayered.NegativeMove.Witness : {C : Unlayered.Product.Config} →
+  {a : C.Demand} → {g : ℕ} → C.MoveCosts a g → Prop :=
+fun {C} {a} {g} M =>
+  ∃ u v p,
+    p.IsPath ∧
+      Unlayered.Moves.IsMove C.Mark p ∧
+        C.StripeMove a u v p.edges true ∧ M.delta u v p.edges < 0 ∧ 0 ≤ M.debit u v p.edges
+@[reducible] def Unlayered.LP.feasible : ℤ → ℤ → ℤ → ℝ → (Bool × ℤ → ℝ) → Prop :=
+fun r c i b => Unlayered.LP.Feasible (Unlayered.LP.domain c) (fun j => ↑(Unlayered.LP.qx r c i j)) b
+@[reducible] def Unlayered.LP.optimal : ℤ → ℤ → ℤ → ℝ → (Bool × ℤ → ℝ) → Prop :=
+fun r c i b =>
+  Unlayered.LP.Opt (Unlayered.LP.domain c) (fun j => ↑(Unlayered.LP.qx r c i j)) (fun j => ↑(Unlayered.LP.qy c i j)) b
+@Unlayered.ComposedUnique.path_eq : ∀ {V : Type u_1} {G : SimpleGraph V} {s t : V} (p q : G.Walk s t),
+  p.IsPath → q.IsPath → (∀ e ∈ p.edges, e ∈ q.edges) → p = q
+@Unlayered.ComposedUnique.combine : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  {u v w : C.Node} {A B : C.Record} {k l : ℕ},
+  Unlayered.ComposedUnique.Forced M u v A k →
+    Unlayered.ComposedUnique.Forced M v w B l → Unlayered.ComposedUnique.Forced M u w (A ++ B) (k + l)
+@Unlayered.ComposedUnique.step : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  {u v : C.Node} {A : C.Record}, C.Mark v → C.Quiet a u v A → ∃ k, Unlayered.ComposedUnique.Forced M u v A k
+@Unlayered.ComposedUnique.force : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  {u v : C.Node} {p : C.product.Walk u v} {b : Bool},
+  C.Pieces a p b → b = false → ∃ k, Unlayered.ComposedUnique.Forced M u v p.edges k
+@Unlayered.ComposedUnique.all_chains : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  (p : C.product.Walk (C.pair a).1 (C.pair a).2),
+  0 < g → p.IsPath → p.length ≤ C.reference a → ∀ i < Unlayered.Grid.len ⋯ a, ∀ e ∈ C.chain a i, e ∈ p.edges
+@Unlayered.ComposedUnique.all_blocks : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  (p : C.product.Walk (C.pair a).1 (C.pair a).2),
+  0 < g → p.length ≤ C.reference a → ∀ i < Unlayered.Grid.len ⋯ a, ∀ e ∈ C.block a i, e ∈ p.edges
+@Unlayered.ComposedUnique.unique : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  (p : C.product.Walk (C.pair a).1 (C.pair a).2), 0 < g → p.length ≤ (C.path a).length → p = C.path a
+@Unlayered.ComposedUnique.composed_unique : ∀ {P : Unlayered.Pairwise.Param} (R : Unlayered.Round.Setup P) {n : ℕ}
+  (hn : 4 * R.ro ≤ n) (d : (R.config hn).Demand)
+  (q : (R.config hn).pruned.Walk ((R.config hn).livePair d).1 ((R.config hn).livePair d).2),
+  q.length ≤ ((R.config hn).livePath d).length → q = (R.config hn).livePath d
+Unlayered.ConstructionAudit.long_direction : Unlayered.Grid.Conditions 8 16 2 {(2, 2)} ∧ 2 ^ 2 + 2 ^ 2 > 2 ^ 2
+Unlayered.ConstructionAudit.outer_width : ∀ (k : ℕ), 0 < k → 16 * (4 * k) ^ 2 ≤ 12 * k * (24 * k) ∧ 12 * k < 4 * (4 * k)
+Unlayered.ConstructionAudit.shared_point : ∀ (C : Unlayered.Product.Config) {a b : C.Demand} {i j : ℕ},
+  i ≤ Unlayered.Grid.len ⋯ a → j ≤ Unlayered.Grid.len ⋯ b → C.loc a i = C.loc b j → a.2 = b.2 → a = b ∧ i = j
+Unlayered.ConstructionAudit.copy_load : ∀ (C : Unlayered.Product.Config) (o : C.O),
+  (Unlayered.ConstructionAudit.visits C o).card ≤ C.outer.card
+Unlayered.ConstructionAudit.incident_bound : ∀ (C : Unlayered.Product.Config) (o : C.O),
+  (Unlayered.ConstructionAudit.visits C o ×ˢ Finset.univ).card ≤ 2 * C.outer.card
+Unlayered.ConstructionAudit.empty_corner : ∀ (C : Unlayered.Product.Config) (o : C.O),
+  Unlayered.Grid.x o = 1 → Unlayered.Grid.y o = ↑C.oh → Unlayered.ConstructionAudit.visits C o = ∅
+Unlayered.ConstructionAudit.mean_load : ∀ (C : Unlayered.Product.Config),
+  2 ≤ C.ro →
+    2 ≤ C.oh →
+      have visitsTotal := ∑ a, Unlayered.Grid.len ⋯ a;
+      C.ow * C.oh * C.outer.card ≤ 18 * visitsTotal ∧ 2 * visitsTotal ≤ C.ow * C.oh * C.outer.card
+@Unlayered.ConstructionAudit.stationary_component : ∀ {c r dx dy : ℤ}, Unlayered.Inner.Step r c dx dy → |dy| ≤ c ^ 2
+@Unlayered.ConstructionAudit.largest_angle : ∀ {c : ℕ},
+  2 ≤ c →
+    ∀ v ∈ Unlayered.InnerGrid.W c,
+      Unlayered.Annulus.angle v ≤
+        Unlayered.Annulus.angle (Unlayered.Inner.X (↑c ^ 102) (↑c) 1, Unlayered.Inner.Y (↑c) 1)
+@Unlayered.ConstructionAudit.half_route : ∀ {ι : Type u_1} {α : Type u_2} [inst : Fintype ι] [inst_1 : DecidableEq α]
+  (F : ι → Finset α) (H : Finset α),
+  (↑Finset.univ).PairwiseDisjoint F → 2 * H.card < (Finset.univ.biUnion F).card → ∃ i, 2 * (F i ∩ H).card < (F i).card
+@Unlayered.IntermediateBounds.quiet_links : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ}
+  (M : C.MoveCosts a g) {u v : C.Node},
+  0 < C.m →
+    ∀ {p : C.product.Walk u v} {b : Bool},
+      C.Pieces a p b →
+        b = false → ∃ k, M.Good u v p.edges k ∧ Unlayered.IntermediateBounds.links C p.edges = k * (C.m + 1)
+@Unlayered.IntermediateBounds.quiet_totals : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ}
+  (M : C.MoveCosts a g),
+  0 < C.m →
+    ∀ (p : C.product.Walk (C.pair a).1 (C.pair a).2),
+      C.Pieces a p false →
+        have K := Unlayered.Grid.len ⋯ a;
+        K * (C.m + 1) ≤ Unlayered.IntermediateBounds.links C p.edges ∧
+          K * Unlayered.Grid.len ⋯ (C.label a) + Unlayered.IntermediateBounds.links C p.edges ≤ p.length ∧
+            (¬C.Covered a p.edges → (K + 1) * (C.m + 1) ≤ Unlayered.IntermediateBounds.links C p.edges)
+@Unlayered.IntermediateBounds.zigzag_chord : ∀ {t ψ : ℝ} {p q : Unlayered.Annulus.Point},
+  0 < t →
+    Unlayered.Annulus.Suitable t p →
+      Unlayered.Annulus.Suitable t q →
+        |Unlayered.Annulus.angle p - Unlayered.Annulus.angle q| ≤ ψ →
+          Unlayered.Annulus.length (p - q) ≤ 1 / t + ψ * t ^ 3
+@Unlayered.IntermediateBounds.cancel_pair : ∀ {R L : ℝ},
+  0 ≤ R →
+    0 ≤ L →
+      ∀ (i : ℝ), ∃ r l, 0 ≤ r ∧ 0 ≤ l ∧ (r = 0 ∨ l = 0) ∧ r - l = R - L ∧ -i * R + (i - 1) * L ≤ -i * r + (i - 1) * l
+@Unlayered.IntermediateBounds.compress_second : ∀ {r c i : ℤ},
+  2 * c ≤ r →
+    Unlayered.Inner.Valid c i →
+      ∀ (w : ℤ → ℝ),
+        (∀ j ∈ Unlayered.LP.indices c, 0 ≤ w j) →
+          have X := fun j => ↑(Unlayered.LP.qx r c i (false, j));
+          have Y := fun j => ↑(Unlayered.LP.qy c i (false, j));
+          ∃ z,
+            0 ≤ z ∧
+              Unlayered.LP.dot (Unlayered.LP.indices c) w X = z * X c ∧
+                Unlayered.LP.dot (Unlayered.LP.indices c) w Y ≤ z * Y c
+@Unlayered.LPBoundary.case_bounds : ∀ {r c i : ℤ} {b : ℝ} {w : Unlayered.LP.Var → ℝ},
+  2 * c ≤ r →
+    Unlayered.Inner.Valid c i →
+      Unlayered.LP.feasible r c i b w →
+        have z := Unlayered.LP.dot (Unlayered.LP.domain c) w fun q => ↑(Unlayered.LP.qy c i q);
+        z ≤ -↑i * b ∧ z ≤ -(↑i - 1) * b
+@Unlayered.LPBoundary.nonsparse_optimum : ∀ {r c : ℤ},
+  2 ≤ c → 2 * c ≤ r → ∃ w, Unlayered.LP.optimal r c 1 1 w ∧ w (true, 1) = 1 ∧ w (true, 2) = 1
+@Unlayered.LPBoundary.negative_endpoint : ∀ {r c : ℤ} {b : ℝ} {w : Unlayered.LP.Var → ℝ},
+  1 ≤ c →
+    b < 0 →
+      Unlayered.LP.feasible r c 1 b w →
+        (Unlayered.LP.dot (Unlayered.LP.domain c) w fun q => ↑(Unlayered.LP.qy c 1 q)) < 0
+Unlayered.LatticeAudit.count_obstructions : 4 * (1 + 2) > 8 ∧ 3 ^ 2 + 4 ^ 2 = 5 ^ 2 ∧ 5 < 3 + 4
+Unlayered.LatticeAudit.short_vectors : ∀ (S : Finset Unlayered.Annulus.Point) (m : ℝ),
+  0 ≤ m → (∀ p ∈ S, p ≠ 0 ∧ Unlayered.Annulus.length p ≤ m) → ↑S.card ≤ 8 * m ^ 2
+@Unlayered.LatticeAudit.short_differences : ∀ {ι : Type u_1} (S : Finset ι) (f : ι → Unlayered.Annulus.Point),
+  Set.InjOn f ↑S →
+    ∀ (α t : ℝ),
+      0 ≤ α → 0 ≤ t → (∀ i ∈ S, f i ≠ 0 ∧ Unlayered.Annulus.length (f i) ≤ √α * t / 4) → ↑S.card ≤ α * t ^ 2 / 2
+Unlayered.LatticeAudit.cyclic_signs : Unlayered.Annulus.length (4, 3) = 5 ∧
+  Unlayered.Annulus.length (3, 4) = 5 ∧ 3 - 4 < 0 ∧ 0 < 4 - 3
+@Unlayered.LatticeAudit.radial_step : ∀ {p q : Unlayered.Annulus.Point},
+  0 ≤ p.1 → 0 ≤ p.2 → p.1 < q.1 → p.2 < q.2 → Unlayered.Annulus.length p + 1 ≤ Unlayered.Annulus.length q
+@Unlayered.LatticeAudit.ordered_signs : ∀ {p q : Unlayered.Annulus.Point},
+  0 < p.1 ∧ 0 ≤ p.2 →
+    0 < q.1 ∧ 0 ≤ q.2 →
+      |Unlayered.Annulus.length p - Unlayered.Annulus.length q| < 1 →
+        Unlayered.Annulus.angle p < Unlayered.Annulus.angle q → q.1 ≤ p.1 ∧ p.2 ≤ q.2
+@Unlayered.LatticeAudit.skipped_gap : ∀ {p q r : Unlayered.Annulus.Point},
+  r.1 ≤ q.1 ∧ q.1 ≤ p.1 → p.2 ≤ q.2 ∧ q.2 ≤ r.2 → Unlayered.Annulus.length (q - p) ≤ Unlayered.Annulus.length (r - p)
+@Unlayered.NegativeMove.negative_piece : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  {u v : C.Node} {p : C.product.Walk u v} {L : List (List C.Node)},
+  C.Decomposed p L → p.IsPath → M.delta u v p.edges < 0 → Unlayered.NegativeMove.Witness M
+@Unlayered.NegativeMove.cheap_start : ∀ {C : Unlayered.Product.Config} {a : C.Demand} {g : ℕ} (M : C.MoveCosts a g)
+  (u v : C.Node),
+  C.Mark u → C.Mark v → ∀ (p : C.product.Walk u v), ↑p.length < M.D v - M.D u → Unlayered.NegativeMove.Witness M
+Unlayered.NegativeMove.collision : ∀ (P : Unlayered.Pairwise.Param),
+  ∃ a b, Unlayered.Grid.target ⋯ a = Unlayered.Grid.target ⋯ b ∧ Unlayered.Grid.len ⋯ b < Unlayered.Grid.len ⋯ a
+@Unlayered.NegativeMove.negative_move : ∀ {P : Unlayered.Pairwise.Param} (R : Unlayered.Round.Setup P) {n : ℕ}
+  (hn : 4 * R.ro ≤ n), ∃ a, Unlayered.NegativeMove.Witness (R.costs hn a)
+Unlayered.ProofArithmetic.slope_repair : ∀ (x y k : ℤ),
+  1 < x → 0 < y → 0 < k → x * (k * y) = y * (k * x) ∧ k * y < y * (k * x)
+Unlayered.ProofArithmetic.absorbs_two : ∀ (P : Unlayered.Pairwise.Param), 8 * P.c ^ 20 ≤ 4 * P.m
+Unlayered.ProofArithmetic.ratio_remainder : ∀ (P : Unlayered.Pairwise.Param),
+  P.w * P.h % (P.c * P.β) = 2 * P.β ∧ 0 < 2 * P.β
+Unlayered.ProofArithmetic.radius_large : ∀ (b N : ℕ), 1 ≤ b → ∃ P R, P.c = 16384 * b ∧ N < R.ro ∧ N < R.d
+Unlayered.ProofArithmetic.infeasible_count : ∀ (n : ℕ) (p : Finset (Fin n × Fin n)), p.card < n ^ 2 + 1
+Unlayered.ProofArithmetic.zero_coefficient : ∀ (u v : ℤ × ℤ),
+  u ≠ v →
+    have a := fun j => if j = 0 then 1 else 0;
+    have f := fun j => if j = 0 then u else v;
+    ∑ j, |a j| = 1 ∧ ∑ j, a j * ↑(f j).1 = ↑u.1 ∧ ∑ j, a j * ↑(f j).2 = ↑u.2 ∧ f 1 ≠ u
+@Unlayered.Subdivision.ends : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} (e : Unlayered.Subdivision.E G),
+  s((Quot.out ↑e).1, (Quot.out ↑e).2) = ↑e
+@Unlayered.Subdivision.adj : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} (e : Unlayered.Subdivision.E G),
+  G.Adj (Quot.out ↑e).1 (Quot.out ↑e).2
+@Unlayered.Subdivision.step : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {u v : V} (k : ℕ),
+  G.Adj u v → ∃ p, p.length = k + 1
+@Unlayered.Subdivision.expand : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {s t : V} (k : ℕ) (p : G.Walk s t),
+  ∃ q, q.length = p.length * (k + 1)
+@Unlayered.Subdivision.extend : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {k : ℕ}
+  (d : Unlayered.Subdivision.E G) (s : V) {x y : V},
+  G.Adj x y →
+    s(x, y) ≠ ↑d →
+      ∀ (n : ℕ) (p : G.Walk s x), ↑d ∉ p.edges → p.length * (k + 1) + (k + 1) ≤ n → Unlayered.Subdivision.Reach d s y n
+@Unlayered.Subdivision.slot_iff : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {k : ℕ}
+  (d : Unlayered.Subdivision.E G) (b : Fin (k + 1)) (s : V) (e : Unlayered.Subdivision.E G) (j n : ℕ),
+  j ≤ k + 1 →
+    (Unlayered.Subdivision.Lift d b s (Unlayered.Subdivision.slot k e j) n ↔ Unlayered.Subdivision.Side d b s e j n)
+@Unlayered.Subdivision.across : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {k : ℕ}
+  (d : Unlayered.Subdivision.E G) (b : Fin (k + 1)) (s : V) (e : Unlayered.Subdivision.E G) {j n : ℕ},
+  j ≤ k →
+    Unlayered.Subdivision.link k e j ≠ Unlayered.Subdivision.link k d ↑b →
+      (Unlayered.Subdivision.Lift d b s (Unlayered.Subdivision.slot k e j) n →
+          Unlayered.Subdivision.Lift d b s (Unlayered.Subdivision.slot k e (j + 1)) (n + 1)) ∧
+        (Unlayered.Subdivision.Lift d b s (Unlayered.Subdivision.slot k e (j + 1)) n →
+          Unlayered.Subdivision.Lift d b s (Unlayered.Subdivision.slot k e j) (n + 1))
+@Unlayered.Subdivision.track : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {k : ℕ}
+  (d : Unlayered.Subdivision.E G) (b : Fin (k + 1)) (s : V) {x y : Unlayered.Subdivision.Node G k}
+  (q : (Unlayered.Subdivision.subdiv G k).Walk x y),
+  Unlayered.Subdivision.link k d ↑b ∉ q.edges →
+    ∀ (n : ℕ), Unlayered.Subdivision.Lift d b s x n → Unlayered.Subdivision.Lift d b s y (n + q.length)
+@Unlayered.Subdivision.amplification : ∀ {V : Type} [inst : Fintype V] {G : SimpleGraph V} {k : ℕ} {t : V}
+  (d : Unlayered.Subdivision.E G) (b : Fin (k + 1)) (s : V) (p : G.Walk s t),
+  (∀ (q : G.Walk s t), q.length ≤ p.length → q = p) →
+    ↑d ∈ p.edges →
+      ∀ (q : (Unlayered.Subdivision.subdiv G k).Walk (Sum.inl s) (Sum.inl t)),
+        Unlayered.Subdivision.link k d ↑b ∉ q.edges → p.length * (k + 1) + (k + 1) ≤ q.length
+@Unlayered.Subdivision.sparse : ∀ {V : Type} [inst : Fintype V] (G : SimpleGraph V) (k : ℕ),
+  0 < k →
+    Fintype.card (Unlayered.Subdivision.Node G k) = Fintype.card V + (Unlayered.edges G).card * k ∧
+      (Unlayered.edges (Unlayered.Subdivision.subdiv G k)).card ≤ (Unlayered.edges G).card * (k + 1) ∧
+        (Unlayered.edges (Unlayered.Subdivision.subdiv G k)).card ≤ 2 * Fintype.card (Unlayered.Subdivision.Node G k)
+@Unlayered.ZeroResidual.tail_walk : ∀ {w h c : ℕ}
+  (hg : Unlayered.Grid.Conditions w h ↑(c ^ 102) ↑(Unlayered.InnerGrid.W c))
+  (a : Unlayered.Grid.Index w h (c ^ 102) (Unlayered.InnerGrid.W c)),
+  ∀ i ≤ Unlayered.Grid.len hg a, ∃ p, p.length = Unlayered.Grid.len hg a - i
+@Unlayered.ZeroResidual.two : ∀ {w h c : ℕ} (hg : Unlayered.Grid.Conditions w h ↑(c ^ 102) ↑(Unlayered.InnerGrid.W c))
+  (a : Unlayered.Grid.Index w h (c ^ 102) (Unlayered.InnerGrid.W c)), 2 ≤ Unlayered.Grid.len hg a
+@Unlayered.ZeroResidual.strict_zero : ∀ {w h c : ℕ}
+  (hg : Unlayered.Grid.Conditions w h ↑(c ^ 102) ↑(Unlayered.InnerGrid.W c)),
+  3 ≤ c →
+    10 ≤ h →
+      ∃ a s,
+        Unlayered.Grid.Start (↑(c ^ 102)) s ∧
+          ↑a.2 = (Unlayered.Inner.X (↑c ^ 102) (↑c) 2, Unlayered.Inner.Y (↑c) 2) ∧
+            (Unlayered.ZeroResidual.G w h c).Reachable s (Unlayered.Grid.target hg a) ∧
+              (Unlayered.ZeroResidual.G w h c).dist s (Unlayered.Grid.target hg a) = Unlayered.Grid.len hg a ∧
+                Unlayered.Grid.x (Unlayered.Grid.target hg a) - Unlayered.Grid.x s -
+                      ↑(Unlayered.Grid.len hg a) * Unlayered.Inner.X (↑c ^ 102) (↑c) 2 =
+                    0 ∧
+                  Unlayered.Grid.y (Unlayered.Grid.target hg a) - Unlayered.Grid.y s -
+                      ↑(Unlayered.Grid.len hg a) * Unlayered.Inner.Y (↑c) 2 =
+                    -1
+@Unlayered.ZeroResidual.actual_negative : ∀ {w h c : ℕ}
+  (hg : Unlayered.Grid.Conditions w h ↑(c ^ 102) ↑(Unlayered.InnerGrid.W c)),
+  2 ≤ c →
+    4 ≤ h →
+      ∃ a s,
+        Unlayered.Grid.Start (↑(c ^ 102)) s ∧
+          ↑a.2 = (Unlayered.Inner.X (↑c ^ 102) (↑c) 1, Unlayered.Inner.Y (↑c) 1) ∧
+            (Unlayered.ZeroResidual.G w h c).Reachable s (Unlayered.Grid.target hg a) ∧
+              have b :=
+                Unlayered.Grid.x (Unlayered.Grid.target hg a) - Unlayered.Grid.x s -
+                  ↑((Unlayered.ZeroResidual.G w h c).dist s (Unlayered.Grid.target hg a)) *
+                    Unlayered.Inner.X (↑c ^ 102) (↑c) 1;
+              b < 0 ∧
+                ∃ v,
+                  Unlayered.LP.optimal (↑c ^ 102) (↑c) 1 (↑b) v ∧
+                    (Unlayered.LP.dot (Unlayered.LP.domain ↑c) v fun q => ↑(Unlayered.LP.qy (↑c) 1 q)) < 0

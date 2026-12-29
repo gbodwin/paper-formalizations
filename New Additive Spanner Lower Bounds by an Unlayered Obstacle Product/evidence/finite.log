@@ -1,0 +1,3 @@
+3720 unique-route link deletions tested by BFS on every four-vertex graph, k = 0 through 3
+88556 signed supporting inequalities and both prefix identities checked with exact integers
+Euclidean integer ball counts, radii 1 through 100

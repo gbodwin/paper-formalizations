@@ -1,0 +1,3 @@
+Project rows identical: 2328. Outside conditional modules: 2240.
+Reachable constants including imports: 31343. No incoming edge to either conditional module from outside.
+Axioms encountered: [Quot.sound, Classical.choice, propext]

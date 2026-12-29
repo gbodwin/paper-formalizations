@@ -1,0 +1,23 @@
+All 2131 predecessor dependency rows retained.
+No direct edge from any of the 2240 declarations outside Parameters and Forcing enters either module.
+Unlayered.theorem1 64 9 Parameters and Forcing excluded
+Unlayered.RealBounds.theorem2 839 55 Parameters and Forcing excluded
+Unlayered.theorem3 565 29 Parameters and Forcing excluded
+Unlayered.RealBounds.theorem4 837 54 Parameters and Forcing excluded
+Unlayered.RealBounds.theorem5 828 54 Parameters and Forcing excluded
+Unlayered.RealBounds.theorem6 826 53 Parameters and Forcing excluded
+No reconstructed module enters any of the six headline closures.
+T2, T4, T5, T6 reach their pruned versions, PrunedGap, Unpruned, Tolls and Shell.
+All 197 new declarations also exclude Parameters and Forcing transitively.
+Unlayered.theorem2 610 32 Parameters and Forcing excluded
+Unlayered.theorem4 520 26 Parameters and Forcing excluded
+Unlayered.theorem5 603 32 Parameters and Forcing excluded
+Unlayered.theorem6 509 26 Parameters and Forcing excluded
+Unlayered.Round.theorem2 786 48 Parameters and Forcing excluded
+Unlayered.Round.theorem4 795 47 Parameters and Forcing excluded
+Unlayered.Round.theorem5 779 48 Parameters and Forcing excluded
+Unlayered.Round.theorem6 784 47 Parameters and Forcing excluded
+Unlayered.Round.Pruned.theorem2 830 53 Parameters and Forcing excluded
+Unlayered.Round.Pruned.theorem4 832 52 Parameters and Forcing excluded
+Unlayered.Round.Pruned.theorem5 823 53 Parameters and Forcing excluded
+Unlayered.Round.Pruned.theorem6 821 52 Parameters and Forcing excluded

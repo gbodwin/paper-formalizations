@@ -1,0 +1,11 @@
+Lean115 archive and contents verified. All 115 modules, verifier, audit and build configuration retained. Original imports preserved.
+All 124 module builds and replays plus root accounted for. Fresh replay recorded.
+2328 declarations matched the dependency export count. 1674 theorem names and axiom lists checked.
+Unlayered.theorem1 [propext, Classical.choice, Quot.sound]
+Unlayered.RealBounds.theorem2 [propext, Classical.choice, Quot.sound]
+Unlayered.theorem3 [propext, Classical.choice, Quot.sound]
+Unlayered.RealBounds.theorem4 [propext, Classical.choice, Quot.sound]
+Unlayered.RealBounds.theorem5 [propext, Classical.choice, Quot.sound]
+Unlayered.RealBounds.theorem6 [propext, Classical.choice, Quot.sound]
+All 54 listed theorem names and 3 new helpers in compiled audit. 55 numbered items, 61 supporting items. Local links resolved.
+Verified proof manifest SHA-256 251f36b854ba56affea8a1a41246e5adad2406d791ce6848114ae6ded293bc0c

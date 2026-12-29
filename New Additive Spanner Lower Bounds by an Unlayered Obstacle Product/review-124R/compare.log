@@ -1,0 +1,6 @@
+124R project and proof manifest verified.
+All 1,674 theorem names and axiom sets in the rerun match the original audit.
+Both ordinary replay rosters match all 124 modules and the root. Original log includes completed fresh replay.
+notes/index.md 137 source links point at the named declarations.
+notes/additions.md 57 source links point at the named declarations.
+The generated auxiliary filtered by Lean replay is outside all six closures and has no other project users.

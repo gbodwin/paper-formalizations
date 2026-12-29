@@ -1,0 +1,58 @@
+Module	Name	Source line	Origin	Second-reader assessment
+ComposedUnique	path_eq	8	Audit listing	Edge inclusion determines a simple path with the same fixed ordered endpoints.
+ComposedUnique	combine	35	Audit listing	Equality for the concatenated charge forces equality in both adjacent pieces.
+ComposedUnique	step	46	Audit listing	A quiet step contributes zero or one forward count. Saturation in the latter forces the canonical chain.
+ComposedUnique	force	66	Audit listing	Induction over the quiet cut propagates the forced-chain property.
+ComposedUnique	all_chains	80	Audit listing	A simple walk at most as long as the reference has no costly step for positive gap. Equal progress then forces every chain.
+ComposedUnique	all_blocks	102	Audit listing	Pass to the graph of the competitor’s edges. Any missing reference block contradicts the aligned penalty.
+ComposedUnique	unique	129	Audit listing	Shortestness supplies simplicity. Inclusion of all canonical edges then gives equality of walks.
+ComposedUnique	composed_unique	145	Audit listing	Injective mapping from the active induced graph transfers uniqueness for every demand in the round setup.
+ConstructionAudit	long_direction	8	Audit listing	The example (2,2) passes the grid hypotheses but has squared length 8>4.
+ConstructionAudit	outer_width	16	Audit listing	The scaled example satisfies the area condition while violating the four-radius width condition.
+ConstructionAudit	shared_point	21	Audit listing	Equal position and direction force the same demand and the same step, including endpoints.
+ConstructionAudit	copy_load	27	Audit listing	The direction projection is injective on requests visiting one outer cell.
+ConstructionAudit	incident_bound	37	Audit listing	The visitor-by-Boolean product bounds possible incidence slots. Interpreting actual connectors as slots needs the injection argument.
+ConstructionAudit	empty_corner	41	Audit listing	No visitor can reach the top-left cell, even when counting terminal visits.
+ConstructionAudit	mean_load	62	Audit listing	Summed nonterminal visits are between area times direction count divided by 18 and by 2.
+ConstructionAudit	stationary_component	69	Audit listing	Both orientations have absolute vertical increment ≤c².
+ConstructionAudit	largest_angle	74	Audit listing	Index 1 has the greatest angle by monotone comparison of positive-denominator slopes.
+ConstructionAudit	half_route	91	Audit listing	For disjoint finite route sets, retaining strictly less than half their union leaves some route strictly below half.
+IntermediateBounds	quiet_links	12	Audit listing	For positive interior count, the filtered list counts exactly k times the connector length. It handles repeated edge occurrences.
+IntermediateBounds	quiet_totals	45	Audit listing	At least K reference inner lengths remain after subtracting connectors. Lack of coverage forces at least K+1 connectors.
+IntermediateBounds	zigzag_chord	70	Audit listing	The cosine identity and radial thickness give length ≤1/t+ψt³.
+IntermediateBounds	cancel_pair	97	Audit listing	Subtract the common minimum from opposite weights, preserving the difference without decreasing objective.
+IntermediateBounds	compress_second	104	Audit listing	The extreme reversed column at c reproduces the horizontal contribution with weakly better vertical value.
+LPBoundary	case_bounds	7	Audit listing	Both linear upper bounds hold simultaneously for every feasible vector of nonnegative real weights.
+LPBoundary	nonsparse_optimum	22	Audit listing	At i=1 and b=1, two positive weights, including the zero column, attain the optimum.
+LPBoundary	negative_endpoint	46	Audit listing	A negative residual at i=1 forces positive reversed mass, making the entire objective strictly negative.
+LatticeAudit	count_obstructions	7	Audit listing	Arithmetic witnesses for the failed small-radius sum and the mismatch between Euclidean and taxicab cutoffs.
+LatticeAudit	short_vectors	10	Audit listing	Bounding by the integral square with zero removed gives the Euclidean count for every m≥0.
+LatticeAudit	short_differences	38	Audit listing	Injectivity and nonzero differences are explicit hypotheses. The cutoff gives at most αt²/2.
+LatticeAudit	cyclic_signs	47	Audit listing	Checks radii and opposite signs for the two-point cycle. The supporting dot calculation 24<25 is separate.
+LatticeAudit	radial_step	51	Audit listing	Raising both nonnegative integer coordinates strictly increases the norm by at least one.
+LatticeAudit	ordered_signs	62	Audit listing	With positive x, nonnegative y and radial difference below one, larger angle forces weak x decrease and weak y increase.
+LatticeAudit	skipped_gap	79	Audit listing	Coordinate monotonicity suffices to bound the earlier gap by the later one.
+NegativeMove	negative_piece	11	Audit listing	Cutting a negative simple walk produces a negative same-stripe move. Costly and stationary moves cannot be responsible.
+NegativeMove	cheap_start	39	Audit listing	A shortest connection between marked endpoints preserves the strict loss and supplies a simple cut.
+NegativeMove	collision	48	Audit listing	Two different inner demands end together. Index 1 takes more than L steps and index c takes L.
+NegativeMove	negative_move	99	Audit listing	Use the short crossing and the reference connector from a common outer source. The certified witness is local.
+ProofArithmetic	slope_repair	5	Audit listing	For positive k,y and x>1 the valid identity is x(ky)=y(kx). The unscaled left side is smaller.
+ProofArithmetic	absorbs_two	10	Audit listing	The chosen length 4m is at least 8c²⁰, providing room for the constant crossing loss.
+ProofArithmetic	ratio_remainder	16	Audit listing	Area divided by cβ leaves exactly 2β>0. This justifies the floor qualification.
+ProofArithmetic	radius_large	22	Audit listing	For fixed positive integer budget both radius and gap can exceed the same arbitrary bound.
+ProofArithmetic	infeasible_count	29	Audit listing	The finite universe of ordered requests has size n², ruling out n²+1.
+ProofArithmetic	zero_coefficient	35	Audit listing	A representation using coefficients 1 and 0 can list a distinct unused point.
+Subdivision	ends	20	New helper	Recombining the chosen ordered representatives recovers the original undirected edge.
+Subdivision	adj	21	New helper	Each oriented representative is adjacent in the input graph.
+Subdivision	step	24	Audit listing	Each original adjacency gives a walk of exactly k+1 edges irrespective of representative orientation.
+Subdivision	expand	47	Audit listing	Concatenation multiplies the length of a given walk by k+1.
+Subdivision	extend	68	New helper	An intact edge extends an original walk avoiding the cut at cost k+1.
+Subdivision	slot_iff	75	Audit listing	The two-sided reach invariant agrees with the node invariant at each slot, including both endpoints.
+Subdivision	across	101	Audit listing	Either orientation of an uncut link propagates the invariant in one step.
+Subdivision	track	113	Audit listing	The invariant advances by the length of an arbitrary link-avoiding walk.
+Subdivision	amplification	126	Audit listing	A missing link on a used edge of a unique shortest route adds at least k+1 over its expanded length, including k=0.
+Subdivision	sparse	138	Audit listing	For k≥1 the graph has V+kE vertices and at most (k+1)E≤2(V+kE) edges.
+ZeroResidual	tail_walk	11	Audit listing	A suffix from a ray point to its target has the exact remaining length.
+ZeroResidual	two	18	Audit listing	The inner ray has at least two edges under the standing width and start conditions.
+ZeroResidual	strict_zero	33	Audit listing	The actual shortest distance equals the reference length despite zero horizontal and −1 vertical residual, for c≥3 and h≥10.
+ZeroResidual	actual_negative	79	Audit listing	At index 1, a reachable critical target has negative residual at the true distance and an attained negative LP optimum, for c≥2 and h≥4.
