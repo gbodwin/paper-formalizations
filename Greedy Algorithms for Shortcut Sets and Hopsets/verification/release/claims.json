@@ -1,0 +1,626 @@
+[
+  {
+    "source": "Definitions 1.1–1.3",
+    "scope": "Original strict closure and reachable-demand semantics",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.DirectedPaths",
+        "declaration": "GreedyShortcuts.DirectedPaths.Reachable",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DirectedPaths.lean"
+      },
+      {
+        "module": "GreedyShortcuts.DirectedPaths",
+        "declaration": "GreedyShortcuts.DirectedPaths.hopDist",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DirectedPaths.lean"
+      },
+      {
+        "module": "GreedyShortcuts.WeightedHopDistance",
+        "declaration": "GreedyShortcuts.WeightedPaths.hopDistance",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WeightedHopDistance.lean"
+      },
+      {
+        "module": "GreedyShortcuts.WeightedHopDistance",
+        "declaration": "GreedyShortcuts.WeightedPaths.distance_augment",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WeightedHopDistance.lean"
+      }
+    ]
+  },
+  {
+    "source": "Algorithm 1 and §1.1",
+    "scope": "The approved bound has a tilde. The log-free attribution fails on directed DAGs and directed unit-weight hopsets.",
+    "proofs": [
+      {
+        "module": "Agreement",
+        "declaration": "GreedyShortcuts.Batch.dag",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Agreement.lean"
+      },
+      {
+        "module": "BatchStep",
+        "declaration": "GreedyShortcuts.Batch.force",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/BatchStep.lean"
+      },
+      {
+        "module": "BatchRun",
+        "declaration": "GreedyShortcuts.Batch.run_shape",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/BatchRun.lean"
+      },
+      {
+        "module": "BatchRun",
+        "declaration": "GreedyShortcuts.Batch.vertex_count",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/BatchRun.lean"
+      },
+      {
+        "module": "BatchRun",
+        "declaration": "GreedyShortcuts.Batch.no_constant",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/BatchRun.lean"
+      },
+      {
+        "module": "BatchWeighted",
+        "declaration": "GreedyShortcuts.Batch.weighted_no_constant",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/BatchWeighted.lean"
+      }
+    ]
+  },
+  {
+    "source": "Theorem 1.4",
+    "scope": "One logarithm for DAGs. The unchanged sampled driver satisfies the approved polylogarithmic comparison with four logarithms.",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.RawGraphGreedyBounds",
+        "declaration": "GreedyShortcuts.RawGraphGreedy.output_card_dag",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGraphGreedyBounds.lean"
+      },
+      {
+        "module": "GreedyShortcuts.RawGeneralGreedy",
+        "declaration": "GreedyShortcuts.RawGeneralGreedy.output_card_log",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGeneralGreedy.lean"
+      },
+      {
+        "module": "GreedyShortcuts.RawGeneralGreedy",
+        "declaration": "GreedyShortcuts.RawGeneralGreedy.output_reachable_iff",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGeneralGreedy.lean"
+      },
+      {
+        "module": "GreedyShortcuts.RawGeneralGreedy",
+        "declaration": "GreedyShortcuts.RawGeneralGreedy.output_hop_bound",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGeneralGreedy.lean"
+      }
+    ]
+  },
+  {
+    "source": "Definition 1.6",
+    "scope": "Separate directed and unordered universal benchmarks",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.WeightedBenchmark",
+        "declaration": "GreedyShortcuts.WeightedBenchmark.exopt_spec",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WeightedBenchmark.lean"
+      },
+      {
+        "module": "GreedyShortcuts.UndirectedBenchmark",
+        "declaration": "GreedyShortcuts.UndirectedBenchmark.exopt_spec",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/UndirectedBenchmark.lean"
+      }
+    ]
+  },
+  {
+    "source": "Theorem 1.7",
+    "scope": "Nonnegative weights, n at least two, positive integer target and floored comparison budget",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.WeightedLogBudget",
+        "declaration": "GreedyShortcuts.WeightedLogBudget.comparisonBudget_fits",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/WeightedLogBudget.lean"
+      },
+      {
+        "module": "GreedyShortcuts.WeightedLogBudget",
+        "declaration": "GreedyShortcuts.WeightedLogBudget.directed_output_card",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/WeightedLogBudget.lean"
+      },
+      {
+        "module": "GreedyShortcuts.WeightedLogBudget",
+        "declaration": "GreedyShortcuts.WeightedLogBudget.undirected_output_card",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/WeightedLogBudget.lean"
+      }
+    ]
+  },
+  {
+    "source": "Theorem 2.1",
+    "scope": "Logarithmic factor allowed",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.WarmupWeighted",
+        "declaration": "GreedyShortcuts.WarmupWeighted.output_card_bound_all",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WarmupWeighted.lean"
+      },
+      {
+        "module": "WarmupAll",
+        "declaration": "GreedyShortcuts.Completion.unordered_output",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/WarmupAll.lean"
+      },
+      {
+        "module": "GreedyShortcuts.RawGraphGreedyBounds",
+        "declaration": "GreedyShortcuts.RawGraphGreedy.output_card_warmup",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGraphGreedyBounds.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 2.2",
+    "scope": "All positive integer cutoffs including 1 to 3",
+    "proofs": [
+      {
+        "module": "WarmupAll",
+        "declaration": "GreedyShortcuts.Completion.warmup",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/WarmupAll.lean"
+      },
+      {
+        "module": "WarmupAll",
+        "declaration": "GreedyShortcuts.Completion.unordered",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/WarmupAll.lean"
+      }
+    ]
+  },
+  {
+    "source": "§2.2",
+    "scope": "Separate rounded long-path rule, not Algorithm 1",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.RecapArithmetic",
+        "declaration": "GreedyShortcuts.RecapArithmetic.seven_vertex_average",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RecapArithmetic.lean"
+      },
+      {
+        "module": "GreedyShortcuts.RecapLongPath",
+        "declaration": "GreedyShortcuts.RecapLongPath.output_spec",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RecapLongPath.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 3.1",
+    "scope": "Current DAG, large parameters and positive potential",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.DAGProgress",
+        "declaration": "GreedyShortcuts.DAGProgress.local_dichotomy",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DAGProgress.lean"
+      },
+      {
+        "module": "GreedyShortcuts.DAGProgress",
+        "declaration": "GreedyShortcuts.DAGProgress.relative_progress",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DAGProgress.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 3.2",
+    "scope": "Witness in the current augmented DAG",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.CanonicalSuffixPath",
+        "declaration": "GreedyShortcuts.CanonicalSuffixPath.exists_current_high_score_path",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/CanonicalSuffixPath.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 3.3",
+    "scope": "Common intersection count",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.HeavyCharging",
+        "declaration": "GreedyShortcuts.HeavyCharging.heavy_progress",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/HeavyCharging.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 3.4",
+    "scope": "Light intersection rerouting",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.LightCharging",
+        "declaration": "GreedyShortcuts.LightCharging.light_progress",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/LightCharging.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 4.1",
+    "scope": "Comparison on reweighted states",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.WeightedStateProgress",
+        "declaration": "GreedyShortcuts.WeightedStateProgress.state_progress",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WeightedStateProgress.lean"
+      },
+      {
+        "module": "GreedyShortcuts.UndirectedProgress",
+        "declaration": "GreedyShortcuts.Undirected.state_progress",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/UndirectedProgress.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 4.2",
+    "scope": "Deterministic finite realization",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.WeightedPerturbation",
+        "declaration": "GreedyShortcuts.WeightedPaths.exists_unique_minhop_reweighting",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/WeightedPerturbation.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 4.3",
+    "scope": "Product form including empty sets, no orientation factor loss",
+    "proofs": [
+      {
+        "module": "Comparison",
+        "declaration": "GreedyShortcuts.Completion.distinct_savings",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Comparison.lean"
+      },
+      {
+        "module": "Threshold",
+        "declaration": "GreedyShortcuts.Completion.directed_43",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Threshold.lean"
+      },
+      {
+        "module": "Threshold",
+        "declaration": "GreedyShortcuts.Completion.unordered_43",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Threshold.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 5.2 and Corollary 5.3",
+    "scope": "Forward pairs and explicit chain-header overhead",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.ChainOutputWork",
+        "declaration": "GreedyShortcuts.PathOutput.chainOutput_correct",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainOutputWork.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainOutputWork",
+        "declaration": "GreedyShortcuts.PathOutput.chainOutput_reachable_iff",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainOutputWork.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainOutputWork",
+        "declaration": "GreedyShortcuts.PathOutput.chainWork_output_linear",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainOutputWork.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainOutputWork",
+        "declaration": "GreedyShortcuts.PathOutput.chainWork_nontrivial",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainOutputWork.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainHeaderProbes",
+        "declaration": "GreedyShortcuts.ChainHeaderProbes.empty_output_read_lower_bound",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainHeaderProbes.lean"
+      }
+    ]
+  },
+  {
+    "source": "Definition 5.5 and Lemma 5.6",
+    "scope": "Split cover and its complete driver, almost-linear solver in separate annex",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.ChainCover",
+        "declaration": "GreedyShortcuts.ChainCover.IsCover",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainCover.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainCoverCycleDriver",
+        "declaration": "GreedyShortcuts.ChainCoverFlow.SparseInput.cycleCover_complete",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverCycleDriver.lean"
+      }
+    ]
+  },
+  {
+    "source": "Figure 2 and Lemma 5.7",
+    "scope": "Subpath and endpoint obstructions, original cubic progress and approved cutoff-aware halving.",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.ChainSubpathCounterexample",
+        "declaration": "GreedyShortcuts.ChainSubpathCounterexample.active_subpath_failure",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainSubpathCounterexample.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainActiveHalvingCutoff",
+        "declaration": "GreedyShortcuts.ChainActiveHalvingCutoff.active_floor_blocks_literal_half",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainActiveHalvingCutoff.lean"
+      },
+      {
+        "module": "ActiveCubic",
+        "declaration": "GreedyShortcuts.ChainDistance.Context.active_cubic",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/ActiveCubic.lean"
+      },
+      {
+        "module": "ActiveCubic",
+        "declaration": "GreedyShortcuts.ChainDistance.Context.active_phase",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/ActiveCubic.lean"
+      },
+      {
+        "module": "Link",
+        "declaration": "ShortcutRAM.phase_exit",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Link.lean"
+      }
+    ]
+  },
+  {
+    "source": "Algorithm 2 and Theorems 1.5, 5.1",
+    "scope": "Original raw scoring and exact rounded parameters on DAGs, n at least eight",
+    "proofs": [
+      {
+        "module": "GreedyShortcuts.ChainPaperValidity",
+        "declaration": "GreedyShortcuts.ChainDistance.Context.distance_paper_minimum",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainPaperValidity.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainHopCorrectness",
+        "declaration": "GreedyShortcuts.ChainDistance.Context.stopped_hop_bound",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainHopCorrectness.lean"
+      },
+      {
+        "module": "PrintedScale",
+        "declaration": "GreedyShortcuts.ChainCoverFlow.SparseInput.original_printed_scales",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/PrintedScale.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainSmallInputCutoff",
+        "declaration": "GreedyShortcuts.ChainSmallInputCutoff.fork_full_cover_unattainable",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainSmallInputCutoff.lean"
+      },
+      {
+        "module": "GreedyShortcuts.ChainSmallInputCutoff",
+        "declaration": "GreedyShortcuts.ChainSmallInputCutoff.empty_shortcuts_small_hop",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainSmallInputCutoff.lean"
+      }
+    ]
+  },
+  {
+    "source": "Whole-program runtime",
+    "scope": "Explicit word work and the greedy objective. See the complete run below.",
+    "proofs": [
+      {
+        "module": "GreedyRAM",
+        "declaration": "ShortcutRAM.program",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyRAM.lean"
+      },
+      {
+        "module": "Link",
+        "declaration": "ShortcutRAM.whole_program",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Link.lean"
+      },
+      {
+        "module": "Agreement",
+        "declaration": "ShortcutRAM.cell_price",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Agreement.lean"
+      },
+      {
+        "module": "Agreement",
+        "declaration": "ShortcutRAM.every_trace",
+        "stage": "core",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Agreement.lean"
+      }
+    ]
+  },
+  {
+    "source": "§3.3 and comparison following Theorem 1.4",
+    "scope": "Absolute single-log obstruction for this sampled driver.",
+    "proofs": [
+      {
+        "stage": "core",
+        "module": "SampleGap",
+        "declaration": "SamplePath.lower",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/SampleGap.lean"
+      },
+      {
+        "stage": "core",
+        "module": "SampleGap",
+        "declaration": "SamplePath.family",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/SampleGap.lean"
+      },
+      {
+        "stage": "core",
+        "module": "SampleGap",
+        "declaration": "SamplePath.unbounded",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/SampleGap.lean"
+      },
+      {
+        "stage": "core",
+        "module": "GreedyShortcuts.RawGeneralGreedy",
+        "declaration": "GreedyShortcuts.RawGeneralGreedy.output_legal",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/RawGeneralGreedy.lean"
+      }
+    ]
+  },
+  {
+    "source": "Algorithm 2 from raw DAG input",
+    "scope": "Dense split flow, chain extraction, actual scoring, queue execution and serialization.",
+    "proofs": [
+      {
+        "stage": "core",
+        "module": "DenseRAM",
+        "declaration": "ShortcutRAM.Dense.dense_ram",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/DenseRAM.lean"
+      },
+      {
+        "stage": "core",
+        "module": "DenseRAM",
+        "declaration": "ShortcutRAM.Dense.raw_cover",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/DenseRAM.lean"
+      },
+      {
+        "stage": "core",
+        "module": "AllPasses",
+        "declaration": "ShortcutRAM.Dense.flow_checks",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/AllPasses.lean"
+      },
+      {
+        "stage": "core",
+        "module": "QueueRAM",
+        "declaration": "ShortcutRAM.Dense.queues",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/QueueRAM.lean"
+      },
+      {
+        "stage": "core",
+        "module": "EndToEnd",
+        "declaration": "ShortcutRAM.Dense.real_trace",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/EndToEnd.lean"
+      },
+      {
+        "stage": "core",
+        "module": "DenseOutput",
+        "declaration": "ShortcutRAM.Dense.emitted",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/DenseOutput.lean"
+      },
+      {
+        "stage": "core",
+        "module": "Driver",
+        "declaration": "ShortcutRAM.Pre.choice",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Driver.lean"
+      },
+      {
+        "stage": "core",
+        "module": "Results",
+        "declaration": "ShortcutRAM.Pre.result",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Results.lean"
+      }
+    ]
+  },
+  {
+    "source": "Corollary 5.3 streaming cost",
+    "scope": "Forward directions. Count headers explicitly or supply only nontrivial rows.",
+    "proofs": [
+      {
+        "stage": "core",
+        "module": "MachineOutput",
+        "declaration": "ShortcutRAM.Fast.super_shortcuts",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/MachineOutput.lean"
+      },
+      {
+        "stage": "core",
+        "module": "Report",
+        "declaration": "ShortcutRAM.Fast.result_stream",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Report.lean"
+      },
+      {
+        "stage": "core",
+        "module": "MachineOutput",
+        "declaration": "ShortcutRAM.Fast.nontrivial_cost",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/MachineOutput.lean"
+      },
+      {
+        "stage": "core",
+        "module": "OriginalRows",
+        "declaration": "ShortcutRAM.Fast.original_rows",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/OriginalRows.lean"
+      }
+    ]
+  },
+  {
+    "source": "Lemma 5.6 directed runtime",
+    "scope": "The external [16] theorem is a parameter. Directed adapter, exact copy, native host and coverage transfer.",
+    "proofs": [
+      {
+        "stage": "cover",
+        "module": "Dispatch",
+        "declaration": "ShortcutRAM.Components.lemma56",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Dispatch.lean"
+      },
+      {
+        "stage": "cover",
+        "module": "FinalTape",
+        "declaration": "ShortcutRAM.Components.adapter",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FinalTape.lean"
+      },
+      {
+        "stage": "cover",
+        "module": "Pump",
+        "declaration": "ShortcutRAM.Components.pump_exact",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Pump.lean"
+      },
+      {
+        "stage": "cover",
+        "module": "Transfer",
+        "declaration": "ShortcutRAM.Components.native_acyclic",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Transfer.lean"
+      },
+      {
+        "stage": "cover",
+        "module": "Transfer",
+        "declaration": "ShortcutRAM.Components.transfer",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Transfer.lean"
+      },
+      {
+        "stage": "cover",
+        "module": "GivenNativeCover",
+        "declaration": "GreedyShortcuts.ChainCoverFlow.SparseInput.givenNativeCover_almostLinear",
+        "path": "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GivenNativeCover.lean"
+      }
+    ]
+  }
+]

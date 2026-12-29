@@ -1,0 +1,1934 @@
+[
+ [
+  "AllocateAuxiliaryTapes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AllocateAuxiliaryTapes.lean",
+  "89145a5040c985224024a63358ab5d3f5de7606d75a4c7cac315766588297f60",
+  "b30d06f3bf62635c862f18827dbcf6e04873727f53305c393015520cff68e499",
+  "base"
+ ],
+ [
+  "AllocateFirstRequest",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AllocateFirstRequest.lean",
+  "0d9c2ba72fd7a02275890ad917547c4d7f06b60a1b6eae985fc2d5de7dcf4055",
+  "1d9b2fe9d41bc0b39d3be2394cc8d8325704f99f1320a3bf1bf3c852a699c469",
+  "base"
+ ],
+ [
+  "AllocateTopologicalWorkspace",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AllocateTopologicalWorkspace.lean",
+  "b8fe1d8404eb8db865d45e2d7e78143fe77f1cf7fdd3ceaee95f9a47f5d8ed92",
+  "1ec63a337ff1340f1efe673d79c0afbfae7278b0a15ab1f015ff75b754c0e6ea",
+  "base"
+ ],
+ [
+  "AssembleCompleteCoverHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AssembleCompleteCoverHost.lean",
+  "ee882487d946deb577b9fa4012e5566a1f08a92b26d1357395b2644653e9fd7c",
+  "526ebf890d37dadc141c2e3ebc037efe593701dc277a01c383db6c6ada927655",
+  "base"
+ ],
+ [
+  "AssemblePreparedCoverHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AssemblePreparedCoverHost.lean",
+  "d53fc7ac2e5f444dfe2b95bf97cf1d5f08b2572c2972b84aa91b3408716d4b1f",
+  "f167cbb91eb0f57ad79b2a58959ce99f956a448639bb907a1f867f063687b0f5",
+  "base"
+ ],
+ [
+  "AssembleRawCoverHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AssembleRawCoverHost.lean",
+  "78e5c34a4bc417b952a1f476ecf2793441dc1b60b28ba0f820d04cd91c2e05ac",
+  "43bccbb8a83d99db039421d0e02d9aae3fad3fc71dde00e65f1dc995feda1686",
+  "base"
+ ],
+ [
+  "AuxiliaryFromResidual",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/AuxiliaryFromResidual.lean",
+  "3c97974f97c9644a8f6ae4d26f9b5d13ad37d2cc3641f67bf1eab01dcb4cba5f",
+  "1eda7353cdb8abb838d40e10e3a41539ec38923f5a053384ad0aab9e9afa6ae1",
+  "base"
+ ],
+ [
+  "Banks",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Banks.lean",
+  "b52abf31ccf7b48054d5672e96c3ad3f55f7df98c213f575bb492d7a372f4925",
+  "f0eaf6a6750f6307c450f2745dc7ebdd188707702464b13ba343e91f79bf6979",
+  "strict"
+ ],
+ [
+  "Book",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Book.lean",
+  "6097a88324c87d7255531752f7554689f23a8474247885cf88c86685b7ca1c90",
+  "be7e6d3aaa7ef36a05a248a6fe12b9f60dabb5971adb5e5a9d2c65d8c429e902",
+  "strict"
+ ],
+ [
+  "BothTrees",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/BothTrees.lean",
+  "72f998cb7371cc300d8004dc49af21ff44622f754995bb74834d18184b109e0f",
+  "aac5dca8c86dd2d48f2a395a3599010c1c2918e0817d9df3d06c7c85bdceff0d",
+  "strict"
+ ],
+ [
+  "Branches",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Branches.lean",
+  "9afda39a9e4f8348778839712bb40abfc4a1b4d0a2a1d03dee3e35b54fd9cb46",
+  "f3f7d380df4395ddd602d9e85e8dcf50313948bfcac48eb86bec0d3931314382",
+  "strict"
+ ],
+ [
+  "Buffers",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Buffers.lean",
+  "599c8f191fd8a8959121d5f75275950f2486f37abef4e986a1aa45e28842d8fe",
+  "0a96d09d4c80a286fe22e673e276fc19c94f4cc3a48c363586f7eeee13b1c742",
+  "strict"
+ ],
+ [
+  "BuildAuxiliaryTapes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/BuildAuxiliaryTapes.lean",
+  "3bf3c271c92bf40ea4fb57fe927c68a299f4b8cbfe03d72377ed3fcb391c3f9f",
+  "400a2103f931f65c36c2a4199a4b4b71eac3eabb40734bab2ed42bc02e4cd7f4",
+  "base"
+ ],
+ [
+  "BuildFirstSplitTapes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/BuildFirstSplitTapes.lean",
+  "641ce5522e79304f910daa858faae2b989188b637907c711500139758997c20d",
+  "31e45929885ba564030a28d05e31880e4be5a83da9d9162ee5b52389539199ab",
+  "base"
+ ],
+ [
+  "ClaimFlowVertex",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ClaimFlowVertex.lean",
+  "60b16533be026b413cac3d17fabae7736b3540b790ba97135251a00431034d32",
+  "4b0f3e0bd5f360e7df6c323dd31970dabf26e4acf80915f6226dee25949ee4af",
+  "base"
+ ],
+ [
+  "Classification",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Classification.lean",
+  "3cb29be961de5417958fab6f46a5a6809018c9c3ec6e9605df3ff5b6f34fb076",
+  "8f7bf12841d9496597aaedc33997ba9da6df0301937936bb4e16f73fcdb03aad",
+  "strict"
+ ],
+ [
+  "ClockDFS",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ClockDFS.lean",
+  "676f27208fd879f78d302c1dcfba7309bb37b2f7ab275a3c1599f50722746287",
+  "78473ecb80b18817737194d609ebce71ae3f8b41044a93b461b503dca2dc92dc",
+  "strict"
+ ],
+ [
+  "CodecWordBounds",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CodecWordBounds.lean",
+  "fcd1ea5d2ca5109b5721aee0712497bfd9e4672c355cde4b0e8bf86c950dca54",
+  "aa069ba63bd2e6e2ba98de6a0648d0b7d30ccee110273742770bd1777de8251b",
+  "base"
+ ],
+ [
+  "CollectAndSortInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CollectAndSortInput.lean",
+  "7b63c9e4807fc4a1522bad7d8de610ed2ac33aeaaf19ae79329ca97ba797d4f8",
+  "3ca8ff0c2d8b2ba7b04bb7cfca2b8a8c035e92f38222db4cf392f9a90b939856",
+  "base"
+ ],
+ [
+  "CollectCompactInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CollectCompactInput.lean",
+  "e943702c8f3d4457364e0c669e49c9b0a9f3fa9c8de94e5643fb2c638d5c3120",
+  "1c1d2e23423623e901b466baae2642388d67b1332371d7ccc74a4e120a6331ac",
+  "base"
+ ],
+ [
+  "CollectCoverMarks",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CollectCoverMarks.lean",
+  "455155237382fd9218bfca021384903342c8bc08bf415c6e01e25bae9fe85893",
+  "e66fde33fef2a0bbee62181bc20de3525acda9ffd1bd9c6fb28655acc7d9d528",
+  "base"
+ ],
+ [
+  "CompactSplitRows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CompactSplitRows.lean",
+  "4d36114898b2c61788a7a4d9887e32bcaaf8a8a5ff20183e62f68bef9bae9945",
+  "b4d5b92a8b51d1b0fd00a381aa8efdad4846a92e45c17a0017c473839e783f27",
+  "base"
+ ],
+ [
+  "CompactTopologicalInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CompactTopologicalInput.lean",
+  "099ef5e1c22d3ed0448337b9248349dd79ee1f140d847e4b1557439895c10e62",
+  "3a18bb635b08eb9c36552614b91220a202cf6e8dacea3fbb80056f50fc7ecb92",
+  "base"
+ ],
+ [
+  "ComponentProgram",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ComponentProgram.lean",
+  "389b4c1173ef03f9ae1d988873764392e037d6373f41c6626fbdfbc0cea68ee1",
+  "a8dad9b4ec3f38106216ca2dcd96ef390f828cf9ebd7d98ae52f923b84d4e80a",
+  "strict"
+ ],
+ [
+  "ComponentWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ComponentWork.lean",
+  "b9ad940bdc554d71c6c816c0d365ab7f3c3ab70293a5675ba63a75f6cf1cb1ac",
+  "d31bbfafc64b22171e8e7ac1ccd5b45975f5271be499409052f57826e4364324",
+  "strict"
+ ],
+ [
+  "CopyCoverWords",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CopyCoverWords.lean",
+  "1f96b9f616662e22b0d034c13b1d2553cabb0cc1b79c452cbbe584e2fd6a710d",
+  "d38785cd08b4424d8a17d50a67cbdc39e93f9bdd8e36c9be98b378f8f7823cd3",
+  "base"
+ ],
+ [
+  "CoverEncodeSolveHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverEncodeSolveHost.lean",
+  "c19df04d94146845ecc7cae73b9b0a5bc9312bcc3663f57b3426b22983146b58",
+  "ba1d4bbd1e4e1f38862bfa4a14300383ac996845bb8b3a90ed74b71a01ceb8f6",
+  "base"
+ ],
+ [
+  "CoverEncodeSpace",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverEncodeSpace.lean",
+  "662f078e42b6a96cc14a758851b7adf3c6b54182e4794fdc46954ca4c3a56190",
+  "99fe83a67f7bcd563783a25698e24204fef9c0d5cc102d4b71a933533de630cc",
+  "base"
+ ],
+ [
+  "CoverFromWordRAM",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverFromWordRAM.lean",
+  "065423be5e54fb67f76b1270e915099c210e62efcbc422f4979bc22e5ede63a0",
+  "8db8c5c49e05e48ff30ea7be8bb91f4c3c85b15289ba1037d165b13148c2d204",
+  "base"
+ ],
+ [
+  "CoverHostWordBound",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverHostWordBound.lean",
+  "9b64b513d70bed62d96aa3c83dbd8c2c048c06a33dcfa1569ebdaab9d2be324e",
+  "26055f195ac0516895e7641125498b974b66534370367753f0e117149e27e336",
+  "base"
+ ],
+ [
+  "CoverPackedHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverPackedHost.lean",
+  "b70cb63b33016f12c3a55384375e118959434aa4efe1b641fa2f21f2f5dd17c7",
+  "89f98c564d53f59162ae12a97a52051406c93f41c2d1fcc6887137ab8af29091",
+  "base"
+ ],
+ [
+  "CoverTokenBlocks",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/CoverTokenBlocks.lean",
+  "bb720b64b22fa259140cf1f21246d174708872f57ba7389703c22d34293bc7ac",
+  "85b47695afc38af2934c989c0e3feabc279c4b6a17cc4ded7d7ddbea6ca54e8b",
+  "base"
+ ],
+ [
+  "Crossings",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Crossings.lean",
+  "ffe6b0a0d0bdc3b78cb7ee768539d8fda2e12f517beb1cbe8d723b3917894af0",
+  "23652778327fdfe3e9b53bc36f927354fa66e15e98a67f6dfdeda2228e437911",
+  "strict"
+ ],
+ [
+  "DecodeWordStep",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/DecodeWordStep.lean",
+  "e3509a021b17b6097017356ec343405de242097c7e3d698afc0799c221d2d832",
+  "4cb853ddf83a603025519236f096766b386be387b0fe5f6a8a86c6778c5ed9e4",
+  "base"
+ ],
+ [
+  "DirectedCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/DirectedCover.lean",
+  "ba8623231eedab9827bfd424cb5ba8befb8dbf22539d2bb6e410636705becb74",
+  "8374aa5a0681eddcba3e92cebe15fd486fd9f20573b63b69adc093aa109965cb",
+  "strict"
+ ],
+ [
+  "DiscoveryLines",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/DiscoveryLines.lean",
+  "24789f14d4b0cbb28ff8550b4e968d6db37bcab0bf2cc816cfbc87cb989bb0d5",
+  "87834160b94857731ab34c6d0cf61ec42f1d857e21199b8e191db084b0454fe0",
+  "strict"
+ ],
+ [
+  "Dispatch",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Dispatch.lean",
+  "839912d7cbae5d3f7b0a369ce9f1af3b731bdcdb643233e193c6859fbe2a9f93",
+  "8dd5d0776f9f070ece4541eca0457f2af5de2e1a4a6b62f8bb671bc0938559d2",
+  "strict"
+ ],
+ [
+  "EmitCoverChain",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EmitCoverChain.lean",
+  "8e40be842325d6777ce7b321a5092027138d97089bad23c3fd308e3bdeb5fb39",
+  "638f70ac9dac828d40ce5d981c72eb900d9baa2465be5201b54e4ee5a5479c89",
+  "base"
+ ],
+ [
+  "EmitCoverOutput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EmitCoverOutput.lean",
+  "8dfc3da317998bc9cfe3c08052c591db4215d5b5f829d8d566d871ca2bd74fa5",
+  "9106bc774a62d368223980c9ffffb593131ce9e568433c68451d3a0fadc054d7",
+  "base"
+ ],
+ [
+  "EmitResidualArc",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EmitResidualArc.lean",
+  "924146263943165f6e90cafcd239385fd0ff88d0de845c6e1df3966695788022",
+  "4d66705787c6a2746cc0a0044086f4e5252ec157eb97a61c4fa40ce4df1947d3",
+  "base"
+ ],
+ [
+  "EmitResidualRow",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EmitResidualRow.lean",
+  "35821ac03591ab8d9efa0b21975d03ba318a6a0c7abecab99949420d72bf8f75",
+  "904784a01ab28b81b66c6c491433979e284d0b7117aa7d724415e77f0e6aa481",
+  "base"
+ ],
+ [
+  "EmitResidualRows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EmitResidualRows.lean",
+  "e3eae55b1267d96750b309d2b7d6b62345d36fcb232bc437eb6028423b9cd141",
+  "5eb69bce8b855f0e53a0ae21d67231a99fcefbd7efc98a2e10fe109d2048aee6",
+  "base"
+ ],
+ [
+  "EncodePackedField",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EncodePackedField.lean",
+  "c5766c3a3758041093dacc3e7c17ce704e36a8bf85ca0f1329ced33cee6b4564",
+  "0a1d44efffe440e91c453efa703f2f6a00307f367195b0e40e57220d6276853e",
+  "base"
+ ],
+ [
+  "EncodePackedFields",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EncodePackedFields.lean",
+  "760d11d7e76fdcf5b722ad6b3e7f03a798da6e34dab76b813a7ce091a64ebc95",
+  "3b271ad0c67e30863d1e4fff2cc4d4d1348c747afaf62b5fc92d8f62d8e50d32",
+  "base"
+ ],
+ [
+  "EncodePackedRequest",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EncodePackedRequest.lean",
+  "82f930effa2e43e48d08031e4989c9c137afc9737952a68012809e9a99b49ac7",
+  "9d6a4e22b952851349a839abaf14b0cc67ad453765d10e06a84b89b2f8516e85",
+  "base"
+ ],
+ [
+  "EncodeWordStep",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/EncodeWordStep.lean",
+  "215a77bd685d8be780cf5934e3d7ea3fc7388a32c3959cad1e2267e4019e3488",
+  "ca20d62cc9c7c1547541d6899aee5e4681a81ee41028d7a1d1da981f60261f20",
+  "base"
+ ],
+ [
+  "ExternalWorkBound",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ExternalWorkBound.lean",
+  "f5f1589ca2cfe379a7d44d53456839487523a321bdbfd7043ffbfc3fc727808a",
+  "516b9c8b2f47df3fe741e0b8e91953571e37f92f4dea65567618694ab2b14f2b",
+  "base"
+ ],
+ [
+  "FinalTape",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FinalTape.lean",
+  "e2f27a60d6c83a5b62ee54d8d9eeba550bb30b52a4b7a237096aaf3900f0eaa3",
+  "ba25a47b1f6eee30f53550a01ab8c66de3643eae288b99e3abe8272558863589",
+  "strict"
+ ],
+ [
+  "FinishOwnerOutput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FinishOwnerOutput.lean",
+  "a2f2f63a0bac8cfc6744329084ee7cbe24c2877e64f826a7570a7cb8723e6ebd",
+  "495311bd5efe2b404c60c43166df3a91dd0fc0a4ca4dc711405778c8ae6bad07",
+  "base"
+ ],
+ [
+  "FiniteRawDagRank",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FiniteRawDagRank.lean",
+  "56f264109e337706674f7ad8507d83ab6b0afde03052ca2ad04351c74f903dca",
+  "961347da67ecacbb5b0c781ece465b54c2758e3df819feb28fdca17d9ccfec1e",
+  "base"
+ ],
+ [
+  "FirstPass",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FirstPass.lean",
+  "1bb8dc7cccb8e28f6395d59d6718bea8058e45d741ecb927a689be5aa3b5a1a8",
+  "921bd9f2668a66c74cdc9326106a37c28c707193ce594509dc5e53b3ace0d704",
+  "strict"
+ ],
+ [
+  "FirstTree",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FirstTree.lean",
+  "c61d993646f36451d68813f7238a276975126730ab26737f6b494d87ca14a90e",
+  "77075e427822b044ddc3e742a210eb459f11dc667defec23a3ac4eb8f3ae2d3e",
+  "strict"
+ ],
+ [
+  "FlowBucketsAt",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FlowBucketsAt.lean",
+  "7caff921c9b9c1245e1766859046ef3b25da3ea25bf7ab36028789c4cb4cc6fb",
+  "697e44ebf98fb85739a6266ff9d0ba8ec98a4d7460c4ef9354c4d57fecc2fa8f",
+  "base"
+ ],
+ [
+  "FlowOwnerCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/FlowOwnerCover.lean",
+  "8b80215b16f987cf1245af6f8daaf65225262bbc18e4f8d7accf6da60ba49cdc",
+  "156cf1473273c8dae0585582a2daf16e736d5c743bc55f7996007a0b7eff808c",
+  "base"
+ ],
+ [
+  "FourHop",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/FourHop.lean",
+  "9d32ca0f4fdea51ff5578b62eff91bf8ac98bd6b4af80c0ea1dfa96a7b9a1cf4",
+  "c784a236242e3c4753bb37d6db128a52cf887416d9e43b2e27f57e690fa1fca0",
+  "strict"
+ ],
+ [
+  "GivenNativeCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GivenNativeCover.lean",
+  "40340bde39a075fbdbb97cc3274d7be22eae4250634fb9d3afc248111ff0031b",
+  "70bd66ba3b620cc81ae21ea79ec3ceca5a3a83c363e2ded00bf94ee32ce539c7",
+  "host"
+ ],
+ [
+  "GivenPreparedCoverHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GivenPreparedCoverHost.lean",
+  "cba15238dc23baa8bfbd4c7c8d7cc3f0bed7af68806b4d5f995da42cac30914c",
+  "d9ad8b0dab0b76b735b4a0d7403ab06e64be9d8a19fffe5b33d4939743d2d169",
+  "host"
+ ],
+ [
+  "GivenRawCoverFirst",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GivenRawCoverFirst.lean",
+  "7ab8d3d548df4bc90341e8ec2b47968f75e4696e44b02367e5093811847a17da",
+  "7f1c844203e36ba36c2249c5732609dae531d6f6386f8c825c7933b5b61fa322",
+  "host"
+ ],
+ [
+  "GreedyRAM",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyRAM.lean",
+  "1c77e660ccb68ca2b2989ef282d306d90365593fe8ad18510ef000ddbdd62e41",
+  "e909039776db2432de379440c69ed76744c9b27e9dba0136de77f46fa8833f3c",
+  "strict"
+ ],
+ [
+  "GreedyShortcuts.CanonicalSegments",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/CanonicalSegments.lean",
+  "01dc4aef3a93d6671837a59ac244bc4e7a6405e2543f9a08c3073e5ef836e99d",
+  "d95b130f2f4f2ed5a3f4aec43adac8909b28c21e34799c0a5a8c233eba647e58",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainComputedFilter",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainComputedFilter.lean",
+  "ba793f57ea86e1f0f0a86a44e613d3afdeb5e877ccf3028e59c0152ecd339416",
+  "cda27275c57a8d187558931cbd5460b412d61a5a4e73434c7b89f46de9c8ceca",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainComputedReference",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainComputedReference.lean",
+  "12071d096adfaf3da6a55f12f4a0bb428843b506d397b78e799ba4fdd815e8c0",
+  "b9672f906f875e4faf728a746dbc3fed9cae7c9d9ebbcd2d58bff811ff7fa458",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCounting",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainCounting.lean",
+  "c4f73b09fa621211c9763289b662d5465709552c6cce870b03280fcf56239b47",
+  "9e5939700e976e3705f7a87a789cee65aa1255a2046e461adb69bec9a534f19f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainCover.lean",
+  "43e726dbd5456912377941d6b87b0d8c061f7415c315223895c27ec6d48e0027",
+  "67bd616301ff982a9871287b82e8342b6f2d3788e58c31201186aa1313183837",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverAlmostLinear",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverAlmostLinear.lean",
+  "c7445288c95164f4c35be19146a192bf301fb126551e26df083e0ef6bf257a36",
+  "e6f4690f50cee65362b4c555fcf69b4c75d5d800d1081ae7e19d6bc5e8969e2a",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverAuxiliaryOptima",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverAuxiliaryOptima.lean",
+  "39b95463f3a0e242beec318e6cc2e9be67354c0c723c22a62e1f463f26cd3f67",
+  "ec49d4791bce426ccc4bf034d610b3c888da4345e9100adf95f6b8a888244c98",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverCombinedWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverCombinedWork.lean",
+  "cfc451b005b1a0f03a7f8bfe6be6a45a35c38a92fc0e8cd5b34cac440e6126aa",
+  "627725c063aa423cad3fbaeb6c064e66fca6d0f3ccb00c2f93d76717ada71dfa",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverControlWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverControlWork.lean",
+  "087477e2869bdf4901eb3533a1790065c9358ed701ee00032f694756c2d4e205",
+  "f51ab80474fda4db31c48cf46dba80614c30b75ead4f1f4579714e02d209eed0",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverDictionaryWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverDictionaryWork.lean",
+  "922b71b1ca5fe01ab53d00ec75854bc86ebf0e518f90b871777715ee6e2d6e9b",
+  "d238458fe9cc1b8559b940b3fe24ea10858ac76bcb002eabd82d5cdb4a6dbb23",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowBuckets",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowBuckets.lean",
+  "18aba5c28f08793af95b5476e4839c46f887bef4f1ce5a7f2d8b78b0ac12934e",
+  "c1f00e460233a227ebd6c7e1a700e0b3ac7297c12794ae123db7e1d04963bccf",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowCheck",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowCheck.lean",
+  "da1061997a542a9f7a54f80877847d45f3a6af7e001a2071e714d140860bf23f",
+  "fd3a82045382480de4f6c87cb5a963a17a3751fe2d466133f34fb4b82bc460b6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowCompetitor",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowCompetitor.lean",
+  "f5189a0fbcd2d04a892db5b6e592e734a28c920047d74b2cb9174a03f9411735",
+  "15040007f95a4beaaca59c89d8f12e4013dcf8196761ca3c8e5eb22722d478c7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowDecomposition",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowDecomposition.lean",
+  "940612cf1f943b0ed065cfc5e02b85b13a2bd033b6c4eb02a42ed1570f3a1359",
+  "1a502bbbaa9bdcdcf7b299ce8e538182c5d35c132ba1b8e832ca1e2d1a652664",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowDual",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowDual.lean",
+  "c994aca0b8893488d1b2f887207ad1232c495cec60cce5faf51dfc39b8b1e12e",
+  "facceb5787aa0e95f36ebec91d13c6daf6e9c434dc4b54d24a354744da74d5a7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowExistence",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowExistence.lean",
+  "31a15bc8ef80476d761686adc954f6207804baf9dbc306daff287e8e7ad88be1",
+  "5ce43e39af93a555eff77d683753b3c0e341fcb19dc68ee16385dc4fecb69254",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowExtract",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowExtract.lean",
+  "47e202f469028198dc4bd14857198b04419cdc20d51790468f1e41aaa5247aea",
+  "9245b731fde2ee30cc6f3eecd22e804d7ef84fb930b7cd2629265207dd46969a",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowPaths",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowPaths.lean",
+  "53ba1a988c428a305a5534e70716a76bff2d5403d0ac27510b6822fb22743a65",
+  "0faa169ed7f3d2dd7ca87841d722f99f438b20851dca18ea09f9079d993984d9",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowPriceInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowPriceInput.lean",
+  "effb1c1b039a362976c6d927a2e70d6a84d506ce2897a0b8ecbd16c8dbb06029",
+  "2ced062c13b463d22c43c710d185f2e17079252c48c18799f5c8030535521413",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowPriceSweep",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowPriceSweep.lean",
+  "426554863da6ab798f9589fabc31933fe6398b7268ca0c0499a8c9df656cdf80",
+  "f17d8b030900f0f7c60931d3dbeb8b6a4ff91006b56f795c0f0beedfc0e3a799",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowPriceTransport",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowPriceTransport.lean",
+  "630fcf7cb03e7f9a3e02d8746c654a6be02dd21eae8ba8b584cbfdc63e099c63",
+  "f49ca83e56e210fcf5149cffab45a4514cd370360d955a6b09a6a2b446b9d362",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowReduction",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowReduction.lean",
+  "b78f63ed7173207c3b5a645170adf99a757db43d8d2be4d830921abceb65818d",
+  "d504ae3722f2468dfad309ec9c364b3a9ae775d8db4f4b56660ad03e4c5804a3",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowRelational",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverFlowRelational.lean",
+  "81c61cdf8025119bf2c929768a7a8cf7756b7cae0ef2b65eb45425d6d2ec93a1",
+  "fdb69568f3d788c919a251b28658a8201d5e3ea5370e869ba528199ea97a7649",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowResidual",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowResidual.lean",
+  "49edc47304c11db7b86c725f2f016b1ef8013bc83818f0ad3067e1c57f7a8cc3",
+  "fc86fc8927166130997f0561d7ba1caf43d22add37e54ecd3e21ab46b2dd12ab",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowSweep",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowSweep.lean",
+  "40daf14a62063c25dc052e17727c728296a9aad0be6bdc50fda46a7d491644af",
+  "4a07bb4201f0f1537426b928d0ab1dde8fa6780421167667853028fabdcb00b4",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFlowTransport",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFlowTransport.lean",
+  "9ab45f2f0329aa30d790167b96fe03e9fdaaf2dad97b284bedfe1d73dec77977",
+  "4996d69d148db5b1eaabafce1c46f5bb2f20a43a4e844617c815adb638d32b1f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverFullExtractionWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverFullExtractionWork.lean",
+  "eb08f210ed31603229d98bfc9feb890a08c5ffb7117154080ca2854888f0ce70",
+  "8eaf61f1d0c1bd83ed24981897e48efa0f52313c1a49099f071a0dd0b26684af",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverGreedyInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverGreedyInput.lean",
+  "b6295b8da050b8a1f79c4712fc6fc0e8863eba69bc7ef0b900c9cb5c57ccab65",
+  "88bc8224d09c167ba224aa04b01e264ab63f2fc1cc82d6cd49e7e55c16d60835",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverInputOrder",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverInputOrder.lean",
+  "3c17e6550a0aa80c6590ce0b3206d901ee5d170438327fc4fc9c8f0eb3ca1815",
+  "9472093f1bd4dc961981fb806b9b485273d2cc51e5abedeeea2f61f85e24a2e4",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverIntegralFlow",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverIntegralFlow.lean",
+  "732f7262fc8229ac72bc620c12e17a1a3751c8ed61fdebc8fcb237e961a2d75a",
+  "72ef91e2d793a4264f86311fa4d5fc22f794942c9bcd88f43aa2a18c090941b3",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverLabelWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverLabelWork.lean",
+  "b7e96015c6916761ce6a5d950a7c16000d0c4d28db8158ecb974873c6dd20d8b",
+  "3dad5ecc6416bc0030ef8cb1dae1795c195bf6d145bd950dcea2a3ec5ae222c6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPackedExtractionWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverPackedExtractionWork.lean",
+  "b22d42d9406c4c2188a5897376e8756dfe7379c153c7a932aee8e040e0f2f756",
+  "2b3852d2a0cb9495d774593e8b8e06a0e5e72696b875bb1116698349827956e5",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPackedRequests",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverPackedRequests.lean",
+  "1a446c80cdf38175b4187e1c2bd1aadc0768a0fb31d6c32202e7d8859c6f500f",
+  "3e45a425c49ed8aa152d8708d7f98ec0ec558fb626ca84cdd119645d9e66c96f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPackedSolver",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverPackedSolver.lean",
+  "15cc74edcf7520d76e2534b4cb7f9e8df8022f5a3e75137b26802d1c94a285f0",
+  "6e0a162dd074e2c7ce6865c0a6466b9c41e2a0de7ce5a57b843af997aadc6b3b",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPrepareInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverPrepareInput.lean",
+  "22769afd3164af606ad12cc0f5b630c9bb28328dce3cfea5c527a7a51bc26ed9",
+  "548aaace42cb314c58c118016bd063136d7fe5c7325ecc87502f326743fdbba4",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPreparedCertificate",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverPreparedCertificate.lean",
+  "e6f83fd57123d14ccc9f1e8c46fb17ced63e2367fc055ec8cb85f556ea1a851d",
+  "6822ce358656928e4610c7cc957f5dff7a80e959a1f99f5f02bb0eb000035309",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPreparedFlows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverPreparedFlows.lean",
+  "1d8ed6e60215c64a954dcbdf3dfc310c04093db92c52d8437c2b5db97a1e4427",
+  "1efad4b2408343adc5b4dbd58538fe164fe3c5b04c1a27f0662dd0b9a3ee3edb",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverPriceWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverPriceWork.lean",
+  "8854e90f6631028321e01b63228b29a481edf60bceb410d4ccca5ddb8e3f1991",
+  "12d8da5692166eb5fe12bbfb7e7af43197c6681cf88996efaae9490949340078",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverRequestPackingWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverRequestPackingWork.lean",
+  "d00480966ee5aefb1b83a8aa20bb06e68b76f2cb7615d20a76d86c1843f3730e",
+  "69a2500bdb503615aa422102bbc03f5943ef8ef4fff54a6f9f468e0f3a7ca28b",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSolverResources",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverSolverResources.lean",
+  "e75702ef15956e831199835fb3e94a2afce8e6cd237a261e6cb9ef2aee134e84",
+  "c47a17c2085f6a9c96eb03e845da707bd95d499c3f885931259bb0bab64791e8",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSolverWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/GreedyShortcuts/ChainCoverSolverWork.lean",
+  "abb92199a49d0c1eb9b9743db8e732c8c6c1eb4be97996b38f74d195ef161642",
+  "39aac6d8b6e4413d4c3404dccd707add26d7bf7ca9599d14af5a7d0f6d9e1250",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSparseCore",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverSparseCore.lean",
+  "cddea36185023ccf7b189f229f732b9f631b7d731411c6a74df7e36598140f81",
+  "8793b041dded9a4d093cf961b25e848175444d423b6ea69095cce348072f43d5",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSparseInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverSparseInput.lean",
+  "2ce677c80161c1db93954b154ecfc0721db49d43b5e1c6f16ae2eb2eaf84dc2e",
+  "70ee10fea0c3310d3a068e9c3ca673388cb16d5dc9946d6699eca3cb5821ad79",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSplitArcs",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverSplitArcs.lean",
+  "c9e835a485fee0c6fdbb75f7a9dcbb4fd4a5ed8fef0995ad0facfb0673b70587",
+  "f369faeeadabe6f16b74792607618a8639ffa5703779ceeeea81dec7ce4cbe6d",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCoverSplitNetwork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainCoverSplitNetwork.lean",
+  "fba783b4d6f7ff1146904de96ec51a9f2a31a6c97836280afce98cd22a0bbfdb",
+  "5e0b1318946142b36a216d2f08cb197abdf52bf2f7d6e7289576d0c0c0ce1ca1",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainCubicPotential",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainCubicPotential.lean",
+  "d769db20da693e918c870d55b66f60fe7bcd41900b0c27b0a6fa8ba1f756825d",
+  "295ae48b90adb7e3db9665c5a2435899b9f2c64616550f66f8d0bede99213c1d",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainDistance",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainDistance.lean",
+  "9406e2bb60b1c663b239d87c2ae8715623de3e468a24846e3d9c316991048067",
+  "09356b5b2cc700b1969880e36feaf9bf23b3f2cd1425ab218f727a741485833c",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainDistanceDP",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainDistanceDP.lean",
+  "6aa93ddb9dc32b7c19dced13d8be543b40fa11df50b37c7f18b1cb3d9049ad24",
+  "ef6db9bb4040c25c0671ebf68fa10da5547f75f81b2ddf5fff6e640ccfd8f8a7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainEntries",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainEntries.lean",
+  "732eadbbaa2313e606788457131550457a318c596d43a82d7c1d4296657a88a1",
+  "f50962180b6a8192a2452c3694dc5611a8e0212b970344cd64815259f0df15ff",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainEntryLevels",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainEntryLevels.lean",
+  "ded2243684bf8dab47220d71965ed65604385eee0172536b977c8fe93f490a35",
+  "0e53b9376182e4f5db7623764a61f157d45aa5c4c803c4df01758dae292d6fea",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainExecutableGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainExecutableGreedy.lean",
+  "27d7dbd1c9580436dd59b6f423f068b62b1d1c76171fe6a3800a4bcd636d129b",
+  "a92ded19457034de4d4e903f52348c841b51b28d6c778eb306d250865f1e1bc6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainExecutableMoment",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainExecutableMoment.lean",
+  "1d1a461d4386561ffa258cbac52a2b9e99e1e82e82bba3704299d2adc88da1b4",
+  "8d6d1ae1a6a14931d15c6b343dd13cbdb40dc32db9329a2d8e6e860f971352d5",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainExecutableObjective",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainExecutableObjective.lean",
+  "152e27ee861ed8247778b94b00e4eb82dbea5b3201db4a8cdaaf0e0b0b6c57d6",
+  "14ed8d11de944cf629a9aee6560bf584cf6244ee3fd3e37ec8fe24305a3f5302",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainFirst",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainFirst.lean",
+  "d8b45cc7ccbcca89bd55995d598fcbf68007c8bdf98a318832728e9e2e82427a",
+  "48e36adfd8ef2b445356d05ee8b6d243b21904f71a1efb8511479484465dc354",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainFixedReference",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainFixedReference.lean",
+  "c34016635cd075c9dae34f93e4e8d510d52bb4d1491559a7edfa96bd1cc384eb",
+  "d4d6e97644ce5ac29d92006f08f5af8f8afda36083bcbc57d240259234cda51c",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainGreedy.lean",
+  "a8195ad05bda6e2127d91dd458f857f48a9f6bee86e5d9cb062c5d8c39e6f41b",
+  "29db0503c411823568596fb00c7c0be2b49743592051a172e77facf694b5c490",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainGuard",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainGuard.lean",
+  "3520812b944d35fdacc8dff8e9e570f9cd8d29f14d877c9d39dae439fdbcd884",
+  "e035b3edc0ab93982107f6d9249e58185b09be692ae5f0b03ef5a19c2f362510",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainGuardCone",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainGuardCone.lean",
+  "1ccdeeeed5371896661105f5f05769b29479cbdcee613624605bf291e5f49055",
+  "d7feed509d262a531971878f2b0546b3a11e7ef48878f8cfcede9012eeae6ddd",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainGuardSeparation",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainGuardSeparation.lean",
+  "781d68c7de759937893584e0f599548575d542dea635206240d8061f2df9ab74",
+  "9b4bc26be9c41f15124f04ecda237f788db5694795f4c7c74c4c94b8a96f9485",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainGuardWindow",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainGuardWindow.lean",
+  "87a74d1bd132f9d9a4e2a4306c638beb135e876ac31bd298df58dabb7156b8ff",
+  "202c254740f5aa51990c1296acd8d7b60febcf1ddd8f3b58fe5d4f1514257df6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainHopCompression",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainHopCompression.lean",
+  "71acfcfa180c7816883274fe640c9473109e5b7cb8146a2ffbe00a3891cc5ead",
+  "469a508f2d4424eda59e55849a36f0307e33f9ead1fe70a30519e9b1938978bc",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainHopCorrectness",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainHopCorrectness.lean",
+  "8ff978ec26487b4d0c5b506d1a885935235eec5f1a666480f574589f50ba14a2",
+  "099a7f4e1d7ec70a8447ddb500cb520ffca2c20f429c7ab07ed2abe70c567228",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainImportantPairs",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainImportantPairs.lean",
+  "e70fb82ba4d5e976865206056c819ade139231ac2dca0dc39fc7ac882977574f",
+  "15590f514742c062d772bf6deebe901e333ebe30fae75972943aeaf1c7175e3f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainInteriorSavings",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainInteriorSavings.lean",
+  "256efe6244b5c69825e8cbe841090b432555daaa04db72cb50985447fdd071b3",
+  "1510cb74b268a197af93729e268a8729b0d48af6e39e837e3f76992e627d041f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainLevels",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainLevels.lean",
+  "905f11bb5f9d5e0afc123f05fb1e1902d4b4d67454371e467c44478ef67c9e09",
+  "a2f3cd0a88c9bf4ec8d44c07aa31e7b46193e2c824e9aa8e9ec7eb58d8902d43",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainMomentProgress",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainMomentProgress.lean",
+  "47abc856bb42bdb3e3ec548bcc1c7d0da6a60933941b3d06882d341cc1493ad0",
+  "b51957a2fe6c9591e1a926e215ae17c98f9c5861c35aaab0f160239620074fd7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainMomentSharp",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainMomentSharp.lean",
+  "0ef81f57aa0c616a5c866c995bbcb93d4e09d2e7d44a64b493843bd5ea817af5",
+  "ac0dc2f874eb20a9d9049505bbde89ba4685ea1be9dc11ddc3210d81b52c18d4",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainNormalization",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainNormalization.lean",
+  "2104a3da637ed0c5439d282b5071230375ac20051c218ae8bc6135e5a9684829",
+  "bf34ca3aaf4751d059de45d76a2524fbb046fc81709cd3a0b562bde758dadc70",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainPrefix",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainPrefix.lean",
+  "657acafb6e9fceb65d23f163dc8b68480d528989d4b9370121577f6cb97ec218",
+  "410520cb454bf6f8d0641da0fa8f77aa6a3833b7ec6943f26e7a7ea7449c3ab9",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainPrefixSavings",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainPrefixSavings.lean",
+  "34c68aaf019fd1578551c0bfd174b09ef3c1dfee8a7f9bd0334bfb207b84fe54",
+  "49640d10362fafd60ad5505761a6d9c94ac3660c26443c58d577e95fac77e7ac",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainQuadraticOutput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainQuadraticOutput.lean",
+  "a224dcac671b5d399c45b4a29ff8b96fefd44f0e2151a531581277c198f11634",
+  "1c0b9bf939490ba1610b81cc3db528ee28274a1bfccf2f4411a35a8c077b12b2",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainQuadraticProgress",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainQuadraticProgress.lean",
+  "6923a80a5f9b76c14cb9b8e55483529bd1a1702dec4695aa0e0571e75f21fc88",
+  "4da666f0697a94db4d60490b60d709941f82b45aa1001760124b5cf1b4cd4f64",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainQuadraticSharp",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainQuadraticSharp.lean",
+  "55aee621b5e35a961e0cfb9a0b874592c70ed8101656010e378e32be909c69bd",
+  "f5368f7cd87e3599cb8bb0d2b6270ec069911758d4423ab1b5ac8cb5ecbce8a6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainQuadraticSize",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainQuadraticSize.lean",
+  "13d09845aff46b425499984396859d02cc93d4a71250b6cd9ab3ad6d6c449ab2",
+  "fdbc1c3ce3ba510e2c2150b4526b887d00417b9616ced59446bb5c23ac33191b",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainReferenceDistance",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainReferenceDistance.lean",
+  "9b5a77656abf2ab5d85a22aed966d77d6060012d2db59ad7fe546b6880324624",
+  "5e4082b35f51587cc398cbb5948f71d5da63f33b9c5ed4b61c94e3bdaa659f39",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainReferenceExecutable",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainReferenceExecutable.lean",
+  "85346b44bf819d739c7bfb58588fc743d6e4806fa6d150351fd7c64bd7d20130",
+  "6ced79a5ca28641c7f1f2b38bd1d477638f70281aadca39cfb33f6f5f4ec6fd7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainReferenceGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainReferenceGreedy.lean",
+  "dde86b7ee69a57a033bd0dda768559335b67b4a4f1ed416668227cfa5527e05f",
+  "13b60d1b767380ed1f45363f77dde521ec6a4c44af10f9ae9d2bfe6d43cf743e",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainReferenceObjective",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainReferenceObjective.lean",
+  "fffba51244bc6fbafb03fac3b418c6980c317f260e253282cacff85ee22f1a78",
+  "71cf8690cfb178f3e64e48c447feba17b4609ea1ad7dfd91eb676df81ce3adeb",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainReferenceProgress",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainReferenceProgress.lean",
+  "275c95b893972ff87e43c35ad3b8b07ef8487a26afd920b9c78d6c4e43525b13",
+  "782c22abf619cc4839db225d6685664ac40e971d63eabc3d4442fe766e68f267",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainRelativeProgress",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainRelativeProgress.lean",
+  "6e65e7934512902595c0eb91fb65e7e3b4f265605c13a52c904e7803efd4ee5e",
+  "ba424ec97b2cbaaa819bb47ae41f95a9392e3e86f5c9c757296ae7d6d235d106",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainShortcutChoices",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainShortcutChoices.lean",
+  "b22805813da18e3d72c707fbab1c5315802a5b4c7558c4eb888c08a650007b19",
+  "8888739b06abde2834aad8ecf5fc8849c26af23671e25baa1c875270a1f1d39c",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainSubwalk",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainSubwalk.lean",
+  "6d694afb9ea90faad40e767cf9ead74a661d275fce646d1777165a61c05439f4",
+  "f94cd27590e429144b962c8119f2b8a2a8fdd3ecef09030879b3ec633acb329c",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainSuffixCharging",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainSuffixCharging.lean",
+  "5d74636ab5ccf9fc475563f12698510c3f4dba6648915f021052e26c4bf3875f",
+  "cc7f918c3f14d536d016c5759f46949fa16312f069f3249ff2e0c5769ed8bcef",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainTransitionCost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainTransitionCost.lean",
+  "626fc478e4acd1e33880bfddca3b06d37b091837196e58db4760dc33bee92df9",
+  "92fba12d4a58f75e8599ea02869fc5b0812dd16061f75422f352505ea72926be",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainUnion",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainUnion.lean",
+  "2eedc3b29565199ad998b4d9f6c97636a90e721808067e3a6f5219bae24db04c",
+  "c2d8ed6c21d8d9c08d7eb0a134e6c702faed94ae54476d4ed4e8da61e36872c2",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainValidity",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainValidity.lean",
+  "2f77d64d35bfd66abe01e0a80a641ba743370ad04d0098988fa524aff15b8a5c",
+  "24b6da634d086656c15d0746610b050fc2f83c189dd3946f039041d8d44e5fa7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainWindowPositions",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ChainWindowPositions.lean",
+  "5b12b2e480126a1d917452314700df6ffd1a557caecfcbebcbf427513f085f1b",
+  "3155ded16d0302594941b9673ce3dadd9a0b4aa9a5bc28c1418dde6835800fa7",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ChainWindowRoutes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ChainWindowRoutes.lean",
+  "14a73b4fb843b779fed8852554ba4abfbf79d52bb1888feca26c551340daa807",
+  "3e1891a90eb733a8b9e824188a0d7c669f60376731358e4931c10188ff88660e",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ColoredHopBound",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ColoredHopBound.lean",
+  "02a7e498dab4c1c64ce0a3b85376ed9eac1ee427017183335d9432b8e4c2f5dd",
+  "f8b64d3100e4b3c85d53e8040ab3c03531fad13555b5f4cbaf0194abfa21999f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ComputedChainContext",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ComputedChainContext.lean",
+  "1bf89bd047aca02c8233767226abd11881d552162b4faf736db5d2542f12cdda",
+  "7b4bef3015b9866e2cda5992f31a3fede09fd246cb08f58ebb3a9506859aa9f6",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ComputedChainPacking",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ComputedChainPacking.lean",
+  "14ec157a34ba3e44b0806322e193b8d6eaef589ea9ed70b8b6813a4457f2cbc5",
+  "2643f22469a7099cf77256078acefd0bce845debd9084260c18bc6cbc4416d36",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ComputedChainSearch",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ComputedChainSearch.lean",
+  "3a1c655c58e899f11399fe6d05d0d1700488600f982b0bd8a6a6a94a5cab1492",
+  "8634b172530917bb5ad9b7e563d4035453ae86312b2129e0107929453855fae2",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ComputedPackingCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ComputedPackingCover.lean",
+  "1eadcfe27ccf6888cb8f0fed15f07f5f38cfe490263bf268791f1dded13bd4c1",
+  "faf5727e2064beb69f4d33d272498595ffba54fd27398a433066d5ed04f530c2",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ComputedPathFour",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ComputedPathFour.lean",
+  "07d1288cfb82bb2f80368e61059fcb438e26dd530cb4e440cc9db83a5cd5367d",
+  "5ef2884f3482a54f0d413fe1d6b27f2589875fd2d2a5d7e5fc7b9266e09e7878",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.DirectedLift",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DirectedLift.lean",
+  "e320aaff4613d2c9fcad79975abd466e3e132e31b64af9b5a6fb5ad03d799ac0",
+  "cf64516fe3595b4c3c5b4a1d024fa016072bc7dc05e153183d8c59b06c857a8d",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.DirectedMap",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DirectedMap.lean",
+  "2e3c1f34ca7d3ff5db8455a4cdfc93579a5f9750567a395a94e7ad5b35d2124b",
+  "076af6451410acdd4614c15e0ba80d644f6e6975487593abe6e72a934da6537c",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.DirectedPaths",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/DirectedPaths.lean",
+  "08b81345035265dacfffd83837146d90cedc912cdb4c72b119ef4c8947d4fa66",
+  "3e8591c7f64fdc8eee0209832a6ffb1c4b59a3ee3affc1cc84507fe1eed3fa68",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ExecutableTraceBounds",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/ExecutableTraceBounds.lean",
+  "fe0209641426a3b71e038be5be4be73b044181bce49d6fc704022c0b9282db9d",
+  "ebe8f46098f2cd1701713c7d33c91c0e89a3bd1286b58a5e48a8c745419f326d",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteCubicDecay",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/FiniteCubicDecay.lean",
+  "8a536c65ab285201c15baae546749c23f9d929857198e9b28e42298adb97af9d",
+  "b6279419b4e0cf53dd674458f5cabcd335246d427173e0f108e2a036d209d88b",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteDistanceDP",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FiniteDistanceDP.lean",
+  "4e902356f3679bc9b2c3e2bba0820443d3acb2e78b36a63a4b9f471e982fc7c6",
+  "dffc1a7372a55ddc888cb6cd1eb171899ab8772fa1978bb5a7a73953cb77e746",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteExecutableGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/FiniteExecutableGreedy.lean",
+  "4daff37170d2b901ba15c7a5fd1ee0ffd256614a63a7fd7fe373d833c4f55874",
+  "42e32c056e9f7b046ea51e3a388ce3b3abd22a7496d45667d0c494c54dad1aca",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FiniteGreedy.lean",
+  "8618b27844c3a0b2e2710b2353f157364be64c63901fa7ed1a40cc4b05fd3308",
+  "0afa600f9f33eb45b7e7d3d65068015c5535b40992d470c43be7ecd1869027e8",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteGuardDescent",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FiniteGuardDescent.lean",
+  "e9fd9cbfb8e03e133481ce58d0bc65d881a5f5fd4cdc2782894793f3464029b3",
+  "fad472ed0166b69aa00a078079888900854b228f5d755265ef571eda40d55515",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteLongestPathDP",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FiniteLongestPathDP.lean",
+  "472433fcfcd4265899c45b9473a74cc594d651eee28de0e10242ef440079a835",
+  "f37152434c12d6bfc50768e0b2d0a9d0cf371a90bb9d4b9c1f729d1eb2501df5",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FinitePotential",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FinitePotential.lean",
+  "1b007a3ae1534deb61ef95b1d346a92a5fcfa34ffd071d6a8a096ae59d344b19",
+  "502f50c79e485a50c80629e5439132eb13e6dfe2011b7c65994a39baf6e3004e",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteQuadraticDecay",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/FiniteQuadraticDecay.lean",
+  "b6db3b50bc168b186aa4701dd461365049cedcc961ce0d002ea7e702f6122f5f",
+  "d0d99bc2ae89a5068de82da57a831863f4a57fd7cf328866aaa2c5b315b62a8a",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteReachabilityDP",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/FiniteReachabilityDP.lean",
+  "d69e7e01b0eb48b964dc82048b9fcee43a00c9f8acbbcc627b0d8a08ce427150",
+  "9af33710498776aed08911b4284ee6bf9fa263632069f0336e0464cfbb8e84df",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteThresholdDecay",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/FiniteThresholdDecay.lean",
+  "a8dbd848722cfeda2a5b8556b2cb13c58a7f5d591b4e52d5b43b4be837af5355",
+  "f6a00d2db9f5041059b851c7f52af5cb936cb92984181ef340eef28484d9157a",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.FiniteThresholdGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/FiniteThresholdGreedy.lean",
+  "b8a0bc0ffc63b0d9e60477c1d608d37c9c5d99cac23c46e895fd145cd219cfc3",
+  "7e75de554719d12e7a6f649df5f937ca16abe120276537caaace6e815c70e330",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.GraphGreedy",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/GraphGreedy.lean",
+  "06481480a09636545831b22c07fdda25246ad127b058c7a508f4b45f582f2ed8",
+  "eb7515df8fee3a02c8f30cf98b5899d8806bf3f1ad45e381912154c9f7005aee",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.LongestPathMaximum",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/LongestPathMaximum.lean",
+  "c52cd460b387d7baa61501eea1e0693600b425050b52c3cf7a4a7d8dd70f19d8",
+  "d34688ff7b8f390c48ca8d2271defb7083ca7da30b0d34fd73ce6d38887bbff5",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.NormalizedReachability",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/NormalizedReachability.lean",
+  "ebc1d19b5903af7773375804839bdf6aa673fa69b38cb995704b375339ddb8f7",
+  "64ab6aa8542fa916148d426bf93fee7aa628817fdf1cf95d7dcb34fe8ca2daff",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.NormalizedValidity",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/NormalizedValidity.lean",
+  "e5c0a9a3b1a5de2eb4bf7f1d7b7cdb16ca168aa26e9ae8d744c0b52746e3f63b",
+  "4020c0e35172ba5657fd264e7a67521e1c2f692b57ead7dae67bb30466f50640",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.OptimalChainCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/GreedyShortcuts/OptimalChainCover.lean",
+  "bfca454fc1906fd0bdb8bc0fb309372fe56e4e2099927c0235d19c812efc0179",
+  "fc2352122306dc582c5269687597f0ff395ab17288010f155e7c62607df1a715",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PackedChainCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PackedChainCover.lean",
+  "bd11812e197a2b22053e5098081b5b94f240fae41bcf6537aa58015c308d855c",
+  "ea03d2490f7d7322c58246a4c3c56a0398759501ca66505f43a0e93bde8b626b",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathBlockEnds",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathBlockEnds.lean",
+  "0b75375dbe5e09e7825473fd73aa5a9344bfd23e647078b8c04743ab1cec644f",
+  "44f8daa3338d073e44d2d325360869b0ad1fa210c138f044599ec2752a10a936",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathBlockGlue",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathBlockGlue.lean",
+  "2f895dff0359e404d652ce43bcbe97492a8e1250b3cdb636a1985f42059d06b9",
+  "e99abf4587ab7481e853bb68f658e946fbc8ca24d28eb720b48385944e570704",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathBlockSpokes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathBlockSpokes.lean",
+  "0a2c77d9962b18b996fea6a39fabf8fd8742d173a9672df860ada13947e9d30e",
+  "8fa19d8e4652f236ba193d854dfcc4edec7114a1ef2c33563a99b5268522f176",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathBlocks",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathBlocks.lean",
+  "9ce1c33c245e9cf8cac8ef559af8170ff417bc741a75464a724344a280eef9ed",
+  "c7de9866379d8371ba695938da407b35cc745b0e7d5e4b854ddfe78dc59dee95",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathFourConstruction",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathFourConstruction.lean",
+  "1d8b484382a54b5fdd21cf95dc882e45e6d85239e07fc4d3287e754f77227585",
+  "e2d9a79414a9a6d969ba76408fb37ff4627e9e5ee2c16189483dd4108fb2823f",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathFourHeight",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathFourHeight.lean",
+  "d5437e68c2ce9938b3be2c483c2fab986b899d2d70b69bd1bb9c58dda0de5994",
+  "bfc7695b9977b5e37155fc821a975354fb613df792a87b19a406f5d4c9651090",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathFourRoutes",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathFourRoutes.lean",
+  "26f2a76b0c2153fd9d75e12645a66174b6e1016326985a89737ff436f3a135e6",
+  "123305340c9f333323fa1896e27eee595c4246355a1d05a100924dd331a28cd8",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathMedianEdges",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathMedianEdges.lean",
+  "934c19780f93fcf8e4f1c8846d4b50180e9b35e5b0585f37f8000da73c427b67",
+  "5ed375e1c563571d6c4115d27e1023280877ee0ced1ddcf10607cd59487be90e",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathMedianWitness",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathMedianWitness.lean",
+  "5f543934cb6a308d0021b5871784b9d3fac8d5fd38dbc9916e96732dc202c2ab",
+  "0619c040a5ef0cff27677ae635727f56a265737867414b2f1cb594cc7592ff80",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathOrderedTwoHop",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathOrderedTwoHop.lean",
+  "2169e22683f61f58be78bf55c82f6757b954a1f78d58efd767cfe63834bcc5e6",
+  "b635e1cbf45d080e68966ef70ba6ad913e069f417f325251fd8cf3bc4344717a",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.PathRouteWitness",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/PathRouteWitness.lean",
+  "109988e2d15e6e164062d7880dfea644405d1a92cebef9bba6272069d6e975e7",
+  "586fb2b7ac4b4b96a2a7f4fb9df486751ccfd9ec20e62a269773df90b74715bc",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.ShortcutWalk",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/ShortcutWalk.lean",
+  "655b7fc98a4a8e3e9c570ba98f53906a1adc78df208acd86d9289af08ededf90",
+  "792177ac430f5776f6ebc2754dcdd54d4912be7ad53dab3ac2e8c796b1af630e",
+  "base"
+ ],
+ [
+  "GreedyShortcuts.UniformChainPacking",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/GreedyShortcuts/UniformChainPacking.lean",
+  "1a1a06aeaf99b8fe6d4c905d02624bd2ea2426ecad2b12055190727da1f1c892",
+  "119fe528c8776e9916e475859ce28c348257e244b5b8a6a9389e1a226c3b68d1",
+  "base"
+ ],
+ [
+  "Handoff",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Handoff.lean",
+  "f78e1fcbe7ad38c3871b3e3f0e15ae6eb15b9df5e89719b076982f759c4f880e",
+  "0e0398fdc0bc754df652a1d552708fb393ba019cb92238bff77f451c2cf343a9",
+  "strict"
+ ],
+ [
+  "IndexTopologicalOrder",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/IndexTopologicalOrder.lean",
+  "e7a3396869cf3c7d64a98c8ae63c0a33f67fabd4c8188cf4a39513cfbdcb63c1",
+  "a56127d512d7943dc73a39daf1ce7a1bda19e62ff3bf2d14b0f3348c92fef7a2",
+  "base"
+ ],
+ [
+  "Initial",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Initial.lean",
+  "03beb6d93b544de91c280a7ea6f8722bce07969d8031e4066781d7a656077965",
+  "dd8a7ef64088ab2ca9d67f30467e3e71950ca662727d84415aeee3bc54135f23",
+  "strict"
+ ],
+ [
+  "InputTape",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/InputTape.lean",
+  "69b4f9c3c6e673357a1e20adce760246585917e967e91515d8e29825d7f1ef0d",
+  "7a8f01dd28dc8f8fedde931e17a634362cd92682ccb63e5c885bc9e888d252fb",
+  "strict"
+ ],
+ [
+  "InsertTokenBlock",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/InsertTokenBlock.lean",
+  "c295a2fc608948a3ba04e57fb7503053f0b21ec9604598a8fefaa825686432b0",
+  "e20d609a63f712e227c196a95cf12e0fec8ef2b71f54fedbe8ed1c37b7643bca",
+  "base"
+ ],
+ [
+  "Install",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Install.lean",
+  "1917b2304e7f81ed0d821c651e4ddf3194d37560647be7c2a77012467cae513b",
+  "a0fec78343b3e996f0d7f42a347a981ed0971bed98de52aff5bb8d41cd8a98eb",
+  "strict"
+ ],
+ [
+  "JoinCmd",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/JoinCmd.lean",
+  "7a99fe85c02dd3fd3971ea90a0cdfa56351cbab6a2945e03e551fd7b6d2ae571",
+  "c4c32d69a738fd81b7cb7aedc2ca3d3c9e7a2e529961d3eec70fd37e9a1f4883",
+  "strict"
+ ],
+ [
+  "LineReduction",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/LineReduction.lean",
+  "719e5acaa4804cc2bddb0ed91d8b2620b2ac0c2f8c0e208ece272c7843030b31",
+  "5800da198ac75db4e1df6312d096603fda4cb668d5b033b04922e822e66060a6",
+  "strict"
+ ],
+ [
+  "LinearDistancePreservers.ConsistentTiebreaking",
+  "New Results on Linear Size Distance Preservers/LinearDistancePreservers/ConsistentTiebreaking.lean",
+  "7663b164e209ca03183c7f7f8c8a2fcc505c5743329849985364f9402a58f038",
+  "f67dd1700b54bca2cc1425f0973110ffa02233e968774e03a2eb9583419fc5b6",
+  "base"
+ ],
+ [
+  "ListsBuilt",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ListsBuilt.lean",
+  "b30c79dd87ac2c59c312df77896bec78f9a096afc492747aae4f773e23f69098",
+  "10c45c732296023e36f5151663c955f315f6c2882f816914b320f06aa312109d",
+  "strict"
+ ],
+ [
+  "LoadTopologicalEdges",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/LoadTopologicalEdges.lean",
+  "779c706f08d33d884e5f94c81a9a439ab47982ded20d244578730b1f4c525caa",
+  "62a215cce905916c62124d72d8b8c272c9cf028463fd5c1be41a7cc6c607b5c2",
+  "base"
+ ],
+ [
+  "LogWordStep",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/LogWordStep.lean",
+  "d4830742b3ce1d32e3687e03b2fc00a693561e569fb49b8808ad76ea6eeec1c6",
+  "1ce917f774bc7e10ac1b884924b38295b9f2536adf32d1117a8b2ffeefc42595",
+  "base"
+ ],
+ [
+  "Machine",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Machine.lean",
+  "13f14ba661205f356ab966381c0051b07d6023eda465ebc7d8728c36f6e36f05",
+  "2fef0fed7317202cbc7a324b60f4f39e15131349a4d45befd8f1c6703ac783e2",
+  "strict"
+ ],
+ [
+  "MaterializeAndSortDag",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MaterializeAndSortDag.lean",
+  "9e852042b894a10c259f4c342ce4b4f6220eeacddcc461bc5299316a72ccd4e8",
+  "8cc9e4b0cdce1386d0e97d8c0a605df52398e4510c925bff93e7315fa3c69364",
+  "base"
+ ],
+ [
+  "MaterializeCompactInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MaterializeCompactInput.lean",
+  "d03ab615f13000f11b93446117f080c6d670ca67ae595799453bf5dda4e16d22",
+  "6bb88fee3b6faf7a99b3ae9b1c736e366007ed571aba60b98bf5448354567c4b",
+  "base"
+ ],
+ [
+  "MaterializeFirstRequest",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MaterializeFirstRequest.lean",
+  "9e31a2806bbbed2ffb9934218d9af43eb145eeecbf178271f7b32a53804f4490",
+  "68caedf986bfe09dafa2796c352653e8aad363f11da5e053894c0cd4cc55c01a",
+  "base"
+ ],
+ [
+  "MeasuredSolverBridge",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MeasuredSolverBridge.lean",
+  "0837fdb981ee7317aa2d62624ab22444802c5a6e6fe7cce8c814339816eca5c3",
+  "6f13d103b74924dbbe7397ed30838d84c803bc960d14746258a9ab6a771e16da",
+  "base"
+ ],
+ [
+  "MergeTokenDirectories",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MergeTokenDirectories.lean",
+  "9b2e3c9d09da2ea6455ca9b7c960978dbfd47e8f8d31e9b3faa466a31435bec9",
+  "8fe92108e9a13ad29fddb6dae586d429e8f4b01161d6fbeb872e703a2378cd38",
+  "base"
+ ],
+ [
+  "MoveTokenBlock",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/MoveTokenBlock.lean",
+  "b1d2b906ecd8f32465b59b0f010d9a6c2e6d27431b022050a31dd15f4c4b92f7",
+  "7fa2f694fb56042d5b2b03b14a144f596dd186a8eec61005725738dc752b8799",
+  "base"
+ ],
+ [
+  "NativeCoverPublicEntry",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/NativeCoverPublicEntry.lean",
+  "6f63c325a47d5d4b6fe3cec89ec7dbc3bfb12fb06fe88be1b084fc7f5e1c2cfe",
+  "24d9cc6c72f980d027fa2ff14334506341679b20e5e5b5753e6e8dbf00b6905d",
+  "base"
+ ],
+ [
+  "NativeExtractCover",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/NativeExtractCover.lean",
+  "ebca1529db2fb513ba2f14f24715f91b5a373cc6ca484945175cb757f5a49210",
+  "1d8ea05302fe7726efabecfbee0cfca7914df708b53038b8e2949f2ab87d642f",
+  "base"
+ ],
+ [
+  "NativeExtractionSetup",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/NativeExtractionSetup.lean",
+  "111418eded93bceef1686ef7a9809e826c2116106fdf9e3680725ed457f77e1c",
+  "84c032f74a10c3dda9e6b7670564173a4b3b52eed8e1d5f3eab83c1bb27caf0f",
+  "base"
+ ],
+ [
+  "NeighborCmd",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/NeighborCmd.lean",
+  "f7a8a24efb3a612b133c1d52121e0b21c1b7316e99ba230d98b04ea15ea84342",
+  "393f9751e5361ae3da826af0a322aa282dac01cc7556b1f8216b8a8089e6f26a",
+  "strict"
+ ],
+ [
+  "OrderedOutput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/OrderedOutput.lean",
+  "ded6a953807b731990bc9aa4940b3e3fd448eeefbd486a42852f7bbc94632acf",
+  "d821b3a6d4a71aa96a7fdb225978be80faa7835ae233c15e31d0e2e6e3560fc2",
+  "strict"
+ ],
+ [
+  "PackedRequestBridge",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PackedRequestBridge.lean",
+  "00ecdfe64c4fb5a2b319d8a179b7c33c6a57b3403ccf54db75e6704f201d4e52",
+  "b83cb6285dd1a6ab7bcb7d8984ee2c599d4d9dc82dbd37613095d4648b421203",
+  "base"
+ ],
+ [
+  "Payload",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Payload.lean",
+  "c68eeb4c0ef62f6e6cfd32065770f796bf1db7cc6e1a083050b86c8a134865a3",
+  "8c2469a320d8b0e9649e60369c30ce78769a23aa1d59b232c95bdc4662f28889",
+  "strict"
+ ],
+ [
+  "PeelTokenBlock",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PeelTokenBlock.lean",
+  "69b3d1eb0179d7908bc43d8b16a458b4d81c17debeb39cea41fcfc19d4ef2282",
+  "af3cfcff096b5fb195c7a6b1272f27da891a89dbd5e56c37649b6e6aee50dd91",
+  "base"
+ ],
+ [
+  "PickDirectoryToken",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PickDirectoryToken.lean",
+  "d0505c75e425f6d237dcf878c921d934dc16b0c41b0d45e75c5f0152c2cb76e7",
+  "898ea7a8485b3c85b7a957ca53add42b57db42e2f253d9b3b0c9e7cf05e126df",
+  "base"
+ ],
+ [
+  "Picture",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Picture.lean",
+  "afc6d4e839a172cc8708d644ac9b9e51c555c7aad683049333f453f74a971083",
+  "00b657c206e2c279336169b59951e7038e633a9b684a39c57a521e666997b0f1",
+  "strict"
+ ],
+ [
+  "PopTopologicalVertex",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PopTopologicalVertex.lean",
+  "995367e0b7c280c73f94b9ec2dcc31ca66dff8d5ec7ebcee889955c6d27efb41",
+  "04ddd0986734d58718000d3d190f6490df5bded9d7ab70f165ca736a01b1770e",
+  "base"
+ ],
+ [
+  "PositiveSplitRows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PositiveSplitRows.lean",
+  "9c3af891d06f7db9b0e9791f56b595a3133c7306e8bd5069bc0b99ea530f45b6",
+  "4850285f8847837ae8cb85bd15543f2c620b53a09c756b638aa7298b4df60d99",
+  "base"
+ ],
+ [
+  "PrepareTopologicalEdges",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PrepareTopologicalEdges.lean",
+  "6a10d1a0446b29b90bcdc3de63e1968a2e161b603f3efe19f08207dd1a5033bf",
+  "86f3f2c0369e682df28152867362f61a14bade7b8cddc9c524e622158ab1c6f4",
+  "base"
+ ],
+ [
+  "PreparedCoverHost",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PreparedCoverHost.lean",
+  "14c1b1429f574889559acc2ed14d1b7e2881e2af3e9bee8e7eb2c16492c6dd56",
+  "adca04311d9535f6c03801f53b2c6952cc562ad11e46c09247519d26ce2d0dda",
+  "base"
+ ],
+ [
+  "PreparedCoverWork",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PreparedCoverWork.lean",
+  "34442a0d966c0604e6120371a2408b4aacb4bfcae60457d13182a8686b028b5a",
+  "dad449811f58710954fcb0b613099948a576b79c54385850028044b883de9821",
+  "base"
+ ],
+ [
+  "PreparedExtractionPlan",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PreparedExtractionPlan.lean",
+  "2891d50fddc41a6062cd8f5fdb26e843d1a1b461ce9298f809edde9010ed994b",
+  "164e4285d24a7bd1055255a0d9eb1b20e2ba28b9a56e4aacac7f601795c5f272",
+  "base"
+ ],
+ [
+  "PreparedResidualTape",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/PreparedResidualTape.lean",
+  "0ade0e21da5d904a86211b350d4f3ed28bb55184a81e1de3bd46db2aa0c0baec",
+  "9c9c4709fe22627e1e3493d6726c73330359827747d66fe67a886332252fe1c0",
+  "base"
+ ],
+ [
+  "Pump",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Pump.lean",
+  "14e8d35b059f09273f3e40cd4d29de9807a381c72c598495ffee28d286345d24",
+  "c5c2db72d53272193b2dbb0dca6f9160771118c7fe5d37438f963c411c1e21a8",
+  "strict"
+ ],
+ [
+  "RankedCompactPrepared",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RankedCompactPrepared.lean",
+  "2ad3ccf103af3e45ddb98ebe81d1d695c3dbc3af0d70155708b5dd352e34ba91",
+  "699fa0ddc1a72293239c65fbad37bd6fa4529c3a820b4e62eb6980a5cc49fa0e",
+  "base"
+ ],
+ [
+  "RawCoverFirstSolve",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RawCoverFirstSolve.lean",
+  "d309ad3830346d7e5b2026788194bd4cda54d9500907a01a5df19f6b29b243ec",
+  "73c6de4606f1dc666c730ae69971ca464da8964ffe4e590e05db2c04dd28dc00",
+  "base"
+ ],
+ [
+  "ReadPositiveSplitRow",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ReadPositiveSplitRow.lean",
+  "0f7c7211da323c22547da696c40624838a134821609ab548e4c98355ab514c70",
+  "0ff0f6a5b9c7446264c6abb024f351b42afb78a2cb2fa7e1e54a55cc86b9cf7f",
+  "base"
+ ],
+ [
+  "RelabelCompactKeys",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RelabelCompactKeys.lean",
+  "a3f8010ea09e55d6b4f1ed5ce014f1eda382e2a6bcd34e5fd8bcac8ea64bb0f9",
+  "e58da20d2654fbf4830f512accd992ff6038992289e20c530073ef65c645639e",
+  "base"
+ ],
+ [
+  "RelabelCompactPair",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RelabelCompactPair.lean",
+  "6733fa9f44f05cba7513477015ba32c7a02e692e66f39c8c67e8573e1bd32de6",
+  "a04116a72fe0e219d5cc93079873973605d25ed2b95fa1702aebd071da0597c3",
+  "base"
+ ],
+ [
+  "ReleaseTopologicalNeighbor",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ReleaseTopologicalNeighbor.lean",
+  "b8b4155dee634249297d7b14a6170aead8b99baafab5038e00cf88b60adec6da",
+  "403a01c78a6295870e6776d52bfe859b39356b180d7f9f694c8d5bbb2a901c23",
+  "base"
+ ],
+ [
+  "ReleaseTopologicalSuccessors",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ReleaseTopologicalSuccessors.lean",
+  "78076aaa6dd0b9faa05005149927b36dba8fdee5c9e06c55788722b6ca2e4506",
+  "c8dc3a252fef9ff0270686163b8e02466789f017373e0046927e6df747bc41ca",
+  "base"
+ ],
+ [
+  "RequestTapeWrites",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RequestTapeWrites.lean",
+  "b8d41a5358b892f10c13a94b7c7bfe340af6e7aa30a8ab8a308a08e00095043b",
+  "e8b5cc86958817976761502c7a47c7efd200790be488225d181fbafc9fe796ec",
+  "base"
+ ],
+ [
+  "ResidualFromHostReply",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ResidualFromHostReply.lean",
+  "90f80f00685c6d6396175052c978c9448b4ff71219d2d68c02dc516f85c8a6ff",
+  "7be821851f3d869247935ff0ba211d6fe36b3d24025189f84e2ca8a4e8282f86",
+  "base"
+ ],
+ [
+  "RetireCmd",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RetireCmd.lean",
+  "e1f29c1e837df9b47ed2c1c4f1b6931431dd29eec4194c5847e97e233dfcf569",
+  "94ea5c702c27de67ad3ff8b16e1e7820d46f4ac59b55a9b7551c6d8cbdcea496",
+  "strict"
+ ],
+ [
+  "ReverseRank",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ReverseRank.lean",
+  "10ec92f26d690b6ee309466d3b1b77cdbe502c6bc7e750ffeb4b5f960cd4c77b",
+  "2c888938485a21cb4124bd8bd2430479beb86a74ca88d4590523129b2f3b1308",
+  "strict"
+ ],
+ [
+  "RunPass",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RunPass.lean",
+  "c7189889e94801aa70b08c57aebbd3463a376f81d54399b290e303a3b14323aa",
+  "f4ff64f2a8c80598ed716d791e119806b1ca0a56b4826f0f65585fc6d9330ab9",
+  "strict"
+ ],
+ [
+  "RunState",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RunState.lean",
+  "c388489f4d902697c54345ef3d5a8ab803b74e918ea03633770092769124a565",
+  "b6890c82bf05e789abcef931ba1aad8a66ba49fc3f0fa3500bce2fc2f90d4d9a",
+  "strict"
+ ],
+ [
+  "RunTopologicalWorklist",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/RunTopologicalWorklist.lean",
+  "01eb056c3acafdce598cd090491e1450cc14b592303becc3a39220e0c515d5d1",
+  "e027a3503a3d8a32489cbe8d91a609c11e4ece36b9c89e9ab3111f517bd16856",
+  "base"
+ ],
+ [
+  "ScatterPositiveSplitRows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/ScatterPositiveSplitRows.lean",
+  "ac20e9be1f0d27a2ff23129acde6239437efd25d2f19bbc362dd327edfb2b30b",
+  "7322b7fc8e80b0202ff7ad9abaed8d7c505df15ca06a6c20b7ac5ec1c039a7bc",
+  "base"
+ ],
+ [
+  "SeedCmd",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SeedCmd.lean",
+  "1c10c4f992c5b0418468bbe1a1269e6eb8c6fcc280a45a8ca47309c05b356887",
+  "7ed85a11cd9ff091e972fd66f86b8403395cd441cfff82414b1c9474e245ed4a",
+  "strict"
+ ],
+ [
+  "SeedFlowBuckets",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SeedFlowBuckets.lean",
+  "7eb11890e4e50d36157aa4ef6b3506d51ac48a0f31ba6ff68837a2727540d29a",
+  "472e8753914839c90b1287d8b0516e2b5b54dfa471f854eb14ed32d907c6008a",
+  "base"
+ ],
+ [
+  "SeedTokenDirectory",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SeedTokenDirectory.lean",
+  "90b21872d046273377a6ebd5f7728c210014ebfe1f4bf7c8362b7911eb0678e5",
+  "bd96f57a596cc0e480e49c337a0059d6f05fcb13188919beecefa2d552acef01",
+  "base"
+ ],
+ [
+  "SeedTopologicalStack",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SeedTopologicalStack.lean",
+  "a8b20cec4b1ff6a9c1624c5baacca1e2a5de74eb6ec37bf06cfdfc2ec5553c90",
+  "e808ab296ee6054c2ee8fcf18691e1290343f1e24e63a6eaa6c34ba34b612c06",
+  "base"
+ ],
+ [
+  "SliceTokenDirectory",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SliceTokenDirectory.lean",
+  "97e26048abb63d57e95122c347a45f5a6c319b1994daae7731d2a2973eca96ac",
+  "cb6be9ef79a895127d52514553a95ae516ad33132cdcc899821e54bb17b32cd3",
+  "base"
+ ],
+ [
+  "Snap",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Snap.lean",
+  "799970f2e3d92184cd7f081439d3cf19556927f3ff679ac5f1e8a1ca0580617d",
+  "9a836d0beaf65afb9d12b5944b7ff1a6253275b6a3ce4ad5572d888bf57b9e0f",
+  "strict"
+ ],
+ [
+  "SolveFirstAndExpose",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SolveFirstAndExpose.lean",
+  "28d7a6e133cc4437237ddc9044feca6c37fe7ee93c9f970a1beff4daf2b4b958",
+  "9fa9e4c51ee5da2d0c0935f4cf96103590f7d44e3cea482ae346fe95cb7801eb",
+  "base"
+ ],
+ [
+  "SolverWordCapacity",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SolverWordCapacity.lean",
+  "3739661c9a1f3be673bc3f3688cf2558e2069530110ab0e4bb0389bc5244211c",
+  "34442954d4d7b689d96137a668e779ef81a93e658a23b3765a1a91adcf1a92fa",
+  "base"
+ ],
+ [
+  "SortCompactInput",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SortCompactInput.lean",
+  "771181c94131129ae3749c25f9138f4df78600d3554d9425d45ffe0b029d1892",
+  "74cbc4a23a1c41de06afd5a7dda565fc0d5746dda93daf29ba76d99b7b853321",
+  "base"
+ ],
+ [
+  "SortIndexedDag",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SortIndexedDag.lean",
+  "6cc2f6e655dc048d8e6c0ed979d2626364e593b8e23e9a4a545f059fc4cb4683",
+  "9b29b90cef1af92c353fde1392ed2bfc0898e4f51354c12c828386cc04165b8c",
+  "base"
+ ],
+ [
+  "Split",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/core/Split.lean",
+  "c75677a42d2416372466c96eaad551a9a618f26af8c4a9105b470be987a5698e",
+  "bc4a0ba3b871ced04abbf48285bea81f342fae10fc593d3b73e3f5fdf521f3bd",
+  "strict"
+ ],
+ [
+  "SplitTokenBlock",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SplitTokenBlock.lean",
+  "55ebb5bcdf0ecca9ac18011d4e0fa05e0d9b81b9af43e8e80ab4d36d0cf05ab9",
+  "8438d0da4ad995979f6b27187533b6f01e63e65444b3809038b4cdd0cd568746",
+  "base"
+ ],
+ [
+  "StateView",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/StateView.lean",
+  "8aaca00e5f69d40eb1fe180fd7ccf2da7c2d294f8ce1594a07ae9cb6f2815480",
+  "4a7d56a386109a68a189bd34f707d2009583e99abe26acb64d3d891ab4b28f7f",
+  "strict"
+ ],
+ [
+  "Strands",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Strands.lean",
+  "b5e07e06abd86e3fdec54e8f8c593b44edcd6c5ab49e7a1253d3cea52aeb0486",
+  "9b5cdd402304ef6d8e93a31d10c37df3d59a72c9c9d020b40d855bd113c4ed40",
+  "strict"
+ ],
+ [
+  "SweepFlowOwners",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/SweepFlowOwners.lean",
+  "c655163b247569c0210bcc636c48049f022ee172849b7a1ad65d03c8011c4dba",
+  "71610a03c71ea98362ee3ab5f0ccb81fc366e8071a47e87269fdf027729d7d40",
+  "base"
+ ],
+ [
+  "TokenDirectoryAbstract",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/TokenDirectoryAbstract.lean",
+  "7984506ef2f9619331c4fb7e40ea067ae5f82295fcdacdff4fd60c646670ff62",
+  "440e186b275da7717aec9535b934555d3e12f9a1974d9eb699b602417a1d54cf",
+  "base"
+ ],
+ [
+  "TokenSlotArithmetic",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/TokenSlotArithmetic.lean",
+  "43cffb0004a8f51a6e641b70e467ad9f0f587d24ef3c192d579db72f960c198f",
+  "aad3b30ab5de03b48b9b306a149ea2e15ad1b8d97508a96871d72f54f1a84b52",
+  "base"
+ ],
+ [
+  "TopologicalSuccessorModel",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/TopologicalSuccessorModel.lean",
+  "5c2ee08df86b6d9c305e4d9e5f2f55839367a209e729cf77782a7819c556e51e",
+  "d1900f254357a585ebeb0eb2491b693a30609a3e96869056d1ba67c86e951c0a",
+  "base"
+ ],
+ [
+  "Transfer",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/Transfer.lean",
+  "57214e1ea222b1a6d61c45a1bf104c2d527f82b578595d779366b4c9143022f5",
+  "dfacc4a2f0bb088f3ed171b0aafc18157aec9f740820c5f1c656b64cf5390571",
+  "strict"
+ ],
+ [
+  "TransferTokenQuota",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/TransferTokenQuota.lean",
+  "1042e0b92b88d8f0f7e5884f836b5c74cac1553d5098e4bdb22f57fb3bece1b1",
+  "04ff4a88e0e35c6ff2c3757b8072e9ba6ff7baa8af9868521a544c3cfc5cad08",
+  "base"
+ ],
+ [
+  "VisitCmd",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/VisitCmd.lean",
+  "06eb60285f01071cf386daeba5eeb7d7929585e6fb2658ec29e9e8b1691a5093",
+  "f9a9d929be42e1732d7451fa050b1a7f90ced80b3c4e20905af60e3e66c33f64",
+  "strict"
+ ],
+ [
+  "WalkCodec",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WalkCodec.lean",
+  "ea803787bdca227d48065a093774acc0193f02d57b880e047e5da4fa4bb19327",
+  "45fdafed0afb2d3df046d6e232d5ebe2c0760de36fe03d42f9aa6e5473d8a11b",
+  "strict"
+ ],
+ [
+  "WordFieldBits",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WordFieldBits.lean",
+  "3d0559145f20df8ac4326650829c00a2882d0b9cfd9eba5a7df6cfdc1f794328",
+  "774fc23a470171dc07f11224485016a4e9feac4d9385658cc31eda38531e4c75",
+  "base"
+ ],
+ [
+  "WordLimbWidth",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WordLimbWidth.lean",
+  "0a8d1724002182a5c2b4f973968ddab5c66098440e0c32081ae7e8eacf59cf66",
+  "4d25057a5cdf5710d27d24ce4fa06d31f3e63292d697286e6101b8884be49c26",
+  "base"
+ ],
+ [
+  "WriteAllSplitVertexArcs",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteAllSplitVertexArcs.lean",
+  "7c2e3ce6ff819f61b5fa6c0b566edc3a687d006b99e67ccaec825b7ea0809049",
+  "8d9a0d6572721f53579a12e355e1db18a8795a9c40d9ba51ea116dedea89a375",
+  "base"
+ ],
+ [
+  "WriteAuxiliaryArc",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteAuxiliaryArc.lean",
+  "4043615818911db76633c727d60340fbc43fb0251c18b2ea2280a9aa81cbeb27",
+  "9e9aa3eefff53193af2b6361ab00e0e050acf7aad510d92e649dd7bc3d3ccde9",
+  "base"
+ ],
+ [
+  "WriteAuxiliaryRows",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteAuxiliaryRows.lean",
+  "209cdea5bc9030ced26a4bcad20c11442d8d8b3bdc90df8870f1e103917ad743",
+  "f085603b6c6ad69325289efb8d81495bcc2ad71813c78f05cb28f518696f3d02",
+  "base"
+ ],
+ [
+  "WriteAuxiliarySupply",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteAuxiliarySupply.lean",
+  "7f6ca6ebc2982c8a4a62437c7e6b1746119e72a80a977025fdaffde288c6b5a1",
+  "9ce7c88856253c6f71f45b30d97d3147144b7c78629307c62210b258581432eb",
+  "base"
+ ],
+ [
+  "WriteRankedSplitArc",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRankedSplitArc.lean",
+  "5d20cfb659dd93714c2f6c7648dda28afeac45abaf827319e683ba580f41cd87",
+  "9c5d88bd199b4fc6e6f891c5c6a83f32a24ec131732a7a02228251e785aae04b",
+  "base"
+ ],
+ [
+  "WriteRankedSplitArcs",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRankedSplitArcs.lean",
+  "da61976c66a10ff6dcaa6c1ad4b29c02adb2fc7e9bc60759b036989d5bd2fff2",
+  "8a05018c03008ad525f3160270c5e6d9dd36ffc1dc67cefccdc604f6d80c2a93",
+  "base"
+ ],
+ [
+  "WriteRequestArc",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRequestArc.lean",
+  "a6c6d5916e886eb7db5f825e0ea24eace9dbbd37b6f3755540e11e2d5c4a8ff0",
+  "6bc07fff3d0c08bed1d7fc12c66f19e1f50802b06f9b9cfb66e7fb5003ed5230",
+  "base"
+ ],
+ [
+  "WriteRequestBlock",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRequestBlock.lean",
+  "3a978e608e284b3761314532ec016f2d8b06758e096822798be0d4bc011247f5",
+  "ea1f2bd920bef9429c848215d638bf11a417e8302cada7797f1fc4386a61b413",
+  "base"
+ ],
+ [
+  "WriteRequestField",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRequestField.lean",
+  "c87f819388d760deae33b20a2c92c8a082b0b4eee27be13078a5cf31fa7d1369",
+  "f887bc29313d3131ed6bdadc7c6fba92bdfa7e582ffa7c9128048507ff0f6d95",
+  "base"
+ ],
+ [
+  "WriteRequestHeader",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteRequestHeader.lean",
+  "9cebc3af34cd545bc311980271a1e0d4819caa5055a7fa61df938dd5aa583476",
+  "ed3b6b25761850c0de9e91c985269a9872a392765d80dc3eead9155492f420e2",
+  "base"
+ ],
+ [
+  "WriteSplitArcBatch",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteSplitArcBatch.lean",
+  "4688452bf40204b8ed930b40513c890278d83c697ede3bc4fbb9fce40ab71a35",
+  "19c1c73c76212caaa50488d7ebfb9a06959792f77c426b5068b69c0ad84b8fb8",
+  "base"
+ ],
+ [
+  "WriteSplitSupply",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteSplitSupply.lean",
+  "a2721e46670d109766956b6596cb5360fb13dcdcb13e7ea2e682b5ce503da7a5",
+  "ec2cd27f33a61fa52eb3baad15b3b36f5d4b3a142edbc5c280bfa9151130d48d",
+  "base"
+ ],
+ [
+  "WriteSplitVertexArcs",
+  "Greedy Algorithms for Shortcut Sets and Hopsets/verification/release/cover/WriteSplitVertexArcs.lean",
+  "2cb570acaf96ea3d51d21815895aff48b04eaf1c3365ecb3237748e46314d1bc",
+  "d4f93048d4150c893621c20aef7bfadef920ef602cff4f4127f09ee14baa065e",
+  "base"
+ ]
+]
