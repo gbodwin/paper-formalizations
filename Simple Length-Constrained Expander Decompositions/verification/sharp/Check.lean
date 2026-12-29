@@ -1,0 +1,3 @@
+import LengthExpander
+#print axioms LengthExpander.SharpCuts.sharp_cut_counterexamples
+#check LengthExpander.SharpCuts.sharp_cut_counterexamples

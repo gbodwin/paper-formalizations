@@ -39,6 +39,7 @@ import LengthExpander.RealUnionWitness
 import LengthExpander.RescalingCounterexample
 import LengthExpander.ScaledIntegralExtraction
 import LengthExpander.SequentialDemandGeometry
+import LengthExpander.SharpCutCounterexamples
 import LengthExpander.SourceCorrections
 import LengthExpander.SparseOrder
 import LengthExpander.SparseOrientation
