@@ -34,5 +34,5 @@ jobs:
           cmp BH-v3-CP09.tar.gz "$RUNNER_TEMP/folklore11/cp10/BH-v3-CP09.tar.gz"
           cmp cp11/Crosswalk.md "$RUNNER_TEMP/folklore11/Crosswalk.md"
           for source in cp9/*.lean cp10/modules/*.lean cp11/modules/*.lean; do
-            cmp "$source" "$RUNNER_TEMP/folklore11/$source"
+            cmp "$source" "$RUNNER_TEMP/folklore11/${source#cp11/}"
           done
