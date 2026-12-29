@@ -8,23 +8,23 @@ Unit-hop distances above real s exclude exactly walks up to floor(s). No explici
 
 [`IsRealParallelGreedy`](../../LengthExpander/RealParameterArboricity.lean) · [`real_parallelGreedy_iff_floor`](../../LengthExpander/RealParameterArboricity.lean)
 
-### [Theorem 1.2](https://arxiv.org/pdf/2510.10227v1#page=3) · Verified with conventions
+### [Theorem 1.2](https://arxiv.org/pdf/2510.10227v1#page=3) · Nonzero except on edgeless input
 
-Unit capacities and original degrees. Cost ≤ 256s n^(8/s) φm for real s, ≤ 64s n^(4/s) φm for integral s. Zero decomposition allowed.
+Original asymptotic cost with nonzero output for m > 0 by specialization of the general proof. Earlier direct bounds 256s n^(8/s) φm for real s and 64s n^(4/s) φm for integers allow zero. At m = 0 the literal nonzero clause is impossible.
 
-[`exists_real_degree_decomposition`](../../LengthExpander/RealDegreeTheorems.lean) · [`exists_degree_decomposition`](../../LengthExpander/DegreeDecomposition.lean)
+[`exists_real_degree_decomposition`](../../LengthExpander/RealDegreeTheorems.lean) · [`exists_degree_decomposition`](../../LengthExpander/DegreeDecomposition.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
 
-### [Theorem 1.3](https://arxiv.org/pdf/2510.10227v1#page=4) · Author decision pending
+### [Theorem 1.3](https://arxiv.org/pdf/2510.10227v1#page=4) · Approved corrected theorem
 
-Unrestricted real exponent refuted. Integer result verified. Separate real alternative gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). No replacement authorized here.
+Real s ≥ 2 gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). The original unrestricted real exponent is refuted. Even and stronger odd integer bounds retained.
 
 [`parallelGreedy_forest_partition`](../../LengthExpander/ForestPartition.lean) · [`completeBipartite_real_parallelGreedy`](../../LengthExpander/BipartiteCounterexample.lean) · [`no_uniform_four_fifths_forest_bound`](../../LengthExpander/BipartiteCounterexample.lean) · [`real_radius_partition`](../../LengthExpander/RadiusPartition.lean)
 
 ### [Theorem 1.4](https://arxiv.org/pdf/2510.10227v1#page=4) · Verified with conventions
 
-Nonempty sparse sequence, original degrees and unit capacities. Exact scaled union. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.
+Nonempty sparse sequence, original degrees and unit capacities. Actual nonzero scaled union, including s′ below 2. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.
 
-[`real_degree_sparseSequence_union`](../../LengthExpander/RealDegreeTheorems.lean) · [`degree_sparseSequence_union`](../../LengthExpander/DegreeUnion.lean)
+[`real_degree_sparseSequence_union`](../../LengthExpander/RealDegreeTheorems.lean) · [`degree_sparseSequence_union`](../../LengthExpander/DegreeUnion.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Theorem 2.1](https://arxiv.org/pdf/2510.10227v1#page=6) · Cited and bypassed
 
@@ -50,11 +50,11 @@ All row and column sums separately bounded. Equivalent to the printed maximum.
 
 [`Respects`](../../LengthExpander/Demands.lean)
 
-### [Definition 2.5](https://arxiv.org/pdf/2510.10227v1#page=7) · Convention
+### [Definition 2.5](https://arxiv.org/pdf/2510.10227v1#page=7) · Exact nonzero condition
 
-Nonnegative increases. Cost sums over actual edges. Decompositions may be zero. Positive-volume sparse inputs in the counterexample are nonzero on actual edges.
+Costs sum over actual edges. Positive input volume forces a strictly positive edge increase for s ≥ 1. See 2.13 for the exceptional decomposition inputs.
 
-[`cutCost`](../../LengthExpander/Cuts.lean) · [`actual_cuts`](../../LengthExpander/SharpCutCounterexamples.lean)
+[`cutCost`](../../LengthExpander/Cuts.lean) · [`actual_cuts`](../../LengthExpander/SharpCutCounterexamples.lean) · [`NonzeroOnEdges`](../../LengthExpander/NonzeroOutput.lean) · [`volume_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean) · [`nonzero_necessary`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Definition 2.6](https://arxiv.org/pdf/2510.10227v1#page=7) · Implemented
 
@@ -98,11 +98,11 @@ Absence of sparse cuts under the positive-volume convention.
 
 [`IsExpander`](../../LengthExpander/Cuts.lean)
 
-### [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8) · Zero-output convention
+### [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8) · Minimal exception pending
 
-Cost ≤ κφN and expansion after adding hsC. Definition 2.5 literally forbids zero even on edgeless inputs.
+Cost ≤ κφN and expansion after adding hsC. For φ > 0 a nonzero result with the stated asymptotic guarantee exists iff some edge exists and either N > 0 or some edge has capacity zero.
 
-[`IsDecomposition`](../../LengthExpander/Cuts.lean)
+[`IsDecomposition`](../../LengthExpander/Cuts.lean) · [`CanIncrease`](../../LengthExpander/NonzeroOutput.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Definition 3.1](https://arxiv.org/pdf/2510.10227v1#page=9) · Implemented
 
@@ -142,21 +142,21 @@ Exact finite sampling at nr ≤ m. The separate low-density case completes the p
 
 ### [Theorem 4.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Approved corrected theorem
 
-Finite cuts with M > 0. Output sparsity ≤ 512t N^(2/t) T/M at original real output parameters. Integer bound retained.
+Finite cuts with M > 0. Nonzero union with sparsity ≤ 512t N^(2/t) T/M at original output parameters, including s′ below 2. Integer strength retained.
 
-[`rounded_union`](../../LengthExpander/RoundedCutBounds.lean) · [`union_sparseCut_explicit`](../../LengthExpander/UnionBoundConstants.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean)
+[`rounded_union`](../../LengthExpander/RoundedCutBounds.lean) · [`union_sparseCut_explicit`](../../LengthExpander/UnionBoundConstants.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Lemma 4.2](https://arxiv.org/pdf/2510.10227v1#page=12) · Verified with printed constant
 
-For a general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs the loss is exactly bounded by 8α. No 2N hypothesis needed.
+Finite cuts with M > 0. A general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs suffices for the printed loss 8α. No 2N hypothesis needed.
 
-[`lemma_4_2`](../../LengthExpander/GenericUnion.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`roles_card`](../../LengthExpander/RoleSelection.lean) · [`support_injection`](../../LengthExpander/SupportDispersion.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean)
+[`lemma_4_2`](../../LengthExpander/GenericUnion.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`roles_card`](../../LengthExpander/RoleSelection.lean) · [`support_injection`](../../LengthExpander/SupportDispersion.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
 
-### [Theorem 5.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Approved corrected theorem
+### [Theorem 5.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Approved exponent with a definition exception pending
 
-Slack 8t (2N)^(2/t) at the actual hs scale, under zero-output convention. Integer bound retained.
+Slack κ₀ = 8t (2N)^(2/t) at the original hs scale when zero is allowed. For any δ > 0, a nonzero solution with slack κ₀+δ exists exactly on the feasible inputs. At N = 0 either slack gives the same zero cost bound.
 
-[`rounded_decomposition`](../../LengthExpander/RoundedCutBounds.lean) · [`exists_direct_decomposition`](../../LengthExpander/DirectDecomposition.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean)
+[`rounded_decomposition`](../../LengthExpander/RoundedCutBounds.lean) · [`exists_direct_decomposition`](../../LengthExpander/DirectDecomposition.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Lemma 5.2](https://arxiv.org/pdf/2510.10227v1#page=13) · Verified
 
@@ -196,12 +196,12 @@ The factor 1/(2α) can give 1/2. At α = 0 it is undefined. The generic proof co
 
 ### [Lemma A.6](https://arxiv.org/pdf/2510.10227v1#page=16) · False as universally stated
 
-Repeated stages may reuse edges. Only arithmetic conditional on positive α and exact edge accounting is verified for this formula.
+Repeated demands and reciprocal units defeat the edge count. Verified conditional arithmetic and a replacement using the support of the selected graph.
 
-[`forest_mass`](../../LengthExpander/SourceDetails.lean)
+[`forest_mass`](../../LengthExpander/SourceDetails.lean) · [`forest_support`](../../LengthExpander/SupportDispersion.lean)
 
 ### [Lemma A.7](https://arxiv.org/pdf/2510.10227v1#page=16) · False as universally stated
 
-An arbitrary separated demand can be much smaller than the maximum. The successful proof uses stagewise near maximizing witnesses and preserves strict separation.
+Small witnesses can miss the maximum. Original-graph nearness need not suffice. The alternative volume proof uses stagewise near maximizing witnesses, integral projection and strict separation.
 
-[`short_pair_near`](../../LengthExpander/DispersedPairGeometry.lean) · [`short_pair_far`](../../LengthExpander/RealCutSequence.lean) · [`short_pair_far`](../../LengthExpander/DispersedPairGeometry.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean)
+[`short_pair_near`](../../LengthExpander/DispersedPairGeometry.lean) · [`short_pair_far`](../../LengthExpander/RealCutSequence.lean) · [`short_pair_far`](../../LengthExpander/DispersedPairGeometry.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`exists_volume_witness`](../../LengthExpander/Cuts.lean)

@@ -1,0 +1,8 @@
++ git rev-parse HEAD
+098eae77a4890aa5c7723e2fb067632b6c558639
++ lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
++ lake env leanchecker --fresh -v LengthExpander
+replaying LengthExpander with --fresh
++ echo 'Fresh replay passed'
+Fresh replay passed

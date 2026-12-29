@@ -1,11 +1,12 @@
 {
   "source": "arXiv:2510.10227v1",
-  "proof_commit": "c42855bb65534373fc99e7ad3b9dab909d7eae2a",
+  "proof_commit": "2e8a36c24f82debd7321edf597e84b5444798090",
   "approved_exponent_replacements": [
+    "Theorem 1.3",
     "Theorem 4.1",
     "Theorem 5.1"
   ],
-  "standalone_decision": "Theorem 1.3 unchanged pending author decision",
+  "pending_decision": "Definition 2.13 minimal zero-output exception on impossible inputs",
   "items": [
     {
       "id": "Definition 1.1",
@@ -26,14 +27,17 @@
       "id": "Theorem 1.2",
       "printed_page": 2,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=3",
-      "status": "Verified with conventions",
-      "scope": "Unit capacities and original degrees. Cost ≤ 256s n^(8/s) φm for real s, ≤ 64s n^(4/s) φm for integral s. Zero decomposition allowed.",
+      "status": "Nonzero except on edgeless input",
+      "scope": "Original asymptotic cost with nonzero output for m > 0 by specialization of the general proof. Earlier direct bounds 256s n^(8/s) φm for real s and 64s n^(4/s) φm for integers allow zero. At m = 0 the literal nonzero clause is impossible.",
       "declaring_modules": {
         "exists_real_degree_decomposition": [
           "RealDegreeTheorems"
         ],
         "exists_degree_decomposition": [
           "DegreeDecomposition"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -41,8 +45,8 @@
       "id": "Theorem 1.3",
       "printed_page": 3,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=4",
-      "status": "Author decision pending",
-      "scope": "Unrestricted real exponent refuted. Integer result verified. Separate real alternative gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). No replacement authorized here.",
+      "status": "Approved corrected theorem",
+      "scope": "Real s ≥ 2 gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). The original unrestricted real exponent is refuted. Even and stronger odd integer bounds retained.",
       "declaring_modules": {
         "parallelGreedy_forest_partition": [
           "ForestPartition"
@@ -63,13 +67,16 @@
       "printed_page": 3,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=4",
       "status": "Verified with conventions",
-      "scope": "Nonempty sparse sequence, original degrees and unit capacities. Exact scaled union. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.",
+      "scope": "Nonempty sparse sequence, original degrees and unit capacities. Actual nonzero scaled union, including s′ below 2. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.",
       "declaring_modules": {
         "real_degree_sparseSequence_union": [
           "RealDegreeTheorems"
         ],
         "degree_sparseSequence_union": [
           "DegreeUnion"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -128,14 +135,23 @@
       "id": "Definition 2.5",
       "printed_page": 6,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
-      "status": "Convention",
-      "scope": "Nonnegative increases. Cost sums over actual edges. Decompositions may be zero. Positive-volume sparse inputs in the counterexample are nonzero on actual edges.",
+      "status": "Exact nonzero condition",
+      "scope": "Costs sum over actual edges. Positive input volume forces a strictly positive edge increase for s ≥ 1. See 2.13 for the exceptional decomposition inputs.",
       "declaring_modules": {
         "cutCost": [
           "Cuts"
         ],
         "actual_cuts": [
           "SharpCutCounterexamples"
+        ],
+        "NonzeroOnEdges": [
+          "NonzeroOutput"
+        ],
+        "volume_nonzero_on_edges": [
+          "NonzeroOutput"
+        ],
+        "nonzero_necessary": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -239,11 +255,17 @@
       "id": "Definition 2.13",
       "printed_page": 7,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=8",
-      "status": "Zero-output convention",
-      "scope": "Cost ≤ κφN and expansion after adding hsC. Definition 2.5 literally forbids zero even on edgeless inputs.",
+      "status": "Minimal exception pending",
+      "scope": "Cost ≤ κφN and expansion after adding hsC. For φ > 0 a nonzero result with the stated asymptotic guarantee exists iff some edge exists and either N > 0 or some edge has capacity zero.",
       "declaring_modules": {
         "IsDecomposition": [
           "Cuts"
+        ],
+        "CanIncrease": [
+          "NonzeroOutput"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -339,7 +361,7 @@
       "printed_page": 11,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
       "status": "Approved corrected theorem",
-      "scope": "Finite cuts with M > 0. Output sparsity ≤ 512t N^(2/t) T/M at original real output parameters. Integer bound retained.",
+      "scope": "Finite cuts with M > 0. Nonzero union with sparsity ≤ 512t N^(2/t) T/M at original output parameters, including s′ below 2. Integer strength retained.",
       "declaring_modules": {
         "rounded_union": [
           "RoundedCutBounds"
@@ -349,6 +371,9 @@
         ],
         "sharp_cut_counterexamples": [
           "SharpCutCounterexamples"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -357,7 +382,7 @@
       "printed_page": 11,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
       "status": "Verified with printed constant",
-      "scope": "For a general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs the loss is exactly bounded by 8α. No 2N hypothesis needed.",
+      "scope": "Finite cuts with M > 0. A general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs suffices for the printed loss 8α. No 2N hypothesis needed.",
       "declaring_modules": {
         "lemma_4_2": [
           "GenericUnion"
@@ -373,6 +398,9 @@
         ],
         "generic_volume": [
           "GenericUnion"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -380,8 +408,8 @@
       "id": "Theorem 5.1",
       "printed_page": 11,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
-      "status": "Approved corrected theorem",
-      "scope": "Slack 8t (2N)^(2/t) at the actual hs scale, under zero-output convention. Integer bound retained.",
+      "status": "Approved exponent with a definition exception pending",
+      "scope": "Slack κ₀ = 8t (2N)^(2/t) at the original hs scale when zero is allowed. For any δ > 0, a nonzero solution with slack κ₀+δ exists exactly on the feasible inputs. At N = 0 either slack gives the same zero cost bound.",
       "declaring_modules": {
         "rounded_decomposition": [
           "RoundedCutBounds"
@@ -391,6 +419,9 @@
         ],
         "sharp_cut_counterexamples": [
           "SharpCutCounterexamples"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
         ]
       }
     },
@@ -489,10 +520,13 @@
       "printed_page": 15,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
       "status": "False as universally stated",
-      "scope": "Repeated stages may reuse edges. Only arithmetic conditional on positive α and exact edge accounting is verified for this formula.",
+      "scope": "Repeated demands and reciprocal units defeat the edge count. Verified conditional arithmetic and a replacement using the support of the selected graph.",
       "declaring_modules": {
         "forest_mass": [
           "SourceDetails"
+        ],
+        "forest_support": [
+          "SupportDispersion"
         ]
       }
     },
@@ -501,7 +535,7 @@
       "printed_page": 15,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
       "status": "False as universally stated",
-      "scope": "An arbitrary separated demand can be much smaller than the maximum. The successful proof uses stagewise near maximizing witnesses and preserves strict separation.",
+      "scope": "Small witnesses can miss the maximum. Original-graph nearness need not suffice. The alternative volume proof uses stagewise near maximizing witnesses, integral projection and strict separation.",
       "declaring_modules": {
         "short_pair_near": [
           "DispersedPairGeometry"
@@ -512,6 +546,9 @@
         ],
         "generic_volume": [
           "GenericUnion"
+        ],
+        "exists_volume_witness": [
+          "Cuts"
         ]
       }
     }
