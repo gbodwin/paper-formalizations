@@ -1,0 +1,29 @@
+{
+  "title": "Vertex Fault-Tolerant Emulators",
+  "edition": "CP28",
+  "status": "private candidate",
+  "scope": "paper only",
+  "source": "https://arxiv.org/pdf/2109.08042v2",
+  "readerUTF8SHA256": "8e55c6a9153c585f8548380481681dcfe82a673e4c27c835bd40509f3f500588",
+  "pdfSHA256": null,
+  "predecessorSHA256": "544f93f0ffdbbd07fc7ebf1e61479053cbe0358135eecd1161fff97ba7d37ba7",
+  "entry": "VFTEmulators/Paper.lean",
+  "readme": "README.md",
+  "crosswalk": "CROSSWALK.md",
+  "assumptions": [
+    "For the conditional lower bound, all sufficiently large exact orders admit density Ω_k(N^(1+1/k)) and girth at least 2k+2.",
+    "The explicit upper-bound dependence is 2^{O(k log k)}."
+  ],
+  "verification": "evidence/verification.json",
+  "review": "evidence/REVIEW.md",
+  "checksums": "SHA256SUMS",
+  "files": {
+    "README.md": "79d6a2e693bee665ef701f1595835e043bebffc78898f5d98237f4c00358a820",
+    "CROSSWALK.md": "0b7f9c16287d3906f618ddfe62458a5e69b6175dbadd889ae55124a589c20c92",
+    "VFTEmulators/Paper.lean": "60a6d87608007b21742940490d988b26fae24a5e9e518a64d78b37cc23a1ba28",
+    "evidence/verification.json": "923845821812dc28d8adb90c087a51866a0a4fea33fff1aebf522354c0387a6f",
+    "evidence/REVIEW.md": "a4c68df333b85ce23da84e38e5dd06f4576c91d4582ff31fb54deea83655ad33",
+    "evidence/kernel.log": "8a8d0c6c1096ba7d62c4f27e7734feeba847b14158936688b846cbd4089dd66d",
+    "evidence/axioms.log": "d7667919e50257a8d8e5c9001bd660209d2c78d16989b6a77b3d41aff12272d2"
+  }
+}

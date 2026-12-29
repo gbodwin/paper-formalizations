@@ -1,0 +1,5 @@
+arXiv:2109.08042v2
+19 November 2021
+https://arxiv.org/pdf/2109.08042v2
+UTF-8 reader text SHA-256 8e55c6a9153c585f8548380481681dcfe82a673e4c27c835bd40509f3f500588
+The digest is for the pinned text extraction. A PDF byte hash is unavailable.

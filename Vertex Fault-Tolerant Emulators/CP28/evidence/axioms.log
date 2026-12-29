@@ -1,0 +1,735 @@
+Axiom audit passed: 7487 declarations defined in VFTEmulators modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+VFTEmulators.theorem_1_1_online {V : Type} [DecidableEq V] [Fintype V] {f k : ℕ} (X : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (hn : f ≤ Fintype.card V) (pk : 0 < k) :
+  ∃ H,
+    VFTEmulators.Emulator X.G H (VFTEmulators.undirected X.W) f (2 * k - 1) ∧
+      VFTEmulators.Inter.headline (Fintype.card V) f k (Finset.card H)
+'VFTEmulators.theorem_1_1_online' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_1_efficient {V : Type} [DecidableEq V] [Fintype V] {f k : ℕ} (Y : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (pk : 0 < k) :
+  let Ω := VFTEmulators.Stream.Fair V (min k (Fintype.card V));
+  have out := VFTEmulators.Policy.adapt Y f k;
+  (∀ (z : Ω),
+      (out z).2 ≤
+          VFTEmulators.Stream.worst (Fintype.card V) f (min k (Fintype.card V)) + 1 + Fintype.card V * Fintype.card V ∧
+        VFTEmulators.Emulator Y.G (out z).1 (VFTEmulators.undirected Y.W) f (2 * k - 1)) ∧
+    ∃ E,
+      (Fintype.card V + 1) ^ 7 * E.card ≤ 2 * Fintype.card Ω ∧
+        ∀ z ∉ E, VFTEmulators.Inter.headline (Fintype.card V) f k (Finset.card (out z).1)
+'VFTEmulators.theorem_1_1_efficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.algorithm_two_exact {V : Type} [DecidableEq V] [Fintype V] {f k : ℕ} (X : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (pk : 0 < k) (simple one : Bool) :
+  let d := VFTEmulators.Inter.choice (Fintype.card V) f k;
+  let Ω := VFTEmulators.Length.Tape V d k;
+  have output := fun t => VFTEmulators.selectedScan X.G X.W f k (32 * k * d) d (VFTEmulators.Length.full ⋯ t);
+  ∃ E,
+    (Fintype.card V + 1) ^ 7 * E.card ≤ Fintype.card Ω ∧
+      (∀ (t : Ω), VFTEmulators.Emulator X.G (output t) (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+        ∀ t ∉ E, VFTEmulators.Inter.headline (Fintype.card V) f k (Finset.card (output t))
+'VFTEmulators.algorithm_two_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.absorb_factor {k : ℕ} (pk : 0 < k) :
+  4 * VFTEmulators.Inter.factor k * (1073741824 * k ^ 4) * (2 * k) ≤ VFTEmulators.Inter.growth k
+'VFTEmulators.Inter.absorb_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.to_headline {n f k m g : ℕ} (pk : 0 < k) (hg : g ≤ 2 * k * f)
+  (bound : VFTEmulators.Inter.Rate n g k m) : VFTEmulators.Inter.headline n f k m
+'VFTEmulators.Inter.to_headline' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_2 {n f : ℕ} (hn : 2 ≤ n) (hf : 0 < f) (hfn : f ≤ n) :
+  ∃ B,
+    f * n ^ 3 ≤ (3360 * Finset.card B) ^ 2 ∧
+      ∀ (H : VFTEmulators.Graph (Fin n)),
+        VFTEmulators.Emulator B H VFTEmulators.unitW f 3 → f * n ^ 3 ≤ (3360 * Finset.card H) ^ 2
+'VFTEmulators.theorem_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_3 {k C N₀ : ℕ} (g : VFTEmulators.AllOrdersGirth k C N₀) (hk : 3 ≤ k) :
+  (∀ n ≥ max 6 (4 * N₀ ^ 2),
+      ∀ (f : ℕ),
+        1 ≤ f →
+          f ≤ n →
+            ∃ B,
+              ∀ (H : VFTEmulators.Graph (Fin n)),
+                VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+                  n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * C * Finset.card H) ^ (2 * k)) ∧
+    ∀ n ≥ 6,
+      ∀ (f : ℕ),
+        1 ≤ f →
+          f ≤ n →
+            ∃ B,
+              ∀ (H : VFTEmulators.Graph (Fin n)),
+                VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+                  n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * max C (N₀ ^ 2) * Finset.card H) ^ (2 * k)
+'VFTEmulators.theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+def VFTEmulators.AllOrdersGirth : ℕ → ℕ → ℕ → Prop :=
+fun k C N₀ => ∀ N ≥ N₀, ∃ G, VFTEmulators.girthAbove G (2 * k) ∧ N ^ (k + 1) ≤ (C * Finset.card G) ^ k
+VFTEmulators.theorem_1_3_family {k C f : ℕ} (supply : VFTEmulators.GirthFamily k C) (hk : 3 ≤ k) (hf : 1 ≤ f) (L : ℕ) :
+  ∃ n₀,
+    L ≤ n₀ ∧
+      f ≤ n₀ ∧
+        ∀ (n : ℕ),
+          n₀ ≤ n →
+            n ≤ 2 * n₀ →
+              ∃ B,
+                ∀ (H : VFTEmulators.Graph (Fin n)),
+                  VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+                    n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * (4 * C) * Finset.card H) ^ (2 * k)
+'VFTEmulators.theorem_1_3_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_3_of_supply {n f k C : ℕ} (supply : VFTEmulators.Supply k C) (hk : 3 ≤ k) (hn : 6 ≤ n)
+  (hf : 1 ≤ f) (hfn : f ≤ n) :
+  ∃ B,
+    ∀ (H : VFTEmulators.Graph (Fin n)),
+      VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+        n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * C * Finset.card H) ^ (2 * k)
+'VFTEmulators.theorem_1_3_of_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_3_eventual {k C N₀ : ℕ} (supply : VFTEmulators.EventualGirth k C N₀) (hk : 3 ≤ k) (n : ℕ)
+  (hn : max 6 (4 * N₀ ^ 2) ≤ n) (f : ℕ) (hf : 1 ≤ f) (hfn : f ≤ n) :
+  ∃ B,
+    ∀ (H : VFTEmulators.Graph (Fin n)),
+      VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+        n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * C * Finset.card H) ^ (2 * k)
+'VFTEmulators.theorem_1_3_eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_3_all_orders {n f k C N₀ : ℕ} (g : VFTEmulators.EventualGirth k C N₀) (hk : 3 ≤ k) (hn : 6 ≤ n)
+  (hf : 1 ≤ f) (hfn : f ≤ n) :
+  ∃ B,
+    ∀ (H : VFTEmulators.Graph (Fin n)),
+      VFTEmulators.Emulator B H VFTEmulators.unitW f (2 * k - 1) →
+        n ^ (2 * (k + 1)) * f ^ (k - 1) ≤ (64 * k * max C (N₀ ^ 2) * Finset.card H) ^ (2 * k)
+'VFTEmulators.theorem_1_3_all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_4.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {f : ℕ} (G : VFTEmulators.Graph V)
+  (hf : 0 < f) (hfn : f ≤ Fintype.card V) :
+  ∃ H,
+    VFTEmulators.Additive G H f 2 ∧
+      Finset.card H ≤
+        Fintype.card V * (2 * VFTEmulators.scale (Fintype.card V) f false) * (1 + 6 * Nat.clog 2 (Fintype.card V + 1))
+'VFTEmulators.theorem_1_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.theorem_1_5.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {f : ℕ} (G : VFTEmulators.Graph V)
+  (hf : 0 < f) (hfn : f ≤ Fintype.card V) :
+  ∃ H,
+    VFTEmulators.Additive G H f 4 ∧
+      Finset.card H ≤
+        Fintype.card V * (VFTEmulators.scale (Fintype.card V) f true + f) * (1 + 6 * Nat.clog 2 (Fintype.card V + 1))
+'VFTEmulators.theorem_1_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Fast.theorem_1_4_time {n f : ℕ} (G : VFTEmulators.Graph (Fin n)) (A : VFTEmulators.Fast.Matrix n)
+  (input : ∀ (a b : Fin n), A a b = true ↔ VFTEmulators.Adj G a b) (hf : 0 < f) (hfn : f ≤ n) :
+  VFTEmulators.Fast.Guarantee G A f false 2 (n * (2 * VFTEmulators.scale n f false) * (1 + 24 * Nat.clog 2 (n + 1)))
+'VFTEmulators.Fast.theorem_1_4_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Fast.theorem_1_5_time {n f : ℕ} (G : VFTEmulators.Graph (Fin n)) (A : VFTEmulators.Fast.Matrix n)
+  (input : ∀ (a b : Fin n), A a b = true ↔ VFTEmulators.Adj G a b) (hf : 0 < f) (hfn : f ≤ n) :
+  VFTEmulators.Fast.Guarantee G A f true 4 (n * (VFTEmulators.scale n f true + f) * (1 + 24 * Nat.clog 2 (n + 1)))
+'VFTEmulators.Fast.theorem_1_5_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_2_2.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] (G : VFTEmulators.Graph V)
+  (W : Sym2 V → ENNReal) (f d : ℕ) (coins : Sym2 V → V → V → Fin (d ^ 2)) :
+  VFTEmulators.Emulator G (VFTEmulators.algorithm1 G W f d coins) (VFTEmulators.undirected W) f 5
+'VFTEmulators.lemma_2_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Online.lemma_2_3_failure {q : ℕ} (hq : 2 ≤ q) :
+  have m := VFTEmulators.Online.branches q;
+  have n := Fintype.card (VFTEmulators.Online.Node m);
+  have d := 2 * q;
+  n = 4 * q ^ 3 ∧
+    d ^ 3 = 2 * n ∧
+      (∀ (c : VFTEmulators.Online.Tape m d), (VFTEmulators.Online.plan m).Legal (VFTEmulators.Online.record c) c 2) ∧
+        d ^ 2 * (VFTEmulators.Online.obey m d (q ^ 3)).card ≤ 2 * Fintype.card (VFTEmulators.Online.Tape m d)
+'VFTEmulators.Online.lemma_2_3_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Online.Priority.global_failure (C L M : ℕ) :
+  ∃ s,
+    2 ≤ s ∧
+      M ≤ s ∧
+        have m := VFTEmulators.Online.Priority.leaves s;
+        have n := Fintype.card (Fin s × VFTEmulators.Online.Node m);
+        have d := 2 * s ^ 2;
+        have A := C * Nat.clog 2 n ^ L * 2 * d ^ 2;
+        have N := Fintype.card (VFTEmulators.Online.Priority.World s m d);
+        n = 4 * s ^ 6 ∧
+          d ^ 3 = 2 * n ∧
+            0 < N ∧
+              (∀ (w : VFTEmulators.Online.Priority.World s m d) (j : Fin s),
+                  VFTEmulators.Online.Priority.actual (VFTEmulators.Online.Priority.restrict w.1 j) (w.2 j)) ∧
+                4 ^ s * (VFTEmulators.Online.Priority.lifts (VFTEmulators.Online.Priority.allPass s m d A)).card ≤
+                  3 ^ s * N
+'VFTEmulators.Online.Priority.global_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Online.Union.concatenated_failure (C L M : ℕ) :
+  ∃ s,
+    2 ≤ s ∧
+      M ≤ s ∧
+        have m := VFTEmulators.Online.Priority.leaves s;
+        have n := Fintype.card (VFTEmulators.Online.Union.Vertex s m);
+        have d := 2 * s ^ 2;
+        have A := C * Nat.clog 2 n ^ L * 2 * d ^ 2;
+        have N := Fintype.card (VFTEmulators.Online.Union.Trial s m d);
+        n = 4 * s ^ 6 ∧
+          d ^ 3 = 2 * n ∧
+            0 < N ∧
+              (∀ (w : VFTEmulators.Online.Union.Trial s m d), VFTEmulators.Online.Union.execution w) ∧
+                4 ^ s * (VFTEmulators.Online.Union.successSet s m d A).card ≤ 3 ^ s * N
+'VFTEmulators.Online.Union.concatenated_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.selector_counts {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (Y : VFTEmulators.Live.Input V)
+  (R : VFTEmulators.Policy.Selector Y) (hf : 0 < f) (hfn : f ≤ Fintype.card V) :
+  have X := VFTEmulators.Policy.original Y R;
+  have law := VFTEmulators.Policy.Input.paperCoin f hf ⋯;
+  have s := VFTEmulators.Policy.Input.scale (Fintype.card V) f;
+  ∃ B,
+    (↑(Fintype.card V) + 1) ^ 7 * VFTEmulators.Law.prob law B ≤ 1 ∧
+      ∀ w ∉ B,
+        have S := X.S f w;
+        2 * ↑(VFTEmulators.mu S X.rank (X.fault f w)) ≤
+            s ^ 2 * ↑S.card + ↑(Fintype.card V) ^ 2 * ↑f * ↑(VFTEmulators.Policy.Input.excess (Fintype.card V)) ∧
+          ↑(X.bonusEdges f w).card ≤
+            129 * ↑S.card +
+              24 * (↑(Fintype.card V) ^ 2 * ↑f / s ^ 2) * ↑(VFTEmulators.Policy.Input.overhead (Fintype.card V))
+'VFTEmulators.selector_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.Input.lemmas_2_4_2_5 {V : Type} [DecidableEq V] [Fintype V] (X : VFTEmulators.Policy.Input V)
+  (f : ℕ) (hf : 0 < f) (hfn : f ≤ Fintype.card V) :
+  have hn := ⋯;
+  have law := VFTEmulators.Policy.Input.paperCoin f hf hn;
+  have s := VFTEmulators.Policy.Input.scale (Fintype.card V) f;
+  ∃ B,
+    (↑(Fintype.card V) + 1) ^ 7 * VFTEmulators.Law.prob law B ≤ 1 ∧
+      ∀ w ∉ B,
+        have S := X.S f w;
+        2 * ↑(VFTEmulators.mu S X.rank (X.fault f w)) ≤
+            s ^ 2 * ↑S.card + ↑(Fintype.card V) ^ 2 * ↑f * ↑(VFTEmulators.Policy.Input.excess (Fintype.card V)) ∧
+          ↑(X.bonusEdges f w).card ≤
+            129 * ↑S.card +
+              24 * (↑(Fintype.card V) ^ 2 * ↑f / s ^ 2) * ↑(VFTEmulators.Policy.Input.overhead (Fintype.card V))
+'VFTEmulators.Policy.Input.lemmas_2_4_2_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.Input.sharp {V : Type} [DecidableEq V] [Fintype V] {d : ℕ} (X : VFTEmulators.Policy.Input V) (f : ℕ)
+  (w : VFTEmulators.Policy.Coins V 2) (hf : 0 < f) (ok : w ∉ X.exceptions f d) :
+  VFTEmulators.mu (X.S f w) X.rank (X.fault f w) ≤
+    d ^ 2 * (16 * ((X.S f w).card / 128) + 2 * VFTEmulators.Policy.Input.L (Fintype.card V)) +
+      Fintype.card V ^ 2 * (5 * f * VFTEmulators.Policy.Input.wide (Fintype.card V) ^ 3)
+'VFTEmulators.Policy.Input.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_2_6.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {G : VFTEmulators.Graph V} {w : Sym2 V → ℕ}
+  {f : ℕ} {F : Sym2 V → Finset V} (hg : VFTEmulators.LoopFree G) (hw : Set.InjOn w ↑G) (hF : ∀ e ∈ G, (F e).card ≤ f)
+  (hf : 1 ≤ f) (hn : 0 < Fintype.card V) :
+  Finset.card G ≤ 8 * Fintype.card V * f ∨ Finset.card G ^ 3 ≤ 128 * Fintype.card V ^ 2 * VFTEmulators.mu G w F
+'VFTEmulators.lemma_2_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.Input.lemma_2_7 {V : Type} [DecidableEq V] [Fintype V] (X : VFTEmulators.Policy.Input V) (f : ℕ)
+  (hf : 0 < f) (hn : 0 < Fintype.card V) :
+  have law := VFTEmulators.Policy.Input.paperCoin f hf hn;
+  law.p 0 = 1 / VFTEmulators.Policy.Input.scale (Fintype.card V) f ^ 2 ∧
+    VFTEmulators.Law.prob law Finset.univ = 1 ∧
+      (∀ (w : VFTEmulators.Policy.Coins V 2),
+          VFTEmulators.Emulator X.G (X.paperRun f w) (VFTEmulators.undirected X.W) (X.protect f) 5) ∧
+        ∃ B,
+          (↑(Fintype.card V) + 1) ^ 7 * VFTEmulators.Law.prob law B ≤ 1 ∧
+            ∀ w ∉ B, ↑(Finset.card (X.paperRun f w)) ≤ VFTEmulators.Policy.Input.sizeLimit (Fintype.card V) f
+'VFTEmulators.Policy.Input.lemma_2_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.any_selector {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (Y : VFTEmulators.Live.Input V)
+  (R : VFTEmulators.Policy.Selector Y) (hf : 0 < f) (hn : 0 < Fintype.card V) :
+  have law := VFTEmulators.Policy.Input.paperCoin f hf hn;
+  have out := fun w => (List.foldl (VFTEmulators.Policy.exactStep Y R f w) ([], ∅) Y.order).2;
+  law.p 0 = 1 / VFTEmulators.Policy.Input.scale (Fintype.card V) f ^ 2 ∧
+    VFTEmulators.Law.prob law Finset.univ = 1 ∧
+      (∀ (w : VFTEmulators.Policy.Coins V 2), VFTEmulators.Emulator Y.G (out w) (VFTEmulators.undirected Y.W) f 5) ∧
+        ∃ B,
+          (↑(Fintype.card V) + 1) ^ 7 * VFTEmulators.Law.prob law B ≤ 1 ∧
+            ∀ w ∉ B, ↑(Finset.card (out w)) ≤ VFTEmulators.Policy.Input.sizeLimit (Fintype.card V) f
+'VFTEmulators.Policy.any_selector' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.online_five {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (Y : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (hn : 0 < Fintype.card V) :
+  let b := VFTEmulators.Policy.depth (Fintype.card V) f;
+  let Ω := VFTEmulators.Policy.Bits V b;
+  have out := fun z => (VFTEmulators.Policy.launch Y f z).1.2;
+  Fintype.card V * (4 * f) ≤ VFTEmulators.Policy.param (Fintype.card V) f ^ 3 ∧
+    VFTEmulators.Policy.param (Fintype.card V) f ^ 3 < 32 * Fintype.card V * f ∧
+      Fintype.card (VFTEmulators.Policy.Key V × Fin (b * 2)) ≤ Fintype.card V ^ 4 * (Fintype.card V * (4 * f) * 2) ∧
+        (∀ (z : Ω),
+            (VFTEmulators.Policy.launch Y f z).2 ≤
+                VFTEmulators.Policy.scanBound (Fintype.card V) (Fintype.card V * (4 * f)) ∧
+              VFTEmulators.Emulator Y.G (out z) (VFTEmulators.undirected Y.W) f 5) ∧
+          ∃ E,
+            (Fintype.card V + 1) ^ 7 * E.card ≤ Fintype.card Ω ∧
+              ∀ z ∉ E,
+                Finset.card (out z) ≤
+                  VFTEmulators.Policy.Input.cap (Fintype.card V) (4 * f) (VFTEmulators.Policy.param (Fintype.card V) f)
+'VFTEmulators.Policy.online_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_3_1.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] (G : VFTEmulators.Graph V)
+  (W : Sym2 V → ENNReal) (f k b d : ℕ) (hk : 0 < k) (coins : VFTEmulators.PathCoins V d) :
+  VFTEmulators.Emulator G (VFTEmulators.algorithm2 G W f k b d coins) (VFTEmulators.undirected W) f (2 * k - 1)
+'VFTEmulators.lemma_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Length.var_lemma_3_2 {V : Type} [DecidableEq V] [Fintype V] [protocol : VFTEmulators.PathRule V] {d k : ℕ}
+  (X : VFTEmulators.Live.Input V) (f b : ℕ) (hd : 0 < d) (hk : 0 < k) {B : ℕ} (pos : 0 < b) (size : b ≤ B * d) (r : ℕ) :
+  ∃ E,
+    2 ^ r * E.card ≤ k * Fintype.card (VFTEmulators.Length.Tape V d k) ∧
+      (∀ (t : VFTEmulators.Length.Tape V d k),
+          VFTEmulators.Emulator X.G (VFTEmulators.selectedScan X.G X.W f k b d (VFTEmulators.Length.full hd t))
+            (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+        ∀ t ∉ E,
+          VFTEmulators.selectedScan X.G X.W f k b d (VFTEmulators.Length.full hd t) ⊆
+              VFTEmulators.Length.var_span X f b hd t ∪ VFTEmulators.Length.var_shortcuts X f b hd t ∧
+            (VFTEmulators.Length.var_shortcuts X f b hd t).card ≤
+              ∑ i, 2 * (2 * (VFTEmulators.Length.var_span X f b hd t).card * B ^ ↑i + r)
+'VFTEmulators.Length.var_lemma_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Aggregate.originalLists {V : Type} [DecidableEq V] {k d f : ℕ} [Fintype V] (X : VFTEmulators.Live.Input V)
+  (hd : 0 < d) (pk : 0 < k) (hk : k ≤ Fintype.card V) (hf : 0 < f) (df : 4 * f ≤ d) :
+  have b := 32 * k * d;
+  have L := VFTEmulators.Inter.logN (Fintype.card V);
+  ∃ E,
+    2 ^ (9 * L) * E.card ≤ Fintype.card (VFTEmulators.Length.Tape V d k) ∧
+      ∀ t ∉ E,
+        16 * k * d * Fintype.card V ≤ (VFTEmulators.Length.span X f b hd t).card →
+          ∀ (τ : ℕ),
+            VFTEmulators.Aggregate.quotaBase k L f ≤ τ →
+              VFTEmulators.Aggregate.projected (VFTEmulators.Inter.buckets X f b hd t)
+                (VFTEmulators.Length.state X f b hd t X.order).1 b τ d
+'VFTEmulators.Aggregate.originalLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Aggregate.ruleLists {V : Type} [DecidableEq V] {k d f : ℕ} [Fintype V] [VFTEmulators.PathRule V]
+  (X : VFTEmulators.Live.Input V) (hd : 0 < d) (pk : 0 < k) (hk : k ≤ Fintype.card V) (hf : 0 < f) (df : 4 * f ≤ d) :
+  have b := 32 * k * d;
+  have L := VFTEmulators.Inter.logN (Fintype.card V);
+  ∃ E,
+    2 ^ (9 * L) * E.card ≤ Fintype.card (VFTEmulators.Length.Tape V d k) ∧
+      ∀ t ∉ E,
+        16 * k * d * Fintype.card V ≤ (VFTEmulators.Length.var_span X f b hd t).card →
+          ∀ (τ : ℕ),
+            VFTEmulators.Aggregate.quotaBase k L f ≤ τ →
+              VFTEmulators.Aggregate.projected (VFTEmulators.Inter.var_buckets X f b hd t)
+                (VFTEmulators.Length.var_state X f b hd t X.order).1 b τ d
+'VFTEmulators.Aggregate.ruleLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.var_spanner {V : Type} [DecidableEq V] [Fintype V] [protocol : VFTEmulators.PathRule V] {k d : ℕ}
+  {X : VFTEmulators.Live.Input V} {f : ℕ} {hd : 0 < d} {t : VFTEmulators.Length.Tape V d k} {L : ℕ} (pk : 0 < k)
+  (hf : 0 < f) (df : 4 * f ≤ d) (pl : 0 < L) (hl : Fintype.card V + 1 ≤ 2 ^ L)
+  (large : Fintype.card V * (2 * (VFTEmulators.Inter.scale k (8 * L) L ^ k * f ^ (k / 2))) < d ^ k)
+  (ok : VFTEmulators.Inter.var_Quiet X f (32 * k * d) hd t L) :
+  (VFTEmulators.Length.var_span X f (32 * k * d) hd t).card ≤ VFTEmulators.Inter.limit k d (Fintype.card V) L
+'VFTEmulators.Inter.var_spanner' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.var_onlineSize {V : Type} [Fintype V] [protocol : VFTEmulators.PathRule V] [DecidableEq V]
+  {k f d : ℕ} (X : VFTEmulators.Live.Input V) (hf : 0 < f) (pk : 0 < k) (hk : k ≤ Fintype.card V) (hd : 0 < d)
+  (df : 4 * f ≤ d) (large : VFTEmulators.Inter.level (Fintype.card V) f k < d ^ k) :
+  ∃ E,
+    (Fintype.card V + 1) ^ 7 * E.card ≤ Fintype.card (VFTEmulators.Length.Tape V d k) ∧
+      (∀ (t : VFTEmulators.Length.Tape V d k),
+          VFTEmulators.Emulator X.G
+            (VFTEmulators.selectedScan X.G X.W f k (32 * k * d) d (VFTEmulators.Length.full hd t))
+            (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+        ∀ t ∉ E,
+          (VFTEmulators.Length.var_span X f (32 * k * d) hd t).card ≤
+              VFTEmulators.Inter.limit k d (Fintype.card V) (VFTEmulators.Inter.logN (Fintype.card V)) ∧
+            Finset.card (VFTEmulators.selectedScan X.G X.W f k (32 * k * d) d (VFTEmulators.Length.full hd t)) ≤
+              VFTEmulators.Inter.cap (Fintype.card V) k d
+'VFTEmulators.Inter.var_onlineSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.one_representative {V : Type} (p : List V) (x y : V) (ne : x ≠ y) (nd : p.Nodup) :
+  VFTEmulators.PathRule.accepts p x y ↔ ¬VFTEmulators.PathRule.accepts p.reverse y x
+'VFTEmulators.Inter.one_representative' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.offered_uniform {V : Type} [Fintype V] [protocol : VFTEmulators.PathRule V] [DecidableEq V] {j d : ℕ}
+  (X : VFTEmulators.Live.Input V) (f k b : ℕ) (base : VFTEmulators.PathCoins V d) (i : VFTEmulators.Length.Idx V j)
+  (z : Fin (d ^ j)) (A : VFTEmulators.Length.Slice V d j → Prop)
+  (stable : ∀ (c : VFTEmulators.Length.Idx V j → Fin (d ^ j)) (a : Fin (d ^ j)), A (Function.update c i a) ↔ A c) :
+  let eligible := fun c => A c ∧ i ∈ VFTEmulators.Length.var_trials X f k b base c;
+  d ^ j * {c | eligible c ∧ c i = z}.card = (Finset.filter eligible Finset.univ).card
+'VFTEmulators.Inter.offered_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.path_conventions {V : Type} [Fintype V] [DecidableEq V] {k f : ℕ} (X : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (pk : 0 < k) (simple one : Bool) :
+  let d := VFTEmulators.Inter.choice (Fintype.card V) f k;
+  let Ω := VFTEmulators.Length.Tape V d k;
+  have output := fun t => VFTEmulators.selectedScan X.G X.W f k (32 * k * d) d (VFTEmulators.Length.full ⋯ t);
+  ∃ E,
+    (Fintype.card V + 1) ^ 7 * E.card ≤ Fintype.card Ω ∧
+      (∀ (t : Ω), VFTEmulators.Emulator X.G (output t) (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+        ∀ t ∉ E,
+          Finset.card (output t) ≤ VFTEmulators.Inter.cap (Fintype.card V) k d ∧
+            VFTEmulators.Inter.Rate (Fintype.card V) f k (Finset.card (output t))
+'VFTEmulators.Inter.path_conventions' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Inter.var_charged {V B : Type} [DecidableEq V] [Fintype V] [protocol : VFTEmulators.PathRule V]
+  [DecidableEq B] {k d : ℕ} {X : VFTEmulators.Live.Input V} {f b : ℕ} {hd : 0 < d} {t : VFTEmulators.Length.Tape V d k}
+  {D : VFTEmulators.Inter.View B (VFTEmulators.Length.var_span X f b hd t) k} {C : VFTEmulators.Length.Code V}
+  {p : VFTEmulators.Inter.Word B} {u : ℕ} {e : Sym2 B} {uv : V × V} {K : VFTEmulators.Inter.Word B → Prop}
+  (real : VFTEmulators.Inter.var_Realizes X f b hd t D) (inc : C.1 ⊆ VFTEmulators.Length.var_span X f b hd t)
+  (g : VFTEmulators.Inter.Seg D K u p) (ep : VFTEmulators.endsAt D.G D.π p uv) (top : VFTEmulators.Inter.Top D p e)
+  (cap : VFTEmulators.Inter.Captured D C e uv) :
+  ∃ i, VFTEmulators.support D.π p ∈ VFTEmulators.Inter.var_charges X f b hd t D C e i
+'VFTEmulators.Inter.var_charged' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Chrono.mass_one {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] {k d f b : ℕ}
+  {X : VFTEmulators.Live.Input V} {hd : 0 < d} {t : VFTEmulators.Length.Tape V d k}
+  {D : VFTEmulators.Inter.View B (VFTEmulators.Length.span X f b hd t) k} {e : Sym2 B} (τ : ℕ) (he : e ∈ D.G) :
+  VFTEmulators.Chrono.mass D τ 0 e = 0
+'VFTEmulators.Chrono.mass_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Chrono.mass_two {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] {k d f b : ℕ}
+  {X : VFTEmulators.Live.Input V} {hd : 0 < d} {t : VFTEmulators.Length.Tape V d k}
+  {D : VFTEmulators.Inter.View B (VFTEmulators.Length.span X f b hd t) k} {e : Sym2 B}
+  (real : VFTEmulators.Inter.Realizes X f b hd t D) (τ : ℕ) (he : e ∈ D.G) (hb : 0 < b) (hk : 2 ≤ k) :
+  VFTEmulators.Chrono.mass D τ 1 e ≤ 2 * b * f
+'VFTEmulators.Chrono.mass_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Chrono.online {V B : Type} [DecidableEq V] [DecidableEq B] [Fintype V] {k d f b : ℕ}
+  {X : VFTEmulators.Live.Input V} {hd : 0 < d} {t : VFTEmulators.Length.Tape V d k}
+  {D : VFTEmulators.Inter.View B (VFTEmulators.Length.span X f b hd t) k} {e : Sym2 B}
+  (real : VFTEmulators.Inter.Realizes X f b hd t D) (τ : ℕ) {A j : ℕ} (he : e ∈ D.G)
+  (h : VFTEmulators.Chrono.mass D τ j e ≤ A * d ^ j) (pos : 0 < τ) (lim : 2 * ((j + 1) * 2) ≤ τ)
+  (big : 8 * k * ((j + 1) * 2) * A ≤ τ) :
+  4 * k * ∑ uv ∈ VFTEmulators.Chrono.psi D τ j e, (VFTEmulators.Chrono.rejected D τ j e uv).card ≤ d ^ j
+'VFTEmulators.Chrono.online' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Gadget.lengthThree {s : ℕ} (hs : 65 ≤ s) (dvd : 3 ∣ s) :
+  (s ^ 42) ^ 3 = 3 * Fintype.card (VFTEmulators.Gadget.N (s ^ 40) (VFTEmulators.Gadget.pad s)) ∧
+    3 * s ^ 40 + 6 < 96 * s ^ 42 ∧
+      ∃ J,
+        VFTEmulators.Gadget.Far J (VFTEmulators.Gadget.pad s) ∧
+          VFTEmulators.Gadget.Cap J (s ^ 5) ∧
+            s ^ 40 * s ^ 5 ≤ 2 * Finset.card J ∧
+              s * (VFTEmulators.Gadget.riskSet J (VFTEmulators.Gadget.pad s) s).card ≤
+                  24684000000 *
+                    VFTEmulators.Gadget.total
+                      (VFTEmulators.Gadget.Coin (VFTEmulators.Gadget.N (s ^ 40) (VFTEmulators.Gadget.pad s))) (s ^ 84) ∧
+                ∀ z ∉ VFTEmulators.Gadget.riskSet J (VFTEmulators.Gadget.pad s) s,
+                  VFTEmulators.Gadget.forcesMass J (VFTEmulators.Gadget.winners J z) s ∧
+                    ∀ R ⊆ VFTEmulators.Gadget.winners J z, VFTEmulators.Gadget.forcesMass J R s
+'VFTEmulators.Gadget.lengthThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Gadget.algorithm2_exact {m p d : ℕ} (J : VFTEmulators.Gadget.Net m) (b : ℕ)
+  (c : VFTEmulators.PathCoins (VFTEmulators.Gadget.N m p) d) (big : 3 * m + 6 < b) :
+  have l := VFTEmulators.schedule (VFTEmulators.Gadget.input J p) (VFTEmulators.Gadget.W J);
+  have A := VFTEmulators.Gadget.draws (fun e => List.idxOf e l) c;
+  have state := fun q =>
+    (VFTEmulators.Gadget.replay J A q,
+      VFTEmulators.Gadget.trimDiag (VFTEmulators.Gadget.mix A (VFTEmulators.Gadget.replay J A q).toFinset));
+  (∀ (q : List (Sym2 (VFTEmulators.Gadget.N m p))), q <+: l → VFTEmulators.Gadget.run J b c q = state q) ∧
+    VFTEmulators.algorithm2 (VFTEmulators.Gadget.input J p) (VFTEmulators.Gadget.W J) 3 3 b d c = (state l).2
+'VFTEmulators.Gadget.algorithm2_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Overflow.growing (C j r₀ : ℕ) (big : 40 + 100 * C + 2 * j ≤ r₀) :
+  have a₀ :=
+    VFTEmulators.Overflow.family (VFTEmulators.Overflow.tall r₀)
+      (VFTEmulators.Overflow.width (VFTEmulators.Overflow.tall r₀));
+  have n := Fintype.card (VFTEmulators.Overflow.Node a₀);
+  r₀ ≤ a₀.f ∧
+    a₀.d = a₀.f ^ 20 ∧
+      n = a₀.f ^ 59 ∧ a₀.d ^ 3 = a₀.f * n ∧ VFTEmulators.Overflow.Example a₀ (C * a₀.f * (1 + Nat.log 2 n) ^ j)
+'VFTEmulators.Overflow.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_3_7.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {d k f : ℕ} (c : Fin d) (S F : Finset V)
+  (P : Fin k → Finset (Finset V)) (hk : 0 < k) (hf : F.card ≤ f) (hd : 4 * f ≤ d) (dis : Disjoint F S)
+  (hp : ∀ (j : Fin k), 4 * k * (P j).card ≤ d ^ ↑j) (nodes : ∀ (j : Fin k), ∀ T ∈ P j, T.card = S.card + ↑j) :
+  (VFTEmulators.survive c S).card ≤ 2 * (VFTEmulators.cleanEvent c S F P).card
+'VFTEmulators.lemma_3_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_3_8.{u_1, u_2} {B : Type u_1} {V : Type u_2} [DecidableEq V] [DecidableEq B] [Fintype V] {k d f : ℕ}
+  {G : VFTEmulators.Graph B} {π : B → V} {F : Sym2 B → Finset V} {P : Sym2 B → Fin k → Finset (Finset V)}
+  {ρ : Sym2 B → ℕ} {takePath : List (Sym2 B) → Prop} {input : VFTEmulators.Graph V} {W : Sym2 V → ENNReal}
+  {prefixH : Sym2 B → VFTEmulators.Graph V} (c : Fin d) (record : VFTEmulators.GreedyRecord G π ρ F f k input W prefixH)
+  (hw : Set.InjOn ρ ↑G) (cv : VFTEmulators.Covers G π ρ F P takePath) (Q : (V → Fin d) → Finset (List (Sym2 B)))
+  (hq : ∀ (w : V → Fin d), ∀ p ∈ Q w, ∃ e x, VFTEmulators.Alternates (VFTEmulators.split G π c F P w) ρ k e x p) :
+  (∀ p ∈ Finset.univ.biUnion Q, VFTEmulators.SALAD G π ρ F k takePath p) ∧
+    d ^ (k + 1) * ∑ w, (Q w).card ≤ (Finset.univ.biUnion Q).card * Fintype.card (V → Fin d)
+'VFTEmulators.lemma_3_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_3_9.{u_1} {V : Type u_1} {G : VFTEmulators.Graph V} {k : ℕ} {w : Sym2 V → ℕ} [DecidableEq V]
+  [Fintype V] (hk : 1 ≤ k) (hg : VFTEmulators.LoopFree G) (hw : Set.InjOn w ↑G) :
+  ∃ P,
+    Finset.card G ≤ P.card + (k - 1) * Fintype.card V ∧
+      ∀ p ∈ P, p.length = k ∧ p.Nodup ∧ ∃ e x, VFTEmulators.Alternates G w k e x p
+'VFTEmulators.lemma_3_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.lemma_3_10.{u_1, u_2} {B : Type u_1} {V : Type u_2} [DecidableEq V] [Fintype V] [DecidableEq B] [Fintype B]
+  {k d f : ℕ} {G : VFTEmulators.Graph B} {π : B → V} {F : Sym2 B → Finset V} {P : Sym2 B → Fin k → Finset (Finset V)}
+  {rank : Sym2 B → ℕ} (c : Fin d) (hk : 0 < k) (hd : 4 * f ≤ d) (h : VFTEmulators.CleanBounds G π F P f d)
+  (hg : VFTEmulators.LoopFree G) (hw : Set.InjOn rank ↑G) (buckets : 4 * k * d * Fintype.card B ≤ Finset.card G)
+  (many : 4 * Fintype.card V * d ≤ Finset.card G) :
+  ∃ Q,
+    Fintype.card V * Fintype.card (V → Fin d) ≤ d * ∑ w, (Q w).card ∧
+      ∀ (w : V → Fin d),
+        ∀ p ∈ Q w, p.length = k ∧ p.Nodup ∧ ∃ e x, VFTEmulators.Alternates (VFTEmulators.split G π c F P w) rank k e x p
+'VFTEmulators.lemma_3_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Finder.lemma_4_1 {V : Type} [DecidableEq V] [Fintype V] (G H : VFTEmulators.Graph V) (x y : V) (k f : ℕ) :
+  (VFTEmulators.Finder.algorithm3 G H x y k f).2 ≤
+    (Fintype.card V + 1) * (VFTEmulators.Finder.queryBound (Fintype.card V) (2 * k - 1) + 2) + 5
+'VFTEmulators.Finder.lemma_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Finder.lemma_4_2 {V : Type} [DecidableEq V] [Fintype V] {G H : VFTEmulators.Graph V} {x y : V} {f k : ℕ}
+  (hxy : x ≠ y)
+  (close :
+    ∀ (F : Finset V),
+      F.card ≤ (2 * k - 2) * f → x ∉ F → y ∉ F → VFTEmulators.cost G H VFTEmulators.unitW F x y ≤ ↑(2 * k - 1)) :
+  (VFTEmulators.Finder.algorithm3 G H x y k f).1 = false
+'VFTEmulators.Finder.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Finder.lemma_4_3 {V : Type} [DecidableEq V] [Fintype V] {G H : VFTEmulators.Graph V} {A : Finset V}
+  {x y : V} {f k : ℕ} (g : VFTEmulators.Adj G x y) (hk : 1 ≤ k) (ha : A.card ≤ f) (hx : x ∉ A) (hy : y ∉ A)
+  (long : ¬VFTEmulators.cost G H VFTEmulators.unitW A x y ≤ ↑(2 * k - 1)) :
+  (VFTEmulators.Finder.algorithm3 G H x y k f).1 = true
+'VFTEmulators.Finder.lemma_4_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.FullHop.counterexample {d B : ℕ} (hd : 1 < d) (hb : 4 < B) :
+  have pos := ⋯;
+  Fintype.card VFTEmulators.FullHop.Pt = 7 ∧
+    (∀ (i j : VFTEmulators.FullHop.Pt), s(i, j) ∈ VFTEmulators.FullHop.G → i ≠ j) ∧
+      (List.map VFTEmulators.FullHop.label VFTEmulators.FullHop.order).Nodup ∧
+        (List.map VFTEmulators.FullHop.label VFTEmulators.FullHop.order).toFinset = VFTEmulators.FullHop.G ∧
+          List.Pairwise (fun e g => VFTEmulators.FullHop.W e ≤ VFTEmulators.FullHop.W g)
+              (List.map VFTEmulators.FullHop.label VFTEmulators.FullHop.order) ∧
+            List.foldl (VFTEmulators.FullHop.step B (VFTEmulators.FullHop.coins hd)) ([], ∅) VFTEmulators.FullHop.pre =
+                (VFTEmulators.FullHop.initial, VFTEmulators.FullHop.H) ∧
+              s(VFTEmulators.FullHop.Pt.u, VFTEmulators.FullHop.Pt.v) ∉ VFTEmulators.FullHop.H ∧
+                (VFTEmulators.Finder.algorithm3 VFTEmulators.FullHop.G VFTEmulators.FullHop.H VFTEmulators.FullHop.Pt.u
+                        VFTEmulators.FullHop.Pt.v 3 1).1 =
+                    false ∧
+                  VFTEmulators.covered VFTEmulators.FullHop.G VFTEmulators.FullHop.H VFTEmulators.unitW 1 5
+                      VFTEmulators.FullHop.Pt.u VFTEmulators.FullHop.Pt.v ∧
+                    ¬VFTEmulators.covered VFTEmulators.FullHop.G VFTEmulators.FullHop.H
+                          (VFTEmulators.undirected VFTEmulators.FullHop.W) 1 5 VFTEmulators.FullHop.Pt.u
+                          VFTEmulators.FullHop.Pt.v ∧
+                      VFTEmulators.FullHop.run B pos (VFTEmulators.FullHop.selected hd) =
+                          (VFTEmulators.FullHop.initial, VFTEmulators.FullHop.H) ∧
+                        VFTEmulators.dist VFTEmulators.FullHop.G (VFTEmulators.undirected VFTEmulators.FullHop.W)
+                              VFTEmulators.FullHop.F VFTEmulators.FullHop.Pt.u VFTEmulators.FullHop.Pt.v ≤
+                            1 ∧
+                          9 ≤
+                              VFTEmulators.cost VFTEmulators.FullHop.G VFTEmulators.FullHop.H
+                                (VFTEmulators.undirected VFTEmulators.FullHop.W) VFTEmulators.FullHop.F
+                                VFTEmulators.FullHop.Pt.u VFTEmulators.FullHop.Pt.v ∧
+                            ¬VFTEmulators.Emulator VFTEmulators.FullHop.G
+                                  (VFTEmulators.FullHop.run B pos (VFTEmulators.FullHop.selected hd)).2
+                                  (VFTEmulators.undirected VFTEmulators.FullHop.W) 1 5 ∧
+                              0 < VFTEmulators.FullHop.bad B pos ∧
+                                (VFTEmulators.Finder.capped
+                                      ({e ∈ VFTEmulators.FullHop.G |
+                                        VFTEmulators.FullHop.W e ≤
+                                          VFTEmulators.FullHop.W
+                                            s(VFTEmulators.FullHop.Pt.u, VFTEmulators.FullHop.Pt.v)})
+                                      VFTEmulators.FullHop.H VFTEmulators.FullHop.Pt.u VFTEmulators.FullHop.Pt.v 3
+                                      1).1 =
+                                  true
+'VFTEmulators.FullHop.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.weighted_skip.{u_1} {V : Type u_1} {A G H : VFTEmulators.Graph V} {w : VFTEmulators.Weight V} {x y : V}
+  {k f : ℕ} [DecidableEq V] [Fintype V] (sub : A ⊆ G) (test : VFTEmulators.Adj A x y)
+  (light : ∀ (u v : V), VFTEmulators.Adj A u v → w u v ≤ w x y) (hk : 1 ≤ k)
+  (skip : VFTEmulators.findFaultSet A H x y k f = false) : VFTEmulators.covered G H w f (2 * k - 1) x y
+'VFTEmulators.weighted_skip' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Stream.bounded_time {V : Type} [DecidableEq V] [Fintype V] {k f : ℕ} (X : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (pk : 0 < k) (hk : k ≤ Fintype.card V) :
+  have D := VFTEmulators.Stream.speed (Fintype.card V) f k;
+  let Ω := VFTEmulators.Stream.Fair V k;
+  have program := fun z => VFTEmulators.Stream.shortQuery D (32 * k * D) ((VFTEmulators.Stream.pack V k) z);
+  have out := fun z => (VFTEmulators.Stream.charge X f (program z)).1.2;
+  (∀ (z : Ω),
+      VFTEmulators.Stream.fullCost X f (program z) ≤ VFTEmulators.Stream.worst (Fintype.card V) f k ∧
+        VFTEmulators.Emulator X.G (out z) (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+    ∃ E,
+      (Fintype.card V + 1) ^ 7 * E.card ≤ 2 * Fintype.card Ω ∧
+        ∀ z ∉ E, VFTEmulators.Stream.GoodSize (Fintype.card V) f k D (Finset.card (out z))
+'VFTEmulators.Stream.bounded_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Stream.exact_time {V : Type} [DecidableEq V] [Fintype V] {k f : ℕ} (X : VFTEmulators.Live.Input V)
+  (hf : 0 < f) (pk : 0 < k) (hk : k ≤ Fintype.card V) :
+  have D := VFTEmulators.Stream.speed (Fintype.card V) f k;
+  let Ω := VFTEmulators.Stream.Random V k D;
+  have program := fun z => VFTEmulators.Stream.highQuery (32 * k * D) z;
+  have out := fun z => (VFTEmulators.Stream.charge X f (program z)).1.2;
+  ∑ z, VFTEmulators.Stream.fullCost X f (program z) ≤
+      Fintype.card Ω * VFTEmulators.Stream.expected (Fintype.card V) f k ∧
+    (∀ (z : Ω), VFTEmulators.Emulator X.G (out z) (VFTEmulators.undirected X.W) f (2 * k - 1)) ∧
+      ∃ E,
+        (Fintype.card V + 1) ^ 7 * E.card ≤ Fintype.card Ω ∧
+          ∀ z ∉ E, VFTEmulators.Stream.GoodSize (Fintype.card V) f k D (Finset.card (out z))
+'VFTEmulators.Stream.exact_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Policy.all_k {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (Y : VFTEmulators.Live.Input V) {k : ℕ}
+  (hf : 0 < f) (pk : 0 < k) :
+  let Ω := VFTEmulators.Stream.Fair V (min k (Fintype.card V));
+  have out := VFTEmulators.Policy.adapt Y f k;
+  (∀ (z : Ω),
+      (out z).2 ≤
+          VFTEmulators.Stream.worst (Fintype.card V) f (min k (Fintype.card V)) + 1 + Fintype.card V * Fintype.card V ∧
+        VFTEmulators.Emulator Y.G (out z).1 (VFTEmulators.undirected Y.W) f (2 * k - 1)) ∧
+    ∃ E,
+      (Fintype.card V + 1) ^ 7 * E.card ≤ 2 * Fintype.card Ω ∧
+        ∀ z ∉ E, VFTEmulators.Inter.Rate (Fintype.card V) (2 * k * f) k (Finset.card (out z).1)
+'VFTEmulators.Policy.all_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Bern.counterexample (r : ℕ) (hr : 16 ≤ r) :
+  have t := 2 ^ r;
+  have s₀ := VFTEmulators.Bern.family t;
+  have n := VFTEmulators.Bern.vertices t;
+  have p := VFTEmulators.Bern.rate n s₀.d;
+  have q := VFTEmulators.Bern.prob (VFTEmulators.Bern.coins (VFTEmulators.Bern.Pt s₀)) p (VFTEmulators.Bern.test s₀);
+  Fintype.card (VFTEmulators.Bern.Pt s₀) = n ∧
+    s₀.f = t ^ 3 ∧
+      s₀.f ^ 2 < n ∧
+        s₀.d ^ 3 = s₀.f * n ∧
+          (∀ (i j : VFTEmulators.Bern.Pt s₀), s(i, j) ∈ VFTEmulators.Bern.graph s₀ → i ≠ j) ∧
+            VFTEmulators.Bern.Legal (VFTEmulators.Bern.graph s₀) s₀.d VFTEmulators.Bern.kept ∧
+              (∀ (i : Bool),
+                  (VFTEmulators.nbr (VFTEmulators.Bern.graph s₀) (VFTEmulators.Bern.core i)).card = s₀.d + 1) ∧
+                (VFTEmulators.Bern.faults s₀).card = s₀.f ∧
+                  (∀ (i : Bool), VFTEmulators.Bern.core i ∉ VFTEmulators.Bern.faults s₀) ∧
+                    VFTEmulators.Adj (VFTEmulators.Bern.graph s₀) (VFTEmulators.Bern.core false)
+                        (VFTEmulators.Bern.core true) ∧
+                      0 ≤ p ∧
+                        p ≤ 1 / 4 ∧
+                          (VFTEmulators.Bern.prob (VFTEmulators.Bern.coins (VFTEmulators.Bern.Pt s₀)) p fun x => True) =
+                              1 ∧
+                            q ≤ 432 * ↑r / ↑t ∧
+                              q ≤ 1 / 4 ∧
+                                3 / 4 ≤ VFTEmulators.Bern.claim n s₀.f ∧
+                                  q < VFTEmulators.Bern.claim n s₀.f ∧
+                                    ∃ N,
+                                      VFTEmulators.Bern.Legal (VFTEmulators.Bern.graph s₀) s₀.d N ∧
+                                        ∀ (A : VFTEmulators.Graph (VFTEmulators.Bern.Pt s₀)),
+                                          VFTEmulators.Bern.success (VFTEmulators.Bern.graph s₀) N
+                                            (VFTEmulators.Bern.faults s₀) (VFTEmulators.Bern.core false)
+                                            (VFTEmulators.Bern.core true) A
+'VFTEmulators.Bern.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Bern.repaired {V : Type} [DecidableEq V] [Fintype V] {G : VFTEmulators.Graph V} {N : V → Finset V}
+  {F : Finset V} {d f : ℕ} (ok : VFTEmulators.Bern.Legal G d N) (hn : 0 < Fintype.card V) (hf : F.card ≤ f)
+  (pos : 0 < f) (large : 2 * f ≤ d) (cube : Fintype.card V * f ≤ d ^ 3) (x y : V) :
+  VFTEmulators.Bern.claim (Fintype.card V) f ≤
+    VFTEmulators.Bern.prob (VFTEmulators.Bern.coins V) (min 1 (VFTEmulators.Bern.rate (Fintype.card V) d))
+      (VFTEmulators.Bern.valid G N F x y)
+'VFTEmulators.Bern.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Bern.sectionSix {V : Type} [DecidableEq V] [Fintype V] {G : VFTEmulators.Graph V} {N : V → Finset V}
+  {d f : ℕ} {four : Bool} (ok : VFTEmulators.Bern.Legal G d N) (hn : 2 ≤ Fintype.card V) (hf : 1 ≤ f)
+  (eq : d = VFTEmulators.Bern.threshold four (Fintype.card V) f) :
+  1 - 1 / ↑(Fintype.card V) - 1 / ↑(Fintype.card V) ^ 2 ≤
+    VFTEmulators.Bern.prob (VFTEmulators.Bern.coins V) (VFTEmulators.Bern.chance four (Fintype.card V) d)
+      (VFTEmulators.Bern.joint G N four f d)
+'VFTEmulators.Bern.sectionSix' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Bern.instantiate {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (G : VFTEmulators.Graph V) (four : Bool)
+  (hn : 2 ≤ Fintype.card V) (hf : 1 ≤ f) :
+  have d := VFTEmulators.Bern.threshold four (Fintype.card V) f;
+  ∃ N,
+    VFTEmulators.Bern.Legal G d N ∧
+      1 - 1 / ↑(Fintype.card V) - 1 / ↑(Fintype.card V) ^ 2 ≤
+        VFTEmulators.Bern.prob (VFTEmulators.Bern.coins V) (VFTEmulators.Bern.chance four (Fintype.card V) d)
+          (VFTEmulators.Bern.joint G N four f d)
+'VFTEmulators.Bern.instantiate' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Bern.zeroStretch {V : Type} [DecidableEq V] [Fintype V] {G : VFTEmulators.Graph V} {N : V → Finset V}
+  {x y : V} (four : Bool) (e : VFTEmulators.Adj G x y) (ok : VFTEmulators.Bern.Legal G 0 N) :
+  (VFTEmulators.Bern.prob (VFTEmulators.Bern.coins V) (VFTEmulators.Bern.chance four (Fintype.card V) 0) fun A =>
+      VFTEmulators.Additive G (VFTEmulators.Bern.output N A) 0 (VFTEmulators.slack four)) =
+    0
+'VFTEmulators.Bern.zeroStretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+def VFTEmulators.Emulator.{u_1} : {V : Type u_1} →
+  VFTEmulators.Graph V → VFTEmulators.Graph V → VFTEmulators.Weight V → ℕ → ℕ → Prop :=
+fun {V} G H w f t =>
+  VFTEmulators.UnderFaults f fun F u v =>
+    VFTEmulators.dist G w F u v ≤ VFTEmulators.cost G H w F u v ∧
+      VFTEmulators.cost G H w F u v ≤ ↑t * VFTEmulators.dist G w F u v
+def VFTEmulators.Inter.growth : ℕ → ℕ :=
+fun k => 2 ^ (64 * k * Nat.clog 2 (k + 1))
+def VFTEmulators.Inter.headline : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n f k m =>
+  m ≤ VFTEmulators.Inter.growth k * n * f ∨
+    m ^ k ≤ (VFTEmulators.Inter.growth k * VFTEmulators.Inter.logN n ^ 2) ^ k * n ^ (k + 1) * f ^ (k / 2)
+def VFTEmulators.Inter.Rate : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n f k m =>
+  m ≤ 4 * VFTEmulators.Inter.factor k * n * f ∨
+    m ^ k ≤
+      (4 * VFTEmulators.Inter.factor k *
+              VFTEmulators.Inter.scale k (8 * VFTEmulators.Inter.logN n) (VFTEmulators.Inter.logN n)) ^
+            k *
+          n ^ (k + 1) *
+        f ^ (k / 2)
+def VFTEmulators.EventualGirth : ℕ → ℕ → ℕ → Prop :=
+fun k C N₀ => ∀ N ≥ N₀, ∃ G, VFTEmulators.girthAbove G (2 * k - 1) ∧ N ^ (k + 1) ≤ (C * Finset.card G) ^ k
+def VFTEmulators.GirthFamily : ℕ → ℕ → Prop :=
+fun k C =>
+  ∀ (L : ℕ),
+    ∃ V x x_1,
+      L ≤ Fintype.card V ∧
+        ∃ G,
+          VFTEmulators.girthAbove G (2 * k) ∧
+            (∃ x y, s(x, y) ∈ G ∧ VFTEmulators.dist (Finset.erase G s(x, y)) VFTEmulators.unitW ∅ x y = ↑(2 * k + 1)) ∧
+              Fintype.card V ^ (k + 1) ≤ (C * Finset.card G) ^ k
+structure VFTEmulators.Policy.Selector {V : Type} (Y : VFTEmulators.Live.Input V) : Type
+number of parameters: 2
+fields:
+  VFTEmulators.Policy.Selector.get : ℕ → VFTEmulators.State V → Sym2 V → Finset V
+  VFTEmulators.Policy.Selector.valid : ∀ (g : ℕ) (s : VFTEmulators.State V) (e : Sym2 V),
+      (∃ F, VFTEmulators.Policy.demand Y g s e F) → VFTEmulators.Policy.demand Y g s e (self.get g s e)
+constructor:
+  VFTEmulators.Policy.Selector.mk {V : Type} {Y : VFTEmulators.Live.Input V}
+    (get : ℕ → VFTEmulators.State V → Sym2 V → Finset V)
+    (valid :
+      ∀ (g : ℕ) (s : VFTEmulators.State V) (e : Sym2 V),
+        (∃ F, VFTEmulators.Policy.demand Y g s e F) → VFTEmulators.Policy.demand Y g s e (get g s e)) :
+    VFTEmulators.Policy.Selector Y
+def VFTEmulators.selectedScan : {V : Type} →
+  [DecidableEq V] →
+    [Fintype V] →
+      [VFTEmulators.PathRule V] →
+        VFTEmulators.Graph V →
+          (Sym2 V → ENNReal) → ℕ → ℕ → ℕ → (d : ℕ) → VFTEmulators.PathCoins V d → VFTEmulators.Graph V :=
+fun {V} [DecidableEq V] [Fintype V] [VFTEmulators.PathRule V] G W f k b d coins =>
+  VFTEmulators.greedy G W f (2 * k - 1) (VFTEmulators.selectedPaths b k d coins)
+def VFTEmulators.selectedPaths : {V : Type} →
+  [DecidableEq V] →
+    [Fintype V] → [R : VFTEmulators.PathRule V] → ℕ → ℕ → (d : ℕ) → VFTEmulators.PathCoins V d → VFTEmulators.Bonus V :=
+fun {V} [DecidableEq V] [Fintype V] [VFTEmulators.PathRule V] b k d coins history x y x_1 =>
+  VFTEmulators.links fun u v =>
+    ∃ p, VFTEmulators.completed b k history s(x, y) p u v ∧ VFTEmulators.PathRule.accepts p u v ∧ ↑(coins s(x, y) p) = 0
+@[instance_reducible] def VFTEmulators.convention : (V : Type) → Bool → Bool → VFTEmulators.PathRule V :=
+fun V simple one =>
+  { accepts := fun p x y => (simple = true → p.Nodup) ∧ (one = true → VFTEmulators.elected x y), covers := ⋯ }
+def VFTEmulators.completed.{u_1} : {V : Type u_1} →
+  [DecidableEq V] → ℕ → ℕ → List (Sym2 V) → Sym2 V → List V → V → V → Prop :=
+fun {V} [DecidableEq V] b k history e p u v =>
+  p.head? = some u ∧
+    p.getLast? = some v ∧
+      p.length ≤ k + 1 ∧
+        e ∈ VFTEmulators.chainEdges p ∧
+          List.IsChain (VFTEmulators.Adj history.toFinset) p ∧ VFTEmulators.localAt b history p
+def VFTEmulators.Policy.adapt : {V : Type} →
+  [DecidableEq V] →
+    [inst : Fintype V] →
+      VFTEmulators.Live.Input V →
+        ℕ → (k : ℕ) → VFTEmulators.Stream.Fair V (min k (Fintype.card V)) → VFTEmulators.Graph V × ℕ :=
+fun {V} [DecidableEq V] [Fintype V] Y f k z =>
+  let j := min k (Fintype.card V);
+  have D := VFTEmulators.Stream.speed (Fintype.card V) f j;
+  have q := VFTEmulators.Stream.shortQuery D (32 * j * D) ((VFTEmulators.Stream.pack V j) z);
+  if k ≤ Fintype.card V then ((VFTEmulators.Stream.charge Y f q).1.2, VFTEmulators.Stream.fullCost Y f q + 1)
+  else (Y.G, 1 + Fintype.card V * Fintype.card V)
+def VFTEmulators.Stream.worst : ℕ → ℕ → ℕ → ℕ :=
+fun n f k => VFTEmulators.Stream.initTicks n f k + VFTEmulators.Stream.scanWork n k 0
+VFTEmulators.fixed_price_lower {V : Type} {G H : VFTEmulators.Graph V} {x y : V} {F : Finset V} {f : ℕ}
+  {w price : VFTEmulators.Weight V}
+  (safe : VFTEmulators.UnderFaults f fun A u v => VFTEmulators.dist G w A u v ≤ VFTEmulators.dist H price A u v)
+  (edgeH : VFTEmulators.Adj H x y) (small : F.card ≤ f) (hx : x ∉ F) (hy : y ∉ F) :
+  VFTEmulators.dist G w F x y ≤ price x y
+'VFTEmulators.fixed_price_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.canonical_prices {V : Type} {G H : VFTEmulators.Graph V} {x y : V} {F : Finset V} {f : ℕ}
+  {w price : VFTEmulators.Weight V}
+  (safe : VFTEmulators.UnderFaults f fun A u v => VFTEmulators.dist G w A u v ≤ VFTEmulators.dist H price A u v)
+  (small : F.card ≤ f) : VFTEmulators.cost G H w F x y ≤ VFTEmulators.dist H price F x y
+'VFTEmulators.canonical_prices' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.fixed_price_cut {V : Type} {G H : VFTEmulators.Graph V} {x y : V} {F : Finset V} {f : ℕ}
+  {w price : VFTEmulators.Weight V}
+  (safe : VFTEmulators.UnderFaults f fun A u v => VFTEmulators.dist G w A u v ≤ VFTEmulators.dist H price A u v)
+  (edgeH : VFTEmulators.Adj H x y) (small : F.card ≤ f) (hx : x ∉ F) (hy : y ∉ F)
+  (cut : ∀ (z : V), VFTEmulators.Adj G x z → z ∈ F) : price x y = ⊤
+'VFTEmulators.fixed_price_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.three_node_price {V : Type} {G H : VFTEmulators.Graph V} {x y : V} {f : ℕ}
+  {w price : VFTEmulators.Weight V} {z : V}
+  (safe : VFTEmulators.UnderFaults f fun A u v => VFTEmulators.dist G w A u v ≤ VFTEmulators.dist H price A u v)
+  (edgeH : VFTEmulators.Adj H x y) (one : 1 ≤ f) (left : VFTEmulators.Adj G x z) (right : VFTEmulators.Adj G z y)
+  (only : ∀ (a : V), VFTEmulators.Adj G x a → a = z) : price x y = ⊤
+'VFTEmulators.three_node_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.regular_lower {V : Type} {G H : VFTEmulators.Graph V} {f t : ℕ} {w : VFTEmulators.Weight V} [DecidableEq V]
+  [Fintype V] (em : VFTEmulators.Emulator G H w f t) (finite : ∀ (a b : V), VFTEmulators.Adj G a b → w a b < ⊤)
+  (deg : ∀ (x : V), f ≤ (VFTEmulators.nbr G x).card) : Fintype.card V * f ≤ 2 * Finset.card H
+'VFTEmulators.regular_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.additive_two_lower {f n : ℕ} (hn : 2 ≤ n) (hf : 0 < f) (hfn : f ≤ n) :
+  ∃ B, ∀ (H : VFTEmulators.Graph (Fin n)), VFTEmulators.Additive B H f 2 → f * n ^ 3 ≤ (3360 * Finset.card H) ^ 2
+'VFTEmulators.additive_two_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.additive_four_lower {f n C N₀ : ℕ} (g : VFTEmulators.AllOrdersGirth 3 C N₀) (hn : max 6 (4 * N₀ ^ 2) ≤ n)
+  (hf : 1 ≤ f) (hfn : f ≤ n) :
+  ∃ B, ∀ (H : VFTEmulators.Graph (Fin n)), VFTEmulators.Additive B H f 4 → n ^ 8 * f ^ 2 ≤ (192 * C * Finset.card H) ^ 6
+'VFTEmulators.additive_four_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Stream.binary_close {d : ℕ} (n k : ℕ) (hd : 0 < d) :
+  VFTEmulators.Stream.Approx n d (VFTEmulators.Stream.binary n d k) (VFTEmulators.Stream.dust n k)
+'VFTEmulators.Stream.binary_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Gadget.genericLengthThree {s : ℕ} (hs : 65 ≤ s) (dvd : 3 ∣ s) :
+  (s ^ 42) ^ 3 = 3 * Fintype.card (VFTEmulators.Gadget.N (s ^ 40) (VFTEmulators.Gadget.pad s)) ∧
+    3 * s ^ 40 + 6 < 96 * s ^ 42 ∧
+      ∃ J,
+        VFTEmulators.Gadget.Far J (VFTEmulators.Gadget.pad s) ∧
+          VFTEmulators.Gadget.Cap J (s ^ 5) ∧
+            s ^ 40 * s ^ 5 ≤ 2 * Finset.card J ∧
+              List.Pairwise (fun e g => VFTEmulators.Gadget.W J e ≤ VFTEmulators.Gadget.W J g)
+                  (VFTEmulators.Gadget.queue J (VFTEmulators.Gadget.pad s)) ∧
+                ∃ E,
+                  s * E.card ≤
+                      24684000000 * Fintype.card (VFTEmulators.Gadget.Omega (s ^ 40) (VFTEmulators.Gadget.pad s) s) ∧
+                    ∀ t ∉ E,
+                      ∀ (b : ℕ), 3 * s ^ 40 + 6 < b → VFTEmulators.Gadget.outcome J b (VFTEmulators.Length.full ⋯ t) s
+'VFTEmulators.Gadget.genericLengthThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+VFTEmulators.Gadget.exactFinal {m p d : ℕ} (J : VFTEmulators.Gadget.Net m) (b : ℕ)
+  (c : VFTEmulators.PathCoins (VFTEmulators.Gadget.N m p) d) (big : 3 * m + 6 < b) :
+  VFTEmulators.Gadget.queue J p =
+      VFTEmulators.Gadget.front J p (VFTEmulators.Gadget.last m p) ++ [VFTEmulators.Gadget.last m p] ∧
+    (VFTEmulators.Gadget.pastState J b c (VFTEmulators.Gadget.last m p)).1 =
+        VFTEmulators.Gadget.hist J (VFTEmulators.Gadget.picked J c) ∧
+      (VFTEmulators.Gadget.run J b c (VFTEmulators.Gadget.queue J p)).1.toFinset =
+          VFTEmulators.Gadget.span J (VFTEmulators.Gadget.picked J c) ∧
+        (VFTEmulators.Gadget.run J b c (VFTEmulators.Gadget.queue J p)).2 =
+            VFTEmulators.Gadget.trimDiag
+              (VFTEmulators.Gadget.mix (VFTEmulators.Gadget.draws (VFTEmulators.Gadget.rank J) c)
+                (VFTEmulators.Gadget.span J (VFTEmulators.Gadget.picked J c))) ∧
+          ∀ (τ : ℕ),
+            VFTEmulators.Gadget.counter J b c τ = VFTEmulators.Gadget.mass J (VFTEmulators.Gadget.picked J c) τ b
+'VFTEmulators.Gadget.exactFinal' depends on axioms: [propext, Classical.choice, Quot.sound]
