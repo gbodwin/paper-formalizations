@@ -1,0 +1,30 @@
+name: Light EFT paper verification
+on:
+  push:
+    branches:
+      - 'light-eft-approved-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+          mk_all-check: 'false'
+          axiom-audit: 'false'
+      - name: Strict compile, recursive audit and fresh kernel replay
+        run: bash check.sh
