@@ -1,0 +1,42 @@
+{
+  "README.md": {
+    "bytes": 3464,
+    "sha256": "e0108e0ecdcb35789fae707e7fd333c9bf568ab6cf77046d19f17e9a229aecf3",
+    "parts": [
+      "README.md.xz.b64.00"
+    ]
+  },
+  "SHA256SUMS": {
+    "bytes": 73335,
+    "sha256": "fe811f301ef2ba65fffaebd1c2243269834040f1c1c8023dd0bf2afe793c6d7f",
+    "parts": [
+      "SHA256SUMS.xz.b64.00"
+    ]
+  },
+  "evidence/project-dependencies.tsv": {
+    "bytes": 2678416,
+    "sha256": "c86473251b53c690b38e8ce73320c69773639cde84606b88cb5c1986019c98d0",
+    "parts": [
+      "project-dependencies.tsv.xz.b64.00",
+      "project-dependencies.tsv.xz.b64.01",
+      "project-dependencies.tsv.xz.b64.02"
+    ]
+  },
+  "proofs.csv": {
+    "bytes": 2154890,
+    "sha256": "415df13df41bd95c5e620e094392c83d02e6f39915ed6aa3caf697b2d60ba21e",
+    "parts": [
+      "proofs.csv.xz.b64.00",
+      "proofs.csv.xz.b64.01",
+      "proofs.csv.xz.b64.02",
+      "proofs.csv.xz.b64.03"
+    ]
+  },
+  "verify.py": {
+    "bytes": 3563,
+    "sha256": "5c1ef5de8c1b8c86fc1c45c771af3332478cad245406cbd180acbaaafef184e5",
+    "parts": [
+      "verify.py.xz.b64.00"
+    ]
+  }
+}
