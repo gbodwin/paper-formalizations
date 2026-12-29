@@ -1,0 +1,72 @@
+RUN lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+PASS wall=0.13 CPU=0.13 RSS=88976KiB
+41f6494d0c7228aae1ec7b801b2fb67f9d38f7ad9936ec44ce0060b408b940a0 DynamicSpanners/Metric.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Metric.lean -o <fresh-output>/DynamicSpanners/Metric.olean
+PASS wall=2.89 CPU=3.47 RSS=1636020KiB
+38e1010fd9a40636e583a0d77d56d8e996cd36b69718741374414167d5e803e3 DynamicSpanners/Prefix.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Prefix.lean -o <fresh-output>/DynamicSpanners/Prefix.olean
+PASS wall=1.70 CPU=5.73 RSS=1670800KiB
+3def238d0b2bf49f46ec142fd1ee98058b4a14b07c262e4e5de5af7bb4245b9c DynamicSpanners/Residual.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Residual.lean -o <fresh-output>/DynamicSpanners/Residual.olean
+PASS wall=2.92 CPU=9.48 RSS=1682644KiB
+9fa00c08024e92cb10b0cd24898b180f35a0f7416b8295be67097b3574c36b9e DynamicSpanners/Cluster.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Cluster.lean -o <fresh-output>/DynamicSpanners/Cluster.olean
+PASS wall=3.53 CPU=13.99 RSS=1683708KiB
+f083af662c9c4b3aa520b0d4cae20b92dbf1bffc970d19098c0d103afad37d74 Outgoing.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R <supplement> <supplement>/Outgoing.lean -o <fresh-output>/Outgoing.olean
+PASS wall=2.97 CPU=17.49 RSS=1683708KiB
+38f58ca62bca26ee21438bf6a1677d77d6f019a4974a8398c3eb35f54f609bfd DoubleStar.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R <supplement> <supplement>/DoubleStar.lean -o <fresh-output>/DoubleStar.olean
+PASS wall=3.36 CPU=22.31 RSS=1685100KiB
+748de720e60fa386da021af403ccf1b2dc453ce633da46079d9260f89b73173d CheckOutgoing.lean
+RUN lean -DautoImplicit=false -DwarningAsError=true -R <supplement> <supplement>/CheckOutgoing.lean -o <fresh-output>/CheckOutgoing.olean
+Checked 43 declarations in [DoubleStar, Outgoing], allowed [propext, Classical.choice, Quot.sound]
+Direct closure: 43 roots, 4858 visited, foundations [Quot.sound, Classical.choice, propext]
+'DynamicSpanners.Outgoing.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Outgoing.repaired : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  (G : DynamicSpanners.Graph V) (S : Finset V) (d : ℕ),
+  (∀ (x : V), d < (DynamicSpanners.out G x).card → (DynamicSpanners.out G x ∩ S).Nonempty) →
+    have H := DynamicSpanners.Outgoing.emit G S;
+    have R := DynamicSpanners.Outgoing.pay d G;
+    DynamicSpanners.Sub H G ∧
+      DynamicSpanners.Sub R G ∧
+        DynamicSpanners.Degree R d ∧
+          Finset.card H ≤ Fintype.card V + S.card * Fintype.card V ∧
+            ∀ ⦃x y : V⦄, DynamicSpanners.Adj G x y → DynamicSpanners.Adj R x y ∨ DynamicSpanners.Within H 3 x y
+'DynamicSpanners.Outgoing.no_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+DynamicSpanners.Outgoing.no_bridge : ∀ (d : ℕ),
+  ¬DynamicSpanners.Adj (DynamicSpanners.B d (DynamicSpanners.Outgoing.star d)) (DynamicSpanners.Outgoing.u d)
+      (DynamicSpanners.Outgoing.v d)
+'DynamicSpanners.Outgoing.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Outgoing.miss : ∀ {d : ℕ} {S : Finset (DynamicSpanners.Outgoing.Vtx d)},
+  DynamicSpanners.Outgoing.v d ∉ S →
+    (DynamicSpanners.Outgoing.u d, DynamicSpanners.Outgoing.v d) ∉
+      DynamicSpanners.Outgoing.emit (DynamicSpanners.Outgoing.star d) S
+'DynamicSpanners.Outgoing.disconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Outgoing.disconnected : ∀ {d : ℕ} {S : Finset (DynamicSpanners.Outgoing.Vtx d)},
+  DynamicSpanners.Outgoing.v d ∉ S →
+    ∀ (k : ℕ),
+      ¬DynamicSpanners.Within
+          (DynamicSpanners.Outgoing.emit (DynamicSpanners.Outgoing.star d) S ∪
+            DynamicSpanners.B d (DynamicSpanners.Outgoing.star d))
+          k (DynamicSpanners.Outgoing.u d) (DynamicSpanners.Outgoing.v d)
+'DynamicSpanners.Outgoing.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+DynamicSpanners.Outgoing.obstruction : ∀ (d : ℕ) (S : Finset (DynamicSpanners.Outgoing.Vtx d)),
+  DynamicSpanners.Outgoing.v d ∉ S →
+    Fintype.card (DynamicSpanners.Outgoing.Vtx d) = 2 * d + 2 ∧
+      (∀ (x y : DynamicSpanners.Outgoing.Vtx d),
+          (x, y) ∈ DynamicSpanners.Outgoing.star d → (y, x) ∉ DynamicSpanners.Outgoing.star d) ∧
+        (DynamicSpanners.Outgoing.u d, DynamicSpanners.Outgoing.v d) ∈ DynamicSpanners.Outgoing.star d ∧
+          ¬DynamicSpanners.Adj (DynamicSpanners.B d (DynamicSpanners.Outgoing.star d)) (DynamicSpanners.Outgoing.u d)
+                (DynamicSpanners.Outgoing.v d) ∧
+            ∀ (k : ℕ),
+              ¬DynamicSpanners.Within
+                  (DynamicSpanners.Outgoing.emit (DynamicSpanners.Outgoing.star d) S ∪
+                    DynamicSpanners.B d (DynamicSpanners.Outgoing.star d))
+                  k (DynamicSpanners.Outgoing.u d) (DynamicSpanners.Outgoing.v d)
+PASS wall=4.51 CPU=26.88 RSS=1685100KiB
+RUN leanchecker -v --fresh DoubleStar
+replaying DoubleStar with --fresh
+PASS wall=334.94 CPU=360.38 RSS=1685100KiB
+VERIFIED

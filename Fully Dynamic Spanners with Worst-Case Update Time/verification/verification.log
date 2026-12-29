@@ -1,0 +1,763 @@
+Dependency order ['DynamicSpanners.Metric', 'DynamicSpanners.Prefix', 'DynamicSpanners.Residual', 'DynamicSpanners.Cluster', 'DynamicSpanners.Partial', 'DynamicSpanners.Groups', 'DynamicSpanners.Refresh', 'DynamicSpanners.Cascade', 'DynamicSpanners.Sampling', 'DynamicSpanners.Stream', 'DynamicSpanners.Three', 'DynamicSpanners.Results', 'DynamicSpanners.Threshold', 'DynamicSpanners.Buffered.Queue', 'DynamicSpanners.Locality', 'DynamicSpanners.Buffered.Shared', 'DynamicSpanners.Buffered.Copies', 'RegroupRows', 'RegroupChain', 'RegroupLayout', 'RegroupDelta', 'RegroupScale', 'RegroupSampling', 'RegroupService', 'Regroup', 'HandoffSlot', 'HandoffLine', 'HandoffMaster', 'HandoffPool', 'HandoffScript', 'HandoffIndex', 'HandoffWorker', 'HandoffDispatch', 'HandoffClock', 'HandoffReplay', 'HandoffCursor', 'HandoffEngine', 'HandoffSystem', 'Handoff', 'BanksRows', 'BanksIndex', 'BanksService', 'BanksProbe', 'DynamicSpanners.PrefixOps', 'BanksMaster', 'DynamicSpanners.Buffered.Patch', 'DynamicSpanners.Buffered.Service', 'DynamicSpanners.Phase', 'DynamicSpanners.Buffered.Rotation', 'BanksTransfer', 'BanksCost', 'BanksMachine', 'BanksView', 'BanksChance', 'BanksQueue', 'BanksScale', 'Banks', 'DynamicSpanners.Records', 'DynamicSpanners.PairIndex', 'DynamicSpanners.Edits.Moving', 'DynamicSpanners.Edits.Five', 'DynamicSpanners.Edits.Lift', 'DynamicSpanners.Edits.Output', 'DynamicSpanners.Edits.Ledger', 'DynamicSpanners.Edits.Account', 'EventRows', 'EventRoute', 'EventBatch', 'EventDrive', 'EventIndex', 'EventCache', 'EventBudget', 'EventSpanners', 'DynamicSpanners.Spokes', 'SharpIncidence', 'SharpGroups', 'SharpDense', 'SharpBalance', 'SharpExcess', 'SharpClaims', 'SharpThreshold', 'SharpSpanners', 'SharpScan', 'checks.Printed', 'SharpWidth', 'SharpFinal', 'DynamicSpanners.Obstruction', 'RestoreQuota', 'RestoreResidual', 'RestoreWindows', 'RestoreWitness', 'RestoreColors', 'RestoreLocal', 'RestoreRun', 'RestoreBill', 'RestoreChance', 'RestoreScale', 'Restore', 'AlignThree', 'AlignTable', 'AlignBill', 'AlignChance', 'AlignScale', 'AlignBalance', 'AlignDirect', 'AlignPairs', 'AlignAppendix', 'AlignBurst', 'Align', 'DegreeRows', 'DegreePay', 'DegreeView', 'DegreeCoverage', 'DegreeBudget', 'DegreeSuccess', 'DegreeEpoch', 'Approved', 'DynamicSpanners.Bernoulli', 'DynamicSpanners.Hitting', 'DynamicSpanners.Snapshots']
+RUN lean --version
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+exit=0 wall=0.45s cumulative_cpu=0.31s peak_rss=88840KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Metric.lean -o <fresh-output>/DynamicSpanners/Metric.olean
+exit=0 wall=17.88s cumulative_cpu=9.91s peak_rss=1632788KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Prefix.lean -o <fresh-output>/DynamicSpanners/Prefix.olean
+exit=0 wall=6.60s cumulative_cpu=17.09s peak_rss=1671164KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Residual.lean -o <fresh-output>/DynamicSpanners/Residual.olean
+exit=0 wall=3.49s cumulative_cpu=21.19s peak_rss=1683116KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Cluster.lean -o <fresh-output>/DynamicSpanners/Cluster.olean
+exit=0 wall=5.23s cumulative_cpu=27.28s peak_rss=1684380KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Partial.lean -o <fresh-output>/DynamicSpanners/Partial.olean
+exit=0 wall=2.93s cumulative_cpu=30.52s peak_rss=1684380KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Groups.lean -o <fresh-output>/DynamicSpanners/Groups.olean
+exit=0 wall=5.46s cumulative_cpu=38.25s peak_rss=1700764KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Refresh.lean -o <fresh-output>/DynamicSpanners/Refresh.olean
+exit=0 wall=4.69s cumulative_cpu=44.73s peak_rss=1700764KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Cascade.lean -o <fresh-output>/DynamicSpanners/Cascade.olean
+exit=0 wall=2.28s cumulative_cpu=48.25s peak_rss=1700764KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Sampling.lean -o <fresh-output>/DynamicSpanners/Sampling.olean
+exit=0 wall=1.92s cumulative_cpu=50.95s peak_rss=1700764KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Stream.lean -o <fresh-output>/DynamicSpanners/Stream.olean
+exit=0 wall=4.07s cumulative_cpu=56.21s peak_rss=1700764KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Three.lean -o <fresh-output>/DynamicSpanners/Three.olean
+exit=0 wall=6.07s cumulative_cpu=63.66s peak_rss=1760212KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Results.lean -o <fresh-output>/DynamicSpanners/Results.olean
+exit=0 wall=5.13s cumulative_cpu=69.51s peak_rss=1760212KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Threshold.lean -o <fresh-output>/DynamicSpanners/Threshold.olean
+exit=0 wall=5.72s cumulative_cpu=77.45s peak_rss=1764128KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Queue.lean -o <fresh-output>/DynamicSpanners/Buffered/Queue.olean
+exit=0 wall=4.71s cumulative_cpu=83.69s peak_rss=1792848KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Locality.lean -o <fresh-output>/DynamicSpanners/Locality.olean
+exit=0 wall=3.16s cumulative_cpu=87.33s peak_rss=1792848KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Shared.lean -o <fresh-output>/DynamicSpanners/Buffered/Shared.olean
+exit=0 wall=4.05s cumulative_cpu=92.20s peak_rss=1792848KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Copies.lean -o <fresh-output>/DynamicSpanners/Buffered/Copies.olean
+exit=0 wall=5.25s cumulative_cpu=99.54s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupRows.lean -o <fresh-output>/RegroupRows.olean
+exit=0 wall=3.80s cumulative_cpu=103.96s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupChain.lean -o <fresh-output>/RegroupChain.olean
+exit=0 wall=4.06s cumulative_cpu=108.25s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupLayout.lean -o <fresh-output>/RegroupLayout.olean
+exit=0 wall=4.31s cumulative_cpu=113.92s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupDelta.lean -o <fresh-output>/RegroupDelta.olean
+exit=0 wall=4.93s cumulative_cpu=119.70s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupScale.lean -o <fresh-output>/RegroupScale.olean
+exit=0 wall=4.22s cumulative_cpu=124.83s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupSampling.lean -o <fresh-output>/RegroupSampling.olean
+exit=0 wall=2.89s cumulative_cpu=128.86s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RegroupService.lean -o <fresh-output>/RegroupService.olean
+exit=0 wall=4.82s cumulative_cpu=135.26s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Regroup.lean -o <fresh-output>/Regroup.olean
+exit=0 wall=5.97s cumulative_cpu=142.02s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffSlot.lean -o <fresh-output>/HandoffSlot.olean
+exit=0 wall=7.60s cumulative_cpu=150.63s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffLine.lean -o <fresh-output>/HandoffLine.olean
+exit=0 wall=4.11s cumulative_cpu=155.24s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffMaster.lean -o <fresh-output>/HandoffMaster.olean
+exit=0 wall=3.49s cumulative_cpu=159.37s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffPool.lean -o <fresh-output>/HandoffPool.olean
+exit=0 wall=2.72s cumulative_cpu=163.34s peak_rss=1796264KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffScript.lean -o <fresh-output>/HandoffScript.olean
+exit=0 wall=6.91s cumulative_cpu=175.00s peak_rss=1796648KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffIndex.lean -o <fresh-output>/HandoffIndex.olean
+exit=0 wall=3.51s cumulative_cpu=179.82s peak_rss=1796648KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffWorker.lean -o <fresh-output>/HandoffWorker.olean
+exit=0 wall=3.80s cumulative_cpu=184.53s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffDispatch.lean -o <fresh-output>/HandoffDispatch.olean
+exit=0 wall=24.85s cumulative_cpu=210.64s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffClock.lean -o <fresh-output>/HandoffClock.olean
+exit=0 wall=4.68s cumulative_cpu=215.92s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffReplay.lean -o <fresh-output>/HandoffReplay.olean
+exit=0 wall=1.91s cumulative_cpu=218.46s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffCursor.lean -o <fresh-output>/HandoffCursor.olean
+exit=0 wall=5.82s cumulative_cpu=225.99s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffEngine.lean -o <fresh-output>/HandoffEngine.olean
+exit=0 wall=4.04s cumulative_cpu=230.44s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/HandoffSystem.lean -o <fresh-output>/HandoffSystem.olean
+exit=0 wall=4.94s cumulative_cpu=235.88s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Handoff.lean -o <fresh-output>/Handoff.olean
+exit=0 wall=5.11s cumulative_cpu=241.54s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksRows.lean -o <fresh-output>/BanksRows.olean
+exit=0 wall=8.19s cumulative_cpu=251.30s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksIndex.lean -o <fresh-output>/BanksIndex.olean
+exit=0 wall=2.75s cumulative_cpu=255.76s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksService.lean -o <fresh-output>/BanksService.olean
+exit=0 wall=4.79s cumulative_cpu=262.56s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksProbe.lean -o <fresh-output>/BanksProbe.olean
+exit=0 wall=4.37s cumulative_cpu=269.21s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/PrefixOps.lean -o <fresh-output>/DynamicSpanners/PrefixOps.olean
+exit=0 wall=4.12s cumulative_cpu=274.82s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksMaster.lean -o <fresh-output>/BanksMaster.olean
+exit=0 wall=4.40s cumulative_cpu=280.26s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Patch.lean -o <fresh-output>/DynamicSpanners/Buffered/Patch.olean
+exit=0 wall=8.91s cumulative_cpu=291.51s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Service.lean -o <fresh-output>/DynamicSpanners/Buffered/Service.olean
+exit=0 wall=7.29s cumulative_cpu=300.43s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Phase.lean -o <fresh-output>/DynamicSpanners/Phase.olean
+exit=0 wall=7.27s cumulative_cpu=308.84s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Buffered/Rotation.lean -o <fresh-output>/DynamicSpanners/Buffered/Rotation.olean
+exit=0 wall=5.92s cumulative_cpu=317.05s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksTransfer.lean -o <fresh-output>/BanksTransfer.olean
+exit=0 wall=6.90s cumulative_cpu=326.69s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksCost.lean -o <fresh-output>/BanksCost.olean
+exit=0 wall=4.88s cumulative_cpu=332.35s peak_rss=1800908KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksMachine.lean -o <fresh-output>/BanksMachine.olean
+exit=0 wall=3.07s cumulative_cpu=336.29s peak_rss=1802236KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksView.lean -o <fresh-output>/BanksView.olean
+exit=0 wall=8.16s cumulative_cpu=345.30s peak_rss=1802236KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksChance.lean -o <fresh-output>/BanksChance.olean
+exit=0 wall=3.29s cumulative_cpu=349.56s peak_rss=1802236KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksQueue.lean -o <fresh-output>/BanksQueue.olean
+exit=0 wall=5.29s cumulative_cpu=355.86s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/BanksScale.lean -o <fresh-output>/BanksScale.olean
+exit=0 wall=7.29s cumulative_cpu=364.62s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Banks.lean -o <fresh-output>/Banks.olean
+exit=0 wall=6.97s cumulative_cpu=372.83s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Records.lean -o <fresh-output>/DynamicSpanners/Records.olean
+exit=0 wall=5.61s cumulative_cpu=379.70s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/PairIndex.lean -o <fresh-output>/DynamicSpanners/PairIndex.olean
+exit=0 wall=5.68s cumulative_cpu=386.97s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Moving.lean -o <fresh-output>/DynamicSpanners/Edits/Moving.olean
+exit=0 wall=4.97s cumulative_cpu=392.75s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Five.lean -o <fresh-output>/DynamicSpanners/Edits/Five.olean
+exit=0 wall=6.68s cumulative_cpu=400.26s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Lift.lean -o <fresh-output>/DynamicSpanners/Edits/Lift.olean
+exit=0 wall=7.00s cumulative_cpu=408.38s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Output.lean -o <fresh-output>/DynamicSpanners/Edits/Output.olean
+exit=0 wall=4.07s cumulative_cpu=412.88s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Ledger.lean -o <fresh-output>/DynamicSpanners/Edits/Ledger.olean
+exit=0 wall=6.21s cumulative_cpu=421.24s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Edits/Account.lean -o <fresh-output>/DynamicSpanners/Edits/Account.olean
+exit=0 wall=4.26s cumulative_cpu=425.92s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventRows.lean -o <fresh-output>/EventRows.olean
+exit=0 wall=3.98s cumulative_cpu=431.02s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventRoute.lean -o <fresh-output>/EventRoute.olean
+exit=0 wall=4.16s cumulative_cpu=436.51s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventBatch.lean -o <fresh-output>/EventBatch.olean
+exit=0 wall=5.64s cumulative_cpu=444.61s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventDrive.lean -o <fresh-output>/EventDrive.olean
+exit=0 wall=5.41s cumulative_cpu=452.29s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventIndex.lean -o <fresh-output>/EventIndex.olean
+exit=0 wall=8.17s cumulative_cpu=461.61s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventCache.lean -o <fresh-output>/EventCache.olean
+exit=0 wall=4.56s cumulative_cpu=467.86s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventBudget.lean -o <fresh-output>/EventBudget.olean
+exit=0 wall=5.22s cumulative_cpu=473.94s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/EventSpanners.lean -o <fresh-output>/EventSpanners.olean
+exit=0 wall=2.66s cumulative_cpu=477.19s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Spokes.lean -o <fresh-output>/DynamicSpanners/Spokes.olean
+exit=0 wall=2.62s cumulative_cpu=480.55s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpIncidence.lean -o <fresh-output>/SharpIncidence.olean
+exit=0 wall=1.95s cumulative_cpu=483.11s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpGroups.lean -o <fresh-output>/SharpGroups.olean
+exit=0 wall=5.60s cumulative_cpu=489.85s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpDense.lean -o <fresh-output>/SharpDense.olean
+exit=0 wall=4.23s cumulative_cpu=496.57s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpBalance.lean -o <fresh-output>/SharpBalance.olean
+exit=0 wall=3.20s cumulative_cpu=500.84s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpExcess.lean -o <fresh-output>/SharpExcess.olean
+exit=0 wall=4.23s cumulative_cpu=506.39s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpClaims.lean -o <fresh-output>/SharpClaims.olean
+exit=0 wall=14.83s cumulative_cpu=522.57s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpThreshold.lean -o <fresh-output>/SharpThreshold.olean
+exit=0 wall=5.11s cumulative_cpu=530.11s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpSpanners.lean -o <fresh-output>/SharpSpanners.olean
+exit=0 wall=8.53s cumulative_cpu=540.29s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpScan.lean -o <fresh-output>/SharpScan.olean
+exit=0 wall=4.11s cumulative_cpu=545.98s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/checks/Printed.lean -o <fresh-output>/checks/Printed.olean
+'Printed.excess' depends on axioms: [propext, Quot.sound]
+exit=0 wall=2.37s cumulative_cpu=549.35s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpWidth.lean -o <fresh-output>/SharpWidth.olean
+exit=0 wall=7.25s cumulative_cpu=560.19s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/SharpFinal.lean -o <fresh-output>/SharpFinal.olean
+exit=0 wall=5.57s cumulative_cpu=567.46s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Obstruction.lean -o <fresh-output>/DynamicSpanners/Obstruction.olean
+exit=0 wall=3.57s cumulative_cpu=571.65s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreQuota.lean -o <fresh-output>/RestoreQuota.olean
+exit=0 wall=4.75s cumulative_cpu=576.78s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreResidual.lean -o <fresh-output>/RestoreResidual.olean
+exit=0 wall=4.48s cumulative_cpu=583.17s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreWindows.lean -o <fresh-output>/RestoreWindows.olean
+exit=0 wall=3.65s cumulative_cpu=587.90s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreWitness.lean -o <fresh-output>/RestoreWitness.olean
+exit=0 wall=3.92s cumulative_cpu=592.69s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreColors.lean -o <fresh-output>/RestoreColors.olean
+exit=0 wall=4.47s cumulative_cpu=598.31s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreLocal.lean -o <fresh-output>/RestoreLocal.olean
+exit=0 wall=5.87s cumulative_cpu=606.22s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreRun.lean -o <fresh-output>/RestoreRun.olean
+exit=0 wall=5.48s cumulative_cpu=613.07s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreBill.lean -o <fresh-output>/RestoreBill.olean
+exit=0 wall=4.07s cumulative_cpu=618.00s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreChance.lean -o <fresh-output>/RestoreChance.olean
+exit=0 wall=2.52s cumulative_cpu=621.14s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/RestoreScale.lean -o <fresh-output>/RestoreScale.olean
+exit=0 wall=3.74s cumulative_cpu=625.29s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Restore.lean -o <fresh-output>/Restore.olean
+exit=0 wall=4.17s cumulative_cpu=629.66s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignThree.lean -o <fresh-output>/AlignThree.olean
+exit=0 wall=3.81s cumulative_cpu=633.70s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignTable.lean -o <fresh-output>/AlignTable.olean
+exit=0 wall=3.58s cumulative_cpu=637.92s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignBill.lean -o <fresh-output>/AlignBill.olean
+exit=0 wall=2.14s cumulative_cpu=640.47s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignChance.lean -o <fresh-output>/AlignChance.olean
+exit=0 wall=4.33s cumulative_cpu=645.43s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignScale.lean -o <fresh-output>/AlignScale.olean
+exit=0 wall=3.59s cumulative_cpu=649.34s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignBalance.lean -o <fresh-output>/AlignBalance.olean
+exit=0 wall=5.05s cumulative_cpu=654.96s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignDirect.lean -o <fresh-output>/AlignDirect.olean
+exit=0 wall=5.99s cumulative_cpu=661.78s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignPairs.lean -o <fresh-output>/AlignPairs.olean
+exit=0 wall=2.74s cumulative_cpu=665.44s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignAppendix.lean -o <fresh-output>/AlignAppendix.olean
+exit=0 wall=6.11s cumulative_cpu=672.98s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AlignBurst.lean -o <fresh-output>/AlignBurst.olean
+exit=0 wall=7.09s cumulative_cpu=682.99s peak_rss=1802604KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Align.lean -o <fresh-output>/Align.olean
+exit=0 wall=2.01s cumulative_cpu=684.99s peak_rss=1802604KiB
+DONE
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Bernoulli.lean -o <fresh-output>/DynamicSpanners/Bernoulli.olean
+exit=0 wall=21.73s cumulative_cpu=9.93s peak_rss=2774020KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Hitting.lean -o <fresh-output>/DynamicSpanners/Hitting.olean
+exit=0 wall=5.94s cumulative_cpu=17.74s peak_rss=2788040KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DynamicSpanners/Snapshots.lean -o <fresh-output>/DynamicSpanners/Snapshots.olean
+exit=0 wall=4.39s cumulative_cpu=22.17s peak_rss=2788040KiB
+RUN leanchecker -v --fresh DynamicSpanners.Snapshots
+replaying DynamicSpanners.Snapshots with --fresh
+exit=0 wall=1000.37s cumulative_cpu=1014.73s peak_rss=2788040KiB
+DONE
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeRows.lean -o <fresh-output>/DegreeRows.olean
+exit=0 wall=2.63s cumulative_cpu=3.76s peak_rss=1694296KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreePay.lean -o <fresh-output>/DegreePay.olean
+exit=0 wall=4.38s cumulative_cpu=8.76s peak_rss=1785328KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeView.lean -o <fresh-output>/DegreeView.olean
+exit=0 wall=5.00s cumulative_cpu=14.23s peak_rss=1785328KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeCoverage.lean -o <fresh-output>/DegreeCoverage.olean
+exit=0 wall=5.20s cumulative_cpu=19.86s peak_rss=1785328KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeBudget.lean -o <fresh-output>/DegreeBudget.olean
+exit=0 wall=4.25s cumulative_cpu=24.56s peak_rss=1785328KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeSuccess.lean -o <fresh-output>/DegreeSuccess.olean
+exit=0 wall=2.11s cumulative_cpu=26.97s peak_rss=1785328KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/DegreeEpoch.lean -o <fresh-output>/DegreeEpoch.olean
+exit=0 wall=4.07s cumulative_cpu=31.33s peak_rss=1790124KiB
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/Approved.lean -o <fresh-output>/Approved.olean
+exit=0 wall=3.67s cumulative_cpu=34.99s peak_rss=1790124KiB
+RUN leanchecker -v --fresh Approved
+replaying Approved with --fresh
+exit=0 wall=437.08s cumulative_cpu=470.02s peak_rss=1790124KiB
+DONE
+RUN lean -DautoImplicit=false -DwarningAsError=true -R Fully Dynamic Spanners with Worst-Case Update Time Fully Dynamic Spanners with Worst-Case Update Time/AuditApproved.lean -o <fresh-output>/AuditApproved.olean
+Checked 3263 declarations in [RegroupScale,
+ HandoffCursor,
+ AlignTable,
+ RestoreLocal,
+ RegroupService,
+ EventBatch,
+ HandoffSystem,
+ DynamicSpanners.Refresh,
+ RegroupSampling,
+ DynamicSpanners.Edits.Moving,
+ BanksMaster,
+ DynamicSpanners.Residual,
+ RegroupLayout,
+ DynamicSpanners.Buffered.Rotation,
+ DegreeRows,
+ AlignPairs,
+ DynamicSpanners.Spokes,
+ DynamicSpanners.Prefix,
+ DegreeSuccess,
+ BanksScale,
+ BanksService,
+ DynamicSpanners.Cluster,
+ HandoffWorker,
+ DegreeBudget,
+ HandoffClock,
+ HandoffMaster,
+ DynamicSpanners.Buffered.Patch,
+ EventDrive,
+ HandoffSlot,
+ DynamicSpanners.Buffered.Queue,
+ DynamicSpanners.Metric,
+ DynamicSpanners.Three,
+ DynamicSpanners.Groups,
+ HandoffPool,
+ AlignBalance,
+ AlignBurst,
+ RestoreScale,
+ DynamicSpanners.Stream,
+ DynamicSpanners.Sampling,
+ EventIndex,
+ DynamicSpanners.Buffered.Copies,
+ HandoffDispatch,
+ HandoffScript,
+ DynamicSpanners.Partial,
+ BanksIndex,
+ HandoffEngine,
+ BanksTransfer,
+ DynamicSpanners.Cascade,
+ BanksQueue,
+ EventRoute,
+ HandoffLine,
+ BanksChance,
+ SharpDense,
+ EventCache,
+ DynamicSpanners.Edits.Ledger,
+ BanksProbe,
+ DynamicSpanners.Results,
+ DynamicSpanners.Bernoulli,
+ SharpSpanners,
+ DynamicSpanners.Buffered.Service,
+ RestoreQuota,
+ checks.Printed,
+ SharpScan,
+ DynamicSpanners.Edits.Account,
+ RestoreBill,
+ SharpWidth,
+ AlignAppendix,
+ SharpExcess,
+ DynamicSpanners.PairIndex,
+ DynamicSpanners.Phase,
+ RestoreResidual,
+ BanksCost,
+ RestoreColors,
+ SharpGroups,
+ DegreeCoverage,
+ Regroup,
+ DegreeEpoch,
+ SharpBalance,
+ DynamicSpanners.Snapshots,
+ RestoreRun,
+ HandoffReplay,
+ DynamicSpanners.Edits.Five,
+ DynamicSpanners.Records,
+ BanksMachine,
+ SharpThreshold,
+ DegreePay,
+ DegreeView,
+ BanksRows,
+ DynamicSpanners.Threshold,
+ DynamicSpanners.Buffered.Shared,
+ SharpFinal,
+ BanksView,
+ Banks,
+ DynamicSpanners.Edits.Output,
+ EventBudget,
+ DynamicSpanners.Hitting,
+ RestoreWindows,
+ DynamicSpanners.Locality,
+ HandoffIndex,
+ AlignScale,
+ Restore,
+ SharpIncidence,
+ DynamicSpanners.PrefixOps,
+ AlignChance,
+ Handoff,
+ RestoreWitness,
+ AlignDirect,
+ RegroupRows,
+ EventRows,
+ AlignBill,
+ RestoreChance,
+ RegroupChain,
+ DynamicSpanners.Edits.Lift,
+ SharpClaims,
+ EventSpanners,
+ RegroupDelta,
+ DynamicSpanners.Obstruction,
+ AlignThree], allowed [propext, Classical.choice, Quot.sound]
+auxiliary DynamicSpanners.Restore.focus._unsafe_rec
+auxiliary DynamicSpanners.Events.history._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.pulseWork._unsafe_rec
+auxiliary DynamicSpanners.Events.Vault._unsafe_rec
+auxiliary DynamicSpanners.Plan.budget._unsafe_rec
+auxiliary DynamicSpanners.Regroup.queue._unsafe_rec
+auxiliary DynamicSpanners.Restore.machine._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.tally._unsafe_rec
+auxiliary DynamicSpanners.Plan.Run._unsafe_rec
+auxiliary DynamicSpanners.Events.route._unsafe_rec
+auxiliary DynamicSpanners.Events.widths._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Safe._unsafe_rec
+auxiliary DynamicSpanners.Plan.Valid._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.history._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.machine._unsafe_rec
+auxiliary DynamicSpanners.put._unsafe_rec
+auxiliary DynamicSpanners.Buffered.play._unsafe_rec
+auxiliary DynamicSpanners.trace._unsafe_rec
+auxiliary DynamicSpanners.Plan.State._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.expand._unsafe_rec
+auxiliary DynamicSpanners.Plan.Fits._unsafe_rec
+auxiliary DynamicSpanners.Plan.Bounded._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.pulses._unsafe_rec
+auxiliary DynamicSpanners.Events.drive._unsafe_rec
+auxiliary DynamicSpanners.combine._unsafe_rec
+auxiliary DynamicSpanners.Events.held._unsafe_rec
+auxiliary DynamicSpanners.Plan.three._unsafe_rec
+auxiliary DynamicSpanners.Plan.output._unsafe_rec
+auxiliary DynamicSpanners.Packed._unsafe_rec
+auxiliary DynamicSpanners.Plan.Success._unsafe_rec
+auxiliary DynamicSpanners.Restore.table._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Trace._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Proper._unsafe_rec
+auxiliary DynamicSpanners.Buffered.debt._unsafe_rec
+auxiliary DynamicSpanners.Align.runMap._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.pumpMany._unsafe_rec
+auxiliary DynamicSpanners.Plan.start._unsafe_rec
+auxiliary DynamicSpanners.Events.contains._unsafe_rec
+auxiliary DynamicSpanners.Events.send._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.Trail._unsafe_rec
+auxiliary DynamicSpanners.tapes._unsafe_rec
+auxiliary DynamicSpanners.dropArc._unsafe_rec
+auxiliary DynamicSpanners.Events.Safe._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.chooseLive._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.graph._unsafe_rec
+auxiliary DynamicSpanners.Events.read._unsafe_rec
+auxiliary DynamicSpanners.Align.index3._unsafe_rec
+auxiliary DynamicSpanners.Events.run._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.route._unsafe_rec
+auxiliary DynamicSpanners.Regroup.pending._unsafe_rec
+auxiliary DynamicSpanners.Regroup.through._unsafe_rec
+auxiliary DynamicSpanners.Events.many._unsafe_rec
+auxiliary DynamicSpanners.Buffered.copies._unsafe_rec
+auxiliary DynamicSpanners.Restore.graph._unsafe_rec
+auxiliary DynamicSpanners.Plan.traffic._unsafe_rec
+auxiliary DynamicSpanners.Plan.views._unsafe_rec
+auxiliary DynamicSpanners.Events.scatter._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.candidates._unsafe_rec
+auxiliary DynamicSpanners.Plan.factor._unsafe_rec
+auxiliary DynamicSpanners.tableMutations._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.steps._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.indexed._unsafe_rec
+auxiliary DynamicSpanners.Plan.Local._unsafe_rec
+auxiliary DynamicSpanners.Events.mirror._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.choose._unsafe_rec
+auxiliary DynamicSpanners.Events.live._unsafe_rec
+auxiliary DynamicSpanners.Plan.Good._unsafe_rec
+auxiliary DynamicSpanners.Regroup.Link.Cycle.logs._unsafe_rec
+Direct closure: 3195 roots, 21584 visited, foundations [Quot.sound, Classical.choice, propext]
+'DynamicSpanners.Align.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.rewrite_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.runMap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.read_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.payMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.lemma31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.Burst.burst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.post_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.still' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.patch3_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.index3_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.reply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.charged3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.point3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.observed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.lemma41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.printed41' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.finish3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.radius_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.size41' depends on axioms: [propext, Quot.sound]
+'DynamicSpanners.Align.short3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.size45' depends on axioms: [propext, Quot.sound]
+'DynamicSpanners.Align.short5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.direct42' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Align.direct45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Restore.lemma43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Restore.lemma36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Events.theorem42' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Regroup.Link.Cycle.grouped44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Regroup.Link.Cycle.grouped45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.matching_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Sharp.failure43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Sharp.failure44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DynamicSpanners.Sharp.Last.failure45' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Align.lemma31 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] (E : ℕ → V × V)
+  (S : Finset V) (t : ℕ),
+  have G := DynamicSpanners.Restore.graph E t;
+  have r := DynamicSpanners.Align.runMap E S t;
+  r.tag = DynamicSpanners.Align.color G S ∧
+    (∀ (u v : V) (j : Option V),
+        u ∈ DynamicSpanners.Align.byHead r v j ↔ (u, v) ∈ G ∧ DynamicSpanners.Align.color G S u = j) ∧
+      (∀ (u v : V) (i j : Option V),
+          (u, v) ∈ DynamicSpanners.Align.byPair r i j ↔
+            (u, v) ∈ G ∧ DynamicSpanners.Align.color G S u = j ∧ DynamicSpanners.Align.color G S v = i) ∧
+        (∀ (u v : V) (i j : Option V),
+            DynamicSpanners.Align.member r i j u v = true ↔ (u, v) ∈ DynamicSpanners.Align.byPair r i j) ∧
+          ∀ (D : ℕ),
+            DynamicSpanners.Degree G D →
+              DynamicSpanners.Degree (DynamicSpanners.Restore.graph E (t + 1)) D →
+                DynamicSpanners.Align.billMap G (E t) S r ≤ 6 + 8 * D
+DynamicSpanners.Align.Burst.burst : ∀ (m : ℕ),
+  have G := DynamicSpanners.Align.Burst.before m;
+  have H := DynamicSpanners.Regroup.Link.flip G (DynamicSpanners.Align.Burst.edge m);
+  DynamicSpanners.Restore.Single G ∧
+    DynamicSpanners.Restore.Single H ∧
+      DynamicSpanners.Degree G 2 ∧
+        DynamicSpanners.Degree H 2 ∧
+          (Function.Injective fun i => DynamicSpanners.Align.Burst.pt i.succ true) ∧
+            ∀ (i : Fin m),
+              DynamicSpanners.Align.Burst.boxAt G i = ∅ ∧
+                (DynamicSpanners.Align.Burst.pt i.succ false, DynamicSpanners.Align.Burst.pt 0 false) ∈ G ∧
+                  (DynamicSpanners.Align.Burst.pt i.succ false, DynamicSpanners.Align.Burst.pt 0 false) ∈
+                    DynamicSpanners.Align.Burst.boxAt H i
+@DynamicSpanners.Align.Pass : {V : Type u_1} →
+  [LinearOrder V] → [Fintype V] → ℕ → ℕ → ℕ → ℕ → (ℕ → V × V) → List V → ℕ → Prop
+DynamicSpanners.Align.limit3 : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+@DynamicSpanners.Align.lemma41 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {K d D T : ℕ},
+  0 < K →
+    ∀ {E : ℕ → V × V},
+      DynamicSpanners.Restore.Legal D T E →
+        ∀ (p : ℕ),
+          2 ≤ Fintype.card V →
+            T ≤ 4 * Fintype.card V ^ 2 →
+              have n := Fintype.card V;
+              have x := DynamicSpanners.Restore.rounds p n;
+              have U := DynamicSpanners.tapes V (x * (n + 1));
+              (∀ (xs : List V),
+                  ∀ i < T,
+                    DynamicSpanners.Restore.Single (DynamicSpanners.Restore.tail K d D E (i + 1)) ∧
+                      DynamicSpanners.Sub (DynamicSpanners.Restore.tail K d D E (i + 1))
+                          (DynamicSpanners.Restore.graph E (i + 1)) ∧
+                        DynamicSpanners.Degree (DynamicSpanners.Restore.tail K d D E (i + 1)) (D * d / K) ∧
+                          DynamicSpanners.edits (DynamicSpanners.Restore.tail K d D E i)
+                                (DynamicSpanners.Restore.tail K d D E (i + 1)) ≤
+                              3 ∧
+                            DynamicSpanners.Align.work3 K d D x E xs i ≤ 654 * K) ∧
+                n ^ p *
+                    (DynamicSpanners.bad U fun xs => ∀ i < T, DynamicSpanners.Align.Pass K d D x E xs (i + 1)).card ≤
+                  U.card
+@DynamicSpanners.Align.printed41 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {K d D T i x : ℕ},
+  0 < K →
+    K ≤ D →
+      d ≤ Fintype.card V →
+        0 < x →
+          ∀ {E : ℕ → V × V},
+            DynamicSpanners.Restore.Legal D T E →
+              i ≤ T →
+                ∀ {xs : List V},
+                  DynamicSpanners.Align.Pass K d D x E xs i →
+                    Finset.card (DynamicSpanners.Align.front3 K d D x E xs i) * K * d ≤ 5 * D * Fintype.card V ^ 2 * x
+@DynamicSpanners.Align.direct42 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {E : ℕ → V × V},
+  DynamicSpanners.Align.Valid E →
+    2 ≤ Fintype.card V →
+      ∀ (p : ℕ) (I : Finset ℕ),
+        I.card ≤ 4 * Fintype.card V ^ 2 →
+          have n := Fintype.card V;
+          have x := DynamicSpanners.Restore.rounds p n;
+          have d := DynamicSpanners.Align.radius (n * x);
+          have K := DynamicSpanners.Align.window n d;
+          have U := DynamicSpanners.tapes V (x * (n + 1));
+          n * x ≤ d ^ 2 ∧
+            d ^ 2 ≤ 4 * (n * x) ∧
+              (∀ (xs : List V) (i : ℕ), DynamicSpanners.Align.work3 K d n x E xs i ≤ 1308 * d) ∧
+                n ^ p *
+                    (DynamicSpanners.bad U fun xs =>
+                        ∀ i ∈ I,
+                          DynamicSpanners.Spanner 3 (DynamicSpanners.Restore.graph E i)
+                              (DynamicSpanners.Align.span3 K d n x E xs i) ∧
+                            Finset.card (DynamicSpanners.Align.span3 K d n x E xs i) ≤ 6 * n * d).card ≤
+                  U.card
+@DynamicSpanners.Restore.lemma43 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {K d D T : ℕ},
+  0 < K →
+    ∀ {E : ℕ → V × V},
+      DynamicSpanners.Restore.Legal D T E →
+        ∀ (p : ℕ),
+          2 ≤ Fintype.card V →
+            T ≤ 4 * Fintype.card V ^ 2 →
+              have n := Fintype.card V;
+              have x := DynamicSpanners.Restore.rounds p n;
+              have U := DynamicSpanners.tapes V (x * (n + 1));
+              (∀ (xs : List V),
+                  ∀ i < T,
+                    DynamicSpanners.Restore.Single (DynamicSpanners.Restore.tail K d D E (i + 1)) ∧
+                      DynamicSpanners.Sub (DynamicSpanners.Restore.tail K d D E (i + 1))
+                          (DynamicSpanners.Restore.graph E (i + 1)) ∧
+                        DynamicSpanners.Degree (DynamicSpanners.Restore.tail K d D E (i + 1)) (D * d / K) ∧
+                          DynamicSpanners.edits (DynamicSpanners.Restore.tail K d D E i)
+                                (DynamicSpanners.Restore.tail K d D E (i + 1)) ≤
+                              3 ∧
+                            DynamicSpanners.Restore.work K d D x E xs i ≤ 1106 * K) ∧
+                n ^ p *
+                    (DynamicSpanners.bad U fun xs =>
+                        ∀ i < T, DynamicSpanners.Restore.Correct K d D x E xs (i + 1)).card ≤
+                  U.card
+@DynamicSpanners.Align.direct45 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {E : ℕ → V × V},
+  DynamicSpanners.Align.Valid E →
+    2 ≤ Fintype.card V →
+      ∀ (p : ℕ) (I : Finset ℕ),
+        I.card ≤ 4 * Fintype.card V ^ 2 →
+          have n := Fintype.card V;
+          have x := DynamicSpanners.Restore.rounds p n;
+          have d := DynamicSpanners.Align.radius n;
+          have K := DynamicSpanners.Align.window n d;
+          have U := DynamicSpanners.tapes V (x * (n + 1));
+          n ≤ d ^ 2 ∧
+            d ^ 2 ≤ 4 * n ∧
+              (∀ (xs : List V) (i : ℕ), DynamicSpanners.Restore.work K d n x E xs i ≤ 2212 * d) ∧
+                n ^ p *
+                    (DynamicSpanners.bad U fun xs =>
+                        ∀ i ∈ I,
+                          DynamicSpanners.Spanner 5 (DynamicSpanners.Restore.graph E i)
+                              (DynamicSpanners.Align.span5 K d n x E xs i) ∧
+                            Finset.card (DynamicSpanners.Align.span5 K d n x E xs i) ≤
+                              4 * n * d + (2 * d * x) ^ 2).card ≤
+                  U.card
+@DynamicSpanners.Events.theorem42 : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {a : ℕ},
+  16 * (a + 7) ≤ (Fintype.card V).log2 →
+    ∀ (E : ℕ → DynamicSpanners.Events.Edge V),
+      have n := Fintype.card V;
+      have T := DynamicSpanners.tapes V (DynamicSpanners.Plan.samples a n * (n + 1));
+      T.card = n ^ (DynamicSpanners.Plan.samples a n * (n + 1)) ∧
+        (∀ (xs : List V) (i : ℕ), DynamicSpanners.Events.steady a E xs i) ∧
+          DynamicSpanners.Events.size a n ^ 2 ≤
+              64 * (3 * DynamicSpanners.Plan.height n + 4) ^ 2 * n ^ 3 * DynamicSpanners.Plan.samples a n ∧
+            (DynamicSpanners.Events.budget a n * DynamicSpanners.Plan.logWidth n) ^ 4 ≤
+                896 ^ 4 * 16 ^ 5 * (a + 7) ^ 2 * n ^ 3 * DynamicSpanners.Plan.logWidth n ^ 14 ∧
+              ∀ (I : Finset ℕ),
+                I.card ≤ 4 * n ^ 2 →
+                  n ^ a * (DynamicSpanners.bad T fun xs => ∀ i ∈ I, DynamicSpanners.Events.succeeds a E xs i).card ≤
+                    T.card
+@DynamicSpanners.Regroup.Link.Cycle.grouped44 : ∀ {n : ℕ} (E : ℕ → DynamicSpanners.Regroup.Link.Cycle.Arc n) (p : ℕ),
+  36 * (p + 256) ≤ n.log2 →
+    have q := DynamicSpanners.Regroup.Link.Cycle.radix 9 n;
+    have h := DynamicSpanners.Regroup.Link.Cycle.radix 3 (DynamicSpanners.Regroup.Link.Cycle.drawsAt p n);
+    DynamicSpanners.Regroup.Link.Cycle.Grant (DynamicSpanners.Regroup.Link.Cycle.plan44 p n) E
+      (25 * (q ^ 6) ^ 2 * h ^ 2) (DynamicSpanners.Regroup.Link.Cycle.trials p n) p
+@DynamicSpanners.Regroup.Link.Cycle.grouped45 : ∀ {n : ℕ} (E : ℕ → DynamicSpanners.Regroup.Link.Cycle.Arc n) (p : ℕ),
+  36 * (p + 256) ≤ n.log2 →
+    have q := DynamicSpanners.Regroup.Link.Cycle.radix 4 n;
+    have h := DynamicSpanners.Regroup.Link.Cycle.radix 4 (DynamicSpanners.Regroup.Link.Cycle.drawsAt p n);
+    DynamicSpanners.Regroup.Link.Cycle.Grant (DynamicSpanners.Regroup.Link.Cycle.plan45 p n) E
+      (25 * (q ^ 3) ^ 2 * h ^ 2) (DynamicSpanners.Regroup.Link.Cycle.trials p n) p
+'DynamicSpanners.Density.pay_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.pay_step : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  (G : DynamicSpanners.Graph V) (k : ℕ) (e : V × V),
+  DynamicSpanners.edits (DynamicSpanners.Density.reserve k G)
+        (DynamicSpanners.Density.reserve k (DynamicSpanners.Regroup.Link.flip G e)) ≤
+      4 ∧
+    DynamicSpanners.edits (DynamicSpanners.Density.extra k G)
+        (DynamicSpanners.Density.extra k (DynamicSpanners.Regroup.Link.flip G e)) ≤
+      1
+'DynamicSpanners.Density.reserve_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.reserve_ok : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  {G : DynamicSpanners.Graph V} (k : ℕ),
+  DynamicSpanners.Restore.Single G →
+    DynamicSpanners.Restore.Single (DynamicSpanners.Density.reserve k G) ∧
+      DynamicSpanners.Sub (DynamicSpanners.Density.reserve k G) G ∧
+        DynamicSpanners.Degree (DynamicSpanners.Density.reserve k G) (2 * k)
+'DynamicSpanners.Density.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.both : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  {G : DynamicSpanners.Graph V} {w : DynamicSpanners.Regroup.Link.Bank V} {k K : ℕ} {S : Finset V},
+  w.ok →
+    w.graph = DynamicSpanners.Density.extra k G →
+      k < K →
+        DynamicSpanners.Restore.Single G →
+          DynamicSpanners.Regroup.Hit k (DynamicSpanners.Density.views G w K) S → DynamicSpanners.Density.Both G w k K S
+'DynamicSpanners.Density.size_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.size_ok : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  {G : DynamicSpanners.Graph V} {k : ℕ},
+  2 ≤ Fintype.card V → ∀ (a : DynamicSpanners.Density.Layout G k), Finset.card a.book ≤ 10 * Fintype.card V
+'DynamicSpanners.Density.local_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.local_cost : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  {G : DynamicSpanners.Graph V} {k D : ℕ},
+  2 ≤ Fintype.card V →
+    ∀ (a : DynamicSpanners.Density.Layout G k),
+      DynamicSpanners.Degree G D → Finset.Nonempty (DynamicSpanners.Density.extra k G) → a.width ≤ 5 * D
+'DynamicSpanners.Density.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.simultaneous : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V] {k p : ℕ}
+  {E : ℕ → V × V},
+  (∀ (i : ℕ), DynamicSpanners.Restore.Single (DynamicSpanners.Restore.graph E i)) →
+    ∀ (a : (i : ℕ) → DynamicSpanners.Density.Layout (DynamicSpanners.Restore.graph E i) k),
+      9 ≤ Fintype.card V →
+        ∀ (I : Finset ℕ),
+          I.card ≤ 4 * Fintype.card V ^ 2 →
+            have n := Fintype.card V;
+            have x := DynamicSpanners.Restore.rounds p n;
+            have U := DynamicSpanners.tapes V (x * (n + 1));
+            (∀ (t : ℕ),
+                DynamicSpanners.edits (DynamicSpanners.Density.reserve k (DynamicSpanners.Restore.graph E t))
+                      (DynamicSpanners.Density.reserve k (DynamicSpanners.Restore.graph E (t + 1))) ≤
+                    4 ∧
+                  DynamicSpanners.edits (DynamicSpanners.Density.extra k (DynamicSpanners.Restore.graph E t))
+                        (DynamicSpanners.Density.extra k (DynamicSpanners.Restore.graph E (t + 1))) ≤
+                      1 ∧
+                    Finset.card (a t).book ≤ 10 * n) ∧
+              n ^ p *
+                  (DynamicSpanners.bad U fun xs =>
+                      ∀ i ∈ I,
+                        DynamicSpanners.Density.Both (DynamicSpanners.Restore.graph E i) (a i).w k (a i).width
+                          (DynamicSpanners.seed x xs k)).card ≤
+                U.card
+'DynamicSpanners.Density.suffix_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Density.suffix_step : ∀ {α : Type u_1} [inst : DecidableEq α] {p : List α},
+  p.Nodup →
+    ∀ {F C : Finset α},
+      p.toFinset ⊆ F →
+        C = F \ p.toFinset →
+          ∀ (del add : Option α),
+            (∀ e ∈ add, e ∉ F) →
+              have applyEdit := fun T => T \ del.toFinset ∪ add.toFinset;
+              have q := DynamicSpanners.Density.advance p del;
+              have batch := (List.take 8 (DynamicSpanners.Density.rest p del)).toFinset;
+              q.Nodup ∧ q.toFinset ⊆ applyEdit F ∧ batch.card ≤ 8 ∧ applyEdit C ∪ batch = applyEdit F \ q.toFinset
+'DynamicSpanners.Density.drain_suffix' depends on axioms: [propext, Quot.sound]
+@DynamicSpanners.Density.drain_suffix : ∀ {α : Type u_1} [inst : DecidableEq α] (p : List α) (xs : List (Option α)),
+  DynamicSpanners.Density.duration p.length ≤ xs.length → List.foldl DynamicSpanners.Density.advance p xs = []
+'DynamicSpanners.Bernoulli.lemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Bernoulli.lemma23 : ∀ {V : Type u_1} [inst : DecidableEq V] {I : Type u_2} (A : Finset V)
+  (U : I → Finset V) (idx : Finset I),
+  idx.Nonempty →
+    ∀ {q a : ℝ},
+      0 < q →
+        1 ≤ a →
+          (∀ i ∈ idx, U i ⊆ A ∧ q ≤ ↑(U i).card) →
+            have x := a * Real.log (↑idx.card * ↑A.card) + 1;
+            DynamicSpanners.Bernoulli.prob (DynamicSpanners.Bernoulli.rate x q) A
+                (DynamicSpanners.Bernoulli.Bad A U idx x q) ≤
+              1 / ↑A.card ^ a
+'DynamicSpanners.Bernoulli.snapshots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@DynamicSpanners.Bernoulli.snapshots : ∀ {V : Type u_1} [inst : LinearOrder V] [inst_1 : Fintype V]
+  (g : ℕ → DynamicSpanners.Graph V) {d : ℕ},
+  1 ≤ d →
+    d ≤ Fintype.card V →
+      ∀ {a : ℝ},
+        1 ≤ a →
+          have x := DynamicSpanners.Bernoulli.factor a (Fintype.card V);
+          (DynamicSpanners.Bernoulli.prob (DynamicSpanners.Bernoulli.rate x ↑d) Finset.univ fun S =>
+              ¬DynamicSpanners.Bernoulli.Correct g d x S) ≤
+            1 / ↑(Fintype.card V) ^ a
+exit=0 wall=39.46s cumulative_cpu=39.85s peak_rss=2827364KiB
+RUN leanchecker -v AlignThree AlignTable AlignBill AlignChance AlignScale AlignBalance AlignDirect AlignPairs AlignAppendix AlignBurst Align DegreeRows DegreePay DegreeView DegreeCoverage DegreeBudget DegreeSuccess DegreeEpoch Approved DynamicSpanners.Bernoulli DynamicSpanners.Hitting DynamicSpanners.Snapshots
+replaying DynamicSpanners.Snapshots
+replaying DynamicSpanners.Hitting
+replaying DynamicSpanners.Bernoulli
+replaying Approved
+replaying DegreeEpoch
+replaying DegreeSuccess
+replaying DegreeBudget
+replaying DegreeCoverage
+replaying DegreeView
+replaying DegreePay
+replaying DegreeRows
+replaying Align
+replaying AlignBurst
+replaying AlignAppendix
+replaying AlignPairs
+replaying AlignDirect
+replaying AlignBalance
+replaying AlignScale
+replaying AlignChance
+replaying AlignBill
+replaying AlignTable
+replaying AlignThree
+exit=0 wall=155.23s cumulative_cpu=241.47s peak_rss=5007156KiB
+DONE
+VERIFIED

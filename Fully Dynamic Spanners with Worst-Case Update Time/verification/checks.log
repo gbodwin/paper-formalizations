@@ -1,0 +1,3 @@
+Differential match 11 streams 268 edits, 11 fields each, both charges exact
+{'free head': 546, 'free tail': 619, 'hit': 150, 'length three': 4, 'miss': 118, 'multiple colors': 33, 'reoriented': 121, 'swaps': 105, 'zero quota': 75}
+Density match 18 streams 1128 edits, 10 fields each {'hit': 597, 'carry': 133, 'promotions': 510, 'miss': 531, 'deleted before copy': 244, 'unpaid paths': 1972}
