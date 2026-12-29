@@ -1,0 +1,23 @@
+{
+  "PublicGoods/Balance.lean": "ef5fb89f1ccf165211632c6de7f919c082437f9aa21703198daa75e4546fa460",
+  "PublicGoods/Budgets.lean": "53ad6a71fb2106be0ce2f0a78ed8ae6025982321c8eafa93ab12d4220ffdebfb",
+  "PublicGoods/Capped.lean": "12ea95581cb28037058786f2cfe550e430d7a74ee7f0f4601aa7d1448bfecbe8",
+  "PublicGoods/Characterization.lean": "33cbfeb2d45d5d8036554d52de4994fbecaa264b09bada46c034c3c7ce5b8a4e",
+  "PublicGoods/Corner.lean": "bd7f4364eb57fdb1546b86983bcd7113a4a2e59cb27f87d76a70332d368c4f16",
+  "PublicGoods/Counterexamples.lean": "200d5749d16c0559389483d5b7e0f2d1dc633dbc73ac16d84eaba5965c3ab1c1",
+  "PublicGoods/Descent.lean": "10a182e9e577451030c7bf48b269fd685085972d201a666269ba9b6db09e6acc",
+  "PublicGoods/Dual.lean": "8519a26440008bb47e0304e711e0305bcd9c59c3de2657010543d18618f57793",
+  "PublicGoods/Edges.lean": "865f6bb579221e525a242401d6028bfee548306bd6b105e79afa421e73921f0e",
+  "PublicGoods/Jet.lean": "18fbdd407234fa5b300b0fdead3db10eee4f58f15154615b8d2e8d43723ad6f3",
+  "PublicGoods/Local.lean": "edcab6eea70faccfd277c21437ab1de187bc3aca9ab280989bb7786cf082d1d8",
+  "PublicGoods/Model.lean": "a4fc86a104d970ce9a170bc46a3626e101939120f0e0028e0203a562c38614f3",
+  "PublicGoods/Oracle.lean": "db745502ebf51cf54307f7a2625e4576d4ce6478b77b808949cdb12e625ed628",
+  "PublicGoods/Paths.lean": "1173b01b870e8590a6792d93833eed3c3a6ef47c803f5191914cffa61f35d46e",
+  "PublicGoods/Program.lean": "ded28ee2e0a36951b0961728d16c47969c178aaa8ebe89487fc360edba67cfab",
+  "PublicGoods/Projection.lean": "35e967f5a180dcb55d2fdd5fff0e30800fc3c95f2bdca658d922410ce91e086b",
+  "PublicGoods/Queries.lean": "ecfb50f69a8929cc11d6569e9975519151d25f2f63ec4835f070ccdf47e0b5e6",
+  "PublicGoods/Removal.lean": "f11ff7a5426153e32c9d23bbc766930186a066781bcce785e489c68aeec503ad",
+  "PublicGoods/Saddle.lean": "ffd81393ab45306727017b90ecbb2467d5b14bcb099ea2ec557b6975501c62e5",
+  "PublicGoods/Saturate.lean": "18e797b1f920a474c112922772e059a9ceca4b1f02917faf92c8d886d307ead2",
+  "PublicGoods/Tester.lean": "b7ad83f07ec9fe9596d6f8e5df68c1acfa5a3b860dc757ca506e26ac10ae5892"
+}

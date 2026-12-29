@@ -1,0 +1,12 @@
+PASS floor, dimension 1, rows 1, charges 24, budget 69913
+PASS gain, dimension 1, rows 3, charges 50, budget 184401
+PASS price, dimension 1, rows 2, charges 37, budget 403971100
+PASS residual, dimension 1, rows 5, charges 76, budget 35977476015711
+PASS validation, dimension 1, rows 2, charges 37, budget 27088
+PASS peak { answer := true, calls := 5, volume := 35977880425526, verified := true }
+PASS left { answer := false, calls := 2, volume := 254314, verified := true }
+PASS bad residual detected
+PASS four prices, dimension 4, rows 4, charges 132, budget 46246341282
+PASS balanced reduction, dimension 2, rows 9, charges 171, budget 54285024699884450
+PASS 32 numerator and denominator thresholds
+{"command": ["lake", "env", "lean", "-DwarningAsError=true", "--run", "checks/RunLP.lean"], "exit": 0, "wall_ns": 3856349374, "user_s": 2.670954, "sys_s": 1.246093, "max_rss_kib": 2910832}

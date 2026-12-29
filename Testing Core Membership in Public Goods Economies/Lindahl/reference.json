@@ -1,0 +1,47 @@
+{
+  "title": "A Network Approach to Public Goods",
+  "authors": [
+    "Matthew Elliott",
+    "Benjamin Golub"
+  ],
+  "version": "September 12, 2013 working paper",
+  "url": "https://economics.yale.edu/sites/default/files/golub-130918.pdf",
+  "scope": "Sections 2.1–2.2, Definition 6, Theorem 2 and Remark 4, Definition 12 and diagonal explanation",
+  "format": "Web reader UTF-8 lines L<number>: followed by one space and the extracted line, including empty lines, LF after every line. Reader-specific SHA-256 per inclusive interval.",
+  "spans": [
+    {
+      "first": 0,
+      "last": 4,
+      "sha256": "19886a1591d98593af29d80820f5ead3fca512622792c97852947d7d496dc263",
+      "length_bytes": 119
+    },
+    {
+      "first": 134,
+      "last": 164,
+      "sha256": "7792b597d75753a0690b7a69ea8e13baa0a8da8bce5aafd03a363ecc28d72e00",
+      "length_bytes": 3742
+    },
+    {
+      "first": 512,
+      "last": 522,
+      "sha256": "26a96157746d3fab3d4bf93e8058deffff45d7e30973750b3c8e8900d6d98dfa",
+      "length_bytes": 592
+    },
+    {
+      "first": 587,
+      "last": 594,
+      "sha256": "2b214c4a5b44a0f65cabd1bb1036d671074be26b3b11ecde5bde00d8d2d3667e",
+      "length_bytes": 678
+    },
+    {
+      "first": 830,
+      "last": 842,
+      "sha256": "513f717bbc7bfd76d90ace0e7e866145cf4b1f2f7b0be4858749f8e4c2e4e948",
+      "length_bytes": 1273
+    }
+  ],
+  "sha256_raw_pdf": null,
+  "proceedings_metadata": "https://authors.library.caltech.edu/records/3bn3s-e1e64",
+  "proceedings_doi": "10.1145/2482540.2482556",
+  "proceedings_is_pinned_working_paper": false
+}

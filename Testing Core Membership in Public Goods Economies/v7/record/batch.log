@@ -1,0 +1,16 @@
+PASS zero reference, core false, calls 2 of 8
+PASS capped swap, core true, calls 8 of 8
+PASS interior swap, core false, calls 2 of 8
+PASS tent optimum, core true, calls 5 of 5
+PASS tent right, core false, calls 2 of 5
+PASS singleton, core false, calls 6 of 8
+PASS floor, core false, calls 1 of 5
+PASS zero-cap price, matrix [[1, 0], [0, 0]], residual (1, [0, 1])
+PASS inactive agent, matrix [[0, 0], [0, 1]], residual (0, [0, 0])
+PASS tied pieces, matrix [[1]], residual (0, [0])
+PASS mixed, matrix [[0, 0], [0, 1]], residual (1, [1, 0])
+PASS balanced, matrix [[(1 : Rat)/3, (1 : Rat)/6], [(1 : Rat)/6, (1 : Rat)/3]], residual (0, [0, 0])
+PASS partners, core false, calls 6 of 11
+PASS partners, matrix [[0, 0, 0], [0, 0, 0], [0, 0, 1]], residual (2, [1, 1, 0])
+PASS invalid table rejected
+{"command": ["lake", "env", "lean", "-DwarningAsError=true", "--run", "checks/RunBatch.lean"], "exit": 0, "wall_ns": 5022191277, "user_s": 3.97744, "sys_s": 1.113122, "max_rss_kib": 2912640}

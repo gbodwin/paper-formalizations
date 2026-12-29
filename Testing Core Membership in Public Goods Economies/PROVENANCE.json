@@ -1,0 +1,186 @@
+{
+  "v7": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Lean-companion-v7.tar.gz",
+    "sha256": "591ae5fc6ba6808af64e8c0dff04c6a5509eb64bf563aa2626068f84326c1160",
+    "original_files": 140,
+    "lean_files_identical": 90,
+    "adjusted_documentation": [
+      "AUTHOR-REVIEW.md",
+      "CORRECTIONS.md",
+      "EXACT.md",
+      "ORACLE.md",
+      "README.md",
+      "STATEMENTS.md"
+    ],
+    "excluded": [
+      "Companion.html",
+      "Companion.pdf",
+      "Companion.tex",
+      "VERIFICATION.md",
+      "checks/meter.py",
+      "record/audit.log",
+      "record/build.log",
+      "record/charge.log",
+      "record/check_ui.py",
+      "record/clean-batch.log",
+      "record/clean-build.log",
+      "record/clean-exact.log",
+      "record/clean-lp.log",
+      "record/clean-replay.log",
+      "record/clean-spec.log",
+      "record/closure.log",
+      "record/compare.log",
+      "record/compiled-sha256.json",
+      "record/exact.log",
+      "record/examples.log",
+      "record/examples.py",
+      "record/fidelity-replay.log",
+      "record/matrix.log",
+      "record/modules.log",
+      "record/spec.log",
+      "record/ui.log",
+      "review/audit.log",
+      "review/boundary.log",
+      "review/replay.log",
+      "review/stage.log",
+      "review/ui.log"
+    ]
+  },
+  "Lindahl": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Lindahl-reviewed.tar.gz",
+    "sha256": "2f6ca4ffabf6a50cb80a59dfd7a13edc88d514ca7d0d7c97f91502b398a06eae",
+    "original_files": 54,
+    "lean_files_identical": 29,
+    "adjusted_documentation": [
+      "FIDELITY.md",
+      "README.md"
+    ],
+    "excluded": [
+      "Companion.html",
+      "VERIFICATION.md",
+      "meter.py",
+      "record/audit.log",
+      "record/build.log",
+      "record/check_ui.py",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/review-replay.log",
+      "record/review-ui.log",
+      "record/spec-replay.log",
+      "record/spec.log"
+    ]
+  },
+  "Components-and-Grid": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Components-and-Grid.tar.gz",
+    "sha256": "5136e841f5ec05af2d782c6bb881ec450c078f9b157bceac3ef0b7b8c75085b3",
+    "original_files": 61,
+    "lean_files_identical": 38,
+    "adjusted_documentation": [
+      "AUDIT.md",
+      "README.md"
+    ],
+    "excluded": [
+      "Companion.html",
+      "VERIFICATION.md",
+      "check_ui.py",
+      "meter.py",
+      "record/audit.log",
+      "record/build.log",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/spec-replay.log",
+      "record/spec.log",
+      "record/ui.log"
+    ]
+  },
+  "Selection": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Selection.tar.gz",
+    "sha256": "343686d81b6c44d20ffcc1c04583935b04972a9f651c3ef74b281dc9668c7464",
+    "original_files": 47,
+    "lean_files_identical": 26,
+    "adjusted_documentation": [
+      "README.md"
+    ],
+    "excluded": [
+      "Companion.html",
+      "VERIFICATION.md",
+      "check_ui.py",
+      "meter.py",
+      "record/audit.log",
+      "record/build.log",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/spec-replay.log",
+      "record/spec.log",
+      "record/ui.log"
+    ]
+  },
+  "Price-Certificates": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Price-Certificates.tar.gz",
+    "sha256": "ff6faf92b959c938e896ec285fe4a82c79472241fc8ae3f5f564675df0311003",
+    "original_files": 44,
+    "lean_files_identical": 23,
+    "adjusted_documentation": [
+      "README.md"
+    ],
+    "excluded": [
+      "Companion.html",
+      "VERIFICATION.md",
+      "check_ui.py",
+      "meter.py",
+      "record/audit.log",
+      "record/build.log",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/spec-replay.log",
+      "record/spec.log",
+      "record/ui.log"
+    ]
+  },
+  "Jacobian-Cut": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Jacobian-Cut.tar.gz",
+    "sha256": "662225881ac6f81fb6bd636f143346145c553c4c48e372e6d1b8b32d0f0e9e1e",
+    "original_files": 42,
+    "lean_files_identical": 23,
+    "adjusted_documentation": [
+      "README.md"
+    ],
+    "excluded": [
+      "VERIFICATION.md",
+      "meter.py",
+      "record/audit.log",
+      "record/base.log",
+      "record/build.log",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/spec-replay.log",
+      "record/spec.log"
+    ]
+  },
+  "Log-Deletion": {
+    "archive": "Testing-Core-Membership-1705.01570v1-Log-Deletion.tar.gz",
+    "sha256": "c925beacaff09b9af33af6ff71bf256f2aeea3a3887150abbd9063c334f7eaee",
+    "original_files": 43,
+    "lean_files_identical": 24,
+    "adjusted_documentation": [
+      "README.md"
+    ],
+    "excluded": [
+      "VERIFICATION.md",
+      "meter.py",
+      "record/audit.log",
+      "record/base.log",
+      "record/build.log",
+      "record/closure.log",
+      "record/compiled.json",
+      "record/modules.log",
+      "record/spec-replay.log",
+      "record/spec.log"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "url": "https://economics.yale.edu/sites/default/files/golub-130918.pdf",
+  "version": "September 12, 2013 working paper",
+  "source": "Independent AI reviewer web reader, 2543 labeled lines. Reader layout differs from reference.json.",
+  "format": "Inclusive L<number>@P<page or span>: labeled UTF-8 lines, including all control characters, with LF after each including the last.",
+  "sha256_raw_pdf": null,
+  "columns": ["first", "last", "length_bytes", "sha256", "scope"],
+  "spans": [
+    [0,4,210,"c280b83e3e973b8205c595446c56dc7e01b3a8e820b57cd70fcc9e239d66b6f2","title and date"],
+    [338,410,3704,"5270abe71a5545751253f465b36c91950a1d930e7416cd99ea51c3e23c51ab2f","model and assumptions"],
+    [1005,1020,504,"912cf6af748df2e5d3dd75479be06d195b1581bbf92f3e59c51b88c214a385a2","Definition 6"],
+    [1126,1136,706,"edd33f7dc2aabbbfadfadd9ab8d5f1c20d2af1f7b17fc6bb603eda4fc6b1266e","Theorem 2 and Remark 4"],
+    [1557,1577,966,"571eb8c0871128e4c46adfa41eddddb357d7c60fd5c81b3b7ac87572ad7714ae","Definition 12 and diagonal"],
+    [2364,2368,243,"cf010fd3992bfaa7fd21a365b747a5c1d11b5c42562728dbe3acb04c3db0d1be","Proposition 8"]
+  ]
+}

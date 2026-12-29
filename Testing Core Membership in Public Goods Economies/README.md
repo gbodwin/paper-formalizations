@@ -1,0 +1,56 @@
+# Testing Core Membership in Public Goods Economies
+
+Greg Bodwin · [arXiv 1705.01570v1](https://arxiv.org/pdf/1705.01570v1) · 3 May 2017
+
+This directory reconciles the Lean results for the pinned version. It distinguishes theorems recovered by new proofs from false statements, domain repairs and cited results. Line numbers refer to the labeled 1,188-line, 18-page text extraction in [source.json](Log-Deletion/source.json). Its SHA-256 is a text fingerprint, not a PDF digest. The individual project reports describe their own stages. This page records the combined conclusions.
+
+## Main results
+
+| v1 | Conclusion on the closed cube | Evidence |
+|---|---|---|
+| Theorems 1 and 9, L116–124 and 316–325 | Core membership is equivalent to **weak Pareto efficiency**, individual rationality and path connectedness of the dominated set. Weak efficiency excludes simultaneous strict improvement. With the stronger efficiency in Definition 4, sufficiency holds everywhere and the equivalence holds when all actions are below one. | [Characterization](v7/PublicGoods/Characterization.lean), [Program](v7/PublicGoods/Program.lean), [Edges](v7/PublicGoods/Edges.lean) |
+| Theorems 2 and 16, L127–137 and 535–575 | With first-order certification and the specified tax market, equivalence holds for nonzero profiles with every action below one under the stated differentiability hypotheses. Market support implies first-order certification throughout the cube for globally ambient-differentiable economies. The converse fails in general at the upper corner. | [First-order analysis](v7/PublicGoods/Local.lean), [market proof](Lindahl/PublicGoods/Scaling.lean), [source comparison](Lindahl/FIDELITY.md) |
+| Theorems 3 and 17, L143–163 and 578–588 | The full decision problem for arbitrary v1 utilities has a replacement algorithm using **at most 7n + 2 exact convex optimizations and 14n + 6 controller events**. Its additional real-RAM time is O(n) under the implementation convention below. | [Checked statement](Log-Deletion/Fidelity.lean), [proof and accounting](Log-Deletion/README.md), [register bounds](Log-Deletion/PublicGoods/Registers.lean) |
+
+**Why the first correction is necessary.** With u(x) = (x₂,x₁), the outcome (0,1) is stable. Agent 1 cannot strictly gain, and without that agent the second agent receives zero. Yet (1,1) is a Pareto improvement in Definition 4. The theorem counterexample is independent of any optimizer.
+
+**Meaning of local information.** A first-order certificate requires stability in the tested economy and in every admissible globally differentiable economy with the same values and derivatives at the profile. The concrete market uses the cube adaptation of the September 2013 Elliott–Golub working paper, Definition 6. For the nonzero, upper-slack result, the tested economy is globally ambient differentiable. On the strict interior, a derivative at the tested profile suffices. No full-cube equivalence with an unspecified notion of local information is claimed.
+
+### Exact oracle and cost model
+
+V1 L207–212 permits a constant-time utility black box without a succinct description. L143–163 reserves implementation of convex programming. L1118–1123 explicitly describes the earlier algorithm as assuming exact solutions. These clauses are compatible. A finite utility-query decision procedure would be a different and impossible requirement in general, as proved in [Transcript](v7/PublicGoods/Transcript.lean).
+
+The oracle accepts an attained finite-dimensional convex optimization and returns any exact primal optimizer. Every use proves convexity, feasibility and attainment. Fixed program routines take references to the input, deletion stack and retained answer buffers. The routines evaluate the projected utilities, pair costs, logarithmic row constraints and label inequalities. They include exponentials inside optimization. No query requests the core verdict, an index-selection convention or a supergradient. The controller branches on first scalar slots, halves a scalar, records an original real label and updates counters. A pairwise scale program gives all positive reductions a common strict lower bound. A concave max–min program in logarithmic coordinates then exposes a safe deletion even at ties. Each deletion preserves the positive support of every block.
+
+V1 specifies neither answer serialization nor a restricted library of convex objective functions. Reference passing and solver writes to resident RAM are an explicit implementation choice. Lean proves correctness for real coalitions, event counts and a scalar bound B(14n+6) for any uniform per-event charge B. The bounded instruction implementation and O(n) initialization are described in the [algorithm report](Log-Deletion/README.md). The development has no compiled RAM simulation. Copying every answer externally could cost cubic time, since one full round on m agents returns m²+2m+6 scalars. There is no solver runtime or bit-complexity assertion here.
+
+## Remaining numbered statements and proof steps
+
+| Source | Disposition |
+|---|---|
+| §2, Definitions 4–8, L213–313 | [Model](v7/PublicGoods/Model.lean) and [Projection](v7/PublicGoods/Projection.lean) use real action and utility cubes, strict spillovers at fixed own action, continuity, componentwise concavity, nonempty coalitions, strictly improving members and zero actions for outsiders. A member can contribute zero. |
+| Claim 1, Lemmas 10–11, L326–469 | Strict lowering and raising fail on faces. See [Orders](Components-and-Grid/PublicGoods/Orders.lean), including face_orders. The needed Pareto upgrade holds below upper caps. A join bounds blocking actions, and a dominated path preserves the bound. The [v7 map](v7/STATEMENTS.md) records the exact proofs. |
+| Lemmas 12–13 and 24–25, Definition 14, Claims 2–5, L470–502 and 894–1055 | [Directional](v7/PublicGoods/Directional.lean) and [Frontier](v7/PublicGoods/Frontier.lean) prove the nonsmooth trichotomy and efficiency criterion on the strict interior, as in Lemma 12. The appendix omits the upper restriction. Outward directions can be unavailable at a cap. Claim 3 applies to pairs in the bounded set for a globally finite concave function. The displayed all-pairs quantifier fails for −t². See [C20](v7/CORRECTIONS.md). See [Inward](Components-and-Grid/PublicGoods/Inward.lean) for the weak-gain reading of Claim 4 and Economy.raise_all for Claim 5 under upper slack and a Pareto improvement b with b not ≤ a. Comparisons obscured in extraction are identified in the [audit](Components-and-Grid/AUDIT.md). The gradient-following intuition is explicitly informal. |
+| Theorem 15, L529–539 | The named market is used as an external premise in v1. [Direct.theorem15_repaired](Lindahl/Fidelity.lean) proves the radial criterion at nonzero upper-slack profiles for the explicit market. Zero makes the radial test vacuous, and the forward direction can be infeasible at a cap. Smooth ambient extension can give a false negative there. V1 reference [15] is a distinct EC item. The working paper has its own restrictions, including nonzero profiles for its theorem. |
+| Programs 1–2, L592–618 | Nonpositive entries cannot sum to one. Algorithm 1 also repeats its first test. [FirstTests](Components-and-Grid/PublicGoods/FirstTests.lean) proves the corrected two-sign interior criterion. The general replacement uses a zero test and a full-cube gain maximization. The action cube was already bounded, contrary to footnote 4 and B.1. |
+| Program 3, Lemmas 18–19, L619–707 | The full projected efficiency conclusion and an equal-gain assertion fail at reachable maximizers. [Selection](Selection/README.md) shows why choosing a different first deletion cannot suffice. On the unsuccessful branch utilities are bounded above by the original target and there is no simultaneous strict improvement in the lower box. The join bounds every candidate. Economy.lemma19_strict gives strict product comparison for actual active blocks after preprocessing. |
+| Program 4, Lemmas 20–21, Algorithm 1, L709–822 | The equality constraint is infeasible. Changing its sign still fails. [Counterexamples](v7/CORRECTIONS.md) include a three-agent failure of both ratio choices. The logarithmic safe deletion replaces this step. The original pseudocode is not validated. |
+| Lemmas 22–23, L896–918 | Background results introduced with references. The replacement does not need Sperner's lemma. [Appendix](v7/PublicGoods/Appendix.lean) proves the nested intersection fact and Claim 6. |
+| Claim 6, Lemma 26 and footnote 7, L1059–1116 and 1138–1139 | The [component proof](Components-and-Grid/README.md) establishes closedness and a least point using the special structure of the dominated set. A nonzero least point yields a blocking witness. Continuity alone would not justify the footnote. |
+| §4.4 and Appendix B, L823–830 and 1117–1187 | The unnormalized condition number can be infinite. Even a unit-box normalization fails to justify the stated 2ε/3 intermediate bound. The [grid theorem](Components-and-Grid/PublicGoods/NoCondition.lean) uses ≤ n⌈1/ε⌉+1 rounds for exact gain comparisons or ≤ n⌈2/ε⌉+1 with the specified ε/8 level errors. It yields a strict block or excludes every ε-block. It makes no claim about the proposed stopping rule, cited optimization runtimes, logarithmic accuracy dependence or the frequency question at the end of B.2. |
+
+### Related results
+
+The [v7 rational controller](v7/BATCH.md) uses 3n+2 requests after validation, with up to n more to validate rational lower-envelope tables. Its [compact LP reduction](v7/COMPLEXITY.md) separates certificate soundness from the external polynomial-time rational LP and bit algorithms. No polynomial bound for the Fourier–Motzkin fallback follows. [Price certificates](Price-Certificates/README.md) and [Jacobian cuts](Jacobian-Cut/README.md) describe intermediate alternatives. Neither is required by logarithmic deletion.
+
+## Verification
+
+Each directory below is a self-contained Lake project with the same pinned Lean 4.34.0 and mathlib revision. They deliberately preserve separate indexes, checks and overlapping source modules. Run commands from the selected directory with dependencies provisioned. For example, from this paper directory run
+
+    cd Log-Deletion
+    lake exe cache get
+    bash verify.sh
+
+The same verify command applies to Lindahl, Components-and-Grid, Selection, Price-Certificates and Jacobian-Cut. In v7 run bash checks/verify.sh and, after building, lake env lean -DwarningAsError=true --run review/Boundary.lean. These projects do not modify the repository's root Lake configuration or workflows.
+
+[Provenance](PROVENANCE.json) identifies the seven checked source archives and the documentation and packaging differences. Each project has a SHA256SUMS for this tree. All Lean files, verification scripts and dependency pins are byte-identical to the checked releases. The prior Log-Deletion audit covered 22 modules and 679 declarations, with only propext, Classical.choice and Quot.sound permitted. Empty-environment replay covered 677 logical seeds and 25,512 declarations including dependencies. Compiler-generated recursion helpers were separately accounted for. Repackaging rechecks source hashes and project reachability without rerunning those unchanged proofs.

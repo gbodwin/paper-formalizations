@@ -1,0 +1,111 @@
+{
+  "title": "Testing Core Membership in Public Goods Economies",
+  "author": "Greg Bodwin",
+  "url": "https://arxiv.org/pdf/1705.01570v1",
+  "version": "1705.01570v1",
+  "version_marker_line": 42,
+  "datestamp": "3 May 2017",
+  "pages": 18,
+  "sha256_extracted_text": "13572af3cf3ddf8f8b14afeedd1cdb7bf7c5be0f49e525d8d96d14f3f9fae6e7",
+  "length_bytes": 69511,
+  "line_count": 1188,
+  "sha256_raw_pdf": null,
+  "format": "UTF-8 labeled lines from PDF web reader. Keep L<number>@P<zero based page or span>: prefix, preserve embedded U+0002 and spaces, order numerically, add one LF per line including last. Two reader passes agreed on all lines. This digest is reader-specific and is not a binary PDF digest.",
+  "spans": [
+    {
+      "first": 0,
+      "last": 42,
+      "sha256": "f2fc5c24dca8cb09c2837dd253d4334d7ad043d73125fd5eae67572c30adaabd"
+    },
+    {
+      "first": 43,
+      "last": 115,
+      "sha256": "9ac3d1f8a78f1393eefdf9234c93ff710e5820f0e33f28aad39d47c4b062848c"
+    },
+    {
+      "first": 116,
+      "last": 178,
+      "sha256": "b73dcac60f4a01a857864258932122fcfab9c24efa7cc425f9dc11cc0893e7ea"
+    },
+    {
+      "first": 179,
+      "last": 212,
+      "sha256": "e688782840d86b4911ab6b336342eec4d04b0fd6581f4b9bfe040a311c498d87"
+    },
+    {
+      "first": 213,
+      "last": 269,
+      "sha256": "a276e8051d20339daa12ace7c76697c75eaf954d6c502922318367819de62ed4"
+    },
+    {
+      "first": 270,
+      "last": 315,
+      "sha256": "c55a29fe9218c5ad280acaa9ff47339f2320a3b1775175f7232babe3fd73c5b5"
+    },
+    {
+      "first": 316,
+      "last": 369,
+      "sha256": "0228bfb81500bafc949e2c0ace44107760097a8ed97751234c13b76855b999b9"
+    },
+    {
+      "first": 370,
+      "last": 403,
+      "sha256": "ee1a3fdac883a2e4578a76234d3a1fa89fcc2b806aa303d9b5d756e8b2c7da5b"
+    },
+    {
+      "first": 404,
+      "last": 468,
+      "sha256": "f1c64de26a60451201596dac2ec55b19ea5e22006a8e1e7450c3eae60e6cd672"
+    },
+    {
+      "first": 469,
+      "last": 528,
+      "sha256": "d6a98626ddd60ffacf2bf90d74e7e06dc776a8be61d4f0a50312becefdbb673b"
+    },
+    {
+      "first": 529,
+      "last": 575,
+      "sha256": "f8a5b689ff12043d6dbfc509a87bcd69af4d35f6e34ef931b96f394b55d3953d"
+    },
+    {
+      "first": 576,
+      "last": 620,
+      "sha256": "40a114df239276ac106d4dec9c20a6a0ede70db8c463954f94aaa3895afff209"
+    },
+    {
+      "first": 621,
+      "last": 730,
+      "sha256": "c28c4c96a731fd0c3b7c3a4fb691d9dbd7e42a4771adf50cfe2aa549083fbb6c"
+    },
+    {
+      "first": 731,
+      "last": 822,
+      "sha256": "8ff69cfd0c34ef7375c11c6ba57c9b8096a7373645a0e28e1fa8d524265c52bd"
+    },
+    {
+      "first": 823,
+      "last": 897,
+      "sha256": "8a1198dddf2b601dccc181a1815c17ecd95497d3d2699e6ffb5475024f0e8e04"
+    },
+    {
+      "first": 898,
+      "last": 1001,
+      "sha256": "ecf633e1a4823abbfa998305eeca23fef1cd86858654100d32435a63a90695aa"
+    },
+    {
+      "first": 1002,
+      "last": 1058,
+      "sha256": "fbdcb9ad48b0dd3136edfc89f5cbf0468ac2d75749e61b2a3d2ee4c3b26e48da"
+    },
+    {
+      "first": 1059,
+      "last": 1116,
+      "sha256": "bb5ac463cf771198b190a65323c32651b3e07fc7b04798618c15b4ca6786f60c"
+    },
+    {
+      "first": 1117,
+      "last": 1187,
+      "sha256": "24666c51fab8734df0c5e6fd3dab4a0813bc99c2fb1e607a0d857085c0aa9109"
+    }
+  ]
+}
