@@ -1,0 +1,164 @@
+PASS  17 proof files indexed and scanned
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+mathlib 5ed2965256430c3649e86755f9576b54eca72435
+plausible 118aa17ee84656b8bd727fef7c458ee8c833385c
+LeanSearchClient ddf04cf3949fa556442341e87d47f9f6e6074707
+importGraph e928b72544873815af278d38681b31c0293588e3
+proofwidgets 106ff4fafc74ef4ac99d81dbf3ab399118f497a5
+aesop 355695d523e41d0554926416cba2a2b3544fbbc9
+Qq 6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259
+batteries f2effa3d803fda822b1f97b806c47cf2adfbcbc2
+Cli e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204
+✔ [2052/2069] Built OpponentIndifference.Basic (2.5s)
+✔ [2053/2069] Built OpponentIndifference.Global (3.3s)
+✔ [2054/2069] Built OpponentIndifference.Local (3.4s)
+✔ [2055/2069] Built OpponentIndifference.Primitive (4.2s)
+✔ [2056/2069] Built OpponentIndifference.Characterization (3.1s)
+✔ [2057/2069] Built OpponentIndifference.Affine (3.3s)
+✔ [2058/2069] Built OpponentIndifference.Strong (2.7s)
+✔ [2059/2069] Built OpponentIndifference.Sonas (2.6s)
+✔ [2060/2069] Built OpponentIndifference.Examples (3.1s)
+✔ [2061/2069] Built OpponentIndifference.Counterexamples (2.0s)
+✔ [2062/2069] Built OpponentIndifference.Consequences (2.4s)
+✔ [2063/2069] Built OpponentIndifference.Paper (2.6s)
+✔ [2064/2069] Built OpponentIndifference.Model (3.4s)
+✔ [2065/2069] Built OpponentIndifference.Elo (4.7s)
+✔ [2066/2069] Built OpponentIndifference.Calibration (2.9s)
+✔ [2067/2069] Built OpponentIndifference.Intervals (3.1s)
+✔ [2068/2069] Built OpponentIndifference (2.8s)
+Build completed successfully (2069 jobs).
+OpponentIndifference.Basic  65 declarations
+OpponentIndifference.Global  11 declarations
+OpponentIndifference.Local  15 declarations
+OpponentIndifference.Primitive  9 declarations
+OpponentIndifference.Characterization  13 declarations
+OpponentIndifference.Affine  7 declarations
+OpponentIndifference.Strong  9 declarations
+OpponentIndifference.Sonas  15 declarations
+OpponentIndifference.Examples  44 declarations
+OpponentIndifference.Counterexamples  22 declarations
+OpponentIndifference.Consequences  10 declarations
+OpponentIndifference.Paper  52 declarations
+OpponentIndifference.Calibration  16 declarations
+OpponentIndifference.Elo  13 declarations
+OpponentIndifference.Intervals  11 declarations
+OpponentIndifference.Model  11 declarations
+OpponentIndifference  0 declarations
+PASS  323 declarations, including 263 theorem declarations in 17 modules
+Allowed axioms [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.corrected_theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.printed_theorem3_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.even_nontrivial_converse_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.printed_lemma14_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.corollary1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.corollary2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.lemma15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.viable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.elo_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.clipped_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.varying_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.logistic_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.global_calibration_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.spread_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.spread_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.affine_spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.flat_tail_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.arbitrary_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.invalid_adjustment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.shift_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.shift_typo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.pot_accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.common_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.overlap_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.positive_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.diagonal_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.cauchy_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying OpponentIndifference.Strong
+replaying OpponentIndifference.Global
+replaying OpponentIndifference.Examples
+replaying OpponentIndifference.Local
+replaying OpponentIndifference.Elo
+replaying OpponentIndifference.Basic
+replaying OpponentIndifference.Calibration
+replaying OpponentIndifference.Intervals
+replaying OpponentIndifference.Paper
+replaying OpponentIndifference.Affine
+replaying OpponentIndifference.Sonas
+replaying OpponentIndifference.Consequences
+replaying OpponentIndifference.Primitive
+replaying OpponentIndifference.Characterization
+replaying OpponentIndifference.Model
+replaying OpponentIndifference.Counterexamples
+replaying OpponentIndifference
+OpponentIndifference.Basic  65 declarations
+OpponentIndifference.Global  11 declarations
+OpponentIndifference.Local  15 declarations
+OpponentIndifference.Primitive  9 declarations
+OpponentIndifference.Characterization  13 declarations
+OpponentIndifference.Affine  7 declarations
+OpponentIndifference.Strong  9 declarations
+OpponentIndifference.Sonas  15 declarations
+OpponentIndifference.Examples  44 declarations
+OpponentIndifference.Counterexamples  22 declarations
+OpponentIndifference.Consequences  10 declarations
+OpponentIndifference.Paper  52 declarations
+OpponentIndifference.Calibration  16 declarations
+OpponentIndifference.Elo  13 declarations
+OpponentIndifference.Intervals  11 declarations
+OpponentIndifference.Model  11 declarations
+OpponentIndifference  0 declarations
+PASS  323 declarations, including 263 theorem declarations in 17 modules
+Allowed axioms [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.corrected_theorem3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.printed_theorem3_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.even_nontrivial_converse_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.Paper.printed_lemma14_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.theorem8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.corollary1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.corollary2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.lemma15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.lemma17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.viable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.elo_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.clipped_midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.varying_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.logistic_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.global_calibration_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.spread_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.spread_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.affine_spread' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.flat_tail_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.arbitrary_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.invalid_adjustment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.shift_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.shift_typo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.pot_accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.common_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.overlap_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.positive_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.diagonal_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpponentIndifference.System.cauchy_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying OpponentIndifference with --fresh
+
+real	7m34.026s
+user	7m28.051s
+sys	0m5.339s
+PASS strict clean build, all-declaration audit, module replay, trust zero and fresh replay
