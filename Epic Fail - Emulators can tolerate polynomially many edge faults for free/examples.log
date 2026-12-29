@@ -1,0 +1,44 @@
+'EpicFail.Wenger.baseline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pairs.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_four_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.build_with_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.no_one_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.oversized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+EpicFail.Wenger.baseline (n f : ℕ) (hn : 16 ≤ n) :
+  ∃ V x x_1,
+    Fintype.card V = n ∧
+      ∃ E,
+        ∃ (hs : ∀ (x : V), s(x, x) ∉ E),
+          ∀ (H : Edges V) (ht : ∀ (x : V), s(x, x) ∉ H),
+            Review.WalkEFT E H hs ht Short.unit f 5 → ↑n ^ (4 / 3) ≤ 240 * ↑(Finset.card H)
+EpicFail.Search.build_with_cost {V : Type} [LinearOrder V] [Fintype V] {E : Edges V} {w : Weight V} {h f b : ℕ}
+  {L : List (Sym2 V)} {xs : List V} (full : ∀ (x : V), x ∈ xs) (simple : ∀ (a : V), s(a, a) ∉ E) (hL : L.toFinset = E)
+  (hn : L.Nodup) (hs : Sorted L w) (budget : Odd.Budget (Fintype.card V) f (2 * h + 1) (h + 1) b) :
+  have R := Search.buildC xs (2 * h + 1) f L;
+  R.1 ⊆ E ∧
+    EFT E R.1 w f (2 * (2 * h + 1) - 1) ∧
+      Finset.card R.1 ≤ Odd.polyFactor h * ((2 * (2 * h + 1) - 1) * b) ∧
+        R.2 ≤ Finset.card E * Search.loopCost xs.length (Finset.card E)
+'oversized_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'prime37' depends on axioms: [propext, Classical.choice, Quot.sound]
+none
+some ([2, 1], 2)
+3
+3
+6
+(6, 708)
+48510
+[5, 4, 3, 3, 2, 1]
+3
+6
+3527
+427479
+none
+5
+(729, 5, 3645)
+true
+some [3]
+none
+some ([2, 1, 3], 2)
+PASS

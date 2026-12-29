@@ -1,0 +1,727 @@
+EpicFail.Appendix.sparse_counterexample (L U k : ℕ) :
+  ∃ n E,
+    2 ≤ n ∧
+      Finset.card E = 1 ∧
+        (∀ (x : Fin n), s(x, x) ∉ E) ∧
+          EpicFail.Double E (fun x => 0) k ∅ ∧
+            ∀ (V : Type) [Nonempty V] (degree : V → ℕ), ¬∀ (x : V), EpicFail.Appendix.Comparable n L U (degree x)
+EpicFail.Cloud.Thin.{u_1, u_2} {V : Type u_1} {A : Type u_2} (E : EpicFail.Edges V) (c : V → A) : Prop
+EpicFail.Cloud.dichotomy.{u_1, u_2} {V : Type u_1} {A : Type u_2} [DecidableEq V] [Fintype V] [DecidableEq A]
+  {E H : EpicFail.Edges V} {c : V → A} {u v : V} {d f : ℕ} (hs : ∀ (x : V), s(x, x) ∉ H) (ht : EpicFail.Cloud.Thin E c)
+  (hne : u ≠ v) (he : s(u, v) ∈ E) (hsize : ∀ (x : V), (EpicFail.Cloud.fiber c x).card ≤ d) (hf : 4 * d ≤ f)
+  (hh : EpicFail.EFT E H EpicFail.Short.unit f 3) :
+  s(u, v) ∈ H ∨ d < (EpicFail.Cloud.charge E H c u v).card ∨ d < (EpicFail.Cloud.charge E H c v u).card
+EpicFail.Cloud.dichotomy_refined.{u_1, u_2} {V : Type u_1} {A : Type u_2} [DecidableEq V] [Fintype V] [DecidableEq A]
+  {E H : EpicFail.Edges V} {c : V → A} {u v : V} {d f : ℕ} (hs : ∀ (x : V), s(x, x) ∉ H) (ht : EpicFail.Cloud.Thin E c)
+  (hne : u ≠ v) (he : s(u, v) ∈ E) (hsize : ∀ (x : V), (EpicFail.Cloud.fiber c x).card ≤ d) (hf : 4 * (d - 1) ≤ f)
+  (hh : EpicFail.EFT E H EpicFail.Short.unit f 3) :
+  s(u, v) ∈ H ∨ d ≤ (EpicFail.Cloud.charge E H c u v).card ∨ d ≤ (EpicFail.Cloud.charge E H c v u).card
+EpicFail.Cloud.obstruction.{u_1, u_2} {V : Type u_1} {A : Type u_2} [DecidableEq V] [Fintype V] [DecidableEq A]
+  {E H : EpicFail.Edges V} {c : V → A} {u v : V} (hs : ∀ (x : V), s(x, x) ∉ H) (ht : EpicFail.Cloud.Thin E c)
+  (hne : u ≠ v) (he : s(u, v) ∈ E) (hn : s(u, v) ∉ H) :
+  4 ≤ EpicFail.dist H (EpicFail.update (E \ EpicFail.Cloud.faults E H c u v) EpicFail.Short.unit) u v
+EpicFail.Cycle.{u_1} {V : Type u_1} [DecidableEq V] (C : EpicFail.Edges V) : Prop
+EpicFail.Double.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ) (k : ℕ)
+  (B : EpicFail.Blocks V) : Prop
+EpicFail.EFT.{u_1} {V : Type u_1} [DecidableEq V] (E H : EpicFail.Edges V) (w : EpicFail.Weight V) (f t : ℕ) : Prop
+EpicFail.EFTSpanner.{u_1} {V : Type u_1} [DecidableEq V] (E H : EpicFail.Edges V) (w : EpicFail.Weight V) (f t : ℕ) :
+  Prop
+EpicFail.EFTSpanner.toEFT.{u_1} {V : Type u_1} {E H : EpicFail.Edges V} {w : EpicFail.Weight V} [DecidableEq V]
+  {f t : ℕ} (hs : EpicFail.EFTSpanner E H w f t) : EpicFail.EFT E H w f t
+EpicFail.Emulator.{u_1} {V : Type u_1} (E H : EpicFail.Edges V) (w : EpicFail.Weight V) (t : ℕ) : Prop
+EpicFail.Fan.count {B : EpicFail.Blocks EpicFail.Fan.V} {r : Sym2 EpicFail.Fan.V → ℕ}
+  (ho : EpicFail.Ordered EpicFail.Fan.E EpicFail.Fan.w r) (hd : EpicFail.Double EpicFail.Fan.E r 3 B) :
+  45 ≤ Finset.card B
+EpicFail.Fan.literal_counterexample :
+  ∃ L,
+    L.Nodup ∧
+      EpicFail.Sorted L EpicFail.Fan.w ∧
+        L.toFinset = EpicFail.Fan.E ∧
+          have H := EpicFail.run (EpicFail.Need false EpicFail.Fan.E EpicFail.Fan.w 2 (2 * 3 - 1)) L;
+          H = EpicFail.Fan.E ∧
+            EpicFail.EFT EpicFail.Fan.E H EpicFail.Fan.w 2 5 ∧
+              ¬∃ B, EpicFail.Double H (EpicFail.rank L) 3 B ∧ Finset.card B ≤ 2 * Finset.card H
+EpicFail.Fan.output {L : List (Sym2 EpicFail.Fan.V)} (hL : L.toFinset = EpicFail.Fan.E) :
+  EpicFail.run (EpicFail.Need false EpicFail.Fan.E EpicFail.Fan.w 2 5) L = EpicFail.Fan.E
+EpicFail.Incidence.theorem_eight_two (n f : ℕ) (hn : 2 ≤ n) (hf : 1 ≤ f) (hlt : f < n) :
+  ∃ V i j, EpicFail.Incidence.Witness V n f
+EpicFail.Last.{u_1} {V : Type u_1} [DecidableEq V] (C : EpicFail.Edges V) (r : Sym2 V → ℕ) (e : Sym2 V) : Prop
+EpicFail.Odd.DispersionInput (h C : ℕ) : Prop
+EpicFail.Odd.ExactMeets.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ)
+  (B : EpicFail.Blocks V) (h : ℕ) (A : EpicFail.Odd.Meetings V) : Prop
+EpicFail.Odd.IsMeet.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ) (B : EpicFail.Blocks V)
+  (h : ℕ) (P Q : List V) : Prop
+EpicFail.Odd.SCUM.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ) (B : EpicFail.Blocks V)
+  (h : ℕ) (u v : V) (l t : List V) : Prop
+EpicFail.Odd.all_odd.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {h D f : ℕ} [Fintype V] (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (hd : EpicFail.Double H r (2 * h + 1) B) (sparse : ∀ a ∈ H, (EpicFail.Odd.partners B a).card ≤ 4 * f)
+  (bound : ∀ (u : V), (EpicFail.Odd.incident H u).card ≤ 24 * D) (pos : 0 < h) (hf : 1 ≤ f) :
+  ∃ A,
+    EpicFail.Odd.ExactMeets H r B h A ∧
+      Finset.card A ≤
+        2 *
+          (EpicFail.Odd.meetFactor h * Finset.card H *
+            (f ^ (2 * h + 1) * D ^ (2 * h + 1 - 3) + f ^ (h + 1) * D ^ (2 * h + 1 - 2)))
+EpicFail.Odd.all_three.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {m : ℕ} [Fintype V] (hc : EpicFail.Three.Clean H r B m) :
+  ∃ A, EpicFail.Odd.ExactMeets H r B 1 A ∧ Finset.card A ≤ 2 * (Finset.card H * (2 * (m * (2 * (m + 1) ^ 2))))
+EpicFail.Odd.core_half.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {d : ℕ} [Fintype V] (r : Sym2 V → ℕ)
+  (hd : 2 * Fintype.card V * d ≤ Finset.card H) : Finset.card H ≤ 2 * (EpicFail.Odd.cores H r d).card
+EpicFail.Odd.counting.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {h m q D : ℕ} [Fintype V] (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (bound : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ m) (hd : 2 * Fintype.card V * D ≤ Finset.card H)
+  (cap : 2 * m + 2 + (2 * m + 2) * h + q ≤ D) :
+  ∃ P,
+    (∀ e ∈ H, ∀ p ∈ P e, EpicFail.Odd.SCUM H r B h (EpicFail.Three.ends e).1 (EpicFail.Three.ends e).2 p.1 p.2) ∧
+      Finset.card H * q ^ (2 * h) ≤ 2 * ∑ e ∈ H, (P e).card
+EpicFail.Odd.exchange.{u_1} {V : Type u_1} {H : EpicFail.Edges V} {u : V} {l t : List V} {e : Sym2 V} [DecidableEq V]
+  {B : EpicFail.Blocks V} {r : Sym2 V → ℕ} {k : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (hd : EpicFail.Double H r k B) (hn : (EpicFail.Odd.edges u l).Nodup) (he : e ∈ EpicFail.Odd.edges u l)
+  (eq : l.getLastD u = t.getLastD u) (sub : ∀ a ∈ EpicFail.Odd.edges u l ++ EpicFail.Odd.edges u t, a ∈ H)
+  (latest : ∀ a ∈ EpicFail.Odd.edges u l ++ EpicFail.Odd.edges u t, r a ≤ r e)
+  (ok :
+    (l.length + t.length ≤ 2 * k ∧ ∀ a ∈ EpicFail.Odd.edges u l, (e, a) ∉ B) ∨
+      l.length + t.length ≤ k + 1 ∧
+        ∀ a ∈ EpicFail.Odd.edges u l, ∀ b ∈ EpicFail.Odd.edges u l, (e, a) ∈ B → (e, b) ∈ B → a = b) :
+  ∃ a ∈ EpicFail.Odd.edges u t, a = e ∨ (e, a) ∈ B
+EpicFail.Odd.leg_count.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V} {i k m D : ℕ}
+  {r : Sym2 V → ℕ} [Fintype V] (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H) (hd : EpicFail.Double H r k B)
+  (sparse : ∀ a ∈ H, (EpicFail.Odd.partners B a).card ≤ m) (bound : ∀ (u : V), (EpicFail.Odd.incident H u).card ≤ D)
+  (u x : V) (len : 2 * i + 1 ≤ k) (j : ℕ) :
+  ∃ S,
+    S.card ≤ (i + 1) * ((m + 1) * ((k + 1) * 2)) ^ i * D ^ j ∧
+      ∀ (l t : List V), EpicFail.Odd.Diverge H B u x i (j + 1) l t → (l, t) ∈ S
+EpicFail.Odd.lemma_four_seven.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V}
+  {B : EpicFail.Blocks V} {r : Sym2 V → ℕ} {h m D q : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (bound : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ m) (hd : 2 * Fintype.card V * D ≤ Finset.card H)
+  (cap : 2 * m + 2 + (2 * m + 2) * h + q ≤ D) (hn : 0 < Fintype.card V) {A : EpicFail.Odd.Meetings V}
+  (cover : EpicFail.Odd.Covers H r B h A) :
+  q ^ (2 * h + 1) ≤ 4 * Fintype.card V ∨ q ^ (2 * (2 * h + 1)) ≤ 64 * Finset.card A
+EpicFail.Odd.no_one_meet.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ)
+  (B : EpicFail.Blocks V) : EpicFail.Odd.ExactMeets H r B 0 ∅
+EpicFail.Odd.normalization {V : Type} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {k f : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H) (hd : EpicFail.Double H r k B)
+  (hb : Finset.card B ≤ f * Finset.card H) (hn : 0 < Fintype.card V) (dense : Fintype.card V ≤ Finset.card H) :
+  ∃ W x x_1 G ρ A,
+    Fintype.card V ≤ 8 * Fintype.card W ∧
+      Fintype.card W ≤ 3 * Fintype.card V ∧
+        Finset.card H ≤ 4 * Finset.card G ∧
+          Finset.card G ≤ Finset.card H ∧
+            (∀ (x : W), s(x, x) ∉ G) ∧
+              Set.InjOn ρ ↑G ∧
+                EpicFail.Double G ρ k A ∧
+                  (∀ e ∈ G, (EpicFail.Odd.partners A e).card ≤ 2 * f) ∧
+                    ∀ (x_2 : W),
+                      Finset.card H ≤ 12 * Fintype.card V * (EpicFail.Odd.incident G x_2).card ∧
+                        Fintype.card V * (EpicFail.Odd.incident G x_2).card ≤ 2 * Finset.card H
+EpicFail.Odd.polyFactor (h : ℕ) : ℕ
+EpicFail.Odd.poly_sparsity {V : Type} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {f h b : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (hd : EpicFail.Double H r (2 * h + 1) B) (hb : Finset.card B ≤ f * Finset.card H)
+  (budget : EpicFail.Odd.Budget (Fintype.card V) f (2 * h + 1) (h + 1) b) :
+  Finset.card H ≤ EpicFail.Odd.polyFactor h * b
+EpicFail.Odd.polynomial_identity (h : ℕ) :
+  2 * EpicFail.Odd.polyFactor h = 480 * (h + 1) + 6635520 * (24 + 120 * h * (h + 1) ^ 2) * (h + 1)
+EpicFail.Odd.short_count.{u_1} {V : Type u_1} {H : EpicFail.Edges V} {B : EpicFail.Blocks V} {k m n : ℕ} [DecidableEq V]
+  {r : Sym2 V → ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H) (hd : EpicFail.Double H r k B)
+  (sparse : ∀ a ∈ H, (EpicFail.Odd.partners B a).card ≤ m) (u v : V) (len : 2 * n ≤ k + 1) :
+  ∃ S, S.card ≤ ((m + 1) * ((k + 1) * 2)) ^ (n - 1) ∧ ∀ (l : List V), EpicFail.Odd.Short H B u v n l → l ∈ S
+EpicFail.Odd.three_meet.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {m : ℕ} {u v w z s t : V} (hc : EpicFail.Three.Clean H r B m)
+  (p : EpicFail.Odd.SCUM H r B 1 u v [s] [t]) (q : EpicFail.Odd.SCUM H r B 1 w z [s] [t])
+  (ne : EpicFail.Odd.spine u v [s] [t] ≠ EpicFail.Odd.spine w z [s] [t]) (le : r s(w, z) ≤ r s(u, v)) :
+  u ≠ w ∧ v ≠ z ∧ u ≠ z ∧ v ≠ w ∧ s(w, z) ∈ EpicFail.Three.row B s(u, v)
+EpicFail.Odd.tight_power {a z n h q b : ℕ} (ha : 0 < a) (hle : 2 * h + 1 ≤ a)
+  (hq : q ^ a ≤ 16 * EpicFail.Odd.meetFactor h * n * z) (hb : n ^ (a + 1) * z ≤ b ^ a) :
+  n * q ≤ EpicFail.Odd.polyRoot h * b
+EpicFail.Pairs.equivalence.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ) (k cap : ℕ) :
+  (∃ U, EpicFail.Pairs.Unordered H r k U ∧ Finset.card U ≤ cap) ↔ ∃ B, EpicFail.Double H r k B ∧ Finset.card B ≤ cap
+EpicFail.Pairs.failure :
+  ∃ L,
+    L.Nodup ∧
+      EpicFail.Sorted L EpicFail.Fan.w ∧
+        L.toFinset = EpicFail.Fan.E ∧
+          have J := EpicFail.run (EpicFail.Need false EpicFail.Fan.E EpicFail.Fan.w 2 5) L;
+          J = EpicFail.Fan.E ∧
+            EpicFail.EFT EpicFail.Fan.E J EpicFail.Fan.w 2 5 ∧
+              ¬∃ U, EpicFail.Pairs.Unordered J (EpicFail.rank L) 3 U ∧ Finset.card U ≤ 2 * Finset.card J
+EpicFail.Review.WalkEFT {V : Type} [DecidableEq V] (E H : EpicFail.Edges V) (hs : ∀ (x : V), s(x, x) ∉ E)
+  (ht : ∀ (x : V), s(x, x) ∉ H) (w : EpicFail.Weight V) (f t : ℕ) : Prop
+EpicFail.Review.metric_check.{u_1} {V : Type u_1} {E : EpicFail.Edges V} {x y : V} (hs : ∀ (x : V), s(x, x) ∉ E)
+  (w : EpicFail.Weight V) : EpicFail.dist E w x y = EpicFail.Review.distance (EpicFail.Review.simpleGraph E hs) w x y
+EpicFail.Review.one_five {V : Type} [DecidableEq V] {f K k : ℕ} [Fintype V] (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (odd : Odd k) (hk : 1 ≤ K)
+  (small : ↑f ≤ ↑K * ↑(Fintype.card V) ^ (2 / (↑k * (↑k + 1)))) :
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f (2 * k - 1) ∧
+        ↑(Finset.card H) ≤ ↑(2 * EpicFail.Odd.constant (k / 2) * K) * ↑(Fintype.card V) ^ (1 + 1 / ↑k)
+EpicFail.Review.one_four {V : Type} [DecidableEq V] {k : ℕ} [Fintype V] (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (f : ℕ) (odd : Odd k) :
+  have n := ↑(Fintype.card V);
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f (2 * k - 1) ∧
+        ↑(Finset.card H) ≤
+          ↑(2 * EpicFail.Odd.constant (k / 2)) *
+            (n ^ (1 + 1 / ↑k) + n ^ (1 + 1 / (↑k + 2)) * ↑f ^ (↑k / (↑k + 2)) + n ^ (1 + 1 / (↑k + 1)) * ↑f ^ (1 / 2) +
+              n * ↑f)
+EpicFail.Review.one_four_poly {V : Type} [DecidableEq V] [Fintype V] {k : ℕ} (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (f : ℕ) (odd : Odd k) :
+  have n := ↑(Fintype.card V);
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f (2 * k - 1) ∧
+        ↑(Finset.card H) ≤
+          ↑(2 * EpicFail.Odd.polyFactor (k / 2)) *
+            (n ^ (1 + 1 / ↑k) + n ^ (1 + 1 / (↑k + 2)) * ↑f ^ (↑k / (↑k + 2)) + n ^ (1 + 1 / (↑k + 1)) * ↑f ^ (1 / 2) +
+              n * ↑f)
+EpicFail.Review.one_one_lower {V : Type} [DecidableEq V] [Fintype V] {k : ℕ} (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (hk : 0 < k) (high : EpicFail.Baseline.HighGirth E k) {c : ℝ}
+  (many : c * ↑(Fintype.card V) ^ (1 + 1 / ↑k) ≤ ↑(Finset.card E)) (H : EpicFail.Edges V) :
+  EpicFail.Emulator E H EpicFail.Short.unit (2 * k - 1) →
+    c * ↑(Fintype.card V) ^ (1 + 1 / ↑k) ≤ ↑(Finset.card H) * ↑(2 * k - 1)
+EpicFail.Review.one_one_upper {V : Type} [DecidableEq V] [Fintype V] {k : ℕ} (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (hk : 0 < k) :
+  ∃ H, EpicFail.Spanner E H w (2 * k - 1) ∧ ↑(Finset.card H) ≤ 4 * ↑(Fintype.card V) ^ (1 + 1 / ↑k)
+EpicFail.Review.one_seven (n f k : ℕ) (hn : 2 ≤ n) (hf : f < n) :
+  ∃ E,
+    ∃ (hs : ∀ (x : Fin n), s(x, x) ∉ E),
+      ∀ (H : EpicFail.Edges (Fin n)) (ht : ∀ (x : Fin n), s(x, x) ∉ H),
+        EpicFail.Review.WalkEFT E H hs ht EpicFail.Short.unit f (2 * k - 1) → ↑n * ↑f ≤ 8 * ↑(Finset.card H)
+EpicFail.Review.one_six_lower (n f : ℕ) (hn : 2 ≤ n) (hf : 1 ≤ f) (hlt : f < n) :
+  ∃ W x x_1,
+    Fintype.card W = n ∧
+      ∃ E,
+        ∃ (hs : ∀ (x : W), s(x, x) ∉ E),
+          ∀ (H : EpicFail.Edges W) (ht : ∀ (x : W), s(x, x) ∉ H),
+            EpicFail.Review.WalkEFT E H hs ht EpicFail.Short.unit f 3 →
+              ↑n ^ (3 / 2) * ↑f ^ (1 / 2) ≤ 272 * ↑(Finset.card H)
+EpicFail.Review.one_six_upper {V : Type} [DecidableEq V] [Fintype V] {f : ℕ} (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (hf : 1 ≤ f) :
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f 3 ∧ ↑(Finset.card H) ≤ 16 * (↑(Fintype.card V) ^ (3 / 2) * ↑f ^ (1 / 2))
+EpicFail.Review.one_three {V : Type} [DecidableEq V] {f K : ℕ} [Fintype V] (E : EpicFail.Edges V)
+  (hs : ∀ (x : V), s(x, x) ∉ E) (w : EpicFail.Weight V) (hk : 1 ≤ K) (small : ↑f ≤ ↑K * ↑(Fintype.card V) ^ (2 / 9)) :
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f 5 ∧ ↑(Finset.card H) ≤ 96 * ↑K * ↑(Fintype.card V) ^ (4 / 3)
+EpicFail.Review.one_two {V : Type} [DecidableEq V] [Fintype V] (E : EpicFail.Edges V) (hs : ∀ (x : V), s(x, x) ∉ E)
+  (w : EpicFail.Weight V) (f : ℕ) :
+  have n := ↑(Fintype.card V);
+  ∃ H ⊆ E,
+    ∃ (ht : ∀ (x : V), s(x, x) ∉ H),
+      EpicFail.Review.WalkEFT E H hs ht w f 5 ∧
+        ↑(Finset.card H) ≤ 96 * (n ^ (4 / 3) + n ^ (6 / 5) * ↑f ^ (3 / 5) + n * ↑f)
+EpicFail.Review.oversized {V : Type} [DecidableEq V] [Fintype V] {n : ℕ} (sz : Fintype.card V = n) (hn : 0 < n)
+  (E : EpicFail.Edges V) (w : EpicFail.Weight V) (f k C : ℕ) (hk : 0 < k) (large : C * n < f) :
+  ∃ H, EpicFail.EFT E H w f (2 * k - 1) ∧ C * Finset.card H < n * f ∧ C * Finset.card H ^ 2 < n ^ 3 * f
+EpicFail.Review.walk_iff {V : Type} [DecidableEq V] {E H : EpicFail.Edges V} {w : EpicFail.Weight V} {t f : ℕ}
+  (hs : ∀ (x : V), s(x, x) ∉ E) (ht : ∀ (x : V), s(x, x) ∉ H) :
+  EpicFail.Review.WalkEFT E H hs ht w f t ↔ EpicFail.EFT E H w f t
+EpicFail.Search.Request.{u_1} {V : Type u_1} [DecidableEq V] (J : EpicFail.Edges V) (x v : V) (t k : ℕ)
+  (P : EpicFail.Edges V) (d : ℕ) : Prop
+EpicFail.Search.adjacent :
+  have J := {s(false, true)};
+  have L := [s(false, true)];
+  EpicFail.Search.test J [false, true] false true 3 2 L = none ∧
+    EpicFail.Search.search J [false, true] false true 2 = some [true] ∧
+      EpicFail.Cover.Feasible (EpicFail.Search.Request J false true 3 2) L.toFinset
+EpicFail.Search.algorithm_two_five {V : Type} [LinearOrder V] [Fintype V] {E : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {f b : ℕ} {L : List (Sym2 V)} {xs : List V} (full : ∀ (x : V), x ∈ xs) (simple : ∀ (a : V), s(a, a) ∉ E)
+  (hL : L.toFinset = E) (hn : L.Nodup) (hs : EpicFail.Sorted L w)
+  (budget : EpicFail.Three.Budget (Fintype.card V) f b) :
+  have H := EpicFail.Search.build xs 3 f L;
+  H ⊆ E ∧ EpicFail.EFT E H w f 5 ∧ Finset.card H ≤ 48 * (5 * b)
+EpicFail.Search.build.{u_1} {V : Type u_1} [LinearOrder V] (xs : List V) (k f : ℕ) : List (Sym2 V) → EpicFail.Edges V
+EpicFail.Search.build_spec.{u_1} {V : Type u_1} [LinearOrder V] {xs : List V} (full : ∀ (x : V), x ∈ xs) (k f : ℕ)
+  (L : List (Sym2 V)) (simple : ∀ (x : V), s(x, x) ∉ L) :
+  (EpicFail.Search.buildC xs k f L).1 = EpicFail.Search.build xs k f L ∧
+    (EpicFail.Search.buildC xs k f L).2 ≤ L.length * EpicFail.Search.loopCost xs.length L.length
+EpicFail.Search.build_with_cost {V : Type} [LinearOrder V] [Fintype V] {E : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {h f b : ℕ} {L : List (Sym2 V)} {xs : List V} (full : ∀ (x : V), x ∈ xs) (simple : ∀ (a : V), s(a, a) ∉ E)
+  (hL : L.toFinset = E) (hn : L.Nodup) (hs : EpicFail.Sorted L w)
+  (budget : EpicFail.Odd.Budget (Fintype.card V) f (2 * h + 1) (h + 1) b) :
+  have R := EpicFail.Search.buildC xs (2 * h + 1) f L;
+  R.1 ⊆ E ∧
+    EpicFail.EFT E R.1 w f (2 * (2 * h + 1) - 1) ∧
+      Finset.card R.1 ≤ EpicFail.Odd.polyFactor h * ((2 * (2 * h + 1) - 1) * b) ∧
+        R.2 ≤ Finset.card E * EpicFail.Search.loopCost xs.length (Finset.card E)
+EpicFail.Search.feasible_iff.{u_1} {V : Type u_1} [DecidableEq V] {J F : EpicFail.Edges V} {x v : V} {k : ℕ}
+  (ne : x ≠ v) (simple : ∀ (a : V), s(a, a) ∉ J) (no : s(x, v) ∉ J) :
+  EpicFail.Cover.Feasible (EpicFail.Demand J s(x, v) k) F ↔
+    EpicFail.Cover.Feasible (EpicFail.Search.Request J x v (2 * k - 1) k) F
+EpicFail.Search.theorem_seven_two.{u_1} {V : Type u_1} [DecidableEq V] {xs : List V} {x v : V} {t k : ℕ}
+  (J : EpicFail.Edges V) (full : ∀ (x : V), x ∈ xs) (ne : x ≠ v) (le : k ≤ t) :
+  have S := EpicFail.Search.approx J xs x v t k;
+  S ⊆ J ∧
+    EpicFail.Cover.Feasible (EpicFail.Search.Request J x v t k) S ∧
+      ∃ i ≤ Finset.card J,
+        EpicFail.Cover.Trace (EpicFail.Search.Request J x v t k) i S ∧
+          ∀ (O : Finset (Sym2 V)),
+            EpicFail.Cover.Feasible (EpicFail.Search.Request J x v t k) O → i ≤ O.card ∧ S.card ≤ t * O.card
+EpicFail.Search.witness.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V} {x v : V} {l : List V}
+  {t k d : ℕ} {L : List (Sym2 V)} (full : ∀ (x : V), x ∈ xs) (ne : x ≠ v)
+  (hit : EpicFail.Search.test J xs x v t k L = some (l, d)) :
+  EpicFail.Search.Path J x v l ∧
+    EpicFail.Search.Request J x v t k (EpicFail.Search.used x l) d ∧ (EpicFail.Search.used x l ∩ L.toFinset).card < d
+EpicFail.Search.yes.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V} {x v : V} {t k : ℕ}
+  {L : List (Sym2 V)} (full : ∀ (x : V), x ∈ xs) (le : k ≤ t) (pass : EpicFail.Search.test J xs x v t k L = none) :
+  EpicFail.Cover.Feasible (EpicFail.Search.Request J x v t k) L.toFinset
+EpicFail.Short.three.{u_1} {V : Type u_1} {E H : EpicFail.Edges V} {x y : V} (simple : ∀ (x : V), s(x, x) ∉ H)
+  (hne : x ≠ y) (hn : s(x, y) ∉ H) (no : ∀ (z : V), s(x, z) ∈ E → s(z, y) ∈ E → s(z, y) ∈ H → False) :
+  3 ≤ EpicFail.dist H (EpicFail.update E EpicFail.Short.unit) x y
+EpicFail.Spanner.{u_1} {V : Type u_1} (E H : EpicFail.Edges V) (w : EpicFail.Weight V) (t : ℕ) : Prop
+EpicFail.Three.common_bound.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {m : ℕ} {a b : V} [Fintype V] (h : EpicFail.Three.Clean H r B m) (hab : a ≠ b) :
+  (EpicFail.Three.common H a b).card ≤ m + 1
+EpicFail.Three.meet.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V} {r : Sym2 V → ℕ}
+  {m : ℕ} {s t u v x y : V} (h : EpicFail.Three.Clean H r B m) (p : EpicFail.Three.ThreePath H r B s t u v)
+  (q : EpicFail.Three.ThreePath H r B s t x y) (hr : r s(x, y) < r s(u, v)) :
+  u ≠ x ∧ v ≠ y ∧ u ≠ y ∧ v ≠ x ∧ s(x, y) ∈ EpicFail.Three.row B s(u, v)
+EpicFail.Three.no_cross.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {m : ℕ} {s t u v x : V} (h : EpicFail.Three.Clean H r B m)
+  (p : EpicFail.Three.ThreePath H r B s t u v) (q : EpicFail.Three.ThreePath H r B s t x u)
+  (hr : r s(x, u) ≤ r s(u, v)) : False
+EpicFail.Three.theorem_four_one.{u_1} {V : Type u_1} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V}
+  {B : EpicFail.Blocks V} {r : Sym2 V → ℕ} {f b : ℕ} (hs : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (hd : EpicFail.Double H r 3 B) (hb : Finset.card B ≤ f * Finset.card H)
+  (budget : EpicFail.Three.Budget (Fintype.card V) f b) : Finset.card H ≤ 48 * b
+EpicFail.Wenger.baseline (n f : ℕ) (hn : 16 ≤ n) :
+  ∃ V x x_1,
+    Fintype.card V = n ∧
+      ∃ E,
+        ∃ (hs : ∀ (x : V), s(x, x) ∉ E),
+          ∀ (H : EpicFail.Edges V) (ht : ∀ (x : V), s(x, x) ∉ H),
+            EpicFail.Review.WalkEFT E H hs ht EpicFail.Short.unit f 5 → ↑n ^ (4 / 3) ≤ 240 * ↑(Finset.card H)
+EpicFail.Wenger.witness (n : ℕ) (hn : 16 ≤ n) :
+  ∃ V x x_1,
+    Fintype.card V = n ∧
+      ∃ E, (∀ (x : V), s(x, x) ∉ E) ∧ EpicFail.Baseline.HighGirth E 3 ∧ n ^ 4 ≤ 16 ^ 4 * Finset.card E ^ 3
+EpicFail.algorithm_one_blocks.{u_1} {V : Type u_1} [DecidableEq V] {E : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {L : List (Sym2 V)} (hL : L.toFinset = E) (hn : L.Nodup) (hs : EpicFail.Sorted L w) (f k : ℕ) :
+  have H := EpicFail.run (EpicFail.Need true E w f (2 * k - 1)) L;
+  ∃ B, EpicFail.Double H (EpicFail.rank L) k B ∧ Finset.card B ≤ f * Finset.card H
+EpicFail.algorithm_one_correct.{u_1} {V : Type u_1} [DecidableEq V] {E : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {k f : ℕ} {L : List (Sym2 V)} (exclude : Bool) (hL : L.toFinset = E) (hk : 0 < k) :
+  EpicFail.EFT E (EpicFail.run (EpicFail.Need exclude E w f (2 * k - 1)) L) w f (2 * k - 1)
+EpicFail.expensive_accept.{u_1} {V : Type u_1} [DecidableEq V] {E J : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {e : Sym2 V} {k f : ℕ} (he : e ∈ E) (hJ : J ⊆ E) (hne : e ∉ J) (hs : ∀ b ∈ J, w b ≤ w e)
+  (bad : EpicFail.Need true E w f (2 * k - 1) J e) : EpicFail.accept k f J e
+EpicFail.greedy_certificate.{u_1} {V : Type u_1} [DecidableEq V] (E : EpicFail.Edges V) (w : EpicFail.Weight V)
+  (f k : ℕ) (hk : 0 < k) :
+  ∃ H ⊆ E,
+    EpicFail.EFT E H w f (2 * k - 1) ∧
+      ∃ r B, EpicFail.Ordered H w r ∧ EpicFail.Double H r k B ∧ Finset.card B ≤ f * Finset.card H
+EpicFail.lower_all (n f : ℕ) (hn : 2 ≤ n) :
+  ∃ E,
+    (∀ (v : Fin n), s(v, v) ∉ E) ∧
+      n * min f (n - 1) ≤ 8 * Finset.card E ∧
+        ∀ (t : ℕ) (H : EpicFail.Edges (Fin n)),
+          EpicFail.EFT E H (fun x => 1) f t → E ⊆ H ∧ n * min f (n - 1) ≤ 8 * Finset.card H
+EpicFail.sorted_exists.{u_1} {V : Type u_1} [DecidableEq V] (E : EpicFail.Edges V) (w : EpicFail.Weight V) :
+  ∃ L, L.Nodup ∧ EpicFail.Sorted L w ∧ L.toFinset = E
+EpicFail.Rates.Fits (k n f : ℕ) (C : ℝ) : Prop
+EpicFail.Rates.FreeAt (k : ℕ) (c : ℝ) : Prop
+EpicFail.Rates.necessary {k n f : ℕ} {C : ℝ} (hn : 2 ≤ n) (bound : EpicFail.Rates.Fits k n f C) :
+  ↑(min f (n - 1)) ≤ 8 * C * ↑n ^ (1 / ↑k)
+EpicFail.Rates.bounded_three {n f : ℕ} {C : ℝ} (hn : 2 ≤ n) (hf : f < n) (bound : EpicFail.Rates.Fits 2 n f C) :
+  ↑f ≤ (272 * C) ^ 2
+EpicFail.Rates.odd_free {k : ℕ} (odd : Odd k) : EpicFail.Rates.FreeAt k (2 / (↑k * (↑k + 1)))
+EpicFail.Rates.five_free : EpicFail.Rates.FreeAt 3 (2 / 9)
+EpicFail.Rates.one_free (a : ℝ) : EpicFail.Rates.FreeAt 1 a
+EpicFail.Rates.ceiling {k : ℕ} {c : ℝ} (hk : 2 ≤ k) (free : EpicFail.Rates.FreeAt k c) : c ≤ 1 / ↑k
+EpicFail.Rates.three_ceiling {c : ℝ} (free : EpicFail.Rates.FreeAt 2 c) : c ≤ 0
+EpicFail.Rates.odd_range {k : ℕ} (hk : 3 ≤ k) (odd : Odd k) :
+  2 / (↑k * (↑k + 1)) ≤ EpicFail.Rates.threshold k ∧ EpicFail.Rates.threshold k ≤ 1 / ↑k
+EpicFail.Rates.five_range : 2 / 9 ≤ EpicFail.Rates.threshold 3 ∧ EpicFail.Rates.threshold 3 ≤ 1 / 3
+EpicFail.Work.bfs_spec.{u_1} {V : Type u_1} {m : ℕ} [DecidableEq V] {J : EpicFail.Edges V} {p : EpicFail.Work.Test V}
+  (hp : EpicFail.Work.Represents p J (EpicFail.Work.accessCost m)) (xs : List V) (x v : V) (t : ℕ) :
+  (EpicFail.Work.bfs p xs x v t).1 = EpicFail.Search.search J xs x v t ∧
+    (EpicFail.Work.bfs p xs x v t).2 ≤ EpicFail.Work.bfsCost xs.length m
+EpicFail.Work.check_spec.{u_1} {V : Type u_1} {m : ℕ} [DecidableEq V] {A L : List (Sym2 V)} (ha : A.length ≤ m)
+  (hl : L.length ≤ m) (xs : List V) (x v : V) (t k : ℕ) :
+  (EpicFail.Work.check A xs x v t k L).1 = EpicFail.Search.test A.toFinset xs x v t k L ∧
+    (EpicFail.Work.check A xs x v t k L).2 ≤ EpicFail.Work.checkCost xs.length m
+EpicFail.Work.approximation.{u_1} {V : Type u_1} [DecidableEq V] {A : List (Sym2 V)} {xs : List V} {x v : V}
+  (nd : A.Nodup) (full : ∀ (x : V), x ∈ xs) (ne : x ≠ v) {t k : ℕ} (le : k ≤ t) :
+  have z := EpicFail.Work.cut A xs x v t k;
+  z.2 ≤ EpicFail.Work.cutCost xs.length A.length ∧
+    z.1.toFinset ⊆ A.toFinset ∧
+      EpicFail.Cover.Feasible (EpicFail.Search.Request A.toFinset x v t k) z.1.toFinset ∧
+        ∀ (O : Finset (Sym2 V)),
+          EpicFail.Cover.Feasible (EpicFail.Search.Request A.toFinset x v t k) O → z.1.length ≤ t * O.card
+EpicFail.Work.sorted.{u_1} {V : Type u_1} {cmp : EpicFail.Work.Comparator V} {w : EpicFail.Weight V} {A : List (Sym2 V)}
+  (hc : ∀ a ∈ A, ∀ b ∈ A, cmp a b = true ↔ w b ≤ w a) : EpicFail.Sorted (EpicFail.Work.order cmp A).1 w
+EpicFail.Work.construct {V : Type} [LinearOrder V] (cmp : EpicFail.Work.Comparator V) (xs : List V) (k f : ℕ)
+  (A : List (Sym2 V)) : List (Sym2 V) × ℕ
+EpicFail.Work.polynomial (n m : ℕ) :
+  have row := n + 1 + 2 + ((n + 1) * (m + 1 + (m + 1) + 1 + 1) + 1);
+  have walk := 1 + n * (n * row + 1) + (n + 1) + n + 2;
+  have checkBound := walk + 2 + m * (walk + 1);
+  have roundBound := checkBound + 2 * (m + m) + (1 + (m + m) * (m + m + 2)) + 5;
+  EpicFail.Work.total n m = 1 + m * (m + 2) + (1 + m * (1 + (m + 1) * roundBound + m + 2 + m + 5)) + 1
+EpicFail.Work.end_to_end {V : Type} [LinearOrder V] {xs : List V} {A : List (Sym2 V)} {cmp : EpicFail.Work.Comparator V}
+  {w : EpicFail.Weight V} {k : ℕ} (full : ∀ (x : V), x ∈ xs) (hs : ∀ (x : V), s(x, x) ∉ A.toFinset) (nd : A.Nodup)
+  (hc : ∀ a ∈ A, ∀ b ∈ A, cmp a b = true ↔ w b ≤ w a) (hk : 0 < k) (f : ℕ) :
+  have r := EpicFail.Work.construct cmp xs k f A;
+  r.1.Nodup ∧
+    r.2 ≤ EpicFail.Work.total xs.length A.length ∧
+      r.1.toFinset ⊆ A.toFinset ∧
+        EpicFail.EFT A.toFinset r.1.toFinset w f (2 * k - 1) ∧
+          ∃ ρ B,
+            Set.InjOn ρ ↑r.1.toFinset ∧
+              EpicFail.Double r.1.toFinset ρ k B ∧ Finset.card B ≤ (2 * k - 1) * f * r.1.length
+EpicFail.Work.odd {V : Type} [LinearOrder V] {xs : List V} {A : List (Sym2 V)} {cmp : EpicFail.Work.Comparator V}
+  {w : EpicFail.Weight V} {f h b : ℕ} (full : ∀ (x : V), x ∈ xs) (hs : ∀ (x : V), s(x, x) ∉ A.toFinset) (nd : A.Nodup)
+  (hc : ∀ a ∈ A, ∀ b ∈ A, cmp a b = true ↔ w b ≤ w a) [Fintype V]
+  (budget : EpicFail.Odd.Budget (Fintype.card V) f (2 * h + 1) (h + 1) b) :
+  have r := EpicFail.Work.construct cmp xs (2 * h + 1) f A;
+  r.2 ≤ EpicFail.Work.total xs.length A.length ∧
+    r.1.Nodup ∧
+      r.1.toFinset ⊆ A.toFinset ∧
+        EpicFail.EFT A.toFinset r.1.toFinset w f (2 * (2 * h + 1) - 1) ∧
+          r.1.length ≤ EpicFail.Odd.polyFactor h * ((2 * (2 * h + 1) - 1) * b)
+EpicFail.Work.five {V : Type} [LinearOrder V] {xs : List V} {A : List (Sym2 V)} {cmp : EpicFail.Work.Comparator V}
+  {w : EpicFail.Weight V} {f b : ℕ} (full : ∀ (x : V), x ∈ xs) (hs : ∀ (x : V), s(x, x) ∉ A.toFinset) (nd : A.Nodup)
+  (hc : ∀ a ∈ A, ∀ b ∈ A, cmp a b = true ↔ w b ≤ w a) [Fintype V]
+  (budget : EpicFail.Three.Budget (Fintype.card V) f b) :
+  have r := EpicFail.Work.construct cmp xs 3 f A;
+  r.2 ≤ EpicFail.Work.total xs.length A.length ∧
+    r.1.Nodup ∧ r.1.toFinset ⊆ A.toFinset ∧ EpicFail.EFT A.toFinset r.1.toFinset w f 5 ∧ r.1.length ≤ 48 * (5 * b)
+EpicFail.Work.three {V : Type} [LinearOrder V] {xs : List V} {A : List (Sym2 V)} {cmp : EpicFail.Work.Comparator V}
+  {w : EpicFail.Weight V} {f : ℕ} (full : ∀ (x : V), x ∈ xs) (hs : ∀ (x : V), s(x, x) ∉ A.toFinset) (nd : A.Nodup)
+  (hc : ∀ a ∈ A, ∀ b ∈ A, cmp a b = true ↔ w b ≤ w a) [Fintype V] (hf : 0 < f) :
+  have r := EpicFail.Work.construct cmp xs 2 f A;
+  r.2 ≤ EpicFail.Work.total xs.length A.length ∧
+    r.1.Nodup ∧
+      r.1.toFinset ⊆ A.toFinset ∧
+        EpicFail.EFT A.toFinset r.1.toFinset w f 3 ∧ r.1.length ^ 2 ≤ 240 * Fintype.card V ^ 3 * (3 * f)
+EpicFail.Odd.Peel.{u_1} {V : Type u_1} [DecidableEq V] (d : ℕ) : EpicFail.Edges V → EpicFail.Edges V → Prop
+EpicFail.Odd.peel_exists.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (d : ℕ) :
+  ∃ J, EpicFail.Odd.Peel d H J
+EpicFail.Odd.Peel.greatest.{u_1} {V : Type u_1} [DecidableEq V] {H J : EpicFail.Edges V} {d : ℕ}
+  (p : EpicFail.Odd.Peel d H J) : J ⊆ H ∧ EpicFail.Odd.Dense J d ∧ ∀ G ⊆ H, EpicFail.Odd.Dense G d → G ⊆ J
+EpicFail.Odd.Peel.unique.{u_1} {V : Type u_1} [DecidableEq V] {H J G : EpicFail.Edges V} {d : ℕ}
+  (p : EpicFail.Odd.Peel d H J) (q : EpicFail.Odd.Peel d H G) : J = G
+EpicFail.Odd.survives.{u_1} {V : Type u_1} [DecidableEq V] {H J : EpicFail.Edges V} {d : ℕ} (r : Sym2 V → ℕ)
+  (e : Sym2 V) (p : EpicFail.Odd.Peel d (EpicFail.Odd.prefixAt H r e) J) : EpicFail.Odd.Core H r d e ↔ e ∈ J
+EpicFail.Odd.iterative_half.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {d : ℕ} [Fintype V]
+  (r : Sym2 V → ℕ) (hd : 2 * Fintype.card V * d ≤ Finset.card H) (out : Sym2 V → EpicFail.Edges V)
+  (runs : ∀ e ∈ H, EpicFail.Odd.Peel d (EpicFail.Odd.prefixAt H r e) (out e)) :
+  Finset.card H ≤ 2 * {e ∈ H | e ∈ out e}.card
+EpicFail.ChainReading.oriented.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {r : Sym2 V → ℕ} {k : ℕ}
+  {B : EpicFail.Blocks V} (valid : EpicFail.Double H r k B) (x : V) (l : List V) (h : EpicFail.Odd.chain B x l) :
+  ¬EpicFail.ChainReading.Blocked B x l
+EpicFail.ChainReading.valid : EpicFail.Double EpicFail.ChainReading.H EpicFail.ChainReading.ρ 3 EpicFail.ChainReading.B
+EpicFail.ChainReading.ordered : Set.InjOn EpicFail.ChainReading.ρ ↑EpicFail.ChainReading.H
+EpicFail.ChainReading.outward_blocked :
+  EpicFail.Odd.SCUM EpicFail.ChainReading.H EpicFail.ChainReading.ρ EpicFail.ChainReading.B 1 1 2 [0] [3] ∧
+    EpicFail.ChainReading.Blocked EpicFail.ChainReading.B 0 [1, 2, 3]
+EpicFail.ChainReading.unblocked_not_chain :
+  EpicFail.Search.Path EpicFail.ChainReading.H 0 2 [1, 2] ∧
+    ¬EpicFail.ChainReading.Blocked EpicFail.ChainReading.B 0 [1, 2] ∧
+      ¬EpicFail.Odd.chain EpicFail.ChainReading.B 0 [1, 2]
+EpicFail.WeightChoice.optimal.{u_1} {V : Type u_1} {E H : EpicFail.Edges V} {w a : EpicFail.Weight V} {t : ℕ}
+  (h : EpicFail.Approximates E H w a t) :
+  (∀ e ∈ H, EpicFail.update E w e ≤ a e) ∧
+    (∀ (x y : V), EpicFail.dist H (EpicFail.update E w) x y ≤ EpicFail.dist H a x y) ∧ EpicFail.Emulator E H w t
+EpicFail.WeightChoice.arbitrary.{u_1} {V : Type u_1} {E H : EpicFail.Edges V} {w : EpicFail.Weight V} {t : ℕ}
+  [DecidableEq V] (f : ℕ) :
+  EpicFail.EFT E H w f t ↔ ∀ F ⊆ E, Finset.card F ≤ f → ∃ b, EpicFail.Approximates (E \ F) H w b t
+EpicFail.WeightChoice.unchanged :
+  have b := EpicFail.update EpicFail.WeightChoice.path EpicFail.Short.unit;
+  have F := {s(0, 2)};
+  F ⊆ EpicFail.WeightChoice.graph ∧
+    Finset.card F = 1 ∧
+      (∀ e ∈ EpicFail.WeightChoice.graph, 0 < b e ∧ b e < ⊤) ∧
+        EpicFail.update EpicFail.WeightChoice.graph b s(0, 2) = 2 ∧
+          EpicFail.update (EpicFail.WeightChoice.graph \ F) b s(0, 2) = 2
+EpicFail.WeightChoice.separation :
+  EpicFail.WeightChoice.order.Nodup ∧
+    EpicFail.Sorted EpicFail.WeightChoice.order EpicFail.Short.unit ∧
+      EpicFail.WeightChoice.order.toFinset = EpicFail.WeightChoice.graph ∧
+        EpicFail.run EpicFail.WeightChoice.rule EpicFail.WeightChoice.order = EpicFail.WeightChoice.path ∧
+          EpicFail.EFT EpicFail.WeightChoice.graph EpicFail.WeightChoice.path EpicFail.Short.unit 1 3 ∧
+            ¬EpicFail.EFTSpanner EpicFail.WeightChoice.graph EpicFail.WeightChoice.path EpicFail.Short.unit 1 3
+EpicFail.Odd.mean_branch {V : Type} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {f : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (sparse : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ f) (hn : 0 < Fintype.card V) (h : ℕ) :
+  have n := Fintype.card V;
+  Finset.card H < 4 * n * ((2 * f + 2) * (h + 1)) ∨
+    ∃ q,
+      0 < q ∧
+        2 * Finset.card H ≤ 16 * n * q ∧
+          (∃ P,
+              (∀ e ∈ H,
+                  ∀ p ∈ P e, EpicFail.Odd.SCUM H r B h (EpicFail.Three.ends e).1 (EpicFail.Three.ends e).2 p.1 p.2) ∧
+                n * q ^ (2 * h + 1) ≤ ∑ e ∈ H, (P e).card) ∧
+            ∀ (A : EpicFail.Odd.Meetings V),
+              EpicFail.Odd.Covers H r B h A → q ^ (2 * h + 1) ≤ 4 * n ∨ q ^ (2 * (2 * h + 1)) ≤ 64 * Finset.card A
+EpicFail.Odd.mean_legs {V : Type} [DecidableEq V] [Fintype V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {i f k C : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H) (hd : EpicFail.Double H r k B)
+  (sparse : ∀ a ∈ H, (EpicFail.Odd.partners B a).card ≤ f)
+  (reg : ∀ (u : V), Fintype.card V * (EpicFail.Odd.incident H u).card ≤ C * (2 * Finset.card H)) (u x : V)
+  (len : 2 * i + 1 ≤ k) (j : ℕ) :
+  ∃ S,
+    S.card * Fintype.card V ^ j ≤ (i + 1) * ((k + 1) * 4) ^ i * C ^ j * max 1 f ^ i * (2 * Finset.card H) ^ j ∧
+      ∀ (l t : List V), EpicFail.Odd.Diverge H B u x i (j + 1) l t → (l, t) ∈ S
+EpicFail.Odd.zero_count :
+  have J := {s(false, true)};
+  EpicFail.Double J (fun x => 0) 3 ∅ ∧
+    (∀ (u : Bool), (EpicFail.Odd.incident J u).card = 1) ∧
+      ∀ (u v : Bool) (l t : List Bool), ¬EpicFail.Odd.SCUM J (fun x => 0) ∅ 1 u v l t
+EpicFail.Rounded.SCUM.{u_1} {V : Type u_1} [DecidableEq V] (H : EpicFail.Edges V) (r : Sym2 V → ℕ)
+  (B : EpicFail.Blocks V) (i j : ℕ) (u v : V) (l t : List V) : Prop
+EpicFail.Rounded.line_inj.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {i j : ℕ} {p q : EpicFail.Odd.Record V} (hp : EpicFail.Rounded.Valid H r B i j p)
+  (hq : EpicFail.Rounded.Valid H r B i j q) (eq : EpicFail.Odd.line p = EpicFail.Odd.line q) : p = q
+EpicFail.Rounded.counting.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {i j m q D : ℕ} [Fintype V] (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (bound : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ m) (hd : 2 * Fintype.card V * D ≤ Finset.card H)
+  (cap : 2 * m + 2 + (2 * m + 2) * (i + j) + q ≤ D) :
+  ∃ P,
+    (∀ e ∈ H, ∀ p ∈ P e, EpicFail.Rounded.SCUM H r B i j (EpicFail.Three.ends e).1 (EpicFail.Three.ends e).2 p.1 p.2) ∧
+      Finset.card H * q ^ (i + j) ≤ 2 * ∑ e ∈ H, (P e).card
+EpicFail.Rounded.lemma_four_seven.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {i j m q D : ℕ} [Fintype V] (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (bound : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ m) (hd : 2 * Fintype.card V * D ≤ Finset.card H)
+  (cap : 2 * m + 2 + (2 * m + 2) * (i + j) + q ≤ D) (hn : 0 < Fintype.card V) {A : EpicFail.Odd.Meetings V}
+  (cover : EpicFail.Rounded.Covers H r B i j A) :
+  q ^ (i + j + 1) ≤ 4 * Fintype.card V ∨ q ^ (2 * (i + j + 1)) ≤ 64 * Finset.card A
+EpicFail.Rounded.mean_branch.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} [Fintype V] {f : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (sparse : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ f) (hn : 0 < Fintype.card V) (i j : ℕ) :
+  have n := Fintype.card V;
+  Finset.card H < 4 * n * ((2 * f + 2) * (i + j + 1)) ∨
+    ∃ q,
+      0 < q ∧
+        2 * Finset.card H ≤ 16 * n * q ∧
+          (∃ P,
+              (∀ e ∈ H,
+                  ∀ p ∈ P e,
+                    EpicFail.Rounded.SCUM H r B i j (EpicFail.Three.ends e).1 (EpicFail.Three.ends e).2 p.1 p.2) ∧
+                n * q ^ (i + j + 1) ≤ ∑ e ∈ H, (P e).card) ∧
+            ∀ (A : EpicFail.Odd.Meetings V),
+              EpicFail.Rounded.Covers H r B i j A → q ^ (i + j + 1) ≤ 4 * n ∨ q ^ (2 * (i + j + 1)) ≤ 64 * Finset.card A
+EpicFail.Rounded.average_comparison.{u_1} {V : Type u_1} [DecidableEq V] {H : EpicFail.Edges V} {B : EpicFail.Blocks V}
+  {r : Sym2 V → ℕ} {i j : ℕ} [Fintype V] {f : ℕ} (simple : ∀ (x : V), s(x, x) ∉ H) (hi : Set.InjOn r ↑H)
+  (sparse : ∀ e ∈ H, (EpicFail.Odd.partners B e).card ≤ f) (hn : 0 < Fintype.card V)
+  (large : 4 * Fintype.card V * ((2 * f + 2) * (i + j + 1)) ≤ Finset.card H) {A : EpicFail.Odd.Meetings V}
+  (cover : EpicFail.Rounded.Covers H r B i j A) {α : ℝ} (ha : 0 ≤ α)
+  (upper : ↑(Finset.card A) ≤ α * ↑(Fintype.card V) ^ 2) :
+  have n := ↑(Fintype.card V);
+  have k := ↑(i + j + 1);
+  2 * ↑(Finset.card H) ≤ 128 * n * (n ^ (1 / k) + n ^ (1 / k) * α ^ (1 / (2 * k)))
+EpicFail.Pack.allowed {K : Type} [Fintype K] (S : Finset K) : EpicFail.Pack.Tag → Finset K
+EpicFail.Pack.proj {K : Type} [Fintype K] {S : Finset K} (u : EpicFail.Pack.V S) : EpicFail.Wenger.Vertex K 0
+EpicFail.Pack.graph {K : Type} [Fintype K] [Field K] [DecidableEq K] (S : Finset K) : EpicFail.Edges (EpicFail.Pack.V S)
+EpicFail.Pack.induced {K : Type} [Fintype K] {S : Finset K} [Field K] [DecidableEq K] {u v : EpicFail.Pack.V S} :
+  s(u, v) ∈ EpicFail.Pack.graph S ↔
+    u.fst = v.fst ∧ s(EpicFail.Pack.proj u, EpicFail.Pack.proj v) ∈ EpicFail.Wenger.graph K 0
+EpicFail.Pack.faithful {K : Type} [Fintype K] {S : Finset K} {u v : EpicFail.Pack.V S} (t : u.fst = v.fst)
+  (h : EpicFail.Pack.proj u = EpicFail.Pack.proj v) : u = v
+EpicFail.Pack.order {K : Type} [Fintype K] (S : Finset K) :
+  Fintype.card (EpicFail.Pack.V S) = 2 * Fintype.card K ^ 2 * (Fintype.card K + 128 * S.card)
+EpicFail.Pack.degree {K : Type} [Fintype K] {S : Finset K} [Field K] [DecidableEq K] (u : EpicFail.Pack.V S) :
+  (EpicFail.Odd.nbr (EpicFail.Pack.graph S) u).card = (EpicFail.Pack.allowed S u.fst).card
+EpicFail.Pack.incident_degree {K : Type} [Fintype K] {S : Finset K} [Field K] [DecidableEq K] (u : EpicFail.Pack.V S) :
+  (EpicFail.Odd.incident (EpicFail.Pack.graph S) u).card = (EpicFail.Pack.allowed S u.fst).card
+EpicFail.Pack.size {K : Type} [Fintype K] [Field K] [DecidableEq K] (S : Finset K) :
+  Finset.card (EpicFail.Pack.graph S) = Fintype.card K ^ 2 * (Fintype.card K ^ 2 + 128 * S.card ^ 2)
+EpicFail.Pack.project {K : Type} [Fintype K] [Field K] [DecidableEq K] {S : Finset K} {u v : EpicFail.Pack.V S}
+  {l : List (EpicFail.Pack.V S)} (p : EpicFail.Search.Path (EpicFail.Pack.graph S) v u l) :
+  EpicFail.Search.Path (EpicFail.Wenger.graph K 0) (EpicFail.Pack.proj v) (EpicFail.Pack.proj u)
+    (List.map EpicFail.Pack.proj l)
+EpicFail.Pack.girth {K : Type} [Fintype K] [Field K] [DecidableEq K] (S : Finset K) :
+  EpicFail.Baseline.HighGirth (EpicFail.Pack.graph S) 3
+EpicFail.Pack.no_blocks {K : Type} [Fintype K] [Field K] [DecidableEq K] (S : Finset K)
+  (r : Sym2 (EpicFail.Pack.V S) → ℕ) : EpicFail.Double (EpicFail.Pack.graph S) r 3 ∅
+EpicFail.LongLegs.grow {U : Type} [DecidableEq U] [Fintype U] (H : EpicFail.Edges U) (u : U) (F : Finset U) :
+  ℕ → Finset (List U)
+EpicFail.LongLegs.valid {U : Type} [DecidableEq U] [Fintype U] {H : EpicFail.Edges U} {F : Finset U} {u : U} {m : ℕ}
+  {l : List U} (h : l ∈ EpicFail.LongLegs.grow H u F m) (hu : u ∈ F) :
+  l.length = m ∧ EpicFail.Odd.Within H u l ∧ (u :: l).Nodup ∧ ∀ v ∈ l, v ∉ F
+EpicFail.LongLegs.many {U : Type} [DecidableEq U] [Fintype U] {H : EpicFail.Edges U} {D F : Finset U} {u : U}
+  {m b q : ℕ} (regular : ∀ x ∈ D, (EpicFail.Odd.nbr H x).card = q) (closed : ∀ x ∈ D, ∀ y ∈ EpicFail.Odd.nbr H x, y ∈ D)
+  (start : u ∈ D) (room : F.card + m + b ≤ q + 1) : b ^ m ≤ (EpicFail.LongLegs.grow H u F m).card
+EpicFail.LongLegs.Pair {U : Type} [DecidableEq U] (H : EpicFail.Edges U) (s t : U) (m : ℕ) (p : List U × List U) : Prop
+EpicFail.LongLegs.pair {U : Type} [DecidableEq U] {H : EpicFail.Edges U} {m : ℕ} {s t : U} {l : List U}
+  (len : l.length = m) (pos : 0 < m) (h : EpicFail.Search.Path H t s l) : EpicFail.LongLegs.Pair H s t m ([], l)
+EpicFail.LongLegs.packed {U : Type} [DecidableEq U] [Fintype U] {H : EpicFail.Edges U} {D : Finset U} {m b q : ℕ}
+  (regular : ∀ x ∈ D, (EpicFail.Odd.nbr H x).card = q) (closed : ∀ x ∈ D, ∀ y ∈ EpicFail.Odd.nbr H x, y ∈ D) (t : U)
+  (start : t ∈ D) (room : m + b ≤ q) (pos : 0 < m) :
+  ∃ s ∈ D, ∃ P, (∀ p ∈ P, EpicFail.LongLegs.Pair H s t m p) ∧ b ^ m ≤ D.card * P.card
+EpicFail.LongLegs.mean {U : Type} (H : EpicFail.Edges U) [Fintype U] : ℝ
+EpicFail.LongLegs.mean_bounds {q r : ℝ} (pos : 0 < q) (lo : q ≤ 16 * r) (hi : 8 * r ≤ q) :
+  q / 16 ≤ (q ^ 2 + 128 * r ^ 2) / (q + 128 * r) ∧ (q ^ 2 + 128 * r ^ 2) / (q + 128 * r) ≤ q / 4
+EpicFail.LongLegs.ratio {q d p : ℝ} {m : ℕ} (pos : 0 < q) (hd : 0 < d) (small : d ≤ q / 4) (len : 0 < m)
+  (many : (q / 2) ^ m ≤ 2 * q ^ 3 * p) : 2 ^ m / (8 * q ^ 2) ≤ p / d ^ (m - 1)
+EpicFail.LongLegs.cubic (m : ℕ) (hm : 10 ≤ m) : m ^ 3 ≤ 2 ^ m
+EpicFail.LongLegs.escape {A : ℝ} (ha : 0 ≤ A) {q : ℕ} (hq : 20 ≤ q) (large : 72 * A < ↑(q / 2)) :
+  A < 2 ^ (q / 2) / (8 * ↑q ^ 2)
+EpicFail.Pack.exact_mean {K : Type} [Fintype K] [Field K] [DecidableEq K] {q : ℕ} (S : Finset K)
+  (card : Fintype.card K = q) (hq : 0 < q) :
+  EpicFail.LongLegs.mean (EpicFail.Pack.graph S) = (↑q ^ 2 + 128 * ↑S.card ^ 2) / (↑q + 128 * ↑S.card)
+EpicFail.Pack.regular {K : Type} [Fintype K] [Field K] [DecidableEq K] {S : Finset K} {q : ℕ}
+  (card : Fintype.card K = q) (hq : 16 ≤ q) (hs : S.card = q / 8) :
+  ↑q / 16 ≤ EpicFail.LongLegs.mean (EpicFail.Pack.graph S) ∧
+    EpicFail.LongLegs.mean (EpicFail.Pack.graph S) ≤ ↑q / 4 ∧
+      ∀ (x : EpicFail.Pack.V S),
+        EpicFail.LongLegs.mean (EpicFail.Pack.graph S) / 4 ≤ ↑(EpicFail.Odd.incident (EpicFail.Pack.graph S) x).card ∧
+          ↑(EpicFail.Odd.incident (EpicFail.Pack.graph S) x).card ≤ 16 * EpicFail.LongLegs.mean (EpicFail.Pack.graph S)
+EpicFail.Pack.full_count {K : Type} [Fintype K] [Field K] [DecidableEq K] {q : ℕ} (card : Fintype.card K = q)
+  (hq : 16 ≤ q) (S : Finset K) :
+  ∃ s t P,
+    (∀ p ∈ P, EpicFail.LongLegs.Pair (EpicFail.Pack.graph S) s t (q / 2) p) ∧ (↑q / 2) ^ (q / 2) ≤ 2 * ↑q ^ 3 * ↑P.card
+EpicFail.Pack.Family {U : Type} [DecidableEq U] [Fintype U] (H : EpicFail.Edges U) (q : ℕ) : Prop
+EpicFail.Pack.family {K : Type} [Fintype K] [Field K] [DecidableEq K] {S : Finset K} {q : ℕ} (card : Fintype.card K = q)
+  (hq : 16 ≤ q) (hs : S.card = q / 8) : EpicFail.Pack.Family (EpicFail.Pack.graph S) q
+EpicFail.Pack.prime_family (q : ℕ) [Fact (Nat.Prime q)] (hq : 16 ≤ q) :
+  ∃ S, S.card = q / 8 ∧ EpicFail.Pack.Family (EpicFail.Pack.graph S) q
+EpicFail.Pack.counterexample (C A : ℝ) (hc : 0 < C) (ha : 0 ≤ A) (N : ℕ) :
+  ∃ q,
+    Nat.Prime q ∧
+      N < q / 2 ∧
+        ∃ U x x_1 H,
+          N < Fintype.card U ∧
+            EpicFail.Pack.Family H q ∧
+              1 ≤ EpicFail.LongLegs.mean H / (C * 3) ∧
+                ∃ s t,
+                  s ≠ t ∧
+                    ∃ P,
+                      (∀ p ∈ P, EpicFail.LongLegs.Pair H s t (q / 2) p) ∧
+                        A < 2 ^ (q / 2) / (8 * ↑q ^ 2) ∧
+                          2 ^ (q / 2) / (8 * ↑q ^ 2) ≤ ↑P.card / EpicFail.LongLegs.mean H ^ (q / 2 - 1) ∧
+                            A * 1 ^ 0 * EpicFail.LongLegs.mean H ^ (q / 2 - 1) < ↑P.card
+EpicFail.Pack.Uniform (C A : ℝ) (N : ℕ) : Prop
+EpicFail.Pack.no_uniform (C : ℝ) (hc : 0 < C) : ¬∃ A, 0 ≤ A ∧ ∃ N, EpicFail.Pack.Uniform C A N
+EpicFail.Search.Segments.least.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {a b : List V} {t : ℕ} (full : ∀ (z : V), z ∈ xs) (h : (u, a) ∈ EpicFail.Search.table J xs v t)
+  (p : EpicFail.Search.Path J u v b) : a.length ≤ b.length
+EpicFail.Search.Segments.shortest.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {b : List V} {k : ℕ} (full : ∀ (z : V), z ∈ xs) (p : EpicFail.Search.Path J u v b) (le : b.length ≤ k) :
+  ∃ a, EpicFail.Search.search J xs u v k = some a ∧ a.length ≤ b.length
+EpicFail.Search.Segments.via.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V} {u v z : V}
+  {a : List V} {k : ℕ} (full : ∀ (z : V), z ∈ xs) (inc : EpicFail.Odd.Within J u a) (hz : z ∈ u :: a)
+  (seen : EpicFail.Search.Seen (EpicFail.Search.table J xs v k) z) :
+  EpicFail.Search.Seen (EpicFail.Search.table J xs v (k + a.length)) u
+EpicFail.Search.Segments.disjoint.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V}
+  {u v x y : V} {a b : List V} {t : ℕ} (full : ∀ (z : V), z ∈ xs) (pass : EpicFail.Search.search J xs u v t = none)
+  (p : EpicFail.Search.Path J u x a) (q : EpicFail.Search.Path J y v b) (len : a.length + b.length ≤ t) :
+  (u :: a).Disjoint (y :: b)
+EpicFail.Search.Segments.splice.{u_1} {V : Type u_1} [DecidableEq V] {J F : EpicFail.Edges V} {xs : List V}
+  {u v x y : V} {a b : List V} {t : ℕ} (full : ∀ (z : V), z ∈ xs)
+  (pass : EpicFail.Search.search (J \ F) xs u v t = none) (p : EpicFail.Search.Path (J \ F) u x a)
+  (q : EpicFail.Search.Path (J \ F) y v b) (sub : F ⊆ J) (hit : s(x, y) ∈ F) (len : a.length + 1 + b.length ≤ t) :
+  EpicFail.Search.Path J u v (a ++ y :: b) ∧
+    EpicFail.Search.used u (a ++ y :: b) ∩ F = {s(x, y)} ∧ (2 ≤ (a ++ y :: b).length ↔ s(x, y) ≠ s(u, v))
+EpicFail.Search.Segments.split.{u_1} {V : Type u_1} [DecidableEq V] {J F : EpicFail.Edges V} {u v x y : V}
+  {a b : List V} (p : EpicFail.Search.Path J u v (a ++ y :: b)) (fin : a.getLastD u = x) (hit : s(x, y) ∈ F)
+  (few : (EpicFail.Search.used u (a ++ y :: b) ∩ F).card ≤ 1) :
+  EpicFail.Search.Path (J \ F) u x a ∧ EpicFail.Search.Path (J \ F) y v b
+EpicFail.Search.Segments.stitch.{u_1} {V : Type u_1} (k : ℕ) (y : V) (A B : Option (List V)) : Option (List V)
+EpicFail.Search.Segments.orient.{u_1} {V : Type u_1} [DecidableEq V] (G : EpicFail.Edges V) (xs : List V) (u v x y : V)
+  (k : ℕ) : Option (List V)
+EpicFail.Search.Segments.take_segments.{u_1} {V : Type u_1} [DecidableEq V] {J : EpicFail.Edges V} {xs : List V}
+  {u v x y : V} {a b : List V} {k : ℕ} (full : ∀ (z : V), z ∈ xs) (p : EpicFail.Search.Path J u x a)
+  (q : EpicFail.Search.Path J y v b) (len : a.length + 1 + b.length ≤ k) :
+  EpicFail.Search.Segments.orient J xs u v x y k ≠ none
+EpicFail.Search.Segments.oriented_hit.{u_1} {V : Type u_1} [DecidableEq V] {J F : EpicFail.Edges V} {xs : List V}
+  {u v x y : V} {l : List V} {t k : ℕ} (full : ∀ (z : V), z ∈ xs)
+  (pass : EpicFail.Search.search (J \ F) xs u v t = none) (sub : F ⊆ J) (hit : s(x, y) ∈ F) (le : k ≤ t)
+  (ok : EpicFail.Search.Segments.orient (J \ F) xs u v x y k = some l) :
+  EpicFail.Search.Path J u v l ∧
+    EpicFail.Search.used u l ∩ F = {s(x, y)} ∧ (2 ≤ l.length ↔ s(x, y) ≠ s(u, v)) ∧ l.length ≤ k
+EpicFail.Search.Segments.raw.{u_1} {V : Type u_1} [LinearOrder V] (G : EpicFail.Edges V) (xs : List V) (u v : V) (k : ℕ)
+  (e : Sym2 V) : Option (List V)
+EpicFail.Search.Segments.candidate.{u_1} {V : Type u_1} [LinearOrder V] (G : EpicFail.Edges V) (xs : List V) (u v : V)
+  (k : ℕ) (e : Sym2 V) : Option (List V)
+EpicFail.Search.Segments.raw_hit.{u_1} {V : Type u_1} [LinearOrder V] {J F : EpicFail.Edges V} {xs : List V} {u v : V}
+  {l : List V} {e : Sym2 V} {t k : ℕ} (full : ∀ (z : V), z ∈ xs) (pass : EpicFail.Search.search (J \ F) xs u v t = none)
+  (sub : F ⊆ J) (hit : e ∈ F) (le : k ≤ t) (ok : EpicFail.Search.Segments.raw (J \ F) xs u v k e = some l) :
+  EpicFail.Search.Path J u v l ∧ EpicFail.Search.used u l ∩ F = {e} ∧ (2 ≤ l.length ↔ e ≠ s(u, v)) ∧ l.length ≤ k
+EpicFail.Search.Segments.detects.{u_1} {V : Type u_1} [LinearOrder V] {J F : EpicFail.Edges V} {xs : List V} {u v : V}
+  {l : List V} {e : Sym2 V} {k : ℕ} (full : ∀ (z : V), z ∈ xs) (p : EpicFail.Search.Path J u v l) (lo : 2 ≤ l.length)
+  (hi : l.length ≤ k) (h : e ∈ EpicFail.Search.used u l ∩ F) (few : (EpicFail.Search.used u l ∩ F).card ≤ 1) :
+  EpicFail.Search.Segments.candidate (J \ F) xs u v k e ≠ none
+EpicFail.Search.Segments.four.{u_1} {V : Type u_1} [LinearOrder V] (J : EpicFail.Edges V) (xs : List V) (u v : V)
+  (t k : ℕ) (L : List (Sym2 V)) : Option (List V × ℕ)
+EpicFail.Search.Segments.witness.{u_1} {V : Type u_1} [LinearOrder V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {l : List V} {t k d : ℕ} {L : List (Sym2 V)} (full : ∀ (z : V), z ∈ xs) (sub : L.toFinset ⊆ J) (le : k ≤ t)
+  (res : EpicFail.Search.Segments.four J xs u v t k L = some (l, d)) :
+  EpicFail.Search.Path J u v l ∧
+    EpicFail.Search.Request J u v t k (EpicFail.Search.used u l) d ∧ (EpicFail.Search.used u l ∩ L.toFinset).card < d
+EpicFail.Search.Segments.yes.{u_1} {V : Type u_1} [LinearOrder V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {t k : ℕ} {L : List (Sym2 V)} (full : ∀ (z : V), z ∈ xs) (le : k ≤ t)
+  (res : EpicFail.Search.Segments.four J xs u v t k L = none) :
+  EpicFail.Cover.Feasible (EpicFail.Search.Request J u v t k) L.toFinset
+EpicFail.Search.Segments.correct.{u_1} {V : Type u_1} [LinearOrder V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {t k : ℕ} {L : List (Sym2 V)} (full : ∀ (z : V), z ∈ xs) (sub : L.toFinset ⊆ J) (le : k ≤ t) :
+  EpicFail.Search.Segments.four J xs u v t k L = none ↔
+    EpicFail.Cover.Feasible (EpicFail.Search.Request J u v t k) L.toFinset
+EpicFail.Search.Segments.same_verdict.{u_1} {V : Type u_1} [LinearOrder V] {J : EpicFail.Edges V} {xs : List V}
+  {u v : V} {t k : ℕ} {L : List (Sym2 V)} (full : ∀ (z : V), z ∈ xs) (sub : L.toFinset ⊆ J) (ne : u ≠ v) (le : k ≤ t) :
+  EpicFail.Search.Segments.four J xs u v t k L = none ↔ EpicFail.Search.test J xs u v t k L = none
+EpicFail.Search.Segments.direct_example :
+  have J := {s(false, true)};
+  have L := [s(false, true)];
+  EpicFail.Search.search (J \ L.toFinset) [false, true] false true 3 = none ∧
+    EpicFail.Search.Segments.raw (J \ L.toFinset) [false, true] false true 2 s(false, true) = some [true] ∧
+      EpicFail.Search.Segments.four J [false, true] false true 3 2 L = none ∧
+        EpicFail.Cover.Feasible (EpicFail.Search.Request J false true 3 2) L.toFinset
+EpicFail.Search.Segments.missing.{u_1} {V : Type u_1} [LinearOrder V] {J : EpicFail.Edges V} {xs : List V} {u v : V}
+  {k : ℕ} {L : List (Sym2 V)} (no : s(u, v) ∉ J) (sub : L.toFinset ⊆ J) :
+  List.findSome? (EpicFail.Search.Segments.candidate (J \ L.toFinset) xs u v k) L =
+    List.findSome? (EpicFail.Search.Segments.raw (J \ L.toFinset) xs u v k) L
+EpicFail.Search.Segments.scans.{u_1} {V : Type u_1} [LinearOrder V] (G : EpicFail.Edges V) (xs : List V) (u v : V)
+  (k : ℕ) (e : Sym2 V) : EpicFail.Search.Meter (Option (List V))
+EpicFail.Search.Segments.scans_spec.{u_1} {V : Type u_1} [LinearOrder V] (G : EpicFail.Edges V) (xs : List V) (u v : V)
+  (k : ℕ) (e : Sym2 V) :
+  (EpicFail.Search.Segments.scans G xs u v k e).1 = EpicFail.Search.Segments.candidate G xs u v k e ∧
+    (EpicFail.Search.Segments.scans G xs u v k e).2 ≤ 4 * EpicFail.Search.bfsCost xs.length
+EpicFail.Search.Segments.measured.{u_1} {V : Type u_1} [LinearOrder V] (J : EpicFail.Edges V) (xs : List V) (u v : V)
+  (t k : ℕ) (L : List (Sym2 V)) : EpicFail.Search.Meter (Option (List V × ℕ))
+EpicFail.Search.Segments.inspections.{u_1} {V : Type u_1} [LinearOrder V] (J : EpicFail.Edges V) (xs : List V) (u v : V)
+  (t k : ℕ) (L : List (Sym2 V)) :
+  (EpicFail.Search.Segments.measured J xs u v t k L).1 = EpicFail.Search.Segments.four J xs u v t k L ∧
+    (EpicFail.Search.Segments.measured J xs u v t k L).2 ≤ (4 * L.length + 1) * EpicFail.Search.bfsCost xs.length
+EpicFail.FixedWeights.Static.{u_1} {V : Type u_1} [DecidableEq V] (E H : EpicFail.Edges V) (w a : EpicFail.Weight V)
+  (f t : ℕ) : Prop
+EpicFail.FixedWeights.forced.{u_1} {V : Type u_1} [DecidableEq V] {E F H : EpicFail.Edges V} {w a : EpicFail.Weight V}
+  {x y : V} (cut : EpicFail.dist (E \ F) w x y = ⊤) (lower : EpicFail.dist (E \ F) w x y ≤ EpicFail.dist H a x y) :
+  EpicFail.dist H a x y = ⊤ ∧ (s(x, y) ∈ H → a s(x, y) = ⊤)
+EpicFail.FixedWeights.compare.{u_1} {V : Type u_1} [DecidableEq V] {E F G H : EpicFail.Edges V}
+  {w a : EpicFail.Weight V} {f t : ℕ} (h : EpicFail.FixedWeights.Static E H w a f t) (hf : EpicFail.Valid E f F)
+  (hg : EpicFail.Valid E f G) (x y : V) : EpicFail.dist (E \ F) w x y ≤ ↑t * EpicFail.dist (E \ G) w x y
+EpicFail.FixedWeights.incompatible.{u_1} {V : Type u_1} [DecidableEq V] {E F G H : EpicFail.Edges V}
+  {w a : EpicFail.Weight V} {f t : ℕ} {x y : V} (hf : EpicFail.Valid E f F) (hg : EpicFail.Valid E f G)
+  (cut : EpicFail.dist (E \ F) w x y = ⊤) (finite : EpicFail.dist (E \ G) w x y ≠ ⊤) :
+  ¬EpicFail.FixedWeights.Static E H w a f t
+EpicFail.FixedWeights.impossible.{u_1} {V : Type u_1} [DecidableEq V] {E F : EpicFail.Edges V} {w : EpicFail.Weight V}
+  {f : ℕ} {x y : V} (hf : EpicFail.Valid E f F) (cut : EpicFail.dist (E \ F) w x y = ⊤)
+  (before : EpicFail.dist E w x y ≠ ⊤) (t : ℕ) : ¬∃ H a, EpicFail.FixedWeights.Static E H w a f t
+EpicFail.FixedWeights.criterion.{u_1} {V : Type u_1} [DecidableEq V] {t : ℕ} (E : EpicFail.Edges V)
+  (w : EpicFail.Weight V) (f : ℕ) (ht : 0 < t) :
+  (∃ H a, EpicFail.FixedWeights.Static E H w a f t) ↔
+    ∀ (F : EpicFail.Edges V),
+      EpicFail.Valid E f F → ∀ (x y : V), EpicFail.dist (E \ F) w x y ≤ ↑t * EpicFail.dist E w x y
+EpicFail.FixedWeights.hybrid (F : EpicFail.Edges EpicFail.WeightChoice.U) : EpicFail.Weight EpicFail.WeightChoice.U
+EpicFail.FixedWeights.hybrid_exact (F : EpicFail.Edges EpicFail.WeightChoice.U) :
+  EpicFail.FixedWeights.hybrid F s(0, 2) = ⊤ ∧
+    EpicFail.Approximates (EpicFail.WeightChoice.path \ F) EpicFail.WeightChoice.graph EpicFail.Short.unit
+      (EpicFail.FixedWeights.hybrid F) 1
+EpicFail.FixedWeights.separation :
+  have F := {s(0, 1)};
+  EpicFail.Valid EpicFail.WeightChoice.path 1 F ∧
+    s(0, 2) ∈ EpicFail.WeightChoice.graph ∧
+      EpicFail.dist EpicFail.WeightChoice.path EpicFail.Short.unit 0 2 = 2 ∧
+        EpicFail.dist (EpicFail.WeightChoice.path \ F) EpicFail.Short.unit 0 2 = ⊤ ∧
+          (∀ (t : ℕ), ¬∃ H a, EpicFail.FixedWeights.Static EpicFail.WeightChoice.path H EpicFail.Short.unit a 1 t) ∧
+            ∀ (G : EpicFail.Edges EpicFail.WeightChoice.U),
+              EpicFail.Valid EpicFail.WeightChoice.path 1 G →
+                EpicFail.FixedWeights.hybrid G s(0, 2) = ⊤ ∧
+                  EpicFail.Approximates (EpicFail.WeightChoice.path \ G) EpicFail.WeightChoice.graph EpicFail.Short.unit
+                    (EpicFail.FixedWeights.hybrid G) 1

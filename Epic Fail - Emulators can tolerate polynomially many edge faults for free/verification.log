@@ -1,0 +1,371 @@
+Placeholder scan passed
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Compiling EpicFail.Metric
+Compiling EpicFail.Greedy
+Compiling EpicFail.Cycles
+Compiling EpicFail.Blocking
+Compiling EpicFail.Lower
+Compiling EpicFail.Approx
+Compiling EpicFail.Cut
+Compiling EpicFail.Counterexample
+Compiling EpicFail.SmallCycles
+Compiling EpicFail.Common
+Compiling EpicFail.Meet
+Compiling EpicFail.Dispersion
+Compiling EpicFail.Count
+Compiling EpicFail.Clean
+Compiling EpicFail.Five
+Compiling EpicFail.Two
+Compiling EpicFail.Short
+Compiling EpicFail.Cloud
+Compiling EpicFail.Charges
+Compiling EpicFail.Incidence
+Compiling EpicFail.StretchThree
+Compiling EpicFail.WalkReview
+Compiling EpicFail.Appendix
+Compiling EpicFail.Core
+Compiling EpicFail.Arms
+Compiling EpicFail.SCUM
+Compiling EpicFail.OddBudget
+Compiling EpicFail.Bridge
+Compiling EpicFail.Reduction
+Compiling EpicFail.Projection
+Compiling EpicFail.Split
+Compiling EpicFail.OddReduction
+Compiling EpicFail.Exchange
+Compiling EpicFail.TrailBound
+Compiling EpicFail.Extension
+Compiling EpicFail.Legs
+Compiling EpicFail.LegCount
+Compiling EpicFail.Spine
+Compiling EpicFail.Forced
+Compiling EpicFail.Positions
+Compiling EpicFail.MeetCover
+Compiling EpicFail.GeneralMeets
+Compiling EpicFail.GeneralOdd
+Compiling EpicFail.Search
+Compiling EpicFail.DoubleCut
+Compiling EpicFail.Solver
+Compiling EpicFail.PathBridge
+Compiling EpicFail.Executable
+Compiling EpicFail.AlgorithmTwo
+Compiling EpicFail.Probe
+Compiling EpicFail.Complexity
+Compiling EpicFail.AllPaths
+Compiling EpicFail.AllMeets
+Compiling EpicFail.AllThree
+Compiling EpicFail.Unoriented
+Compiling EpicFail.Wrapup
+Compiling EpicFail.PeelBlocks
+Compiling EpicFail.Support
+Compiling EpicFail.Normalization
+Compiling EpicFail.BaselineLower
+Compiling EpicFail.Moore
+Compiling EpicFail.BaselineUpper
+Compiling EpicFail.RealPowers
+Compiling EpicFail.Statements
+Compiling EpicFail.RemainingStatements
+Compiling EpicFail.Polynomial
+Compiling EpicFail.PolyOdd
+Compiling EpicFail.PolyReview
+Compiling EpicFail.UnorderedBlocks
+Compiling EpicFail.Wenger
+Compiling EpicFail.GirthSix
+Compiling EpicFail.FreeFive
+Compiling EpicFail.Boundary
+Compiling EpicFail.FreeRange
+Compiling EpicFail.ListSearch
+Compiling EpicFail.ListSolve
+Compiling EpicFail.ListBuild
+Compiling EpicFail.Ram
+Compiling EpicFail.Peeling
+Compiling EpicFail.ChainReading
+Compiling EpicFail.WeightChoice
+Compiling EpicFail.Average
+Compiling EpicFail.Rounded
+Compiling EpicFail.Pack
+Compiling EpicFail.PackGirth
+Compiling EpicFail.LongLegs
+Compiling EpicFail.LegRatio
+Compiling EpicFail.LongFamily
+Compiling EpicFail.NoUniform
+Compiling EpicFail.Segments
+Compiling EpicFail.Splice
+Compiling EpicFail.FourSearch
+Compiling EpicFail.FourCost
+Compiling EpicFail.FixedWeights
+Axiom audit passed: 1934 declarations defined in EpicFail modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'EpicFail.algorithm_one_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.greedy_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.lower_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.algorithm_two_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.algorithm_two_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Fan.literal_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Three.theorem_four_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Three.theorem_one_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Three.corollary_one_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Three.five_emulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Two.theorem_one_six_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Cloud.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Cloud.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Cloud.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Incidence.theorem_eight_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.statement_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Appendix.sparse_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.core_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.counting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.lift_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.split_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.conditional_four_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.conditional_one_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.conditional_one_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.leg_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.general_dispersion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.theorem_four_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.theorem_one_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.corollary_one_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.odd_emulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.theorem_seven_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.algorithm_two_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.algorithm_two_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.build_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.three_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.all_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.all_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.lemma_four_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Baseline.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Baseline.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.walk_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_one_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_one_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_six_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_six_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.one_four_poly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pairs.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pairs.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Wenger.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Wenger.baseline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.build_with_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Review.oversized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.Fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.FreeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.bounded_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.odd_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.five_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.one_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.three_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.odd_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rates.five_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.bfs_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.check_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.construct' depends on axioms: [propext, Quot.sound]
+'EpicFail.Work.polynomial' does not depend on any axioms
+'EpicFail.Work.end_to_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Work.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.Peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.peel_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.Peel.greatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.Peel.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.iterative_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.ChainReading.oriented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.ChainReading.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.ChainReading.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.ChainReading.outward_blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.ChainReading.unblocked_not_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.WeightChoice.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.WeightChoice.arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.WeightChoice.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.WeightChoice.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.mean_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.mean_legs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Odd.zero_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.SCUM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.line_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.counting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.lemma_four_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.mean_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Rounded.average_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.proj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.incident_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.girth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.no_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.Pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.mean_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.LongLegs.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.exact_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.full_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.Family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.prime_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.Uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Pack.no_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.via' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.stitch' depends on axioms: [propext]
+'EpicFail.Search.Segments.orient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.take_segments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.oriented_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.raw_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.detects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.same_verdict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.direct_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.scans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.scans_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.measured' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.Search.Segments.inspections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.Static' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.hybrid_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EpicFail.FixedWeights.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying EpicFail.PathBridge
+replaying EpicFail.Rounded
+replaying EpicFail.Wrapup
+replaying EpicFail.WeightChoice
+replaying EpicFail.Charges
+replaying EpicFail.ChainReading
+replaying EpicFail.Search
+replaying EpicFail.Unoriented
+replaying EpicFail.Count
+replaying EpicFail.FreeFive
+replaying EpicFail.Incidence
+replaying EpicFail.PolyOdd
+replaying EpicFail.AllThree
+replaying EpicFail.ListSolve
+replaying EpicFail.Legs
+replaying EpicFail.Support
+replaying EpicFail.LongLegs
+replaying EpicFail.GeneralOdd
+replaying EpicFail.Five
+replaying EpicFail.AllPaths
+replaying EpicFail.ListSearch
+replaying EpicFail.FourCost
+replaying EpicFail.BaselineLower
+replaying EpicFail.WalkReview
+replaying EpicFail.Pack
+replaying EpicFail.Split
+replaying EpicFail.Segments
+replaying EpicFail.SmallCycles
+replaying EpicFail.Counterexample
+replaying EpicFail.Complexity
+replaying EpicFail.Blocking
+replaying EpicFail.Spine
+replaying EpicFail.StretchThree
+replaying EpicFail.OddBudget
+replaying EpicFail.SCUM
+replaying EpicFail.Appendix
+replaying EpicFail.Common
+replaying EpicFail.BaselineUpper
+replaying EpicFail.PackGirth
+replaying EpicFail.LongFamily
+replaying EpicFail.GirthSix
+replaying EpicFail.NoUniform
+replaying EpicFail.Exchange
+replaying EpicFail.FourSearch
+replaying EpicFail.Ram
+replaying EpicFail.MeetCover
+replaying EpicFail.ListBuild
+replaying EpicFail.Extension
+replaying EpicFail.Normalization
+replaying EpicFail.Metric
+replaying EpicFail.Greedy
+replaying EpicFail.PeelBlocks
+replaying EpicFail.GeneralMeets
+replaying EpicFail.Polynomial
+replaying EpicFail.Meet
+replaying EpicFail.FreeRange
+replaying EpicFail.AllMeets
+replaying EpicFail.Clean
+replaying EpicFail.LegRatio
+replaying EpicFail.LegCount
+replaying EpicFail.Projection
+replaying EpicFail.DoubleCut
+replaying EpicFail.AlgorithmTwo
+replaying EpicFail.Reduction
+replaying EpicFail.Dispersion
+replaying EpicFail.OddReduction
+replaying EpicFail.FixedWeights
+replaying EpicFail.UnorderedBlocks
+replaying EpicFail.Average
+replaying EpicFail.Cycles
+replaying EpicFail.Moore
+replaying EpicFail.Lower
+replaying EpicFail.Splice
+replaying EpicFail.Boundary
+replaying EpicFail.Cut
+replaying EpicFail.Short
+replaying EpicFail.Arms
+replaying EpicFail.Forced
+replaying EpicFail.Approx
+replaying EpicFail.Positions
+replaying EpicFail.Wenger
+replaying EpicFail.Probe
+replaying EpicFail.Bridge
+replaying EpicFail.Statements
+replaying EpicFail.Executable
+replaying EpicFail.Two
+replaying EpicFail.PolyReview
+replaying EpicFail.Core
+replaying EpicFail.Peeling
+replaying EpicFail.RemainingStatements
+replaying EpicFail.RealPowers
+replaying EpicFail.Solver
+replaying EpicFail.TrailBound
+replaying EpicFail.Cloud
+replaying EpicFail
+PASS
