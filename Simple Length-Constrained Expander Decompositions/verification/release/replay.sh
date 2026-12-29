@@ -20,4 +20,5 @@ done
 python3 "$d/verification/sharp/check_examples.py"
 python3 "$d/verification/release/check_source_examples.py"
 python3 "$d/verification/release/check_appendix_examples.py"
+python3 "$d/verification/release/check_representation.py"
 echo "All module checks passed"

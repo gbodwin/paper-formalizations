@@ -62,3 +62,9 @@ import LengthExpander
 #print axioms LengthExpander.AppendixProposal.all_cuts
 #check LengthExpander.AppendixProposal.layered_volume
 #print axioms LengthExpander.AppendixProposal.layered_volume
+#check LengthExpander.demandAllocation
+#check LengthExpander.DemandAllocation.graph_matching
+#check LengthExpander.approved_A1
+#check LengthExpander.approved_A2
+#print axioms LengthExpander.approved_A1
+#print axioms LengthExpander.approved_A2
