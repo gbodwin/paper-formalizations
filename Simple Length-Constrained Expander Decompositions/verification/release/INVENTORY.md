@@ -130,7 +130,7 @@ Total travel 2m yields a length-r prefix if nr ≤ 2m. The entire trajectory nee
 
 ### [Lemma 3.5](https://arxiv.org/pdf/2510.10227v1#page=10) · Verified
 
-At nr ≤ m there are more than nr/2 paths. The deletion inequality also covers the odd-width boundary range.
+For n > 0 and nr ≤ m there are more than nr/2 paths. At n = 0 the printed lower bound is trivial. The deletion inequality also covers the odd-width boundary range.
 
 [`medium_counting`](../../LengthExpander/DeletionCount.lean) · [`deletion_counting`](../../LengthExpander/DeletionCount.lean)
 
@@ -150,7 +150,7 @@ Finite cuts with M > 0. Nonzero union with sparsity ≤ 512t N^(2/t) T/M at orig
 
 Finite cuts with M > 0. A general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs suffices for the printed loss 8α. No 2N hypothesis needed.
 
-[`lemma_4_2`](../../LengthExpander/GenericUnion.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`roles_card`](../../LengthExpander/RoleSelection.lean) · [`support_injection`](../../LengthExpander/SupportDispersion.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
+[`lemma_4_2`](../../LengthExpander/GenericUnion.lean) · [`layered_volume`](../../LengthExpander/AppendixBridge.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`roles_card`](../../LengthExpander/RoleSelection.lean) · [`support_injection`](../../LengthExpander/SupportDispersion.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Theorem 5.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Verified with both approved corrections
 
@@ -164,23 +164,23 @@ Cost ≤ φN. Both equalities using φ in the proof need inequalities.
 
 [`sparseCut_size_bound`](../../LengthExpander/Cuts.lean)
 
-### [Definition A.1](https://arxiv.org/pdf/2510.10227v1#page=14) · Literal encoding fails
+### [Definition A.1](https://arxiv.org/pdf/2510.10227v1#page=14) · Literal universal encoding impossible
 
-Undirected counts are symmetric. One distinct edge per directed unit can exceed available copies. The proof uses separate directed copies and then selects roles.
+The undirected matching cannot in general represent ordered demands. Supplied literal matching data and a universal alternative with separate outgoing and incoming copies are both supported. The latter is a change to the representation.
 
-[`asymmetric_demand_not_undirected_count`](../../LengthExpander/SourceCorrections.lean) · [`twoWay_exceeds_copy_capacity`](../../LengthExpander/SourceCorrections.lean)
+[`asymmetric_demand_not_undirected_count`](../../LengthExpander/SourceCorrections.lean) · [`twoWay_exceeds_copy_capacity`](../../LengthExpander/SourceCorrections.lean) · [`literal`](../../LengthExpander/AppendixProposal.lean) · [`demandAllocation`](../../LengthExpander/DirectedDemandMatching.lean) · [`familyGraph`](../../LengthExpander/DemandMatchingFamily.lean)
 
-### [Lemma A.2](https://arxiv.org/pdf/2510.10227v1#page=15) · Conditional and replaced
+### [Lemma A.2](https://arxiv.org/pdf/2510.10227v1#page=15) · Verified on supplied matchings and in both role graphs
 
-The claimed single-pool matching need not exist. Reverse ordering works when it exists. Role selection gives genuine N-node subgraphs with the required property.
+For witnesses evaluated at their actual prefixes, given a realization on N copies, its simple union is s-parallel greedy. For unrestricted ordered inputs the complete representation uses 2N vertices and each graph selecting one role per copy uses N. No assertion that every ordered demand has the printed realization.
 
-[`parallelGreedy`](../../LengthExpander/SequentialDemandGeometry.lean) · [`parallelGreedy_comap`](../../LengthExpander/HereditaryDensity.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean)
+[`union_A2`](../../LengthExpander/AppendixBridge.lean) · [`literal_trace`](../../LengthExpander/AppendixProposal.lean) · [`directed_trace`](../../LengthExpander/AppendixProposal.lean) · [`layer_zero`](../../LengthExpander/AppendixProposal.lean) · [`parallelGreedy`](../../LengthExpander/SequentialDemandGeometry.lean) · [`parallelGreedy_comap`](../../LengthExpander/HereditaryDensity.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean)
 
-### [Definition A.3](https://arxiv.org/pdf/2510.10227v1#page=15) · Arbitrary supplied matchings
+### [Definition A.3](https://arxiv.org/pdf/2510.10227v1#page=15) · Existence and arbitrary matchings
 
-Augment odd child sets by the parent. Endpoint lists are permutations of augmented child sets, with one canonical direction per pair.
+Given child sets excluding their own parent, perfect pairings exist after odd sets acquire that parent. Orient each matched pair once.
 
-[`TreeMatchings`](../../LengthExpander/SourceDetails.lean) · [`treeDemand`](../../LengthExpander/SourceDetails.lean)
+[`existence_A3`](../../LengthExpander/AppendixBridge.lean) · [`TreeMatchings`](../../LengthExpander/SourceDetails.lean) · [`treeDemand`](../../LengthExpander/SourceDetails.lean)
 
 ### [Lemma A.4](https://arxiv.org/pdf/2510.10227v1#page=16) · Verified in general child-set form
 
@@ -188,20 +188,20 @@ Every covering family of child sets for nonroot vertices and every supplied matc
 
 [`lemma_A4`](../../LengthExpander/SourceDetails.lean) · [`tree_size`](../../LengthExpander/SourceDetails.lean)
 
-### [Definition A.5](https://arxiv.org/pdf/2510.10227v1#page=16) · Invalid as integral demand
+### [Definition A.5](https://arxiv.org/pdf/2510.10227v1#page=16) · Approved replacement
 
-The factor 1/(2α) can give 1/2. At α = 0 it is undefined. The generic proof constructs an integral demand by Hall's theorem.
+Sum integral A-respecting maxima on projected pairs of distinct copies at distance one or two in each nonempty multiplicity layer. The empty sum is zero. Repetitions may make the aggregate exceed A outside the cut setting.
 
-[`half_not_integral`](../../LengthExpander/SourceCorrections.lean) · [`support_demand`](../../LengthExpander/SupportDispersion.lean)
+[`best`](../../LengthExpander/AppendixProposal.lean) · [`best_spec`](../../LengthExpander/AppendixProposal.lean) · [`layer`](../../LengthExpander/AppendixProposal.lean) · [`disperse`](../../LengthExpander/AppendixProposal.lean) · [`count_layers`](../../LengthExpander/AppendixProposal.lean) · [`half_not_integral`](../../LengthExpander/SourceCorrections.lean)
 
-### [Lemma A.6](https://arxiv.org/pdf/2510.10227v1#page=16) · False as universally stated
+### [Lemma A.6](https://arxiv.org/pdf/2510.10227v1#page=16) · Verified with approved construction
 
-Repeated demands and reciprocal units defeat the edge count. Verified conditional arithmetic and a replacement using the support of the selected graph.
+For any forest bound K on the simple union, Σᵢ |Dᵢ| ≤ 4K|Δ|. Handles repetitions, reciprocal units and zero. The universal ordered version uses its own two-role graph and forest bound.
 
-[`forest_mass`](../../LengthExpander/SourceDetails.lean) · [`forest_support`](../../LengthExpander/SupportDispersion.lean)
+[`repaired_A6`](../../LengthExpander/AppendixProposal.lean) · [`literal_A6`](../../LengthExpander/AppendixProposal.lean) · [`directed_A6`](../../LengthExpander/AppendixProposal.lean) · [`best_mass`](../../LengthExpander/AppendixProposal.lean)
 
-### [Lemma A.7](https://arxiv.org/pdf/2510.10227v1#page=16) · False as universally stated
+### [Lemma A.7](https://arxiv.org/pdf/2510.10227v1#page=16) · Approved stagewise and attaining versions
 
-Small witnesses can miss the maximum. Original-graph nearness need not suffice. The alternative volume proof uses stagewise near maximizing witnesses, integral projection and strict separation.
+Respecting witnesses near at the actual prefix and strictly separated give the actual-mass bound and strict union geometry. Attainment gives the original maximum-volume bound. For the same output the N-vertex cap suffices in 4.2.
 
-[`short_pair_near`](../../LengthExpander/DispersedPairGeometry.lean) · [`short_pair_far`](../../LengthExpander/RealCutSequence.lean) · [`short_pair_far`](../../LengthExpander/DispersedPairGeometry.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`exists_volume_witness`](../../LengthExpander/Cuts.lean)
+[`once`](../../LengthExpander/AppendixProposal.lean) · [`no_repetitions`](../../LengthExpander/AppendixProposal.lean) · [`dispersion_geometry`](../../LengthExpander/AppendixProposal.lean) · [`repaired_A7`](../../LengthExpander/AppendixProposal.lean) · [`attaining_A7`](../../LengthExpander/AppendixProposal.lean) · [`literal_A7`](../../LengthExpander/AppendixProposal.lean) · [`directed_A7`](../../LengthExpander/AppendixProposal.lean) · [`role_transfer`](../../LengthExpander/AppendixProposal.lean) · [`all_cuts`](../../LengthExpander/AppendixProposal.lean)

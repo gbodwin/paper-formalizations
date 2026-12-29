@@ -1,6 +1,6 @@
 + git rev-parse HEAD
-f2e1b17ef74eb1e5522061a21d02c7f40a3c3b6d
+4a372802f756fe7471088509ddcb42e9d8b3c449
 + sha256sum 'Simple Length-Constrained Expander Decompositions/verification/release/DirectAudit.lean'
 86e72a94c46ebda64c7a2153517a91451cf94138af278258c4b1c6b6c5ab5f5e  Simple Length-Constrained Expander Decompositions/verification/release/DirectAudit.lean
 + lake env lean 'Simple Length-Constrained Expander Decompositions/verification/release/DirectAudit.lean'
-PASS direct traversal of 703 roots and 21193 total reachable constants. Axioms [Quot.sound, Classical.choice, propext]
+PASS direct traversal of 770 roots and 21343 total reachable constants. Axioms [Quot.sound, Classical.choice, propext]

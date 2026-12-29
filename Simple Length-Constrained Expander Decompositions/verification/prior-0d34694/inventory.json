@@ -1,0 +1,567 @@
+{
+  "source": "arXiv:2510.10227v1",
+  "proof_commit": "f2e1b17ef74eb1e5522061a21d02c7f40a3c3b6d",
+  "approved_exponent_replacements": [
+    "Theorem 1.3",
+    "Theorem 4.1",
+    "Theorem 5.1"
+  ],
+  "approved_definition": "Definition 2.13",
+  "zero_exception": "E is empty or (N = 0 and every edge has strictly positive capacity)",
+  "literal_source_certification": false,
+  "items": [
+    {
+      "id": "Definition 1.1",
+      "printed_page": 2,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=3",
+      "status": "Implemented",
+      "scope": "Unit-hop distances above real s exclude exactly walks up to floor(s). No explicit integrality in the statement.",
+      "declaring_modules": {
+        "IsRealParallelGreedy": [
+          "RealParameterArboricity"
+        ],
+        "real_parallelGreedy_iff_floor": [
+          "RealParameterArboricity"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 1.2",
+      "printed_page": 2,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=3",
+      "status": "Verified with approved Definition 2.13",
+      "scope": "Unit capacities and original degrees. Cost ≤ 36t n^(4/t) φm with nonzero output for every m > 0. This implies the retained 256s n^(8/s) and integer 64s n^(4/s) losses. At m = 0 cost is zero.",
+      "declaring_modules": {
+        "approved_degree_decomposition": [
+          "ApprovedDecomposition"
+        ],
+        "exists_real_degree_decomposition": [
+          "RealDegreeTheorems"
+        ],
+        "exists_degree_decomposition": [
+          "DegreeDecomposition"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 1.3",
+      "printed_page": 3,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=4",
+      "status": "Approved corrected theorem",
+      "scope": "Real s ≥ 2 gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). The original unrestricted real exponent is refuted. Even and stronger odd integer bounds retained.",
+      "declaring_modules": {
+        "parallelGreedy_forest_partition": [
+          "ForestPartition"
+        ],
+        "completeBipartite_real_parallelGreedy": [
+          "BipartiteCounterexample"
+        ],
+        "no_uniform_four_fifths_forest_bound": [
+          "BipartiteCounterexample"
+        ],
+        "real_radius_partition": [
+          "RadiusPartition"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 1.4",
+      "printed_page": 3,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=4",
+      "status": "Verified with conventions",
+      "scope": "Nonempty sparse sequence, original degrees and unit capacities. Actual nonzero scaled union, including s′ below 2. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.",
+      "declaring_modules": {
+        "real_degree_sparseSequence_union": [
+          "RealDegreeTheorems"
+        ],
+        "degree_sparseSequence_union": [
+          "DegreeUnion"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 2.1",
+      "printed_page": 5,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=6",
+      "status": "Cited and bypassed",
+      "scope": "The Nash–Williams density test uses nonempty subsets and integer forest counts. No invocation in Lean. The empty subset violates the printed test for positive α.",
+      "declaring_modules": {
+        "partition_of_forest_cover": [
+          "ForestPartition"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.2",
+      "printed_page": 5,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=6",
+      "status": "Implemented",
+      "scope": "Natural ordered demand and size. Positive entries have actual witnessing walks of bounded length.",
+      "declaring_modules": {
+        "demandSize": [
+          "Demands"
+        ],
+        "CutWitness": [
+          "Cuts"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.3",
+      "printed_page": 5,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=6",
+      "status": "Implemented in broader scope",
+      "scope": "General statements allow arbitrary integral budgets. The original capacity-weighted degree upper bound is therefore included.",
+      "declaring_modules": {
+        "weightSize": [
+          "Demands"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.4",
+      "printed_page": 5,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=6",
+      "status": "Implemented",
+      "scope": "All row and column sums separately bounded. Equivalent to the printed maximum.",
+      "declaring_modules": {
+        "Respects": [
+          "Demands"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.5",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Exact nonzero condition",
+      "scope": "Costs sum over actual edges. Positive input volume forces a strictly positive edge increase for s ≥ 1. See 2.13 for the exceptional decomposition inputs.",
+      "declaring_modules": {
+        "cutCost": [
+          "Cuts"
+        ],
+        "actual_cuts": [
+          "SharpCutCounterexamples"
+        ],
+        "NonzeroOnEdges": [
+          "NonzeroOutput"
+        ],
+        "volume_nonzero_on_edges": [
+          "NonzeroOutput"
+        ],
+        "nonzero_necessary": [
+          "NonzeroOutput"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.6",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Implemented",
+      "scope": "Scale b applies ℓ + bC. All theorem scales are real.",
+      "declaring_modules": {
+        "applyCut": [
+          "Metric"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.7",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Implemented",
+      "scope": "Every walk has length strictly above threshold. On finite nonnegative graphs a minimum exists among simple paths for connected pairs.",
+      "declaring_modules": {
+        "Far": [
+          "Metric"
+        ],
+        "far_iff_not_near": [
+          "Metric"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.8",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Implemented",
+      "scope": "Exact partial sum and equality with total mass iff every positive entry is separated.",
+      "declaring_modules": {
+        "separatedVolume": [
+          "SourceDetails"
+        ],
+        "full_separation_iff": [
+          "SourceDetails"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.9",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Implemented",
+      "scope": "Bounded natural maximum and an attained respecting integral witness.",
+      "declaring_modules": {
+        "demandVolume": [
+          "Cuts"
+        ],
+        "exists_volume_witness": [
+          "Cuts"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.10",
+      "printed_page": 6,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=7",
+      "status": "Positive denominator",
+      "scope": "The quotient inequality is cross-multiplied only at positive volume. No claim at an undefined ratio.",
+      "declaring_modules": {
+        "SparseCut": [
+          "Cuts"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.11",
+      "printed_page": 7,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=8",
+      "status": "Verified for finite lists",
+      "scope": "Lengths include all earlier cuts at scale hs. Every sparse step strictly decreases near ordered pairs. Thus even an arbitrarily continued sparse sequence terminates.",
+      "declaring_modules": {
+        "SparseSequence": [
+          "FiniteTermination"
+        ],
+        "exists_finite_maximal_sequence": [
+          "FiniteTermination"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.12",
+      "printed_page": 7,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=8",
+      "status": "Implemented",
+      "scope": "Absence of sparse cuts under the positive-volume convention.",
+      "declaring_modules": {
+        "IsExpander": [
+          "Cuts"
+        ]
+      }
+    },
+    {
+      "id": "Definition 2.13",
+      "printed_page": 7,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=8",
+      "status": "Approved corrected definition",
+      "scope": "The cut vanishes on E iff E is empty or N = 0 and every capacity is positive. Expansion at ℓ + hsC and cost ≤ κφN are unchanged. The broader internal IsDecomposition predicate is used only as a proof ingredient here.",
+      "declaring_modules": {
+        "ZeroException": [
+          "ApprovedDecomposition"
+        ],
+        "ApprovedDecomposition": [
+          "ApprovedDecomposition"
+        ],
+        "zeroException_iff": [
+          "ApprovedDecomposition"
+        ],
+        "approved_zero_iff": [
+          "ApprovedDecomposition"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
+        ]
+      }
+    },
+    {
+      "id": "Definition 3.1",
+      "printed_page": 8,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=9",
+      "status": "Implemented",
+      "scope": "Increasing matching indices. Required short walks are simple.",
+      "declaring_modules": {
+        "Increasing": [
+          "ParallelGreedy"
+        ],
+        "increasing_isPath": [
+          "IncreasingPaths"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 3.2",
+      "printed_page": 8,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=9",
+      "status": "Verified",
+      "scope": "A unique largest index on a cycle of length at most s+1 would contradict earlier-walk exclusion.",
+      "declaring_modules": {
+        "short_cycle_max_twice": [
+          "ParallelGreedy"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 3.3",
+      "printed_page": 8,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=9",
+      "status": "Verified",
+      "scope": "At most one increasing walk per ordered endpoint pair at fixed radius with 2r ≤ s+1.",
+      "declaring_modules": {
+        "increasing_walk_unique": [
+          "ParallelGreedy"
+        ],
+        "monotoneCount_le_square": [
+          "DispersionCount"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 3.4",
+      "printed_page": 9,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=10",
+      "status": "Verified for positive vertex count",
+      "scope": "Total travel 2m yields a length-r prefix if nr ≤ 2m. The entire trajectory need not be simple.",
+      "declaring_modules": {
+        "graph_hiker_total_travel": [
+          "HikerCount"
+        ],
+        "weak_counting_path": [
+          "IncreasingPaths"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 3.5",
+      "printed_page": 9,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=10",
+      "status": "Verified",
+      "scope": "At nr ≤ m there are more than nr/2 paths. The deletion inequality also covers the odd-width boundary range.",
+      "declaring_modules": {
+        "medium_counting": [
+          "DeletionCount"
+        ],
+        "deletion_counting": [
+          "DeletionCount"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 3.6",
+      "printed_page": 9,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=10",
+      "status": "Verified for printed even regime",
+      "scope": "Exact finite sampling at nr ≤ m. The separate low-density case completes the partition. See paper argument for odd intermediate thresholds.",
+      "declaring_modules": {
+        "full_counting_polynomial": [
+          "FixedSizeSampling"
+        ],
+        "uniform_edge_bound": [
+          "DensityBound"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 4.1",
+      "printed_page": 11,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
+      "status": "Approved corrected theorem",
+      "scope": "Finite cuts with M > 0. Nonzero union with sparsity ≤ 512t N^(2/t) T/M at original output parameters, including s′ below 2. Integer strength retained.",
+      "declaring_modules": {
+        "rounded_union": [
+          "RoundedCutBounds"
+        ],
+        "union_sparseCut_explicit": [
+          "UnionBoundConstants"
+        ],
+        "sharp_cut_counterexamples": [
+          "SharpCutCounterexamples"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 4.2",
+      "printed_page": 11,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
+      "status": "Verified with printed constant",
+      "scope": "Finite cuts with M > 0. A general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs suffices for the printed loss 8α. No 2N hypothesis needed.",
+      "declaring_modules": {
+        "lemma_4_2": [
+          "GenericUnion"
+        ],
+        "cap_order": [
+          "GenericUnion"
+        ],
+        "roles_card": [
+          "RoleSelection"
+        ],
+        "support_injection": [
+          "SupportDispersion"
+        ],
+        "generic_volume": [
+          "GenericUnion"
+        ],
+        "union_nonzero_on_edges": [
+          "NonzeroOutput"
+        ]
+      }
+    },
+    {
+      "id": "Theorem 5.1",
+      "printed_page": 11,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
+      "status": "Verified with both approved corrections",
+      "scope": "Every fixed b > 8 gives slack b t (2N)^(2/t) at the original scale hs with the exact zero exception. Radius rounding preserves integer strengths. The auxiliary bound with b = 8 alone allows a zero cut more broadly.",
+      "declaring_modules": {
+        "approved_decomposition": [
+          "ApprovedDecomposition"
+        ],
+        "rounded_decomposition": [
+          "RoundedCutBounds"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
+        ],
+        "exists_direct_decomposition": [
+          "DirectDecomposition"
+        ],
+        "sharp_cut_counterexamples": [
+          "SharpCutCounterexamples"
+        ]
+      }
+    },
+    {
+      "id": "Lemma 5.2",
+      "printed_page": 12,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=13",
+      "status": "Verified",
+      "scope": "Cost ≤ φN. Both equalities using φ in the proof need inequalities.",
+      "declaring_modules": {
+        "sparseCut_size_bound": [
+          "Cuts"
+        ]
+      }
+    },
+    {
+      "id": "Definition A.1",
+      "printed_page": 13,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=14",
+      "status": "Literal encoding fails",
+      "scope": "Undirected counts are symmetric. One distinct edge per directed unit can exceed available copies. The proof uses separate directed copies and then selects roles.",
+      "declaring_modules": {
+        "asymmetric_demand_not_undirected_count": [
+          "SourceCorrections"
+        ],
+        "twoWay_exceeds_copy_capacity": [
+          "SourceCorrections"
+        ]
+      }
+    },
+    {
+      "id": "Lemma A.2",
+      "printed_page": 14,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=15",
+      "status": "Conditional and replaced",
+      "scope": "The claimed single-pool matching need not exist. Reverse ordering works when it exists. Role selection gives genuine N-node subgraphs with the required property.",
+      "declaring_modules": {
+        "parallelGreedy": [
+          "SequentialDemandGeometry"
+        ],
+        "parallelGreedy_comap": [
+          "HereditaryDensity"
+        ],
+        "cap_order": [
+          "GenericUnion"
+        ]
+      }
+    },
+    {
+      "id": "Definition A.3",
+      "printed_page": 14,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=15",
+      "status": "Arbitrary supplied matchings",
+      "scope": "Augment odd child sets by the parent. Endpoint lists are permutations of augmented child sets, with one canonical direction per pair.",
+      "declaring_modules": {
+        "TreeMatchings": [
+          "SourceDetails"
+        ],
+        "treeDemand": [
+          "SourceDetails"
+        ]
+      }
+    },
+    {
+      "id": "Lemma A.4",
+      "printed_page": 15,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
+      "status": "Verified in general child-set form",
+      "scope": "Every covering family of child sets for nonroot vertices and every supplied matching give mass at least (n−1)/2. Rooting data are inputs.",
+      "declaring_modules": {
+        "lemma_A4": [
+          "SourceDetails"
+        ],
+        "tree_size": [
+          "SourceDetails"
+        ]
+      }
+    },
+    {
+      "id": "Definition A.5",
+      "printed_page": 15,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
+      "status": "Invalid as integral demand",
+      "scope": "The factor 1/(2α) can give 1/2. At α = 0 it is undefined. The generic proof constructs an integral demand by Hall's theorem.",
+      "declaring_modules": {
+        "half_not_integral": [
+          "SourceCorrections"
+        ],
+        "support_demand": [
+          "SupportDispersion"
+        ]
+      }
+    },
+    {
+      "id": "Lemma A.6",
+      "printed_page": 15,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
+      "status": "False as universally stated",
+      "scope": "Repeated demands and reciprocal units defeat the edge count. Verified conditional arithmetic and a replacement using the support of the selected graph.",
+      "declaring_modules": {
+        "forest_mass": [
+          "SourceDetails"
+        ],
+        "forest_support": [
+          "SupportDispersion"
+        ]
+      }
+    },
+    {
+      "id": "Lemma A.7",
+      "printed_page": 15,
+      "source": "https://arxiv.org/pdf/2510.10227v1#page=16",
+      "status": "False as universally stated",
+      "scope": "Small witnesses can miss the maximum. Original-graph nearness need not suffice. The alternative volume proof uses stagewise near maximizing witnesses, integral projection and strict separation.",
+      "declaring_modules": {
+        "short_pair_near": [
+          "DispersedPairGeometry"
+        ],
+        "short_pair_far": [
+          "RealCutSequence",
+          "DispersedPairGeometry"
+        ],
+        "generic_volume": [
+          "GenericUnion"
+        ],
+        "exists_volume_witness": [
+          "Cuts"
+        ]
+      }
+    }
+  ]
+}

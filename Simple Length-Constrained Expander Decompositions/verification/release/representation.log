@@ -1,0 +1,2 @@
+A.1 passed. Cost 3, two maximizing directed cycles, each mass 3. Mean retained mass 3/4.
+A.2 passed. Each cost 3/2. Original metric masses 2,2,2. Prefix masses 2,0,0 in all six orders.

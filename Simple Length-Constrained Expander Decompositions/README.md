@@ -2,7 +2,7 @@
 
 Private proof package for Greg Bodwin, Bernhard Haeupler, D Ellis Hershkowitz and Zihan Tan, [arXiv 2510.10227v1](https://arxiv.org/abs/2510.10227v1).
 
-**The approved main results are verified in Lean.** For real s ≥ 2 write r = floor((s+1)/2) and t = 2r. Greg approved the exponent 1/r in Theorems 1.3, 4.1 and 5.1 and the exact exception in Definition 2.13. Lemma 4.2 retains 8α. The proofs preserve the real scale hs, the stronger odd integer results and the headline s n^O(1/s).
+**The approved main results and corrected A.5–A.7 are verified in Lean.** For real s ≥ 2 write r = floor((s+1)/2) and t = 2r. Greg approved the exponent 1/r in Theorems 1.3, 4.1 and 5.1 and the exact exception in Definition 2.13. Lemma 4.2 retains 8α. The proofs preserve the real scale hs, the stronger odd integer results and the headline s n^O(1/s).
 
 [Companion correction ledger](CORRECTION_LEDGER.md) · [Inventory of all 34 numbered entries](verification/release/INVENTORY.md) · [Source review](verification/release/SOURCE_REVIEW.md) · [Independent review](verification/release/REVIEW.md)
 
@@ -25,16 +25,20 @@ Since t ≤ s+1 and 1/r ≤ 3/s, the losses have the stated asymptotic form. Eve
 
 **Conventions.** Sparsity has a positive volume denominator. The sparse sequence in 1.4 is nonempty. The output formula in 1.4, 4.1 and 4.2 is evaluated even if s′ < 2. The union is nonzero on an actual edge. The Lean statements are for finite lists. A separate argument in the ledger covers convergent infinite sums.
 
-## What the certificate excludes
+## Appendix and scope
 
-[Appendix A.6 and A.7 fail literally](CORRECTION_LEDGER.md). The former can count a repeated edge multiple times. The latter compares arbitrary witnesses with a maximum, and strict separation can fail under original-graph nearness alone. The verified proof of 4.2 uses selected directed copies and an integral demand from Hall’s theorem. It requires neither of those claims. The cited Nash–Williams characterization, external algorithmic results and the informal flow equivalence are outside this Lean proof. The inventory records the precise scope of each internal result, including the positive-order condition on 3.4 and the supplied tree matching data in A.4.
+The [approved Appendix corrections](verification/release/APPENDIX.md) preserve 1/(4α) by counting multiplicity layers. A.7 gives separate bounds for actual and attaining stagewise witnesses. The proof derives M ≤ 4KW from the same layered demand assuming a cap of K forests on N vertices. This gives exactly the estimate used for Lemma 4.2. The earlier generic proof also remains available.
+
+**Full-paper release remains on hold at Definition A.1.** An undirected matching on N copies cannot universally encode ordered demands. Even the unit triangle can require an asymmetric attaining witness. [The representation decision](CORRECTION_LEDGER.md) explains the verified alternative with outgoing and incoming copies. For witnesses evaluated at their actual prefixes, A.2 is proved on supplied literal matchings, on the full graph with both roles, and on N-vertex graphs choosing one role per copy. The representation change is proposed for authorization.
+
+The cited Nash–Williams characterization, external algorithmic results and informal flow equivalence are outside this Lean proof. The inventory records the scope of each internal result, including positive order in 3.4, actual rooted child sets as inputs in A.3–A.4, and finite lists throughout.
 
 ## Evidence and limits
 
 * [Inventory of all 34 numbered entries](verification/release/INVENTORY.md) and [JSON index](verification/release/inventory.json) distinguish literal, conditional, corrected and false claims.
 * [Source review](verification/release/SOURCE_REVIEW.md) covers the two sum-of-ratios mistakes, odd sampling, maximality, Appendix examples, normalization and runtime scope. The valid step in both proofs is to sum Tᵢ ≤ φMᵢ before dividing by M. Existence is classical. No efficient algorithm is certified.
-* [Clean build](verification/release/clean.log), [recursive audit and individual replays](verification/release/replay.log), [direct dependency traversal](verification/release/direct.log), [fresh replay](verification/release/fresh.log) and [input hashes](verification/release/sources.sha256) cover proof commit `f2e1b17ef74eb1e5522061a21d02c7f40a3c3b6d`, based on `f673fa07f0dea0f1fd8dde2b53c5a0123149f420`. All 55 prior proof modules are unchanged. The additional module implements the approved definition and applies it to 5.1 and 1.2.
-* The independent [direct audit](verification/release/DirectAudit.lean) walks 21,193 reachable constants through the kernel environment, including types and bodies, without importing cached axiom summaries as evidence. Both checks allow only propext, Classical.choice and Quot.sound. [Finite source examples](verification/release/check_source_examples.py) are supplemental checks outside Lean.
+* [Clean build](verification/release/clean.log), [recursive audit and individual replays](verification/release/replay.log), [direct dependency traversal](verification/release/direct.log), [fresh replay](verification/release/fresh.log) and [input hashes](verification/release/sources.sha256) cover proof commit `4a372802f756fe7471088509ddcb42e9d8b3c449`, based on `0d346942d0410505176b23db9131da0fa05cb1d9`. All 56 prior proof modules are unchanged. Two new modules integrate the Appendix proof and its connections to A.2, A.3 and 4.2.
+* The independent [direct audit](verification/release/DirectAudit.lean) walks 21,343 reachable constants through the kernel environment, including types and bodies, without importing cached axiom summaries as evidence. Both checks allow only propext, Classical.choice and Quot.sound. [Source examples](verification/release/check_source_examples.py), [Appendix examples](verification/release/check_appendix_examples.py) and the [two triangle checks](verification/release/check_representation.py) are supplemental exact checks outside Lean. The last was added with the evidence commit and runs through the validator.
 * The other historical Markdown files and evidence outside `verification/release` record earlier checkpoints. Their statuses, hashes, scripts and reviews apply to their respective versions. The inherited [PDF and HTML digests](SOURCE.json) were not freshly computed.
 
 ## Reproduce
@@ -47,7 +51,6 @@ python3 "$d/verification/release/validate.py"
 bash "$d/verification/release/replay.sh"
 lake env lean "$d/verification/release/DirectAudit.lean"
 lake env leanchecker --fresh -v LengthExpander
-python3 "$d/verification/release/check_source_examples.py"
 ```
 
-The Python validator checks the saved evidence against the exact module set and both audit counts. The replay script checks the input hashes, builds the library, checks index completeness, traverses the axiom dependencies of all 703 project declarations, checks public theorem types, replays each of the 56 modules, and runs finite examples. The permitted axioms are propext, Classical.choice and Quot.sound. The additional commands perform a direct axiom check, fresh kernel replay of the root, and exact finite examples.
+The Python validator checks the saved evidence against the exact module set and both audit counts. The replay script checks the input hashes, builds the library, checks index completeness, traverses the axiom dependencies of all 770 project declarations, checks public theorem types, replays each of the 58 modules, and runs finite examples. The permitted axioms are propext, Classical.choice and Quot.sound. The additional commands perform a direct axiom check and fresh kernel replay of the root.

@@ -1,0 +1,8 @@
+A.6: original mass 1/2 (or 1), target 3/2, repaired mass 6
+A.7: edges 3 cut 1 maximum 2 target 1/2
+A.7: edges 3 cut 3 maximum 6 target 3/2
+A.7: edges 5 cut 1 maximum 2 target 1/2
+A.7: edges 5 cut 5 maximum 10 target 5/2
+Two-edge path: canonical mass 1/2 < 1 with both witnesses attaining
+Triangle: original-only near, output distance exactly 1, strict separation fails
+K(5,5): M=50, alpha=1, required mass 25/2 > total budget 10

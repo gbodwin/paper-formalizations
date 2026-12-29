@@ -1,0 +1,546 @@
++ git rev-parse HEAD
+f2e1b17ef74eb1e5522061a21d02c7f40a3c3b6d
++ bash 'Simple Length-Constrained Expander Decompositions/verification/release/replay.sh'
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+LengthExpander.lean: OK
+LengthExpander/ApprovedDecomposition.lean: OK
+LengthExpander/BipartiteCounterexample.lean: OK
+LengthExpander/CutSequenceMatching.lean: OK
+LengthExpander/Cuts.lean: OK
+LengthExpander/DecompositionReduction.lean: OK
+LengthExpander/DegreeDecomposition.lean: OK
+LengthExpander/DegreeUnion.lean: OK
+LengthExpander/DeletionCount.lean: OK
+LengthExpander/DemandExtraction.lean: OK
+LengthExpander/DemandMatchingFamily.lean: OK
+LengthExpander/Demands.lean: OK
+LengthExpander/DensityBound.lean: OK
+LengthExpander/DirectDecomposition.lean: OK
+LengthExpander/DirectedDemandMatching.lean: OK
+LengthExpander/DispersedPairGeometry.lean: OK
+LengthExpander/DispersionCount.lean: OK
+LengthExpander/FiniteTermination.lean: OK
+LengthExpander/FixedSizeSampling.lean: OK
+LengthExpander/ForestCover.lean: OK
+LengthExpander/ForestPartition.lean: OK
+LengthExpander/GenericUnion.lean: OK
+LengthExpander/HereditaryDensity.lean: OK
+LengthExpander/HikerCount.lean: OK
+LengthExpander/Hikers.lean: OK
+LengthExpander/IncreasingPaths.lean: OK
+LengthExpander/IntegralDispersion.lean: OK
+LengthExpander/ListDemands.lean: OK
+LengthExpander/MatchingMetricBridge.lean: OK
+LengthExpander/MatchingPermutations.lean: OK
+LengthExpander/Metric.lean: OK
+LengthExpander/NonnegativeCutSequence.lean: OK
+LengthExpander/NonzeroOutput.lean: OK
+LengthExpander/OrientationDispersion.lean: OK
+LengthExpander/PairingLists.lean: OK
+LengthExpander/ParallelGreedy.lean: OK
+LengthExpander/PushforwardDemand.lean: OK
+LengthExpander/RadiusPartition.lean: OK
+LengthExpander/RealCutSequence.lean: OK
+LengthExpander/RealDegreeTheorems.lean: OK
+LengthExpander/RealParameterArboricity.lean: OK
+LengthExpander/RealUnionSparsity.lean: OK
+LengthExpander/RealUnionWitness.lean: OK
+LengthExpander/RescalingCounterexample.lean: OK
+LengthExpander/RoleSelection.lean: OK
+LengthExpander/RoundedCutBounds.lean: OK
+LengthExpander/ScaledIntegralExtraction.lean: OK
+LengthExpander/SequentialDemandGeometry.lean: OK
+LengthExpander/SharpCutCounterexamples.lean: OK
+LengthExpander/SourceCorrections.lean: OK
+LengthExpander/SourceDetails.lean: OK
+LengthExpander/SparseOrder.lean: OK
+LengthExpander/SparseOrientation.lean: OK
+LengthExpander/SupportDispersion.lean: OK
+LengthExpander/UnionBoundConstants.lean: OK
+LengthExpander/UnionSparsity.lean: OK
+LengthExpander/UnionWitness.lean: OK
+verification/Audit.lean: OK
+verification/release/Check.lean: OK
+verification/release/DirectAudit.lean: OK
+verification/release/replay.sh: OK
+verification/release/check_source_examples.py: OK
+verification/sharp/check_examples.py: OK
+../lean-toolchain: OK
+../lake-manifest.json: OK
+../lakefile.toml: OK
+⚠ [986/1094] Replayed LengthExpander.Hikers
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Hikers.lean:45:65: This simp argument is unused:
+  Walk.length_concat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hikerWalk, he, hikerTravel, moved, Walk.length_copy, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Hikers.lean:46:47: This simp argument is unused:
+  Walk.length_copy
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hikerWalk, he, hikerTravel, moved, Walk.length_concat, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Hikers.lean:61:30: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Hikers.lean:65:30: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Hikers.lean:69:30: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+⚠ [987/1094] Replayed LengthExpander.MatchingPermutations
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/MatchingPermutations.lean:18:24: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/MatchingPermutations.lean:28:27: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [1172/1242] Replayed LengthExpander.HikerCount
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/HikerCount.lean:80:0: automatically included section variable(s) unused in theorem `LengthExpander.increasing_take`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/HikerCount.lean:98:2: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [1176/1242] Replayed LengthExpander.DeletionCount
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DeletionCount.lean:82:36: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [2070/2117] Replayed LengthExpander.HereditaryDensity
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/HereditaryDensity.lean:58:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [2071/2117] Replayed LengthExpander.SparseOrder
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SparseOrder.lean:31:38: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [2094/2117] Replayed LengthExpander.ForestCover
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ForestCover.lean:29:19: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [2096/2117] Replayed LengthExpander.Metric
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/Metric.lean:105:2: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [2098/2117] Replayed LengthExpander.FiniteTermination
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/FiniteTermination.lean:65:8: automatically included section variable(s) unused in theorem `LengthExpander.totalCut_nil`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/FiniteTermination.lean:67:8: automatically included section variable(s) unused in theorem `LengthExpander.totalCut_cons`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2099/2117] Replayed LengthExpander.DirectedDemandMatching
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectedDemandMatching.lean:61:0: automatically included section variable(s) unused in theorem `LengthExpander.DemandAllocation.left_injective`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectedDemandMatching.lean:65:0: automatically included section variable(s) unused in theorem `LengthExpander.DemandAllocation.right_injective`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectedDemandMatching.lean:69:0: automatically included section variable(s) unused in theorem `LengthExpander.DemandAllocation.left_ne_right`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectedDemandMatching.lean:130:0: automatically included section variable(s) unused in theorem `LengthExpander.DemandAllocation.graph_edge_projection`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectedDemandMatching.lean:137:48: `Symmetric` has been deprecated: Use `Std.Symm` instead
+
+Note: The updated constant has a different type:
+  {α : Sort u} → (α → α → Prop) → Prop
+instead of
+  {α : Sort u_1} → (α → α → Prop) → Prop
+⚠ [2100/2117] Replayed LengthExpander.MatchingMetricBridge
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/MatchingMetricBridge.lean:24:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [2101/2117] Replayed LengthExpander.DemandMatchingFamily
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DemandMatchingFamily.lean:91:19: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+⚠ [2102/2117] Replayed LengthExpander.SequentialDemandGeometry
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SequentialDemandGeometry.lean:12:0: automatically included section variable(s) unused in theorem `LengthExpander.far_symm`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SequentialDemandGeometry.lean:31:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SequentialDemandGeometry.lean:28:0: automatically included section variable(s) unused in theorem `LengthExpander.SequentialDemandGeometry.supportDisjoint`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2103/2117] Replayed LengthExpander.SparseOrientation
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SparseOrientation.lean:37:8: Try `simp at hi` instead of `simpa using hi`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [2106/2117] Replayed LengthExpander.ListDemands
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:15:8: automatically included section variable(s) unused in theorem `LengthExpander.listDemand_nil`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:17:8: automatically included section variable(s) unused in theorem `LengthExpander.listDemand_cons`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:35:0: automatically included section variable(s) unused in theorem `LengthExpander.listDemand_positive_iff`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:73:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:74:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/ListDemands.lean:69:0: automatically included section variable(s) unused in theorem `LengthExpander.count_finset_toList`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2107/2117] Replayed LengthExpander.PushforwardDemand
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/PushforwardDemand.lean:13:8: automatically included section variable(s) unused in theorem `LengthExpander.mem_vertexFiber`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2111/2217] Replayed LengthExpander.RealParameterArboricity
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RealParameterArboricity.lean:17:0: automatically included section variable(s) unused in theorem `LengthExpander.real_parallelGreedy_iff_floor`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2112/2217] Replayed LengthExpander.CutSequenceMatching
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/CutSequenceMatching.lean:21:8: automatically included section variable(s) unused in theorem `LengthExpander.sequenceWeight_zero`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/CutSequenceMatching.lean:24:8: automatically included section variable(s) unused in theorem `LengthExpander.sequenceWeight_nil`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/CutSequenceMatching.lean:27:8: automatically included section variable(s) unused in theorem `LengthExpander.sequenceWeight_cons`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2113/2217] Replayed LengthExpander.DirectDecomposition
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectDecomposition.lean:50:4: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DirectDecomposition.lean:52:13: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hG]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [2114/2217] Replayed LengthExpander.NonnegativeCutSequence
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/NonnegativeCutSequence.lean:14:0: automatically included section variable(s) unused in theorem `LengthExpander.nonnegativeCuts_total`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2115/2217] Replayed LengthExpander.OrientationDispersion
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/OrientationDispersion.lean:59:0: automatically included section variable(s) unused in theorem `LengthExpander.pair_ne_of_endpoints_nodup`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/OrientationDispersion.lean:83:49: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [2118/2217] Replayed LengthExpander.DispersedPairGeometry
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/DispersedPairGeometry.lean:12:0: automatically included section variable(s) unused in theorem `LengthExpander.far_length_mono`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2122/2217] Replayed LengthExpander.UnionSparsity
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/UnionSparsity.lean:67:22: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/UnionSparsity.lean:67:42: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [2126/2217] Replayed LengthExpander.RealCutSequence
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RealCutSequence.lean:22:0: automatically included section variable(s) unused in theorem `LengthExpander.RealSequentialDemandGeometry.toFloor`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [2128/2217] Replayed LengthExpander.RealUnionSparsity
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RealUnionSparsity.lean:57:22: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RealUnionSparsity.lean:57:42: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [2132/2217] Replayed LengthExpander.BipartiteCounterexample
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/BipartiteCounterexample.lean:72:2: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [2137/2217] Replayed LengthExpander.RadiusPartition
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RadiusPartition.lean:22:4: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [2139/2217] Replayed LengthExpander.SourceCorrections
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/SourceCorrections.lean:55:7: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [2140/2217] Replayed LengthExpander.RescalingCounterexample
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RescalingCounterexample.lean:14:43: This simp argument is unused:
+  Sym2.eq_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Simple Length-Constrained Expander Decompositions/LengthExpander/RescalingCounterexample.lean:25:49: This simp argument is unused:
+  Sym2.eq_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Build completed successfully (2217 jobs).
+No update necessary
+PASS: 703 LengthExpander declarations; allowed axioms [propext, Classical.choice, Quot.sound]
+'LengthExpander.increasing_walk_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.exists_finite_maximal_sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceCorrections.asymmetric_demand_not_undirected_count' depends on axioms: [propext]
+'LengthExpander.SourceCorrections.half_not_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+LengthExpander.Generic.lemma_4_2.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s α : ℝ)
+  (Cs : List (LengthExpander.EdgeLength V)) (hCs : LengthExpander.NonnegativeCuts Cs) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hα : 0 ≤ α) (cap : LengthExpander.Generic.ArboricityCap A s ⌊α⌋₊)
+  (hv : 0 < LengthExpander.sequenceVolume G A h s w Cs) :
+  LengthExpander.SparseCut G U w A (2 * h) ((s - 1) / 2)
+    (8 * α * LengthExpander.cutCost G U (LengthExpander.totalCut Cs) / ↑(LengthExpander.sequenceVolume G A h s w Cs))
+    (LengthExpander.realUnionCut Cs s)
+LengthExpander.Generic.ArboricityCap.{u_1} {V : Type u_1} (A : LengthExpander.NodeWeight V) (s : ℝ) (K : ℕ) : Prop
+LengthExpander.Generic.cap_order.{u_1} {V : Type u_1} [Fintype V] (A : LengthExpander.NodeWeight V) :
+  Fintype.card (LengthExpander.DemandCopies A) = LengthExpander.weightSize A
+LengthExpander.real_radius_partition.{u_1} {V : Type u_1} [Fintype V] {G : SimpleGraph V} {index : Sym2 V → ℕ} {s : ℝ}
+  (H : LengthExpander.IsRealParallelGreedy G index s) (hs : 2 ≤ s) :
+  ∃ P,
+    (∀ (i : Fin (LengthExpander.radiusBudget (Fintype.card V) ⌊(s + 1) / 2⌋₊)), (P i).IsAcyclic) ∧
+      (∀ (i : Fin (LengthExpander.radiusBudget (Fintype.card V) ⌊(s + 1) / 2⌋₊)), P i ≤ G) ∧
+        ∀ (u v : V), G.Adj u v → ∃! i, (P i).Adj u v
+LengthExpander.SourceDetails.lemma_A4.{u_1} {V : Type u_1} [Fintype V] (root : V) (C : V → Finset V)
+  (M : V → List (V × V)) (cover : ∀ (v : V), v ≠ root → ∃ u, v ∈ C u)
+  (hm : LengthExpander.SourceDetails.TreeMatchings C M) :
+  Fintype.card V - 1 ≤ 2 * LengthExpander.demandSize (LengthExpander.SourceDetails.treeDemand M)
+LengthExpander.SourceDetails.full_separation_iff.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V)
+  (w C : LengthExpander.EdgeLength V) (b : ℝ) (D : LengthExpander.Demand V) :
+  LengthExpander.SourceDetails.separatedVolume G w C b D = LengthExpander.demandSize D ↔
+    ∀ (u v : V), 0 < D u v → LengthExpander.Far G (LengthExpander.applyCut w C b) b u v
+LengthExpander.SourceDetails.forest_mass.{u_2} {I : Type u_2} [Fintype I] (m d : I → ℕ) (M α : ℕ) (hα : 0 < α)
+  (hm : M = ∑ i, m i) (hd : ∀ (i : I), m i ≤ 2 * d i) : ↑M / (4 * ↑α) ≤ (∑ i, ↑(d i)) / (2 * ↑α)
+LengthExpander.rounded_union.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s : ℝ)
+  (Cs : List (LengthExpander.EdgeLength V)) (hCs : LengthExpander.NonnegativeCuts Cs) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hvol : 0 < LengthExpander.sequenceVolume G A h s w Cs) :
+  LengthExpander.SparseCut G U w A (2 * h) ((s - 1) / 2)
+    (512 * ↑(LengthExpander.evenThreshold s) *
+          ↑(LengthExpander.weightSize A) ^ (2 / ↑(LengthExpander.evenThreshold s)) *
+        LengthExpander.cutCost G U (LengthExpander.totalCut Cs) /
+      ↑(LengthExpander.sequenceVolume G A h s w Cs))
+    (LengthExpander.realUnionCut Cs s)
+LengthExpander.rounded_decomposition.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s φ : ℝ) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hφ : 0 ≤ φ) :
+  ∃ C,
+    LengthExpander.IsDecomposition G U w A h s φ
+      (8 * ↑(LengthExpander.evenThreshold s) *
+        (2 * ↑(LengthExpander.weightSize A)) ^ (2 / ↑(LengthExpander.evenThreshold s)))
+      C
+'LengthExpander.Generic.lemma_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.real_radius_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceDetails.lemma_A4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceDetails.full_separation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceDetails.forest_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.rounded_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.rounded_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.SourceCorrections.no_uniform_four_fifths_forest_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LengthExpander.SharpCuts.sharp_cut_counterexamples' depends on axioms: [propext, Classical.choice, Quot.sound]
+LengthExpander.rounded_nonzero_iff.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s φ δ : ℝ) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hφ : 0 < φ) (hδ : 0 < δ) :
+  (∃ C,
+      LengthExpander.NonzeroOnEdges G C ∧
+        LengthExpander.IsDecomposition G U w A h s φ
+          (8 * ↑(LengthExpander.evenThreshold s) *
+              (2 * ↑(LengthExpander.weightSize A)) ^ (2 / ↑(LengthExpander.evenThreshold s)) +
+            δ)
+          C) ↔
+    LengthExpander.CanIncrease G U A
+LengthExpander.volume_nonzero_on_edges.{u_1} {V : Type u_1} [Fintype V] {G : SimpleGraph V}
+  {A : LengthExpander.NodeWeight V} {C w : LengthExpander.EdgeLength V} {h s : ℝ} (hc : ∀ (e : Sym2 V), 0 ≤ C e)
+  (hh : 0 ≤ h) (hs : 1 ≤ s) (hv : 0 < LengthExpander.demandVolume G w C A h s) : LengthExpander.NonzeroOnEdges G C
+LengthExpander.union_nonzero_on_edges.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V)
+  (A : LengthExpander.NodeWeight V) (h s : ℝ) (w : LengthExpander.EdgeLength V)
+  (Cs : List (LengthExpander.EdgeLength V)) (hc : LengthExpander.NonnegativeCuts Cs) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hv : 0 < LengthExpander.sequenceVolume G A h s w Cs) :
+  LengthExpander.NonzeroOnEdges G (LengthExpander.realUnionCut Cs s)
+'LengthExpander.nonzero_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.nonzero_from_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.rounded_nonzero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.volume_nonzero_on_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.union_nonzero_on_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+LengthExpander.ZeroException.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) : Prop
+LengthExpander.ApprovedDecomposition.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (w : LengthExpander.EdgeLength V) (A : LengthExpander.NodeWeight V) (h s φ κ : ℝ) (C : LengthExpander.EdgeLength V) :
+  Prop
+LengthExpander.approved_zero_iff.{u_1} {V : Type u_1} [Fintype V] {G : SimpleGraph V} {U : Sym2 V → ℕ}
+  {w C : LengthExpander.EdgeLength V} {A : LengthExpander.NodeWeight V} {h s φ κ : ℝ}
+  (hc : LengthExpander.ApprovedDecomposition G U w A h s φ κ C) :
+  (∀ e ∈ G.edgeSet, C e = 0) ↔ LengthExpander.ZeroException G U A
+LengthExpander.approved_decomposition.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (U : Sym2 V → ℕ)
+  (A : LengthExpander.NodeWeight V) (w : LengthExpander.EdgeLength V) (h s φ b : ℝ) (hh : 0 ≤ h) (hs : 2 ≤ s)
+  (hφ : 0 < φ) (hb : 8 < b) :
+  ∃ C,
+    LengthExpander.ApprovedDecomposition G U w A h s φ
+      (b * ↑(LengthExpander.evenThreshold s) *
+        (2 * ↑(LengthExpander.weightSize A)) ^ (2 / ↑(LengthExpander.evenThreshold s)))
+      C
+LengthExpander.approved_degree_decomposition.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V)
+  (w : LengthExpander.EdgeLength V) (h s φ : ℝ) (hh : 0 ≤ h) (hs : 2 ≤ s) (hφ : 0 < φ) :
+  ∃ C,
+    (∀ (e : Sym2 V), 0 ≤ C e) ∧
+      (LengthExpander.NonzeroOnEdges G C ∨ G.edgeSet = ∅) ∧
+        LengthExpander.cutCost G (fun x => 1) C ≤
+            36 * ↑(LengthExpander.evenThreshold s) * ↑(Fintype.card V) ^ (4 / ↑(LengthExpander.evenThreshold s)) * φ *
+              ↑(Fintype.card ↑G.edgeSet) ∧
+          LengthExpander.IsExpander G (fun x => 1) (LengthExpander.applyCut w C (h * s)) (fun v => G.degree v) h s φ
+'LengthExpander.zeroException_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.approved_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.approved_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LengthExpander.approved_degree_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying LengthExpander.ApprovedDecomposition
+replaying LengthExpander.BipartiteCounterexample
+replaying LengthExpander.CutSequenceMatching
+replaying LengthExpander.Cuts
+replaying LengthExpander.DecompositionReduction
+replaying LengthExpander.DegreeDecomposition
+replaying LengthExpander.DegreeUnion
+replaying LengthExpander.DeletionCount
+replaying LengthExpander.DemandExtraction
+replaying LengthExpander.DemandMatchingFamily
+replaying LengthExpander.Demands
+replaying LengthExpander.DensityBound
+replaying LengthExpander.DirectDecomposition
+replaying LengthExpander.DirectedDemandMatching
+replaying LengthExpander.DispersedPairGeometry
+replaying LengthExpander.DispersionCount
+replaying LengthExpander.FiniteTermination
+replaying LengthExpander.FixedSizeSampling
+replaying LengthExpander.ForestCover
+replaying LengthExpander.ForestPartition
+replaying LengthExpander.GenericUnion
+replaying LengthExpander.HereditaryDensity
+replaying LengthExpander.HikerCount
+replaying LengthExpander.Hikers
+replaying LengthExpander.IncreasingPaths
+replaying LengthExpander.IntegralDispersion
+replaying LengthExpander.ListDemands
+replaying LengthExpander.MatchingMetricBridge
+replaying LengthExpander.MatchingPermutations
+replaying LengthExpander.Metric
+replaying LengthExpander.NonnegativeCutSequence
+replaying LengthExpander.NonzeroOutput
+replaying LengthExpander.OrientationDispersion
+replaying LengthExpander.PairingLists
+replaying LengthExpander.ParallelGreedy
+replaying LengthExpander.PushforwardDemand
+replaying LengthExpander.RadiusPartition
+replaying LengthExpander.RealCutSequence
+replaying LengthExpander.RealDegreeTheorems
+replaying LengthExpander.RealParameterArboricity
+replaying LengthExpander.RealUnionSparsity
+replaying LengthExpander.RealUnionWitness
+replaying LengthExpander.RescalingCounterexample
+replaying LengthExpander.RoleSelection
+replaying LengthExpander.RoundedCutBounds
+replaying LengthExpander.ScaledIntegralExtraction
+replaying LengthExpander.SequentialDemandGeometry
+replaying LengthExpander.SharpCutCounterexamples
+replaying LengthExpander.SourceCorrections
+replaying LengthExpander.SourceDetails
+replaying LengthExpander.SparseOrder
+replaying LengthExpander.SparseOrientation
+replaying LengthExpander.SupportDispersion
+replaying LengthExpander.UnionBoundConstants
+replaying LengthExpander.UnionSparsity
+replaying LengthExpander.UnionWitness
+n=2 m=1 h=10 s=5/2 s'=3/4 cost lower bound=1/25 union loss at least=5/3
+n=4 m=4 h=10 s=5/2 s'=3/4 cost lower bound=4/25 union loss at least=10/3
+n=6 m=9 h=10 s=5/2 s'=3/4 cost lower bound=9/25 union loss at least=5
+n=14 m=49 h=10 s=5/2 s'=3/4 cost lower bound=49/25 union loss at least=35/3
+n=26 m=169 h=10 s=5/2 s'=3/4 cost lower bound=169/25 union loss at least=65/3
+n=16 m=16 h=20 s=13/2 s'=11/4 cost lower bound=8/65 union loss at least=26/11
+n=54 m=81 h=20 s=13/2 s'=11/4 cost lower bound=81/130 union loss at least=39/11
+n=250 m=625 h=20 s=13/2 s'=11/4 cost lower bound=125/26 union loss at least=65/11
+n=686 m=2401 h=20 s=13/2 s'=11/4 cost lower bound=2401/130 union loss at least=91/11
+All module checks passed
