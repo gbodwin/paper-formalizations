@@ -1,0 +1,1235 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Strict PathDiscrepancy.Alternation
+Strict PathDiscrepancy.Diagnostics
+Strict PathDiscrepancy.Planar
+Strict PathDiscrepancy.Shatter
+Strict PathDiscrepancy.Trace
+Strict PathDiscrepancy.Routes
+Strict PathDiscrepancy.Upper
+Strict PathDiscrepancy.Layered
+Strict PathDiscrepancy.Lower
+Strict PathDiscrepancy.Cover
+Strict PathDiscrepancy.Coins
+Strict PathDiscrepancy.Vertex
+Strict PathDiscrepancy.Retained
+Strict PathDiscrepancy.Ordered
+Strict PathDiscrepancy.Partial
+Strict PathDiscrepancy.Privacy
+Strict PathDiscrepancy.Maximum
+Strict PathDiscrepancy.Counting
+Strict PathDiscrepancy.Projection
+Strict PathDiscrepancy.SplitCost
+Strict PathDiscrepancy.Erase
+Strict PathDiscrepancy.Scale
+Strict PathDiscrepancy.Queries
+Strict PathDiscrepancy.DirectedSide
+Strict PathDiscrepancy.Pulse
+Strict PathDiscrepancy.Refine
+Strict PathDiscrepancy.Connected
+Strict PathDiscrepancy.Complete
+Strict PathDiscrepancy.Both
+Strict PathDiscrepancy.Events
+Strict PathDiscrepancy.Post
+Strict PathDiscrepancy.Pad
+Strict PathDiscrepancy.Mechanism
+Strict PathDiscrepancy.DPLower
+Strict PathDiscrepancy.Prefixes
+Strict PathDiscrepancy.Cross
+Strict PathDiscrepancy.Budget
+Strict PathDiscrepancy.Keys
+Strict PathDiscrepancy.EdgeProof
+Strict PathDiscrepancy.Hops
+Strict PathDiscrepancy.Energy
+Strict PathDiscrepancy.Crossings
+Strict PathDiscrepancy.Cuts
+Strict PathDiscrepancy.Ranks
+Strict PathDiscrepancy.StripGraph
+Strict PathDiscrepancy.Join
+Strict PathDiscrepancy.Traverse
+Strict PathDiscrepancy.Splice
+Strict PathDiscrepancy.Suppress
+Strict PathDiscrepancy.Preferred
+Strict PathDiscrepancy.Subdivide
+Strict PathDiscrepancy.Transfer
+Strict PathDiscrepancy.Straight
+Strict PathDiscrepancy.Place
+Strict PathDiscrepancy.PlanarLower
+Strict PathDiscrepancy.PlanarRate
+Strict PathDiscrepancy.Spectrum
+Strict PathDiscrepancy.Normalized
+Strict PathDiscrepancy.Lattice
+Strict PathDiscrepancy.Rooted
+Strict PathDiscrepancy.TreeColor
+Strict PathDiscrepancy.Geodesic
+Strict PathDiscrepancy.Intervals
+Strict PathDiscrepancy.Graphs
+Strict PathDiscrepancy.Acyclic
+Strict PathDiscrepancy.GridFamily
+Strict PathDiscrepancy.GridConnect
+Strict PathDiscrepancy.CrossConnect
+Strict PathDiscrepancy.Domain
+Strict PathDiscrepancy.Dyadic
+Strict PathDiscrepancy.Alignment
+Strict PathDiscrepancy.Tables
+Strict PathDiscrepancy.Board
+Strict PathDiscrepancy.Slabs
+Strict PathDiscrepancy.Seams
+Strict PathDiscrepancy.SplitPlane
+Strict PathDiscrepancy.PlanarTables
+Strict PathDiscrepancy.Raw
+Strict PathDiscrepancy.Shortcuts
+Strict PathDiscrepancy.Deletion
+Strict PathDiscrepancy.DeletingRate
+Strict PathDiscrepancy.OrdinaryBound
+Strict PathDiscrepancy.Ladder
+Strict PathDiscrepancy.LadderRows
+Strict PathDiscrepancy.Hadamard
+Strict PathDiscrepancy.Stretch
+Strict PathDiscrepancy.TreeLower
+Strict PathDiscrepancy.Sylvester
+Strict PathDiscrepancy.LadderRate
+Strict PathDiscrepancy.Junction
+Strict PathDiscrepancy.Bypass
+Strict PathDiscrepancy.Contract
+Strict PathDiscrepancy.CutScope
+Strict PathDiscrepancy.FullLayers
+Strict PathDiscrepancy.WitnessLayers
+Strict PathDiscrepancy.FairSigns
+Strict PathDiscrepancy.Paint
+Strict PathDiscrepancy.PrefixRun
+Strict PathDiscrepancy.RunCover
+Strict PathDiscrepancy.IntervalGap
+Strict PathDiscrepancy.NoRepeats
+Strict PathDiscrepancy.Palette
+Strict PathDiscrepancy.PaletteSum
+Strict PathDiscrepancy.ColorTrials
+Strict PathDiscrepancy.Trials
+Strict PathDiscrepancy.ClassRows
+Strict PathDiscrepancy.Gamma
+Strict PathDiscrepancy.ThreeClasses
+Strict PathDiscrepancy.Obstruction
+Strict PathDiscrepancy.PrivacyGrid
+Strict PathDiscrepancy.PrivateRate
+Strict PathDiscrepancy.PrivateFamily
+Strict PathDiscrepancy.Pieces
+Strict PathDiscrepancy.EdgeEvents
+Strict PathDiscrepancy.ExactRows
+Strict PathDiscrepancy.PathCounts
+Strict PathDiscrepancy.PairedGraphs
+Strict PathDiscrepancy.SelectRows
+Strict PathDiscrepancy.Induced
+Strict PathDiscrepancy.SixTen
+Strict PathDiscrepancy.BinaryWalks
+Strict PathDiscrepancy.BinaryMass
+Strict PathDiscrepancy.SelectedMass
+Strict PathDiscrepancy.Rails
+Strict PathDiscrepancy.LineLayout
+Strict PathDiscrepancy.Slots
+Strict PathDiscrepancy.FiniteDrawings
+Strict PathDiscrepancy.ScanWork
+Strict PathDiscrepancy.ColorWork
+Strict PathDiscrepancy.BoxMetric
+Strict PathDiscrepancy.BoxColor
+Strict PathDiscrepancy.Dilution
+Strict PathDiscrepancy.Minimax
+Strict PathDiscrepancy.SelectedMax
+Strict PathDiscrepancy.Primal
+Strict PathDiscrepancy.TableWork
+Strict PathDiscrepancy.ChoosePath
+Strict PathDiscrepancy.LayersValid
+Strict PathDiscrepancy.Relax
+Strict PathDiscrepancy.Cycles
+Strict PathDiscrepancy.TieMetric
+Strict PathDiscrepancy.TiedPaths
+Strict PathDiscrepancy.Consistency
+Strict PathDiscrepancy.GreedyMass
+Strict PathDiscrepancy.ResiduePairs
+Strict PathDiscrepancy.Chunks
+Strict PathDiscrepancy.Progression
+Strict PathDiscrepancy.PointLines
+Strict PathDiscrepancy.Clean
+Strict PathDiscrepancy.Preprocess
+Strict PathDiscrepancy.GraphTrials
+Strict PathDiscrepancy.SquareRMS
+Strict PathDiscrepancy.Windows
+Strict PathDiscrepancy.CenterTrace
+Strict PathDiscrepancy.TagMass
+Strict PathDiscrepancy.Middle
+Strict PathDiscrepancy.CopyMass
+Strict PathDiscrepancy.RawPaths
+Strict PathDiscrepancy.TableRMS
+Strict PathDiscrepancy.Fringe
+Strict PathDiscrepancy.Certificates
+Strict PathDiscrepancy.PackingBound
+Strict PathDiscrepancy.Separation
+Strict PathDiscrepancy.SearchWork
+Strict PathDiscrepancy.PreCost
+Strict PathDiscrepancy.ActiveTips
+Strict PathDiscrepancy.SparseBound
+Strict PathDiscrepancy.EntropyRule
+Strict PathDiscrepancy.PathNets
+Strict PathDiscrepancy.Changes
+Strict PathDiscrepancy.Chaining
+Strict PathDiscrepancy.Pay
+Strict PathDiscrepancy.OneRound
+Strict PathDiscrepancy.Batch
+Strict PathDiscrepancy.SparseRound
+Strict PathDiscrepancy.DenseRound
+Strict PathDiscrepancy.LogFree
+Strict PathDiscrepancy.EntropyInput
+Strict PathDiscrepancy.EdgeCell
+Strict PathDiscrepancy.TaggedMass
+Strict PathDiscrepancy.Slices
+Strict PathDiscrepancy.SplitMass
+Strict PathDiscrepancy.AttachSites
+Strict PathDiscrepancy.DilateMass
+Strict PathDiscrepancy.PlanarMass
+Strict PathDiscrepancy.DrawnRate
+Strict PathDiscrepancy.BothRMS
+Strict PathDiscrepancy.IntegerRows
+Strict PathDiscrepancy.BitRange
+Strict PathDiscrepancy.Leaves
+Strict PathDiscrepancy.Terminals
+Strict PathDiscrepancy.LeafRate
+Strict PathDiscrepancy.LeafScores
+Strict PathDiscrepancy.OrdinaryRMS
+Strict PathDiscrepancy.ArcPaths
+Strict PathDiscrepancy.ArcSigns
+Strict PathDiscrepancy.ArcMass
+Strict PathDiscrepancy.ArcRate
+Strict PathDiscrepancy.ArcGraph
+Strict PathDiscrepancy.ArcDrawing
+Strict PathDiscrepancy.ArcRMS
+Strict PathDiscrepancy.MachineWord
+Strict PathDiscrepancy.WordLayer
+Strict PathDiscrepancy.WordRows
+Strict PathDiscrepancy.WordTrials
+Strict PathDiscrepancy.EntropyCurve
+Strict PathDiscrepancy.BookBudget
+Strict PathDiscrepancy.BookEdge
+Strict PathDiscrepancy.ArcUpper
+Strict PathDiscrepancy.RankInput
+Strict PathDiscrepancy.BlockList
+Strict PathDiscrepancy.PaletteList
+Strict PathDiscrepancy.TrialList
+Strict PathDiscrepancy.WordCost
+Strict PathDiscrepancy.Executable
+Strict PathDiscrepancy.LineTrace
+Strict PathDiscrepancy.LineRatio
+Strict PathDiscrepancy.LineRestriction
+Strict PathDiscrepancy.AffineLines
+Strict PathDiscrepancy.ErdosRMS
+Strict PathDiscrepancy.ErdosGrid
+Strict PathDiscrepancy.PrimitiveCount
+Strict PathDiscrepancy.SquareRows
+Strict PathDiscrepancy.SquareSpan
+Strict PathDiscrepancy.RichRay
+Strict PathDiscrepancy.Pencils
+Strict PathDiscrepancy.PoolCount
+Strict PathDiscrepancy.StraightGrid
+Strict PathDiscrepancy.SquareSelect
+Strict PathDiscrepancy.SquarePrimes
+Strict PathDiscrepancy.SquareColor
+Strict PathDiscrepancy.GridObstruction
+Strict PathDiscrepancy.SquareBoth
+Strict PathDiscrepancy.SeedSupport
+Strict PathDiscrepancy.Fused
+Strict PathDiscrepancy.HistoricalTrace
+Strict CandidateMetric
+Strict CandidateScale
+Strict CandidateGraph
+Strict CandidateFamily
+Strict CandidateResult
+Strict PrivacyAtOne
+Strict TreeArcs
+Strict PathDiscrepancy
+Audited 2934 declarations. Allowlist [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.weightedSquares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.restrictedShatter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.bipartiteVertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.trace_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Diagnostics.privateCoin' depends on axioms: [propext, Quot.sound]
+'PathDiscrepancy.Diagnostics.coverGap' does not depend on any axioms
+'PathDiscrepancy.directed_one_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.layered_five_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.vertex_five_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.retained_five_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Undirected.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.edge_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.lifted_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.complete_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.decode_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.privacy_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.class_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Reconstruction.no_decoder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.split_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.ordered_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.apsd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.asrq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.directed_bipartite_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.distinguish' depends on axioms: [propext, Quot.sound]
+'PathDiscrepancy.Ordered.tie_break' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.all_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.layered_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Reconstruction.Prob.fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Reconstruction.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Reconstruction.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.layered_privacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.residual_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.two_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.charge_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.prefix_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.bundle_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.edge_five_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Drawing.step_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Drawing.shift_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Drawing.drawing_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.crossing_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.no_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.subdivision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.rank_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.strips' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.itinerary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.Substitution.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.suppression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.favored.closest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.source_refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.compressed_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.make_drawing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.planar_six_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.planar_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.rms_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.layered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.first_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Tree.rooted' depends on axioms: [Classical.choice]
+'PathDiscrepancy.Tree.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Tree.vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Tree.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.Geodesic.infix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.undirected_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.dag_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.walk_stats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Input.routes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Input.layered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.unbounded_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.placed.originals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.lattice_drawing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Domain.included' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Domain.restriction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.picks.widen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.plentiful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.sample_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.connected_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.board_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.seam_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Plane.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.planar_all_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.raw_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Shortcuts.System.suppress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Shortcuts.System.deleted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Shortcuts.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Shortcuts.size_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Shortcuts.appendix_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Tree.edge_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Tree.vertex_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Hadamard.Normal.mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Hadamard.powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Diagnostics.eight_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Protected.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Protected.bypass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Protected.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Protected.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.lattice_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.full_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Input.all_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.seed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.uniform_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.high_probability' depends on axioms: [propext]
+'PathDiscrepancy.Cover.vertex_paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.edge_paint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.scan_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extraction.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.interval_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extraction.no_repeats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.phase_alternates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.palette_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Cover.palette_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.palette_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Cover.vertex_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.edge_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.vertex_algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.edge_algorithm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extrema.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extrema.realized.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extrema.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Extrema.three_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Domain.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.privacy_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.private_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.private_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.private_constants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.cover_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Edges.separate_events' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified scope PathDiscrepancy.Grid.Dyadic.six_ten. Project closure 348. Type references [PathDiscrepancy.Grid.Dyadic.DyadicSampling,
+ PathDiscrepancy.Grid.Dyadic.Induced]. Proof references [PathDiscrepancy.Grid.Dyadic.exact_log,
+ PathDiscrepancy.Grid.Dyadic.select_rows,
+ PathDiscrepancy.Grid.paired,
+ PathDiscrepancy.LayeredInput.distinct].
+Verified scope PathDiscrepancy.Grid.Dyadic.six_ten_floor. Project closure 350. Type references [PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Grid.Dyadic.Induced]. Proof references [PathDiscrepancy.Grid.Dyadic.induce,
+ PathDiscrepancy.Grid.pad_sites,
+ PathDiscrepancy.Grid.Dyadic.enough_rows].
+Verified scope PathDiscrepancy.Grid.Dyadic.Induced.selected_max. Project closure 119. Type references [PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.lowerWitness]. Proof references [PathDiscrepancy.layered_five_one,
+ PathDiscrepancy.Grid.Dyadic.Induced.columns].
+Verified scope PathDiscrepancy.Grid.Dyadic.Induced.selected_rms. Project closure 123. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.RMS.Lower]. Proof references [PathDiscrepancy.RMS.layered,
+ PathDiscrepancy.Grid.Dyadic.Induced.columns].
+Verified scope PathDiscrepancy.Hadamard.example_family. Project closure 74. Type references [PathDiscrepancy.Hadamard.keep,
+ PathDiscrepancy.Hadamard.graphNodes,
+ PathDiscrepancy.RMS.squares]. Proof references [PathDiscrepancy.Hadamard.graph_mass,
+ PathDiscrepancy.Hadamard.distinct_paths,
+ PathDiscrepancy.Hadamard.equal_hops].
+Verified scope PathDiscrepancy.Ladder.finite_drawings. Project closure 84. Type references [PathDiscrepancy.Extrema.planeGraphs,
+ PathDiscrepancy.Ladder.grid,
+ PathDiscrepancy.Ladder.line]. Proof references [PathDiscrepancy.Ladder.grid_layout,
+ PathDiscrepancy.Ladder.line_layout,
+ PathDiscrepancy.Diagram.Layout.plane].
+Verified scope PathDiscrepancy.Box.grid_bound. Project closure 56. Type references [PathDiscrepancy.Box.color,
+ PathDiscrepancy.Box.adj,
+ PathDiscrepancy.Ordered.cost]. Proof references [PathDiscrepancy.Box.achieve,
+ PathDiscrepancy.Box.sum_eq,
+ PathDiscrepancy.Box.one_axis].
+Verified scope PathDiscrepancy.FiniteMatrix.lower_iff. Project closure 16. Type references [PathDiscrepancy.RMS.Lower,
+ PathDiscrepancy.FiniteMatrix.hereditary,
+ PathDiscrepancy.FiniteMatrix.mass]. Proof references [PathDiscrepancy.FiniteMatrix.minimum_le,
+ PathDiscrepancy.FiniteMatrix.minimizer,
+ PathDiscrepancy.FiniteMatrix.worst].
+Verified scope PathDiscrepancy.Work.table_work. Project closure 144. Type references [PathDiscrepancy.Work.filtering,
+ PathDiscrepancy.Work.fullPass,
+ PathDiscrepancy.Ordered.Geodesic,
+ PathDiscrepancy.blocks]. Proof references [PathDiscrepancy.Work.scan_probes,
+ PathDiscrepancy.Work.edge_universe,
+ PathDiscrepancy.Work.edge_pass_le,
+ PathDiscrepancy.Ordered.symmetric_match].
+Verified scope PathDiscrepancy.Ordered.consistent_choices. Project closure 96. Type references [PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.Shortest,
+ PathDiscrepancy.consistent,
+ PathDiscrepancy.Undirected]. Proof references [PathDiscrepancy.Ordered.resolve,
+ PathDiscrepancy.Ordered.simplify_walk,
+ PathDiscrepancy.Ordered.selector,
+ PathDiscrepancy.Ordered.symmetric_match].
+Verified scope PathDiscrepancy.Search.graph_trials. Project closure 303. Type references [PathDiscrepancy.UniformTail,
+ PathDiscrepancy.Search.rows,
+ PathDiscrepancy.Search.path,
+ PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.uniqueSimple]. Proof references [PathDiscrepancy.Search.correct,
+ PathDiscrepancy.Search.compete,
+ PathDiscrepancy.Search.clean_spec,
+ PathDiscrepancy.vertex_algorithm,
+ PathDiscrepancy.edge_algorithm].
+Verified scope PathDiscrepancy.Residue.square. Project closure 38. Type references [PathDiscrepancy.RMS.squares]. Proof references [PathDiscrepancy.Residue.point_lines,
+ PathDiscrepancy.Residue.greedy,
+ PathDiscrepancy.Residue.visits,
+ PathDiscrepancy.Residue.period].
+Verified scope PathDiscrepancy.Grid.full_rms_family. Project closure 450. Type references [PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.Shortcuts.System,
+ PathDiscrepancy.RMS.Lower,
+ PathDiscrepancy.Grid.rmsLoss]. Proof references [PathDiscrepancy.Grid.Input.raw_paths,
+ PathDiscrepancy.Window.system,
+ PathDiscrepancy.Window.central_mass,
+ PathDiscrepancy.Window.tag_unique,
+ PathDiscrepancy.Grid.full_rate].
+Verified scope PathDiscrepancy.Packing.packing_bound. Project closure 38. Type references [PathDiscrepancy.Ordered.Compatible,
+ PathDiscrepancy.Packing.dist]. Proof references [PathDiscrepancy.Packing.nearby,
+ PathDiscrepancy.Packing.ticket_count,
+ PathDiscrepancy.Packing.fringe].
+Verified scope PathDiscrepancy.Separation.separate. Project closure 120. Type references [PathDiscrepancy.Separation.columns,
+ PathDiscrepancy.Ladder.family,
+ PathDiscrepancy.Edges.row]. Proof references [PathDiscrepancy.Ladder.linear,
+ PathDiscrepancy.Separation.factor,
+ PathDiscrepancy.Ladder.support].
+Verified scope PathDiscrepancy.Separation.unique_bound. Project closure 187. Type references [PathDiscrepancy.SignTail,
+ PathDiscrepancy.Ordered.Geodesic,
+ PathDiscrepancy.Edges.row]. Proof references [PathDiscrepancy.Ordered.undirected_graph,
+ PathDiscrepancy.Separation.parameters].
+Verified scope PathDiscrepancy.Search.all_le. Project closure 56. Type references [PathDiscrepancy.Search.allWork,
+ PathDiscrepancy.Search.perPair]. Proof references [PathDiscrepancy.Search.one_le,
+ PathDiscrepancy.Search.build_le,
+ PathDiscrepancy.Search.round_le,
+ PathDiscrepancy.Search.clean_size].
+Verified scope PathDiscrepancy.Entropy.general_edge. Project closure 224. Type references [PathDiscrepancy.Entropy.Quantitative,
+ PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.uniqueSimple,
+ PathDiscrepancy.Edges.row,
+ PathDiscrepancy.Entropy.coefficient]. Proof references [PathDiscrepancy.Entropy.table_one,
+ PathDiscrepancy.Entropy.discrete,
+ PathDiscrepancy.Entropy.price,
+ PathDiscrepancy.Entropy.chain,
+ PathDiscrepancy.Entropy.batch,
+ PathDiscrepancy.Entropy.dense_cost,
+ PathDiscrepancy.Entropy.small_rows,
+ PathDiscrepancy.Entropy.big_rows,
+ PathDiscrepancy.Packing.separated_bound,
+ PathDiscrepancy.Packing.sparse_bound,
+ PathDiscrepancy.Packing.maximal,
+ PathDiscrepancy.Ordered.resolve,
+ PathDiscrepancy.Ordered.symmetric_match].
+Verified scope PathDiscrepancy.Entropy.color_step. Project closure 92. Type references [PathDiscrepancy.Entropy.Rule,
+ PathDiscrepancy.Packing.volume,
+ PathDiscrepancy.Ordered.Compatible]. Proof references [PathDiscrepancy.Packing.nets,
+ PathDiscrepancy.Entropy.chain,
+ PathDiscrepancy.Entropy.pay,
+ PathDiscrepancy.Entropy.budget,
+ PathDiscrepancy.Entropy.differences,
+ PathDiscrepancy.Entropy.near_zero].
+Verified scope PathDiscrepancy.Grid.both_rms. Project closure 599. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Grid.SplitExample,
+ PathDiscrepancy.Grid.enlargement]. Proof references [PathDiscrepancy.Grid.Input.drawn,
+ PathDiscrepancy.Grid.Input.graph_rate,
+ PathDiscrepancy.Grid.Input.graph_mass,
+ PathDiscrepancy.Grid.through,
+ PathDiscrepancy.Grid.Plane.split,
+ PathDiscrepancy.Window.split_mass,
+ PathDiscrepancy.Window.finish_split,
+ PathDiscrepancy.Window.Placed.slice,
+ PathDiscrepancy.Window.tagged,
+ PathDiscrepancy.Window.compare_mass,
+ PathDiscrepancy.Window.central_mass,
+ PathDiscrepancy.Ordered.all_split,
+ PathDiscrepancy.Ordered.lift_incidence].
+Verified scope PathDiscrepancy.Window.split_mass. Project closure 220. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.LayeredInput,
+ PathDiscrepancy.Window.Placed,
+ PathDiscrepancy.Window.splitMass]. Proof references [PathDiscrepancy.Window.tagged,
+ PathDiscrepancy.Window.Placed.slice,
+ PathDiscrepancy.Ordered.all_split,
+ PathDiscrepancy.Ordered.internal_row,
+ PathDiscrepancy.Window.tag_unique].
+Verified scope PathDiscrepancy.Search.same_rows. Project closure 27. Type references [PathDiscrepancy.Search.integerRows,
+ PathDiscrepancy.Search.rows]. Proof references [PathDiscrepancy.Search.scaled_pick,
+ PathDiscrepancy.Search.scaled_walk].
+Verified scope PathDiscrepancy.Search.incumbent_fits. Project closure 25. Type references [PathDiscrepancy.Search.pick,
+ PathDiscrepancy.Search.choices,
+ PathDiscrepancy.Search.layer,
+ PathDiscrepancy.Ordered.cost]. Proof references [PathDiscrepancy.Search.fits,
+ PathDiscrepancy.Search.cost_limit,
+ PathDiscrepancy.Search.choices_valid,
+ PathDiscrepancy.Search.layer_valid].
+Verified scope PathDiscrepancy.Leaves.all_pairs_ordinary. Project closure 506. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Leaves.AllSigns]. Proof references [PathDiscrepancy.Leaves.transfer,
+ PathDiscrepancy.Leaves.recover,
+ PathDiscrepancy.Leaves.attach,
+ PathDiscrepancy.Leaves.protect,
+ PathDiscrepancy.Shortcuts.System.deleted,
+ PathDiscrepancy.Leaves.energy,
+ PathDiscrepancy.Leaves.room,
+ PathDiscrepancy.Leaves.amortize,
+ PathDiscrepancy.Grid.Input.full_rms].
+Verified scope PathDiscrepancy.Leaves.recover. Project closure 136. Type references [PathDiscrepancy.Shortcuts.System,
+ PathDiscrepancy.Leaves.keep,
+ PathDiscrepancy.Leaves.port,
+ PathDiscrepancy.linearAnswer]. Proof references [PathDiscrepancy.Leaves.attach,
+ PathDiscrepancy.Leaves.peel,
+ PathDiscrepancy.Leaves.error,
+ PathDiscrepancy.Shortcuts.retained_answer].
+Verified scope PathDiscrepancy.Directed.ordinary_directed. Project closure 532. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Directed.AllSigns]. Proof references [PathDiscrepancy.Directed.transfer_signs,
+ PathDiscrepancy.Directed.to_arcs,
+ PathDiscrepancy.Directed.from_arcs,
+ PathDiscrepancy.Directed.shortest_arcs,
+ PathDiscrepancy.Directed.pair_cost,
+ PathDiscrepancy.Leaves.all_pairs_ordinary,
+ PathDiscrepancy.Leaves.energy].
+Verified scope PathDiscrepancy.Grid.both_directed_rms. Project closure 610. Type references [PathDiscrepancy.RMS.LarsenSpectral,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Grid.ArcExample,
+ PathDiscrepancy.Grid.enlargement]. Proof references [PathDiscrepancy.Grid.Input.drawnArcs,
+ PathDiscrepancy.Grid.Input.arc_rate,
+ PathDiscrepancy.Grid.Input.graph_arcs,
+ PathDiscrepancy.Grid.through,
+ PathDiscrepancy.Grid.Plane.split,
+ PathDiscrepancy.Window.arc_mass,
+ PathDiscrepancy.Window.finish_arcs,
+ PathDiscrepancy.Window.forward_iff,
+ PathDiscrepancy.Window.Placed.slice,
+ PathDiscrepancy.Window.tagged,
+ PathDiscrepancy.Directed.shortest_arcs].
+Verified scope PathDiscrepancy.RMS.directed_upper. Project closure 59. Type references [PathDiscrepancy.MatousekTwo,
+ PathDiscrepancy.Directed.UniqueShortest,
+ PathDiscrepancy.RMS.Upper,
+ PathDiscrepancy.Directed.vertices]. Proof references [PathDiscrepancy.RMS.upper_fourth,
+ PathDiscrepancy.directed_one_six,
+ PathDiscrepancy.Directed.edge_consistent,
+ PathDiscrepancy.Directed.vertex_consistent].
+Verified scope PathDiscrepancy.RMS.ordered_larsen. Project closure 16. Type references [PathDiscrepancy.RMS.OrderedRanks,
+ PathDiscrepancy.RMS.LarsenSpectral]. Proof references [PathDiscrepancy.RMS.select_rank,
+ PathDiscrepancy.RMS.coefficient_bound].
+Verified scope PathDiscrepancy.Entropy.book_edge. Project closure 235. Type references [PathDiscrepancy.Entropy.Book,
+ PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.uniqueSimple,
+ PathDiscrepancy.Edges.row,
+ PathDiscrepancy.Entropy.coefficient]. Proof references [PathDiscrepancy.Entropy.from_book,
+ PathDiscrepancy.Entropy.fee_le,
+ PathDiscrepancy.Entropy.curve_le,
+ PathDiscrepancy.Entropy.decay,
+ PathDiscrepancy.Entropy.general_edge,
+ PathDiscrepancy.Entropy.discrete,
+ PathDiscrepancy.Packing.sparse_bound].
+Verified scope PathDiscrepancy.Search.Word.run_limit. Project closure 97. Type references [PathDiscrepancy.Search.Word.run,
+ PathDiscrepancy.Search.Word.width,
+ PathDiscrepancy.Search.Word.encode,
+ PathDiscrepancy.Search.perPair,
+ PathDiscrepancy.Search.rows]. Proof references [PathDiscrepancy.Search.Word.run_eq,
+ PathDiscrepancy.Search.Word.pair_eq,
+ PathDiscrepancy.Search.Word.build_eq,
+ PathDiscrepancy.Search.Word.step_eq,
+ PathDiscrepancy.Search.Word.select,
+ PathDiscrepancy.Search.Word.modular,
+ PathDiscrepancy.Search.Word.exact_score,
+ PathDiscrepancy.Search.cost_limit,
+ PathDiscrepancy.Search.all_le].
+Verified scope PathDiscrepancy.Search.Word.list_trials. Project closure 392. Type references [PathDiscrepancy.UniformTail,
+ PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.uniqueSimple,
+ PathDiscrepancy.Search.Word.run,
+ PathDiscrepancy.Search.Word.pair,
+ PathDiscrepancy.Work.vertexBit,
+ PathDiscrepancy.Work.edgeBit,
+ PathDiscrepancy.failures]. Proof references [PathDiscrepancy.Search.Word.word_trials,
+ PathDiscrepancy.Search.graph_trials,
+ PathDiscrepancy.Search.Word.run_eq,
+ PathDiscrepancy.Work.vertex_bit,
+ PathDiscrepancy.Work.edge_bit,
+ PathDiscrepancy.Work.read_eq,
+ PathDiscrepancy.Work.visit_spec,
+ PathDiscrepancy.Work.emit_eq].
+Verified scope PathDiscrepancy.Search.Word.list_runtime. Project closure 334. Type references [PathDiscrepancy.Ordered.NoNegative,
+ PathDiscrepancy.Ordered.uniqueSimple,
+ PathDiscrepancy.Search.Word.run,
+ PathDiscrepancy.Work.extractBill,
+ PathDiscrepancy.Work.vertexBit,
+ PathDiscrepancy.Work.edgeBit,
+ PathDiscrepancy.Work.trialCap]. Proof references [PathDiscrepancy.Work.vertex_limit,
+ PathDiscrepancy.Work.edge_limit,
+ PathDiscrepancy.Work.vertex_charge,
+ PathDiscrepancy.Work.edge_charge,
+ PathDiscrepancy.Work.visit_bound,
+ PathDiscrepancy.Work.extract_limit,
+ PathDiscrepancy.Work.scan_probes,
+ PathDiscrepancy.Search.all_le,
+ PathDiscrepancy.Search.correct].
+Verified scope PathDiscrepancy.PointLine.erdos. Project closure 49. Type references [PathDiscrepancy.RMS.OrderedRanks,
+ PathDiscrepancy.PointLine.Line,
+ PathDiscrepancy.PointLine.points,
+ PathDiscrepancy.PointLine.through,
+ PathDiscrepancy.PointLine.restrict,
+ PathDiscrepancy.PointLine.loss,
+ PathDiscrepancy.RMS.squares]. Proof references [PathDiscrepancy.PointLine.Regular.both,
+ PathDiscrepancy.PointLine.Regular.hereditary,
+ PathDiscrepancy.PointLine.restricted_mass,
+ PathDiscrepancy.PointLine.Regular.second,
+ PathDiscrepancy.PointLine.rate,
+ PathDiscrepancy.RMS.select_rank,
+ PathDiscrepancy.RMS.ordered_larsen,
+ PathDiscrepancy.RMS.rms_trace,
+ PathDiscrepancy.PointLine.two_points,
+ PathDiscrepancy.PointLine.multiplicity,
+ PathDiscrepancy.PointLine.regular_lines].
+Verified scope PathDiscrepancy.PointLine.full_columns. Project closure 40. Type references [PathDiscrepancy.RMS.squares]. Proof references [PathDiscrepancy.PointLine.obstruction,
+ PathDiscrepancy.Residue.square,
+ PathDiscrepancy.Residue.point_lines,
+ PathDiscrepancy.Residue.greedy].
+Verified scope PathDiscrepancy.Grid.privacy_at_one. Project closure 583. Type references [PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Ordered.PrivateLower]. Proof references [PathDiscrepancy.Grid.private_familyThree,
+ PathDiscrepancy.Grid.privacy_familyThree,
+ PathDiscrepancy.Grid.Input.obstructionThree,
+ PathDiscrepancy.Grid.original_obstructionThree,
+ PathDiscrepancy.Domain.obstructionThree,
+ PathDiscrepancy.Ordered.privacy_transferThree,
+ PathDiscrepancy.Ordered.impossibleThree,
+ PathDiscrepancy.Reconstruction.no_linearThree,
+ PathDiscrepancy.Reconstruction.reconstructionThree,
+ PathDiscrepancy.privacy_constantsThree,
+ PathDiscrepancy.Reconstruction.no_release,
+ PathDiscrepancy.Grid.Dyadic.sample_input,
+ PathDiscrepancy.layered_five_one].
+Verified scope PathDiscrepancy.Tree.arc. Project closure 45. Type references [PathDiscrepancy.Tree.Rooted,
+ PathDiscrepancy.linearAnswer,
+ PathDiscrepancy.pairs]. Proof references [PathDiscrepancy.Tree.two_legs,
+ PathDiscrepancy.Tree.Rooted.orient,
+ PathDiscrepancy.Tree.parity_step,
+ PathDiscrepancy.Tree.answer,
+ PathDiscrepancy.pairs_nodup].
+Verified scope PathDiscrepancy.Ladder.Candidate.candidate. Project closure 273. Type references [PathDiscrepancy.Ladder.Candidate.Result,
+ PathDiscrepancy.Ladder.Candidate.thinKeys]. Proof references [PathDiscrepancy.Ladder.Candidate.Certificate,
+ PathDiscrepancy.Ladder.Candidate.key_count,
+ PathDiscrepancy.Ladder.Candidate.positions_eq,
+ PathDiscrepancy.Ladder.Candidate.count_bounds,
+ PathDiscrepancy.Ladder.Candidate.real_stretch,
+ PathDiscrepancy.Ladder.Candidate.path_claim,
+ PathDiscrepancy.Ladder.Candidate.stretch,
+ PathDiscrepancy.Ladder.Candidate.last_grid,
+ PathDiscrepancy.Ladder.Candidate.last_line,
+ PathDiscrepancy.Ladder.Candidate.first_line,
+ PathDiscrepancy.Ladder.Candidate.line_step,
+ PathDiscrepancy.Ladder.Candidate.span,
+ PathDiscrepancy.Ladder.Candidate.size_path,
+ PathDiscrepancy.Ladder.Candidate.switches,
+ PathDiscrepancy.Ladder.Candidate.thin_support,
+ PathDiscrepancy.Ladder.Candidate.thin_walk,
+ PathDiscrepancy.Ladder.Candidate.transfer,
+ PathDiscrepancy.Ladder.Candidate.drawings,
+ PathDiscrepancy.Ladder.Candidate.realize,
+ PathDiscrepancy.Ladder.Candidate.certify,
+ PathDiscrepancy.Ladder.Candidate.all_subsets,
+ PathDiscrepancy.Ladder.Candidate.small_family,
+ PathDiscrepancy.Ladder.exponential,
+ PathDiscrepancy.Ladder.hadamard_rows,
+ PathDiscrepancy.Ladder.twins,
+ PathDiscrepancy.Ladder.embed,
+ PathDiscrepancy.Hadamard.powers,
+ PathDiscrepancy.Ladder.companion].
+Verified scope PathDiscrepancy.Ladder.Candidate.one_column. Project closure 274. Type references [PathDiscrepancy.Ladder.Candidate.Result,
+ PathDiscrepancy.Ladder.Candidate.thinKeys]. Proof references [PathDiscrepancy.Ladder.Candidate.Certificate,
+ PathDiscrepancy.Ladder.Candidate.key_count,
+ PathDiscrepancy.Ladder.Candidate.positions_eq,
+ PathDiscrepancy.Ladder.Candidate.count_bounds,
+ PathDiscrepancy.Ladder.Candidate.real_stretch,
+ PathDiscrepancy.Ladder.Candidate.path_claim,
+ PathDiscrepancy.Ladder.Candidate.stretch,
+ PathDiscrepancy.Ladder.Candidate.last_grid,
+ PathDiscrepancy.Ladder.Candidate.last_line,
+ PathDiscrepancy.Ladder.Candidate.first_line,
+ PathDiscrepancy.Ladder.Candidate.line_step,
+ PathDiscrepancy.Ladder.Candidate.span,
+ PathDiscrepancy.Ladder.Candidate.size_path,
+ PathDiscrepancy.Ladder.Candidate.switches,
+ PathDiscrepancy.Ladder.Candidate.thin_support,
+ PathDiscrepancy.Ladder.Candidate.thin_walk,
+ PathDiscrepancy.Ladder.Candidate.transfer,
+ PathDiscrepancy.Ladder.Candidate.drawings,
+ PathDiscrepancy.Ladder.Candidate.realize,
+ PathDiscrepancy.Ladder.Candidate.certify,
+ PathDiscrepancy.Ladder.Candidate.all_subsets,
+ PathDiscrepancy.Ladder.Candidate.small_family,
+ PathDiscrepancy.Ladder.exponential,
+ PathDiscrepancy.Ladder.hadamard_rows,
+ PathDiscrepancy.Ladder.twins,
+ PathDiscrepancy.Ladder.embed,
+ PathDiscrepancy.Hadamard.powers,
+ PathDiscrepancy.Ladder.companion].
+Verified scope PathDiscrepancy.Historical.lemma_three_seven. Project closure 24. Type references [PathDiscrepancy.Historical.ChazelleLvov,
+ PathDiscrepancy.Historical.threshold,
+ PathDiscrepancy.traceOne,
+ PathDiscrepancy.traceTwo,
+ PathDiscrepancy.FiniteMatrix.hereditary,
+ PathDiscrepancy.FiniteMatrix.disc]. Proof references [PathDiscrepancy.Historical.denominators,
+ PathDiscrepancy.Historical.witness_iff,
+ PathDiscrepancy.FiniteMatrix.worst,
+ PathDiscrepancy.FiniteMatrix.minimizer,
+ PathDiscrepancy.FiniteMatrix.minimum_le,
+ PathDiscrepancy.gram,
+ PathDiscrepancy.bitMatrix].
+Verified scope PathDiscrepancy.Square.obstruction. Project closure 151. Type references [PathDiscrepancy.Square.Example,
+ PathDiscrepancy.Square.Tag,
+ PathDiscrepancy.Square.row,
+ PathDiscrepancy.Square.side,
+ PathDiscrepancy.Square.sites,
+ PathDiscrepancy.RMS.squares]. Proof references [PathDiscrepancy.Square.scales,
+ PathDiscrepancy.Square.select,
+ PathDiscrepancy.Square.construct,
+ PathDiscrepancy.Square.color,
+ PathDiscrepancy.Square.row_info,
+ PathDiscrepancy.Square.span,
+ PathDiscrepancy.Square.move,
+ PathDiscrepancy.Square.loads,
+ PathDiscrepancy.Square.straight_inj,
+ PathDiscrepancy.Square.incident,
+ PathDiscrepancy.Square.sizes,
+ PathDiscrepancy.Square.telescope,
+ PathDiscrepancy.Square.rich,
+ PathDiscrepancy.Square.double_count,
+ PathDiscrepancy.PointLine.full_columns,
+ PathDiscrepancy.Residue.square,
+ PathDiscrepancy.Residue.greedy].
+Verified scope PathDiscrepancy.Square.contrast. Project closure 202. Type references [PathDiscrepancy.RMS.OrderedRanks,
+ PathDiscrepancy.Square.Example,
+ PathDiscrepancy.PointLine.loss,
+ PathDiscrepancy.PointLine.restrict]. Proof references [PathDiscrepancy.Square.obstruction,
+ PathDiscrepancy.Square.Example.regular,
+ PathDiscrepancy.RMS.ordered_larsen,
+ PathDiscrepancy.PointLine.Regular.both,
+ PathDiscrepancy.PointLine.two_points].
+Verified scope PathDiscrepancy.Square.sizes. Project closure 67. Type references [PathDiscrepancy.Square.first,
+ PathDiscrepancy.Square.second,
+ PathDiscrepancy.Square.side]. Proof references [PathDiscrepancy.Square.band_count,
+ PathDiscrepancy.Square.primitive_bound,
+ PathDiscrepancy.Square.lower_count,
+ PathDiscrepancy.Square.upper_count,
+ PathDiscrepancy.Square.geometry,
+ PathDiscrepancy.Square.max_len,
+ PathDiscrepancy.Square.back,
+ PathDiscrepancy.Square.fill].
+Verified scope PathDiscrepancy.uniform_support. Project closure 9. Type references [PathDiscrepancy.UniformTail,
+ PathDiscrepancy.SignTail]. Proof references [PathDiscrepancy.seed_injective, PathDiscrepancy.seed_count].
+Verified scope PathDiscrepancy.Search.Word.fused_eq. Project closure 38. Type references [PathDiscrepancy.Search.Word.fused,
+ PathDiscrepancy.Search.Word.run]. Proof references [PathDiscrepancy.Search.Word.tidy_eq,
+ PathDiscrepancy.Search.Word.fusedPair,
+ PathDiscrepancy.Search.Word.pair].
+Verified scope PathDiscrepancy.Grid.Protected.threshold. Project closure 127. Type references [PathDiscrepancy.Grid.Protected,
+ PathDiscrepancy.Grid.expanded,
+ PathDiscrepancy.Grid.compressed,
+ PathDiscrepancy.Grid.tariff]. Proof references [PathDiscrepancy.Grid.Protected.bypass,
+ PathDiscrepancy.Grid.suppression,
+ PathDiscrepancy.Ordered.erase].
+Verified scope PathDiscrepancy.Grid.Input.all_layers. Project closure 154. Type references [PathDiscrepancy.Grid.Input,
+ PathDiscrepancy.Grid.level,
+ PathDiscrepancy.Grid.expanded]. Proof references [PathDiscrepancy.Grid.source_refines,
+ PathDiscrepancy.Grid.full_layers].
+Verified scope PathDiscrepancy.vertex_algorithm. Project closure 129. Type references [PathDiscrepancy.UniformTail,
+ PathDiscrepancy.vertexColor,
+ PathDiscrepancy.failures,
+ PathDiscrepancy.scan]. Proof references [PathDiscrepancy.Cover.vertex_trial,
+ PathDiscrepancy.Extraction.valid,
+ PathDiscrepancy.uniform_union].
+Verified scope PathDiscrepancy.edge_algorithm. Project closure 138. Type references [PathDiscrepancy.UniformTail,
+ PathDiscrepancy.Edges.edgeColor,
+ PathDiscrepancy.failures,
+ PathDiscrepancy.scan]. Proof references [PathDiscrepancy.Edges.edge_trial,
+ PathDiscrepancy.scan_spec,
+ PathDiscrepancy.Edges.bundle_interval].
+Verified scope PathDiscrepancy.Extraction.no_repeats. Project closure 59. Type references [PathDiscrepancy.Extraction,
+ PathDiscrepancy.Undirected]. Proof references [PathDiscrepancy.block_gap, PathDiscrepancy.residual_segment].
+Verified scope PathDiscrepancy.Grid.planar_all_pairs. Project closure 546. Type references [PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Grid.AllPairs]. Proof references [PathDiscrepancy.Grid.Plane.split,
+ PathDiscrepancy.Grid.Dyadic.sample_input,
+ PathDiscrepancy.Ordered.connected_tables].
+Verified scope PathDiscrepancy.Grid.raw_family. Project closure 484. Type references [PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Ordered.BaseTable,
+ PathDiscrepancy.Ordered.SplitTable]. Proof references [PathDiscrepancy.Grid.Input.raw,
+ PathDiscrepancy.Ordered.connected_tables].
+Verified scope PathDiscrepancy.Shortcuts.appendix_b. Project closure 539. Type references [PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Shortcuts.Ordinary]. Proof references [PathDiscrepancy.Shortcuts.ordinary,
+ PathDiscrepancy.Grid.raw_family].
+Verified scope PathDiscrepancy.Extrema.three_classes. Project closure 714. Type references [PathDiscrepancy.SignTail,
+ PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.Extrema.benchmark]. Proof references [PathDiscrepancy.Extrema.maximum,
+ PathDiscrepancy.Grid.planar_all_pairs,
+ PathDiscrepancy.Extrema.realized.upper].
+Verified scope PathDiscrepancy.Grid.private_constants. Project closure 583. Type references [PathDiscrepancy.Grid.Sampling,
+ PathDiscrepancy.LarsenTrace,
+ PathDiscrepancy.Ordered.PrivateLower]. Proof references [PathDiscrepancy.Ordered.privacy_transfer,
+ PathDiscrepancy.Ordered.impossible,
+ PathDiscrepancy.Grid.privacy_family,
+ PathDiscrepancy.Ordered.private_rate].
+'PathDiscrepancy.Grid.Dyadic.six_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.six_ten_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.Induced.selected_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.Induced.selected_rms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Hadamard.example_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.finite_drawings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Box.grid_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.FiniteMatrix.lower_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Work.table_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.FiniteMatrix.normalized_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.FiniteMatrix.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.FiniteMatrix.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.finite_embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.dilution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.consistent_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.graph_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Residue.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.full_rms_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Packing.packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Separation.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Separation.unique_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.all_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ordered.resolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Window.central_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Residue.point_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Packing.ticket_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.general_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.color_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.both_rms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Window.split_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.same_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.incumbent_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Leaves.all_pairs_ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Leaves.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.discrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Input.graph_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Leaves.amortize' depends on axioms: [propext, Quot.sound]
+'PathDiscrepancy.Leaves.attach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Directed.ordinary_directed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.both_directed_rms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.directed_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.ordered_larsen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.book_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.run_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.list_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.list_runtime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.PointLine.erdos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.PointLine.full_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.from_book' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.curve_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Entropy.decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Window.arc_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Directed.shortest_arcs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Work.visit_bound' depends on axioms: [propext, Quot.sound]
+'PathDiscrepancy.Square.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.contrast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.uniform_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.fused_eq' depends on axioms: [propext, Quot.sound]
+'PathDiscrepancy.Square.scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.primitive_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Square.sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PathDiscrepancy.Historical.threshold : ℝ → ℕ → ℕ → ℕ → ℝ :=
+fun c n T Q => 1 / 4 * Real.exp (Real.log c * (↑n * ↑Q / ↑T ^ 2)) * √(↑T / ↑n)
+def PathDiscrepancy.Historical.ChazelleLvov.{u, v} : Prop :=
+∃ c,
+  0 < c ∧
+    c < 1 ∧
+      ∀ {V : Type u} {I : Type v} [inst : DecidableEq V] (P : Finset I) (S : Finset V) (row : I → Finset V),
+        (∀ i ∈ P, row i ⊆ S) →
+          P.card ≤ S.card →
+            0 < PathDiscrepancy.traceOne P S row →
+              ∃ Y ⊆ S,
+                ∀ (b : V → Bool),
+                  ∃ i ∈ P,
+                    PathDiscrepancy.Historical.threshold c S.card (PathDiscrepancy.traceOne P S row)
+                        (PathDiscrepancy.traceTwo P S row) ≤
+                      ↑(PathDiscrepancy.linearAnswer Y (row i) b).natAbs
+PathDiscrepancy.Historical.lemma_three_seven.{u, v} (ext : PathDiscrepancy.Historical.ChazelleLvov) :
+  ∃ c,
+    0 < c ∧
+      c < 1 ∧
+        ∀ {V : Type u} {I : Type v} [inst : DecidableEq V] (P : Finset I) (S : Finset V) (row : I → Finset V),
+          (∀ i ∈ P, row i ⊆ S) →
+            P.card ≤ S.card →
+              0 < PathDiscrepancy.traceOne P S row →
+                PathDiscrepancy.Historical.threshold c S.card (PathDiscrepancy.traceOne P S row)
+                    (PathDiscrepancy.traceTwo P S row) ≤
+                  ↑(PathDiscrepancy.FiniteMatrix.hereditary S (PathDiscrepancy.FiniteMatrix.disc P row))
+'PathDiscrepancy.Historical.denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Historical.witness_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Historical.lemma_three_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PathDiscrepancy.Ladder.Candidate.Result : ℕ → ℕ → Finset (Finset ℕ) → ℤ → ℝ → Prop :=
+fun n k F d ε =>
+  PathDiscrepancy.Ladder.Candidate.Certificate n k F d ∧
+    ∀ p ∈ PathDiscrepancy.Ladder.family (n * k + 1) (PathDiscrepancy.Ladder.Candidate.rows k F),
+      PathDiscrepancy.Ladder.Candidate.relative (PathDiscrepancy.Ladder.verts (n * k + 1))
+          (PathDiscrepancy.Ladder.Candidate.thin k) ε p ∧
+        PathDiscrepancy.Ladder.Candidate.relative (PathDiscrepancy.Ladder.Candidate.thinKeys n k)
+          PathDiscrepancy.Ladder.line ε (PathDiscrepancy.Edges.edges p)
+PathDiscrepancy.Ladder.Candidate.candidate {ε : ℝ} (pos : 0 < ε) (r : ℕ) :
+  have N := 2 ^ (2 * r + 6);
+  have K := PathDiscrepancy.Ladder.Candidate.count ε;
+  0 < K ∧
+    (PathDiscrepancy.Ladder.Candidate.thinKeys N K).card = N + 1 + 2 * (N * K) ∧
+      PathDiscrepancy.Ladder.Candidate.Result N K (Finset.range N).powerset (↑N / 2) ε ∧
+        ∃ A, A.card ≤ N ∧ PathDiscrepancy.Ladder.Candidate.Result N K A (2 * 2 ^ r) ε
+PathDiscrepancy.Ladder.Candidate.one_column (r : ℕ) :
+  have N := 2 ^ (2 * r + 6);
+  (PathDiscrepancy.Ladder.Candidate.thinKeys N 1).card = N + 1 + 2 * N ∧
+    PathDiscrepancy.Ladder.Candidate.Result N 1 (Finset.range N).powerset (↑N / 2) 1 ∧
+      ∃ A, A.card ≤ N ∧ PathDiscrepancy.Ladder.Candidate.Result N 1 A (2 * 2 ^ r) 1
+'PathDiscrepancy.Ladder.Candidate.candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.Candidate.one_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.Candidate.stretch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Ladder.Candidate.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathDiscrepancy.Grid.privacy_at_one.{u_2} {Ω : Type u_2} (trace : PathDiscrepancy.LarsenTrace)
+  (sampling : PathDiscrepancy.Grid.Sampling ℝ) (E : PathDiscrepancy.Reconstruction.Events Ω) (m : ℕ) :
+  ∃ C K j d,
+    have N := Fintype.card (↥K × Bool);
+    m ≤ N ∧
+      2 ^ j ≤ N ∧
+        N < 2 ^ (j + 1) ∧
+          12 ≤ d ∧
+            N ≤ 2 ^ 73 * j ^ 6 * 12 ^ 4 * d ^ 4 ∧
+              PathDiscrepancy.Ordered.PrivateLower E (PathDiscrepancy.Grid.index K) (Real.exp 1) (1 / ↑N) (2 / 3) d
+'PathDiscrepancy.Grid.privacy_at_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+PathDiscrepancy.Tree.arc.{u_1} {V : Type u_1} [DecidableEq V] {a : V → V → Prop} {r : V} {b : V → List V}
+  (g : PathDiscrepancy.Tree.Rooted a r b) (Y : Finset (V × V)) :
+  ∃ c,
+    ∀ (p : List V),
+      p.Nodup → List.IsChain a p → |PathDiscrepancy.linearAnswer Y (PathDiscrepancy.pairs p).toFinset c| ≤ 2
+'PathDiscrepancy.Tree.arc' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying PathDiscrepancy.Alternation
+replaying PathDiscrepancy.Diagnostics
+replaying PathDiscrepancy.Planar
+replaying PathDiscrepancy.Shatter
+replaying PathDiscrepancy.Trace
+replaying PathDiscrepancy.Routes
+replaying PathDiscrepancy.Upper
+replaying PathDiscrepancy.Layered
+replaying PathDiscrepancy.Lower
+replaying PathDiscrepancy.Cover
+replaying PathDiscrepancy.Coins
+replaying PathDiscrepancy.Vertex
+replaying PathDiscrepancy.Retained
+replaying PathDiscrepancy.Ordered
+replaying PathDiscrepancy.Partial
+replaying PathDiscrepancy.Privacy
+replaying PathDiscrepancy.Maximum
+replaying PathDiscrepancy.Counting
+replaying PathDiscrepancy.Projection
+replaying PathDiscrepancy.SplitCost
+replaying PathDiscrepancy.Erase
+replaying PathDiscrepancy.Scale
+replaying PathDiscrepancy.Queries
+replaying PathDiscrepancy.DirectedSide
+replaying PathDiscrepancy.Pulse
+replaying PathDiscrepancy.Refine
+replaying PathDiscrepancy.Connected
+replaying PathDiscrepancy.Complete
+replaying PathDiscrepancy.Both
+replaying PathDiscrepancy.Events
+replaying PathDiscrepancy.Post
+replaying PathDiscrepancy.Pad
+replaying PathDiscrepancy.Mechanism
+replaying PathDiscrepancy.DPLower
+replaying PathDiscrepancy.Prefixes
+replaying PathDiscrepancy.Cross
+replaying PathDiscrepancy.Budget
+replaying PathDiscrepancy.Keys
+replaying PathDiscrepancy.EdgeProof
+replaying PathDiscrepancy.Hops
+replaying PathDiscrepancy.Energy
+replaying PathDiscrepancy.Crossings
+replaying PathDiscrepancy.Cuts
+replaying PathDiscrepancy.Ranks
+replaying PathDiscrepancy.StripGraph
+replaying PathDiscrepancy.Join
+replaying PathDiscrepancy.Traverse
+replaying PathDiscrepancy.Splice
+replaying PathDiscrepancy.Suppress
+replaying PathDiscrepancy.Preferred
+replaying PathDiscrepancy.Subdivide
+replaying PathDiscrepancy.Transfer
+replaying PathDiscrepancy.Straight
+replaying PathDiscrepancy.Place
+replaying PathDiscrepancy.PlanarLower
+replaying PathDiscrepancy.PlanarRate
+replaying PathDiscrepancy.Spectrum
+replaying PathDiscrepancy.Normalized
+replaying PathDiscrepancy.Lattice
+replaying PathDiscrepancy.Rooted
+replaying PathDiscrepancy.TreeColor
+replaying PathDiscrepancy.Geodesic
+replaying PathDiscrepancy.Intervals
+replaying PathDiscrepancy.Graphs
+replaying PathDiscrepancy.Acyclic
+replaying PathDiscrepancy.GridFamily
+replaying PathDiscrepancy.GridConnect
+replaying PathDiscrepancy.CrossConnect
+replaying PathDiscrepancy.Domain
+replaying PathDiscrepancy.Dyadic
+replaying PathDiscrepancy.Alignment
+replaying PathDiscrepancy.Tables
+replaying PathDiscrepancy.Board
+replaying PathDiscrepancy.Slabs
+replaying PathDiscrepancy.Seams
+replaying PathDiscrepancy.SplitPlane
+replaying PathDiscrepancy.PlanarTables
+replaying PathDiscrepancy.Raw
+replaying PathDiscrepancy.Shortcuts
+replaying PathDiscrepancy.Deletion
+replaying PathDiscrepancy.DeletingRate
+replaying PathDiscrepancy.OrdinaryBound
+replaying PathDiscrepancy.Ladder
+replaying PathDiscrepancy.LadderRows
+replaying PathDiscrepancy.Hadamard
+replaying PathDiscrepancy.Stretch
+replaying PathDiscrepancy.TreeLower
+replaying PathDiscrepancy.Sylvester
+replaying PathDiscrepancy.LadderRate
+replaying PathDiscrepancy.Junction
+replaying PathDiscrepancy.Bypass
+replaying PathDiscrepancy.Contract
+replaying PathDiscrepancy.CutScope
+replaying PathDiscrepancy.FullLayers
+replaying PathDiscrepancy.WitnessLayers
+replaying PathDiscrepancy.FairSigns
+replaying PathDiscrepancy.Paint
+replaying PathDiscrepancy.PrefixRun
+replaying PathDiscrepancy.RunCover
+replaying PathDiscrepancy.IntervalGap
+replaying PathDiscrepancy.NoRepeats
+replaying PathDiscrepancy.Palette
+replaying PathDiscrepancy.PaletteSum
+replaying PathDiscrepancy.ColorTrials
+replaying PathDiscrepancy.Trials
+replaying PathDiscrepancy.ClassRows
+replaying PathDiscrepancy.Gamma
+replaying PathDiscrepancy.ThreeClasses
+replaying PathDiscrepancy.Obstruction
+replaying PathDiscrepancy.PrivacyGrid
+replaying PathDiscrepancy.PrivateRate
+replaying PathDiscrepancy.PrivateFamily
+replaying PathDiscrepancy.Pieces
+replaying PathDiscrepancy.EdgeEvents
+replaying PathDiscrepancy.ExactRows
+replaying PathDiscrepancy.PathCounts
+replaying PathDiscrepancy.PairedGraphs
+replaying PathDiscrepancy.SelectRows
+replaying PathDiscrepancy.Induced
+replaying PathDiscrepancy.SixTen
+replaying PathDiscrepancy.BinaryWalks
+replaying PathDiscrepancy.BinaryMass
+replaying PathDiscrepancy.SelectedMass
+replaying PathDiscrepancy.Rails
+replaying PathDiscrepancy.LineLayout
+replaying PathDiscrepancy.Slots
+replaying PathDiscrepancy.FiniteDrawings
+replaying PathDiscrepancy.ScanWork
+replaying PathDiscrepancy.ColorWork
+replaying PathDiscrepancy.BoxMetric
+replaying PathDiscrepancy.BoxColor
+replaying PathDiscrepancy.Dilution
+replaying PathDiscrepancy.Minimax
+replaying PathDiscrepancy.SelectedMax
+replaying PathDiscrepancy.Primal
+replaying PathDiscrepancy.TableWork
+replaying PathDiscrepancy.ChoosePath
+replaying PathDiscrepancy.LayersValid
+replaying PathDiscrepancy.Relax
+replaying PathDiscrepancy.Cycles
+replaying PathDiscrepancy.TieMetric
+replaying PathDiscrepancy.TiedPaths
+replaying PathDiscrepancy.Consistency
+replaying PathDiscrepancy.GreedyMass
+replaying PathDiscrepancy.ResiduePairs
+replaying PathDiscrepancy.Chunks
+replaying PathDiscrepancy.Progression
+replaying PathDiscrepancy.PointLines
+replaying PathDiscrepancy.Clean
+replaying PathDiscrepancy.Preprocess
+replaying PathDiscrepancy.GraphTrials
+replaying PathDiscrepancy.SquareRMS
+replaying PathDiscrepancy.Windows
+replaying PathDiscrepancy.CenterTrace
+replaying PathDiscrepancy.TagMass
+replaying PathDiscrepancy.Middle
+replaying PathDiscrepancy.CopyMass
+replaying PathDiscrepancy.RawPaths
+replaying PathDiscrepancy.TableRMS
+replaying PathDiscrepancy.Fringe
+replaying PathDiscrepancy.Certificates
+replaying PathDiscrepancy.PackingBound
+replaying PathDiscrepancy.Separation
+replaying PathDiscrepancy.SearchWork
+replaying PathDiscrepancy.PreCost
+replaying PathDiscrepancy.ActiveTips
+replaying PathDiscrepancy.SparseBound
+replaying PathDiscrepancy.EntropyRule
+replaying PathDiscrepancy.PathNets
+replaying PathDiscrepancy.Changes
+replaying PathDiscrepancy.Chaining
+replaying PathDiscrepancy.Pay
+replaying PathDiscrepancy.OneRound
+replaying PathDiscrepancy.Batch
+replaying PathDiscrepancy.SparseRound
+replaying PathDiscrepancy.DenseRound
+replaying PathDiscrepancy.LogFree
+replaying PathDiscrepancy.EntropyInput
+replaying PathDiscrepancy.EdgeCell
+replaying PathDiscrepancy.TaggedMass
+replaying PathDiscrepancy.Slices
+replaying PathDiscrepancy.SplitMass
+replaying PathDiscrepancy.AttachSites
+replaying PathDiscrepancy.DilateMass
+replaying PathDiscrepancy.PlanarMass
+replaying PathDiscrepancy.DrawnRate
+replaying PathDiscrepancy.BothRMS
+replaying PathDiscrepancy.IntegerRows
+replaying PathDiscrepancy.BitRange
+replaying PathDiscrepancy.Leaves
+replaying PathDiscrepancy.Terminals
+replaying PathDiscrepancy.LeafRate
+replaying PathDiscrepancy.LeafScores
+replaying PathDiscrepancy.OrdinaryRMS
+replaying PathDiscrepancy.ArcPaths
+replaying PathDiscrepancy.ArcSigns
+replaying PathDiscrepancy.ArcMass
+replaying PathDiscrepancy.ArcRate
+replaying PathDiscrepancy.ArcGraph
+replaying PathDiscrepancy.ArcDrawing
+replaying PathDiscrepancy.ArcRMS
+replaying PathDiscrepancy.MachineWord
+replaying PathDiscrepancy.WordLayer
+replaying PathDiscrepancy.WordRows
+replaying PathDiscrepancy.WordTrials
+replaying PathDiscrepancy.EntropyCurve
+replaying PathDiscrepancy.BookBudget
+replaying PathDiscrepancy.BookEdge
+replaying PathDiscrepancy.ArcUpper
+replaying PathDiscrepancy.RankInput
+replaying PathDiscrepancy.BlockList
+replaying PathDiscrepancy.PaletteList
+replaying PathDiscrepancy.TrialList
+replaying PathDiscrepancy.WordCost
+replaying PathDiscrepancy.Executable
+replaying PathDiscrepancy.LineTrace
+replaying PathDiscrepancy.LineRatio
+replaying PathDiscrepancy.LineRestriction
+replaying PathDiscrepancy.AffineLines
+replaying PathDiscrepancy.ErdosRMS
+replaying PathDiscrepancy.ErdosGrid
+replaying PathDiscrepancy.PrimitiveCount
+replaying PathDiscrepancy.SquareRows
+replaying PathDiscrepancy.SquareSpan
+replaying PathDiscrepancy.RichRay
+replaying PathDiscrepancy.Pencils
+replaying PathDiscrepancy.PoolCount
+replaying PathDiscrepancy.StraightGrid
+replaying PathDiscrepancy.SquareSelect
+replaying PathDiscrepancy.SquarePrimes
+replaying PathDiscrepancy.SquareColor
+replaying PathDiscrepancy.GridObstruction
+replaying PathDiscrepancy.SquareBoth
+replaying PathDiscrepancy.SeedSupport
+replaying PathDiscrepancy.Fused
+replaying PathDiscrepancy.HistoricalTrace
+replaying CandidateMetric
+replaying CandidateScale
+replaying CandidateGraph
+replaying CandidateFamily
+replaying CandidateResult
+replaying PrivacyAtOne
+replaying TreeArcs
+CP15 clean replay passed.

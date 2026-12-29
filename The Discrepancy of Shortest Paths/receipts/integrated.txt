@@ -1,0 +1,262 @@
+Three additions match earlier Lean bodies, using CP15 definitions directly.
+17 specializations with original conclusion and residual hypotheses intact.
+Strict Net
+61fef737168ca926efb5103c1cd114293a6b40905f147680e33285af85be9d2d  Net.lean
+Strict Rounding
+0c9e13e5ff2500eda2bdbce160c8e85e6fd58cfd1bc087fde587df4649d096ab  Rounding.lean
+Strict Spread
+5cdef920208b4f1b2ac2085eb671353e266ebaaf7987d9e917f0d37de842a57e  Spread.lean
+Strict Realize
+5318b91a8e0b661715cb64039fb2cd72d354e4e445bc9ed1e99d7a284aa35d94  Realize.lean
+Strict ExactGrid
+0ec9321fb62ccaa66f5c7f8cc27c4e2f4660065598c8b992323b1b754ddc539f  ExactGrid.lean
+'PathDiscrepancy.Grid.Dyadic.Net.every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.Net.exact_induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict Direct
+11d22b9bcf7ba7a19e9f6a1bd6710667aac10a3fa8689606869b26d945bb4507  Direct.lean
+'PathDiscrepancy.Grid.Dyadic.Net.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict LineTransfer
+0badfab2a2fa61f1c83969e79b6fc871120963f91003dbf66c0897b671035977  LineTransfer.lean
+'PathDiscrepancy.LineTransfer.undirected_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.LineTransfer.directed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict RMSBoundary
+55aecbbe4244d2fcb6892801c6afab2b9813c0c0c24e4a999f5abe2085a0b0c5  RMSBoundary.lean
+'PathDiscrepancy.RMS.Boundary.simple_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.RMS.Boundary.no_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict SharedTrial
+fbf160c90581911678d6ef7a56139ab65de91df3bad308bf3f07b0e65609d074  SharedTrial.lean
+'PathDiscrepancy.Work.Shared.vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Work.Shared.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict GraphBatch
+7d30f846cc7c28dec46cb2d1eca74f5f036239ac57da89502235986c255b3163  GraphBatch.lean
+'PathDiscrepancy.Search.Word.shared_runtime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strict Specialized
+cb8cc954f5de9f6549f0e25a37962055d6b907130a052540a0078d99a68c8063  Specialized.lean
+Strict Integrated
+a1c2ed2696504d2b612f2c3d435beeb8373de6ded55622f43c8cc1a6fb81886d  Integrated.lean
+Type matched PathDiscrepancy.Grid.private_constants_grid
+Type matched PathDiscrepancy.Grid.Dyadic.six_ten_floor_grid
+Type matched PathDiscrepancy.Leaves.all_pairs_ordinary_grid
+Type matched PathDiscrepancy.Grid.full_rms_family_grid
+Type matched PathDiscrepancy.Grid.privacy_family_grid
+Type matched PathDiscrepancy.Grid.private_family_grid
+Type matched PathDiscrepancy.Grid.private_familyThree_grid
+Type matched PathDiscrepancy.Grid.raw_family_grid
+Type matched PathDiscrepancy.Extrema.three_classes_grid
+Type matched PathDiscrepancy.Grid.both_directed_rms_grid
+Type matched PathDiscrepancy.Shortcuts.appendix_b_grid
+Type matched PathDiscrepancy.Directed.ordinary_directed_grid
+Type matched PathDiscrepancy.Grid.both_rms_grid
+Type matched PathDiscrepancy.Grid.privacy_familyThree_grid
+Type matched PathDiscrepancy.Grid.planar_all_pairs_grid
+Type matched PathDiscrepancy.Grid.Dyadic.six_ten_grid
+Type matched PathDiscrepancy.Grid.privacy_at_one_grid
+Module Net has 43 declarations.
+Module Rounding has 12 declarations.
+Module Spread has 29 declarations.
+Module Realize has 47 declarations.
+Module ExactGrid has 5 declarations.
+Module Direct has 3 declarations.
+Module LineTransfer has 19 declarations.
+Module RMSBoundary has 13 declarations.
+Module SharedTrial has 5 declarations.
+Module GraphBatch has 1 declarations.
+Module Specialized has 17 declarations.
+Audited 194 new and located 2934 frozen declarations. 17 type matches.
+Checked closure PathDiscrepancy.Grid.Dyadic.Net.paper
+Checked closure PathDiscrepancy.Grid.Dyadic.Net.exact_induced
+Checked closure PathDiscrepancy.Search.Word.shared_runtime
+Checked closure PathDiscrepancy.LineTransfer.directed_bound
+Checked closure PathDiscrepancy.LineTransfer.undirected_bound
+Checked closure PathDiscrepancy.RMS.Boundary.simple_paths
+structure PathDiscrepancy.Grid.Dyadic.Sample.{u_2} (R : Type u_2) [Field R] [LinearOrder R] (k : ℕ) : Type u_2
+number of parameters: 4
+fields:
+  PathDiscrepancy.Grid.Dyadic.Sample.ψ : ℕ → R
+  PathDiscrepancy.Grid.Dyadic.Sample.f : ℕ → ℕ → ℕ
+  PathDiscrepancy.Grid.Dyadic.Sample.shifts : ∀ (i : ℕ),
+      i + 1 < PathDiscrepancy.Grid.Dyadic.layers k → 0 < self.ψ (i + 1) - self.ψ i ∧ self.ψ (i + 1) - self.ψ i < 1
+  PathDiscrepancy.Grid.Dyadic.Sample.nearest : ∀ i < PathDiscrepancy.Grid.Dyadic.number k,
+      PathDiscrepancy.Grid.picks self.ψ (PathDiscrepancy.Grid.Dyadic.direction R k i)
+        (PathDiscrepancy.Grid.Dyadic.layers k) (PathDiscrepancy.Grid.Dyadic.cap k) (self.f i)
+  PathDiscrepancy.Grid.Dyadic.Sample.peak : ∀
+      v ∈ PathDiscrepancy.Grid.nodes (PathDiscrepancy.Grid.Dyadic.layers k) (PathDiscrepancy.Grid.Dyadic.height k),
+      PathDiscrepancy.Grid.Dyadic.loads k self.f v v ≤ PathDiscrepancy.Grid.Dyadic.count k
+  PathDiscrepancy.Grid.Dyadic.Sample.overlap : ∀ (u v : PathDiscrepancy.Grid.Node),
+      u ≠ v →
+        PathDiscrepancy.gap u.1 v.1 * PathDiscrepancy.Grid.Dyadic.loads k self.f u v ≤
+          max (16 * PathDiscrepancy.Grid.Dyadic.mesh k * (4 * k)) (PathDiscrepancy.gap u.1 v.1)
+constructor:
+  PathDiscrepancy.Grid.Dyadic.Sample.mk.{u_2} {R : Type u_2} [Field R] [LinearOrder R] {k : ℕ} (ψ : ℕ → R)
+    (f : ℕ → ℕ → ℕ)
+    (shifts : ∀ (i : ℕ), i + 1 < PathDiscrepancy.Grid.Dyadic.layers k → 0 < ψ (i + 1) - ψ i ∧ ψ (i + 1) - ψ i < 1)
+    (nearest :
+      ∀ i < PathDiscrepancy.Grid.Dyadic.number k,
+        PathDiscrepancy.Grid.picks ψ (PathDiscrepancy.Grid.Dyadic.direction R k i)
+          (PathDiscrepancy.Grid.Dyadic.layers k) (PathDiscrepancy.Grid.Dyadic.cap k) (f i))
+    (peak :
+      ∀ v ∈ PathDiscrepancy.Grid.nodes (PathDiscrepancy.Grid.Dyadic.layers k) (PathDiscrepancy.Grid.Dyadic.height k),
+        PathDiscrepancy.Grid.Dyadic.loads k f v v ≤ PathDiscrepancy.Grid.Dyadic.count k)
+    (overlap :
+      ∀ (u v : PathDiscrepancy.Grid.Node),
+        u ≠ v →
+          PathDiscrepancy.gap u.1 v.1 * PathDiscrepancy.Grid.Dyadic.loads k f u v ≤
+            max (16 * PathDiscrepancy.Grid.Dyadic.mesh k * (4 * k)) (PathDiscrepancy.gap u.1 v.1)) :
+    PathDiscrepancy.Grid.Dyadic.Sample R k
+structure PathDiscrepancy.Grid.Dyadic.Induced.{u_2} (R : Type u_2) [Field R] [LinearOrder R] (k b : ℕ) : Type u_2
+number of parameters: 5
+fields:
+  PathDiscrepancy.Grid.Dyadic.Induced.h : PathDiscrepancy.Grid.Input R 1048576 2 (PathDiscrepancy.Grid.Dyadic.total k)
+  PathDiscrepancy.Grid.Dyadic.Induced.P : Finset ℕ
+  PathDiscrepancy.Grid.Dyadic.Induced.chosen : PathDiscrepancy.Grid.Dyadic.selected self.h self.P b
+  PathDiscrepancy.Grid.Dyadic.Induced.C : Finset R
+  PathDiscrepancy.Grid.Dyadic.Induced.loc : PathDiscrepancy.Grid.Node → PathDiscrepancy.Grid.Site self.C
+  PathDiscrepancy.Grid.Dyadic.Induced.K : Finset (PathDiscrepancy.Grid.Site self.C)
+  PathDiscrepancy.Grid.Dyadic.Induced.W : R
+  PathDiscrepancy.Grid.Dyadic.Induced.Q : ℕ → List (PathDiscrepancy.Grid.Site self.C)
+  PathDiscrepancy.Grid.Dyadic.Induced.draw : PathDiscrepancy.Grid.placed self.h.ψ
+      (PathDiscrepancy.Grid.nodes self.h.L self.h.m) self.loc
+  PathDiscrepancy.Grid.Dyadic.Induced.base : (Finset.image self.loc
+          (PathDiscrepancy.Grid.nodes self.h.L self.h.m)).card =
+      PathDiscrepancy.Grid.Dyadic.total k
+  PathDiscrepancy.Grid.Dyadic.Induced.sub : Finset.image self.loc (PathDiscrepancy.Grid.nodes self.h.L self.h.m) ⊆
+      self.K
+  PathDiscrepancy.Grid.Dyadic.Induced.planar : PathDiscrepancy.Grid.Plane
+      (PathDiscrepancy.Grid.lattice self.h.L self.h.m self.h.D) self.h.ψ self.K
+  PathDiscrepancy.Grid.Dyadic.Induced.size : self.K.card = PathDiscrepancy.Grid.Dyadic.targetSize k b
+  PathDiscrepancy.Grid.Dyadic.Induced.pos : 0 < self.W
+  PathDiscrepancy.Grid.Dyadic.Induced.old_count : (Finset.image
+          (fun i => List.map self.loc (PathDiscrepancy.Grid.walks self.h.L self.h.j self.h.f i)) self.P).card =
+      PathDiscrepancy.Grid.Dyadic.total k * b
+  PathDiscrepancy.Grid.Dyadic.Induced.new_count : (Finset.image self.Q self.P).card =
+      PathDiscrepancy.Grid.Dyadic.total k * b
+  PathDiscrepancy.Grid.Dyadic.Induced.paths : ∀ i ∈ self.P,
+      ∃ s t,
+        PathDiscrepancy.Ordered.uniqueSimple
+            (PathDiscrepancy.Grid.compressed (PathDiscrepancy.Grid.lattice self.h.L self.h.m self.h.D) self.h.ψ
+              (Finset.image self.loc (PathDiscrepancy.Grid.nodes self.h.L self.h.m)))
+            (PathDiscrepancy.Grid.tariff self.W) s t
+            (List.map self.loc (PathDiscrepancy.Grid.walks self.h.L self.h.j self.h.f i)) ∧
+          PathDiscrepancy.Ordered.uniqueSimple
+              (PathDiscrepancy.Grid.compressed (PathDiscrepancy.Grid.lattice self.h.L self.h.m self.h.D) self.h.ψ
+                self.K)
+              (PathDiscrepancy.Grid.tariff self.W) s t (self.Q i) ∧
+            PathDiscrepancy.retain (Finset.image self.loc (PathDiscrepancy.Grid.nodes self.h.L self.h.m)) (self.Q i) =
+                List.map self.loc (PathDiscrepancy.Grid.walks self.h.L self.h.j self.h.f i) ∧
+              (self.Q i).toFinset ⊆ self.K
+constructor:
+  PathDiscrepancy.Grid.Dyadic.Induced.mk.{u_2} {R : Type u_2} [Field R] [LinearOrder R] {k b : ℕ}
+    (h : PathDiscrepancy.Grid.Input R 1048576 2 (PathDiscrepancy.Grid.Dyadic.total k)) (P : Finset ℕ)
+    (chosen : PathDiscrepancy.Grid.Dyadic.selected h P b) (C : Finset R)
+    (loc : PathDiscrepancy.Grid.Node → PathDiscrepancy.Grid.Site C) (K : Finset (PathDiscrepancy.Grid.Site C)) (W : R)
+    (Q : ℕ → List (PathDiscrepancy.Grid.Site C))
+    (draw : PathDiscrepancy.Grid.placed h.ψ (PathDiscrepancy.Grid.nodes h.L h.m) loc)
+    (base : (Finset.image loc (PathDiscrepancy.Grid.nodes h.L h.m)).card = PathDiscrepancy.Grid.Dyadic.total k)
+    (sub : Finset.image loc (PathDiscrepancy.Grid.nodes h.L h.m) ⊆ K)
+    (planar : PathDiscrepancy.Grid.Plane (PathDiscrepancy.Grid.lattice h.L h.m h.D) h.ψ K)
+    (size : K.card = PathDiscrepancy.Grid.Dyadic.targetSize k b) (pos : 0 < W)
+    (old_count :
+      (Finset.image (fun i => List.map loc (PathDiscrepancy.Grid.walks h.L h.j h.f i)) P).card =
+        PathDiscrepancy.Grid.Dyadic.total k * b)
+    (new_count : (Finset.image Q P).card = PathDiscrepancy.Grid.Dyadic.total k * b)
+    (paths :
+      ∀ i ∈ P,
+        ∃ s t,
+          PathDiscrepancy.Ordered.uniqueSimple
+              (PathDiscrepancy.Grid.compressed (PathDiscrepancy.Grid.lattice h.L h.m h.D) h.ψ
+                (Finset.image loc (PathDiscrepancy.Grid.nodes h.L h.m)))
+              (PathDiscrepancy.Grid.tariff W) s t (List.map loc (PathDiscrepancy.Grid.walks h.L h.j h.f i)) ∧
+            PathDiscrepancy.Ordered.uniqueSimple
+                (PathDiscrepancy.Grid.compressed (PathDiscrepancy.Grid.lattice h.L h.m h.D) h.ψ K)
+                (PathDiscrepancy.Grid.tariff W) s t (Q i) ∧
+              PathDiscrepancy.retain (Finset.image loc (PathDiscrepancy.Grid.nodes h.L h.m)) (Q i) =
+                  List.map loc (PathDiscrepancy.Grid.walks h.L h.j h.f i) ∧
+                (Q i).toFinset ⊆ K) :
+    PathDiscrepancy.Grid.Dyadic.Induced R k b
+PathDiscrepancy.Grid.Dyadic.Net.sample.{u_2} (R : Type u_2) [Field R] [LinearOrder R] [IsStrictOrderedRing R] (a : ℕ)
+  (ha : 5 ≤ a) : PathDiscrepancy.Grid.Dyadic.Sample R (2 ^ a)
+PathDiscrepancy.Grid.Dyadic.Net.every.{u_1} (R : Type u_1) [Field R] [LinearOrder R] [IsStrictOrderedRing R] (a : ℕ)
+  (ha : 5 ≤ a) : Nonempty (PathDiscrepancy.Grid.Dyadic.Sample R (2 ^ a))
+PathDiscrepancy.Grid.Dyadic.Net.exact_induced.{u_1} (R : Type u_1) [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+  (a : ℕ) (ha : 5 ≤ a) :
+  have k := 2 ^ a;
+  have b := 20 + k * 2 + a * 2;
+  PathDiscrepancy.Grid.Dyadic.total k = 2 ^ b ∧ Nonempty (PathDiscrepancy.Grid.Dyadic.Induced R k b)
+PathDiscrepancy.Grid.Dyadic.Net.paper.{u_2} (R : Type u_2) [Field R] [LinearOrder R] [IsStrictOrderedRing R] (m : ℕ) :
+  ∃ n b C E ψ W S K Q,
+    m ≤ n ∧
+      n = 2 ^ b ∧
+        S.card = n ∧
+          S ⊆ K ∧
+            K.card = n * (3 * (1048576 + 1) ^ 3 * b ^ 6) ∧
+              PathDiscrepancy.Grid.Dyadic.Net.weighted E ψ S W ∧
+                PathDiscrepancy.Grid.Dyadic.Net.weighted E ψ K W ∧
+                  PathDiscrepancy.Grid.Plane E ψ K ∧
+                    Q.card = n * b ∧
+                      (Finset.image (PathDiscrepancy.retain S) Q).card = n * b ∧
+                        ∀ q ∈ Q,
+                          q.toFinset ⊆ K ∧
+                            (PathDiscrepancy.retain S q).toFinset ⊆ S ∧
+                              ∃ s t,
+                                PathDiscrepancy.Ordered.uniqueSimple (PathDiscrepancy.Grid.compressed E ψ K)
+                                    (PathDiscrepancy.Grid.tariff W) s t q ∧
+                                  PathDiscrepancy.Ordered.uniqueSimple (PathDiscrepancy.Grid.compressed E ψ S)
+                                    (PathDiscrepancy.Grid.tariff W) s t (PathDiscrepancy.retain S q)
+PathDiscrepancy.Grid.Dyadic.six_ten_grid.{u} {R : Type u} [Field R] [LinearOrder R] [IsStrictOrderedRing R] (m : ℕ) :
+  ∃ k b,
+    m ≤ PathDiscrepancy.Grid.Dyadic.total k ∧
+      PathDiscrepancy.Grid.Dyadic.total k = 2 ^ b ∧ Nonempty (PathDiscrepancy.Grid.Dyadic.Induced R k b)
+PathDiscrepancy.Grid.planar_all_pairs_grid.{u} {R : Type u} [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+  (trace : PathDiscrepancy.LarsenTrace) (n : ℕ) : PathDiscrepancy.Grid.AllPairs R n
+PathDiscrepancy.Grid.privacy_at_one_grid.{u_1} {Ω : Type u_1} (trace : PathDiscrepancy.LarsenTrace)
+  (E : PathDiscrepancy.Reconstruction.Events Ω) (m : ℕ) :
+  ∃ C K j d,
+    have N := Fintype.card (↥K × Bool);
+    m ≤ N ∧
+      2 ^ j ≤ N ∧
+        N < 2 ^ (j + 1) ∧
+          12 ≤ d ∧
+            N ≤ 2 ^ 73 * j ^ 6 * 12 ^ 4 * d ^ 4 ∧
+              PathDiscrepancy.Ordered.PrivateLower E (PathDiscrepancy.Grid.index K) (Real.exp 1) (1 / ↑N) (2 / 3) d
+PathDiscrepancy.Search.Word.shared_runtime.{u, u_1} {V : Type u} {R : Type u_1} [DecidableEq V] [Fintype V] [Field R]
+  [LinearOrder R] [IsStrictOrderedRing R] {a : V → V → Prop} [DecidableRel a] {w : V → V → R} {L : List V} {k b : ℕ}
+  {r : R} {z : V → V → ℤ} (price : 0 < r) (repr : ∀ (x y : V), ↑(z x y) = r * w x y)
+  (scale : ∀ (x y : V), (z x y).natAbs ≤ 2 ^ b) (all : ∀ (v : V), v ∈ L) (nd : L.Nodup)
+  (nn : PathDiscrepancy.Ordered.NoNegative a w)
+  (exists_unique : ∀ (x y : V), ∃ q, PathDiscrepancy.Ordered.uniqueSimple a w x y q) (sym : ∀ (x y : V), a x y → a y x)
+  (ws : ∀ (x y : V), w x y = w y x) (pos : 0 < k) :
+  have n := L.length;
+  have out :=
+    PathDiscrepancy.Search.Word.run a (PathDiscrepancy.Search.Word.encode (PathDiscrepancy.Search.Word.width n b) z) L;
+  have ps := out.1;
+  (∀ (xs : List V) (coin : List V ⊕ V → Bool),
+      xs.Nodup →
+        have bits := PathDiscrepancy.Work.Shared.batch ps xs.toFinset k id id coin xs;
+        List.map Prod.fst bits = List.map (fun x => (PathDiscrepancy.Work.vertexBit ps xs.toFinset k coin x).1) xs ∧
+          PathDiscrepancy.Work.Shared.charge out.2 ps xs.toFinset k bits ≤ PathDiscrepancy.Work.trialCap n) ∧
+    ∀ (xs : List (Sym2 V)) (coin : List V ⊕ Sym2 V → Bool),
+      xs.Nodup →
+        xs.toFinset ⊆ PathDiscrepancy.Edges.ground ps.toFinset →
+          have bits :=
+            PathDiscrepancy.Work.Shared.batch ps L.toFinset k PathDiscrepancy.Edges.edges
+              (fun t => PathDiscrepancy.retain xs.toFinset (PathDiscrepancy.Edges.edges t)) coin xs;
+          List.map Prod.fst bits =
+              List.map (fun x => (PathDiscrepancy.Work.edgeBit ps L.toFinset k xs.toFinset coin x).1) xs ∧
+            PathDiscrepancy.Work.Shared.charge out.2 ps L.toFinset k bits ≤ PathDiscrepancy.Work.trialCap n
+'PathDiscrepancy.Grid.Dyadic.Net.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.Net.exact_induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.Dyadic.six_ten_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Search.Word.shared_runtime' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Net
+replaying Rounding
+replaying Spread
+replaying Realize
+replaying ExactGrid
+replaying Direct
+replaying LineTransfer
+replaying RMSBoundary
+replaying SharedTrial
+replaying GraphBatch
+replaying Specialized
+replaying Integrated
+Integrated replay passed.

@@ -1,0 +1,55 @@
+number	page	layout_line	source_start
+1.1	2	33	Theorem 1.1 (Main Result, Informal). The discrepancy of unique shortest path systems in weig
+1.2	3	27	Definition 1.2 (Edge and Vertex Incidence Matrices). Given a graph G = (V, E) and a set of
+1.3	3	42	Definition 1.3 (Discrepancy and Hereditary Discrepancy). Given a matrix A ∈ Rm×n , its discr
+1.4	4	18	Definition 1.4 (ℓ2 -Discrepancy and ℓ2 -Hereditary Discrepancy). Given a matrix A ∈ Rm×n , i
+1.5	4	38	Theorem 1.5 (Main Result).
+1.6	5	60	Theorem 1.6. For any n-node, m-edge directed weighted graph G with a unique shortest path
+1.6	13	52	Theorem 1.6. For any n-node, m-edge directed weighted graph G with a unique shortest path
+1.7	6	34	Theorem 1.7 (Informal version of Corollaries 7.1 and F.1). The (ε, δ)-DP APSD problem and
+3.1	10	6	Definition 3.1. A path system S = (V, Π) is consistent if no two paths in S intersect, split
+3.2	10	33	Observation 3.2. When Π is a set of paths with size polynomial in n, then disc(Π) = O( n log
+3.3	10	36	Observation 3.3. When the longest path in Π has D vertices we have disc(Π) = O( D log n). Th
+3.4	10	48	Observation 3.4. Denote by disc(n) (and herdisc(n)) the maximum discrepancy (maximum heredi-
+3.5	12	5	Definition 3.5 (Primal Shatter Function). Let (X, R) be a set system, i.e., X is a ground se
+3.6	12	14	Proposition 3.6 (Theorem 1.2 in Matousek [50]). Given a set system (X, R), the discrepancy o
+3.7	12	23	Lemma 3.7 (Trace Bound of Chazelle and Lyov [20]). If A is an m by n incidence matrix and
+3.8	12	32	Lemma 3.8 (Trace Bound of Larsen [45]). If A is an m by n incidence matrix and M = A⊤ A,
+3.9	13	1	Lemma 3.9 (Lemma 1 of Bodwin and Hoppenworth [14]). For any p ∈ [1, n2 ], there is an infini
+3.10	13	20	Proposition 3.10 (ChernoffPbound). Let X1 , . . . , Xn be n independent random variables wit
+3.11	13	34	Proposition 3.11 (Additive Chernoff P bound). Let X1 , . . . , Xn be n independent random va
+5.1	14	40	Theorem 5.1. There are examples of n-vertex undirected weighted graphs G with a unique short
+5.2	15	60	Theorem 5.2. For a consistent path system S = (V, Π) in an undirected graph where |V | = n a
+5.3	16	14	Proposition 5.3. Path cover Π′ satisfies the following properties:
+5.4	17	17	Proposition 5.4. For each path π ′ in path cover Π′ ,
+5.5	17	41	Proposition 5.5. With high probability, χ(π) = O(n1/4 log1/2 n).
+5.6	19	15	Theorem 5.6. For all consistent path systems S = (V, Π) where |V | = n and |Π| = poly(n) wit
+5.7	19	43	Proposition 5.7. Path cover Π′ satisfies all properties of Proposition 5.3, as well as the f
+5.8	21	26	Proposition 5.8. For each path π ′ in path cover Π′ ,
+5.9	22	5	Proposition 5.9 (Discrepancy of E1 ). With high probability, 1/4 log1/2 n).
+5.10	22	41	Proposition 5.10 (Discrepancy of E2 ). With high probability, 1/4 log1/2 (n)).
+5.11	22	64	Proposition 5.11 (Discrepancy of E3 ). With high probability, 1/4 log1/2 (n)).
+6.1	25	24	Theorem6.1. There  exists an n-vertex undirected planar graph with hereditary vertex discr
+6.2	26	24	Proposition 6.2. Consider the graph drawing of graph G where the nodes v in V are drawn as
+6.3	28	7	Proposition 6.3. Graph G′′ is planar and has O(n log6 n) nodes.
+6.4	28	11	Remark 6.4. Graph G′′ is obtained from graph G′ by deleting degree-two nodes and updating th
+6.5	28	23	Lemma 6.5. Each path in Π′ is the unique shortest path between its endpoints in G′ .
+6.6	28	29	Claim 6.6. The vertices of graph G′ can be partitioned into disjoint layers L′1 , . . . , L′
+6.7	28	40	Claim 6.7. Fix an (s, t)-path π ∈ Π′ in G′ . We may assume without loss of generality that a
+6.8	29	1	Proposition 6.8 (c.f. Proposition 1 of [14]). With probability 1, for every i ∈ [1, ℓ − 1] a
+6.9	29	9	Proposition 6.9 (c.f. Proposition 3 of [14]). Let α1 , . . . , αk , b, x1 , . . . , xk ∈ R+ 
+6.10	30	38	Lemma 6.10 (c.f. Lemma 1 of [14]). There is an infinite family of Θ(n log6 n)-node planar un
+7.1	31	6	Lemma 7.1. Any bipartite graph has Θ(1) discrepancy. But there exist n-vertex weighted bipar
+7.2	31	24	Lemma 7.2. Let T = (V, E, w) be an undirected tree graph. The hereditary (vertex or edge)
+8.1	31	45	Lemma 8.1 ([45]). For an m × n real matrix A, let λ1 ≥ λ2 ≥ · · · λn ≥ 0 denote the eigenval
+9.1	33	1	Corollary 9.1. Given an n-node undirected graph,√ for any β ∈ (0, 1) and ε, δ > 0, no (ε, δ)
+9.2	33	9	Definition 9.2 (Neighboring weights [58]). For a graph G = (V, E), let w, w′ : E → R≥0 be tw
+9.3	33	13	Definition 9.3 (Differentially Private APSD [58]). Let w, w′ : E → R≥0 be weight functions, 
+9.4	33	23	Lemma 9.4 (Lemma 4.1 in [21]). Let (V, Π) be a shortest path system with incidence matrix A,
+9.5	33	29	Lemma 9.5. For any β ∈ (0, 1), there exists ε, δ such that for any A, no (ε, δ)-DP algorithm
+A.1	38	12	Theorem A.1. There is a planar graph G = (V, E) such that the following is true for any colo
+B.1	40	42	Theorem B.1. There are examples of n-node undirected weighted graphs G with a unique shortes
+C.1	42	1	Lemma C.1 (Matoušek et al. [52]). For any real m × n matrix A ∈ Rm×n , there exists absolute
+C.2	42	9	Corollary C.2. Let AG be the incident matrix for unique shortest path system on an n vertice
+D.1	42	33	Corollary D.1 (Formal version of Theorem 1.7). Given an n-node undirected graph, for any β ∈
+D.2	42	37	Definition D.2 (Differentially Private Range Queries). Let (R = (X, S), f ) be a system of r

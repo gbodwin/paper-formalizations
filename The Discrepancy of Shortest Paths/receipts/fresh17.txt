@@ -1,0 +1,90 @@
+Strict HalfMass
+93bd248fd975e38fa51e5c58526a7fba82f019ecb95b90fc4f42a0ff119c9844  HalfMass.lean
+Strict TreeMass
+48c774cbcee7ce90e693e02ece28d32a853ed19ef13bc9d09894c4f728c5baa1  TreeMass.lean
+Strict EveryTree
+387790e4a8809734f1a45d524c22b58539a1e07642074f95dbb93329d4986fd1  EveryTree.lean
+Strict TraceExact
+1bb4d59472d1a61348c3c5d0ab125aba239e2ad9cf0167785f11a11d43465fdb  TraceExact.lean
+Strict SharpDirected
+d3b943532f4ecf57d45b4367694df4cf4dacc299b4bb4f58e25c3d25145ac3b9  SharpDirected.lean
+Strict TableBounds
+e78495fa2166c07a11fbc67bdc8710f029559082d2ae9ee67c3dca3b4ac171e9  TableBounds.lean
+Strict DiscrepancyFinal
+cfcbd933676f102c868d03d4a280967fa9fe3e97074fe205abbaed0d87ed3fde  DiscrepancyFinal.lean
+HalfMass contains 15 declarations
+TreeMass contains 11 declarations
+EveryTree contains 10 declarations
+TraceExact contains 6 declarations
+SharpDirected contains 13 declarations
+TableBounds contains 2 declarations
+DiscrepancyFinal contains 3 declarations
+Verified dependencies PathDiscrepancy.SharpDirected.family
+Verified dependencies PathDiscrepancy.SharpDirected.transfer
+Verified dependencies PathDiscrepancy.RMS.Rectangular.display
+Verified dependencies PathDiscrepancy.HalfMass.family
+Verified dependencies PathDiscrepancy.HalfMass.all_pairs
+Verified dependencies PathDiscrepancy.Entropy.book_restricted
+Verified dependencies PathDiscrepancy.Entropy.sparse
+Audited 3130 frozen and 60 supplement declarations, total 3190.
+PathDiscrepancy.SharpDirected.family.{u_1} (R : Type u_1) [Field R] [LinearOrder R] [IsStrictOrderedRing R]
+  (trace : PathDiscrepancy.LarsenTrace) (m : ℕ) :
+  ∃ C K G l g,
+    have N := Fintype.card (↥K × Bool);
+    m ≤ N ∧
+      1 ≤ g ∧
+        2 ^ g ≤ N ∧
+          (∀ (x y : ↥K × Bool), PathDiscrepancy.Ordered.graph G l x y → x.2 ≠ y.2) ∧
+            PathDiscrepancy.SharpDirected.Table R (PathDiscrepancy.Ordered.graph G l) N (16 * (2 * (2 ^ 68 * g ^ 2)))
+PathDiscrepancy.SharpDirected.transfer.{u_1, u_2} {V : Type u_1} [DecidableEq V] [Fintype V] {R : Type u_2} [Field R]
+  [LinearOrder R] [IsStrictOrderedRing R] {G : Finset (V × V)} {l : V → ℕ} {n B : ℕ}
+  (h : PathDiscrepancy.Ordered.SplitTable R G l n B) :
+  PathDiscrepancy.SharpDirected.Table R (PathDiscrepancy.Ordered.graph G l) n (16 * B)
+PathDiscrepancy.RMS.Rectangular.display {m n : ℕ} (ext : PathDiscrepancy.RMS.Rectangular.Lemma81)
+  (A : Fin m → Fin n → ℝ) (pos : 0 < min m n) (ht : 0 < PathDiscrepancy.RMS.Rectangular.first A) :
+  ∃ Y,
+    ∀ (c : Fin n → Bool),
+      PathDiscrepancy.RMS.Rectangular.first A ^ 5 * ↑m ≤
+        128 * Real.pi * Real.exp 1 ^ 2 * ↑(min m n) ^ 2 * ↑(max m n) * PathDiscrepancy.RMS.Rectangular.second A ^ 2 *
+          PathDiscrepancy.RMS.Rectangular.S A Y c
+PathDiscrepancy.HalfMass.family.{u_1, u_2} {X : Type u_1} [DecidableEq X] [Fintype X] (r : X) (R : Type u_2) [Field R]
+  [LinearOrder R] [IsStrictOrderedRing R] :
+  have a := PathDiscrepancy.Leaves.link (PathDiscrepancy.HalfMass.star r);
+  (∃ b, PathDiscrepancy.Tree.Rooted a (PathDiscrepancy.Leaves.core r) b) ∧
+    (∀ (x y : X × Bool), a x y → PathDiscrepancy.HalfMass.colour r x ≠ PathDiscrepancy.HalfMass.colour r y) ∧
+      ∃ w T,
+        PathDiscrepancy.Shortcuts.System a w T ∧
+          PathDiscrepancy.HalfMass.Mass T ∧
+            ∀ (x y : X × Bool),
+              PathDiscrepancy.Directed.UniqueShortest (PathDiscrepancy.Directed.oriented a) (fun e => w e.1 e.2) x
+                  (PathDiscrepancy.pairs (T x y)) y ∧
+                PathDiscrepancy.Directed.vertices (PathDiscrepancy.pairs (T x y)) y = T x y
+PathDiscrepancy.HalfMass.all_pairs.{u_3} {V : Type u_3} [DecidableEq V] [Fintype V] (hn : 2 ≤ Fintype.card V)
+  (T : V → V → List V) (start : ∀ (x y : V), (T x y).head? = some x) (stop : ∀ (x y : V), (T x y).getLast? = some y) :
+  (PathDiscrepancy.HalfMass.Universal fun i => (T i.1 i.2).toFinset) ∧
+    (PathDiscrepancy.HalfMass.Universal fun i => PathDiscrepancy.Edges.row (T i.1 i.2)) ∧
+      PathDiscrepancy.HalfMass.Universal fun i => (PathDiscrepancy.pairs (T i.1 i.2)).toFinset
+PathDiscrepancy.Entropy.book_restricted.{u, u_1} {V : Type u} [DecidableEq V] [Fintype V] {R : Type u_1} [Field R]
+  [LinearOrder R] [IsStrictOrderedRing R] {a : V → V → Prop} {w : V → V → R} {K : ℕ}
+  (ext : PathDiscrepancy.Entropy.Book K) (sym : ∀ (x y : V), a x y → a y x) (ws : ∀ (x y : V), w x y = w y x)
+  (nn : PathDiscrepancy.Ordered.NoNegative a w) (T : V → V → List V)
+  (unique : ∀ (x y : V), PathDiscrepancy.Ordered.uniqueSimple a w x y (T x y)) (Y : Finset (Sym2 V)) :
+  ∃ c,
+    ∀ (x y : V),
+      (PathDiscrepancy.linearAnswer Y (PathDiscrepancy.Edges.row (T x y)) c).natAbs ^ 4 ≤
+        PathDiscrepancy.Entropy.coefficient (5 * K * 245760 * 64 ^ 5) * Fintype.card V
+PathDiscrepancy.Entropy.sparse.{u, u_1} {V : Type u} [DecidableEq V] [Fintype V] {R : Type u_1} [Field R]
+  [LinearOrder R] [IsStrictOrderedRing R] {K : ℕ} (ext : PathDiscrepancy.MatousekTwo K)
+  (E : Finset (PathDiscrepancy.Directed.Arc V)) (d : PathDiscrepancy.Directed.Arc V → R)
+  (π : V → V → List (PathDiscrepancy.Directed.Arc V))
+  (all : ∀ (x y : V), PathDiscrepancy.Directed.UniqueShortest E d x (π x y) y) (size : E.card ≤ 6 * Fintype.card V) :
+  PathDiscrepancy.herdiscFourthLE E (PathDiscrepancy.Directed.edgeRows π) (K * (6 * Fintype.card V)) ∧
+    PathDiscrepancy.RMS.Upper Finset.univ E (fun e => (π e.1 e.2).toFinset) (K * (6 * Fintype.card V))
+replaying HalfMass
+replaying TreeMass
+replaying EveryTree
+replaying TraceExact
+replaying SharpDirected
+replaying TableBounds
+replaying DiscrepancyFinal
+Supplement replay passed.

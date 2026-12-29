@@ -1,0 +1,18 @@
+793f8d72f6a01cb846219170be3a136bf03d481ac62d85dd3f591f085f72be07  RawDiagnostic.lean
+PathDiscrepancy.Grid.RawDiagnostic.every.{u_2} (R : Type u_2) [Field R] [LinearOrder R] [IsStrictOrderedRing R] (a : ℕ)
+  (ha : 5 ≤ a) :
+  have k := 2 ^ a;
+  have s := Net.sample R a ha;
+  ∃ i < number k,
+    start k i = 0 ∧
+      direction R k i = 4 ∧
+        have path := walks (layers k) (start k) s.f i;
+        have a_1 := link (layers k) (height k) (4 * cap k);
+        ∃ t,
+          route a_1 (0, 0) t path ∧
+            path.Nodup ∧ ∃ q, route a_1 (0, 0) t q ∧ q.Nodup ∧ cost (price s.ψ) q < cost (price s.ψ) path
+'PathDiscrepancy.Grid.RawDiagnostic.every' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PathDiscrepancy.Grid.RawDiagnostic.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying RawDiagnostic
+Audited 32 isolated diagnostic declarations.
+Isolated diagnostic passed.

@@ -1,0 +1,18 @@
+source	line	original	removed_premise	proved
+PathDiscrepancy/ArcRMS.lean	10	PathDiscrepancy.Grid.both_directed_rms	(sam : Sampling R)	PathDiscrepancy.Grid.both_directed_rms_grid
+PathDiscrepancy/ArcSigns.lean	26	PathDiscrepancy.Directed.ordinary_directed	(sam : Sampling L)	PathDiscrepancy.Directed.ordinary_directed_grid
+PathDiscrepancy/BothRMS.lean	10	PathDiscrepancy.Grid.both_rms	(sam : Sampling R)	PathDiscrepancy.Grid.both_rms_grid
+PathDiscrepancy/OrdinaryBound.lean	13	PathDiscrepancy.Shortcuts.appendix_b	(input : Grid.Sampling R)	PathDiscrepancy.Shortcuts.appendix_b_grid
+PathDiscrepancy/OrdinaryRMS.lean	56	PathDiscrepancy.Leaves.all_pairs_ordinary	(sam : Sampling L)	PathDiscrepancy.Leaves.all_pairs_ordinary_grid
+PathDiscrepancy/PlanarTables.lean	45	PathDiscrepancy.Grid.planar_all_pairs	(external : Sampling R)	PathDiscrepancy.Grid.planar_all_pairs_grid
+PathDiscrepancy/PrivacyGrid.lean	74	PathDiscrepancy.Grid.privacy_family	(sampling : Sampling R)	PathDiscrepancy.Grid.privacy_family_grid
+PathDiscrepancy/PrivateFamily.lean	12	PathDiscrepancy.Grid.private_family	(sampling : Sampling R)	PathDiscrepancy.Grid.private_family_grid
+PathDiscrepancy/PrivateFamily.lean	47	PathDiscrepancy.Grid.private_constants	(sampling : Sampling R)	PathDiscrepancy.Grid.private_constants_grid
+PathDiscrepancy/Raw.lean	77	PathDiscrepancy.Grid.raw_family	(sampling : Sampling R)	PathDiscrepancy.Grid.raw_family_grid
+PathDiscrepancy/SixTen.lean	15	PathDiscrepancy.Grid.Dyadic.six_ten	(ext : DyadicSampling R)	PathDiscrepancy.Grid.Dyadic.six_ten_grid
+PathDiscrepancy/SixTen.lean	29	PathDiscrepancy.Grid.Dyadic.six_ten_floor	(ext : Sampling R)	PathDiscrepancy.Grid.Dyadic.six_ten_floor_grid
+PathDiscrepancy/TableRMS.lean	65	PathDiscrepancy.Grid.full_rms_family	(sam : Sampling R)	PathDiscrepancy.Grid.full_rms_family_grid
+PathDiscrepancy/ThreeClasses.lean	34	PathDiscrepancy.Extrema.three_classes	(sampling : Sampling R)	PathDiscrepancy.Extrema.three_classes_grid
+PrivacyAtOne.lean	280	PathDiscrepancy.Grid.privacy_familyThree	(sampling : Sampling R)	PathDiscrepancy.Grid.privacy_familyThree_grid
+PrivacyAtOne.lean	298	PathDiscrepancy.Grid.private_familyThree	(sampling : Sampling R)	PathDiscrepancy.Grid.private_familyThree_grid
+PrivacyAtOne.lean	334	PathDiscrepancy.Grid.privacy_at_one	(sampling : Sampling ℝ)	PathDiscrepancy.Grid.privacy_at_one_grid
