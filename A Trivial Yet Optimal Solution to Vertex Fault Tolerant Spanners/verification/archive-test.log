@@ -1,0 +1,55 @@
+✔ [2075/2103] Built VFTSpanners.BlockingSet (2.4s)
+✔ [2076/2103] Built VFTSpanners.Weighted (2.6s)
+✔ [2077/2103] Built VFTSpanners.Sampling (2.6s)
+✔ [2078/2103] Built VFTSpanners.Greedy (2.0s)
+✔ [2079/2103] Built VFTSpanners.FiniteBound (27s)
+✔ [2080/2103] Built VFTSpanners.Ceiling (2.8s)
+✔ [2081/2103] Built VFTSpanners.Extremal (4.7s)
+✔ [2082/2103] Built VFTSpanners.Main (1.8s)
+✔ [2083/2103] Built VFTSpanners.Padding (2.7s)
+✔ [2084/2103] Built VFTSpanners.Moore (5.3s)
+✔ [2085/2103] Built VFTSpanners.Distance (3.0s)
+✔ [2086/2103] Built VFTSpanners.EdgeLimitation (4.2s)
+✔ [2087/2103] Built VFTSpanners.ShortestPaths (2.2s)
+✔ [2088/2103] Built VFTSpanners.Cartesian (5.0s)
+✔ [2089/2103] Built VFTSpanners.PaperTheorem (4.1s)
+✔ [2090/2103] Built VFTSpanners.ExactLimitation (5.3s)
+✔ [2091/2103] Built VFTSpanners.EdgeFault (4.9s)
+✔ [2092/2103] Built VFTSpanners.EdgeShortestPaths (1.8s)
+✔ [2093/2103] Built VFTSpanners.Corollary (3.1s)
+✔ [2094/2103] Built VFTSpanners.EdgeGreedy (2.5s)
+✔ [2095/2103] Built VFTSpanners.Runtime (2.1s)
+✔ [2096/2103] Built VFTSpanners.EdgeMain (2.4s)
+✔ [2097/2103] Built VFTSpanners.Exhaustive (2.8s)
+✔ [2098/2103] Built VFTSpanners.EdgeBlocking (3.2s)
+✔ [2099/2103] Built VFTSpanners.Rounding (3.2s)
+✔ [2100/2103] Built VFTSpanners.RealBounds (4.0s)
+✔ [2101/2103] Built VFTSpanners.TieOrders (2.3s)
+✔ [2102/2103] Built VFTSpanners (1.8s)
+Build completed successfully (2103 jobs).
+Axiom audit passed: 368 declarations defined in VFTSpanners modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VFTSpanners.eft_greedy_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_all_faults_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.vft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edge_blocking_limitation_faults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.naiveQuerySchedule_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.vft_greedy_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeGreedyOutput_edgeBlocking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.all_orders_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.lemma_four_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edge_blocking_limitation_all_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.limitation_rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.cartesian_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.blowup_pairs_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.literal_dense_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eagerQueries_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.faultList_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.covered_faultList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_faultList' depends on axioms: [propext, Classical.choice, Quot.sound]

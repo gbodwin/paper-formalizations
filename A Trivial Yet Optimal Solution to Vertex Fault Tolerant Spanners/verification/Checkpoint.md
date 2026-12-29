@@ -20,3 +20,7 @@ A separate skeptical auditor reviewed Cartesian, Ceiling, ExactLimitation, Exhau
 [finite_review.py](finite_review.py) uses Python standard-library combinatorics and exact rational arithmetic independently of Lean. The [run](finite.log) checks 11,100 ceiling-sample probabilities, rounded parameters through n = 300 and 23,486 ordered weighted greedy runs on four vertices. These cover all edge sequences without repeats, every sorted split between zero and unit weights, both fault models, stretch three and budget one. Distances use Floyd–Warshall.
 
 The cycle check covers every labelled base graph on one through five vertices with one through three copies per vertex. It enumerates undirected simple cycles of length at most six strictly below the base girth. All 191,731 such cycles across 3,297 blow-ups contained a pair.
+
+## Proof identity and final replay
+
+The reviewed local proof commit is `3c7ad05e108c5adc8956cc234bfb50692942398a`. Its VFTSpanners proof directory has Git tree ID `a629a3ea9a1e775d0677ef72ce82e0bb1d3963be`. The [fresh kernel replay](kernel-fresh.log) passed for the root with all imported declarations, using `LEAN_NUM_THREADS=2 lake env leanchecker -v --fresh VFTSpanners`. A second [clean extraction and rebuild](archive-test.log) of the focused source archive passed with the same 368-declaration recursive audit. This final evidence update changes only the verification record and logs.
