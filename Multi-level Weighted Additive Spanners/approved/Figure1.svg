@@ -1,0 +1,400 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 782" width="1060" height="782" font-family="DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Figure 1. Schematic cost of taking unions</title>
+<desc id="desc">Schematic edge accounting for two nested levels. The upper selections have 9 and 12 edges. Both lower selections initially have 40. Propagating the upper edges gives totals 9 + 48 = 57 and 12 + 40 = 52. This diagram illustrates the cost of taking unions. It makes no claim of feasibility or optimality for a specified input.</desc>
+<rect width="1060" height="782" fill="white"/>
+<text x="40" y="41" text-anchor="start" font-size="15" font-weight="700" fill="#006d67">FIGURE 1    /    SCHEMATIC</text>
+<text x="40" y="85" text-anchor="start" font-size="31" font-weight="700" fill="#132f42">How propagation changes the total edge count</text>
+<line x1="40" y1="110" x2="1020" y2="110" stroke="#c8d6db" stroke-width="1"/>
+<line x1="530" y1="133" x2="530" y2="500" stroke="#c8d6db" stroke-width="1"/>
+<text x="275" y="151" text-anchor="middle" font-size="21" font-weight="700" fill="#132f42">(a)  Before propagation</text>
+<text x="156" y="190" text-anchor="middle" font-size="16" font-weight="400" fill="#445e6e">Rounded-up solution</text>
+<g id="top0">
+<line x1="121" y1="219" x2="156" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="156" y1="219" x2="121" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="156" y1="219" x2="191" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="191" y1="219" x2="156" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="121" y1="254" x2="156" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="156" y1="254" x2="191" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="156" y1="254" x2="121" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="156" y1="254" x2="191" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="191" y1="254" x2="156" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<circle cx="121" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="289" r="4.6" fill="#132f42"/>
+</g>
+<text x="156" y="322" text-anchor="middle" font-size="17" font-weight="700" fill="#006d67">9 edges</text>
+<g id="grid00">
+<line x1="86" y1="348" x2="121" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="348" x2="86" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="348" x2="156" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="348" x2="121" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="348" x2="191" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="348" x2="156" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="348" x2="226" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="348" x2="191" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="226" y1="348" x2="226" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="383" x2="121" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="383" x2="86" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="383" x2="156" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="383" x2="121" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="383" x2="191" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="383" x2="156" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="383" x2="226" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="383" x2="191" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="226" y1="383" x2="226" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="418" x2="121" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="418" x2="86" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="418" x2="156" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="418" x2="121" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="418" x2="191" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="418" x2="156" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="418" x2="226" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="418" x2="191" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="226" y1="418" x2="226" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="453" x2="121" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="453" x2="86" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="453" x2="156" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="453" x2="121" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="453" x2="191" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="453" x2="156" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="453" x2="226" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="453" x2="191" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="226" y1="453" x2="226" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="86" y1="488" x2="121" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="121" y1="488" x2="156" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="156" y1="488" x2="191" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="191" y1="488" x2="226" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<circle cx="86" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="226" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="86" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="226" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="86" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="226" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="86" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="226" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="86" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="121" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="156" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="191" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="226" cy="488" r="4.6" fill="#132f42"/>
+</g>
+<text x="156" y="524" text-anchor="middle" font-size="17" font-weight="700" fill="#445e6e">40 edges</text>
+<text x="394" y="190" text-anchor="middle" font-size="16" font-weight="400" fill="#445e6e">Comparison solution</text>
+<g id="inner0">
+<line x1="359" y1="219" x2="394" y2="219" stroke="#006d67" stroke-width="2.4"/>
+<line x1="359" y1="219" x2="359" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="394" y1="219" x2="429" y2="219" stroke="#006d67" stroke-width="2.4"/>
+<line x1="394" y1="219" x2="394" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="429" y1="219" x2="429" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="359" y1="254" x2="394" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="359" y1="254" x2="359" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="394" y1="254" x2="429" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="394" y1="254" x2="394" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="429" y1="254" x2="429" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="359" y1="289" x2="394" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="394" y1="289" x2="429" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<circle cx="359" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="289" r="4.6" fill="#132f42"/>
+</g>
+<text x="394" y="322" text-anchor="middle" font-size="17" font-weight="700" fill="#006d67">12 edges</text>
+<g id="grid01">
+<line x1="324" y1="348" x2="359" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="348" x2="324" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="348" x2="394" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="348" x2="359" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="348" x2="429" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="348" x2="394" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="348" x2="464" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="348" x2="429" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="464" y1="348" x2="464" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="383" x2="359" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="383" x2="324" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="383" x2="394" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="383" x2="359" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="383" x2="429" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="383" x2="394" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="383" x2="464" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="383" x2="429" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="464" y1="383" x2="464" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="418" x2="359" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="418" x2="324" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="418" x2="394" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="418" x2="359" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="418" x2="429" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="418" x2="394" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="418" x2="464" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="418" x2="429" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="464" y1="418" x2="464" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="453" x2="359" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="453" x2="324" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="453" x2="394" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="453" x2="359" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="453" x2="429" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="453" x2="394" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="453" x2="464" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="453" x2="429" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="464" y1="453" x2="464" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="324" y1="488" x2="359" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="359" y1="488" x2="394" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="394" y1="488" x2="429" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="429" y1="488" x2="464" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<circle cx="324" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="464" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="324" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="464" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="324" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="464" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="324" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="464" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="324" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="359" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="394" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="429" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="464" cy="488" r="4.6" fill="#132f42"/>
+</g>
+<text x="394" y="524" text-anchor="middle" font-size="17" font-weight="700" fill="#445e6e">40 edges</text>
+<text x="275" y="261" text-anchor="middle" font-size="23" font-weight="400" fill="#132f42">≤</text>
+<text x="275" y="426" text-anchor="middle" font-size="23" font-weight="400" fill="#132f42">≤</text>
+<rect x="45" y="548" width="460" height="56" rx="6" fill="#eef5f5"/>
+<text x="275" y="584" text-anchor="middle" font-size="20" font-weight="700" fill="#132f42">9 + 40 = 49   &lt;   12 + 40 = 52</text>
+<text x="785" y="151" text-anchor="middle" font-size="21" font-weight="700" fill="#132f42">(b)  After propagation</text>
+<text x="666" y="190" text-anchor="middle" font-size="16" font-weight="400" fill="#445e6e">Rounded-up solution</text>
+<g id="top1">
+<line x1="631" y1="219" x2="666" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="666" y1="219" x2="631" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="666" y1="219" x2="701" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="701" y1="219" x2="666" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="631" y1="254" x2="666" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="666" y1="254" x2="701" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="666" y1="254" x2="631" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="666" y1="254" x2="701" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="701" y1="254" x2="666" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<circle cx="631" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="289" r="4.6" fill="#132f42"/>
+</g>
+<text x="666" y="322" text-anchor="middle" font-size="17" font-weight="700" fill="#006d67">9 edges</text>
+<g id="union">
+<line x1="596" y1="348" x2="631" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="348" x2="596" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="348" x2="666" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="348" x2="631" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="348" x2="701" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="348" x2="666" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="348" x2="736" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="348" x2="701" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="736" y1="348" x2="736" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="383" x2="631" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="383" x2="596" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="383" x2="666" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="383" x2="631" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="383" x2="666" y2="418" stroke="#b74716" stroke-width="3"/>
+<line x1="666" y1="383" x2="701" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="383" x2="631" y2="418" stroke="#b74716" stroke-width="3"/>
+<line x1="666" y1="383" x2="666" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="383" x2="701" y2="418" stroke="#b74716" stroke-width="3"/>
+<line x1="701" y1="383" x2="736" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="383" x2="666" y2="418" stroke="#b74716" stroke-width="3"/>
+<line x1="701" y1="383" x2="701" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="736" y1="383" x2="736" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="418" x2="631" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="418" x2="596" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="418" x2="666" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="418" x2="631" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="418" x2="666" y2="453" stroke="#b74716" stroke-width="3"/>
+<line x1="666" y1="418" x2="701" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="418" x2="631" y2="453" stroke="#b74716" stroke-width="3"/>
+<line x1="666" y1="418" x2="666" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="418" x2="701" y2="453" stroke="#b74716" stroke-width="3"/>
+<line x1="701" y1="418" x2="736" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="418" x2="666" y2="453" stroke="#b74716" stroke-width="3"/>
+<line x1="701" y1="418" x2="701" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="736" y1="418" x2="736" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="453" x2="631" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="453" x2="596" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="453" x2="666" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="453" x2="631" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="453" x2="701" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="453" x2="666" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="453" x2="736" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="453" x2="701" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="736" y1="453" x2="736" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="596" y1="488" x2="631" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="631" y1="488" x2="666" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="666" y1="488" x2="701" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="701" y1="488" x2="736" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<circle cx="596" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="736" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="596" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="736" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="596" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="736" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="596" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="736" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="596" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="631" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="666" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="701" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="736" cy="488" r="4.6" fill="#132f42"/>
+</g>
+<text x="666" y="524" text-anchor="middle" font-size="17" font-weight="700" fill="#b74716">48 edges</text>
+<text x="904" y="190" text-anchor="middle" font-size="16" font-weight="400" fill="#445e6e">Comparison solution</text>
+<g id="inner1">
+<line x1="869" y1="219" x2="904" y2="219" stroke="#006d67" stroke-width="2.4"/>
+<line x1="869" y1="219" x2="869" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="904" y1="219" x2="939" y2="219" stroke="#006d67" stroke-width="2.4"/>
+<line x1="904" y1="219" x2="904" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="939" y1="219" x2="939" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="869" y1="254" x2="904" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="869" y1="254" x2="869" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="904" y1="254" x2="939" y2="254" stroke="#006d67" stroke-width="2.4"/>
+<line x1="904" y1="254" x2="904" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="939" y1="254" x2="939" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="869" y1="289" x2="904" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<line x1="904" y1="289" x2="939" y2="289" stroke="#006d67" stroke-width="2.4"/>
+<circle cx="869" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="219" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="254" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="289" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="289" r="4.6" fill="#132f42"/>
+</g>
+<text x="904" y="322" text-anchor="middle" font-size="17" font-weight="700" fill="#006d67">12 edges</text>
+<g id="grid11">
+<line x1="834" y1="348" x2="869" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="348" x2="834" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="348" x2="904" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="348" x2="869" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="348" x2="939" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="348" x2="904" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="348" x2="974" y2="348" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="348" x2="939" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="974" y1="348" x2="974" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="383" x2="869" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="383" x2="834" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="383" x2="904" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="383" x2="869" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="383" x2="939" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="383" x2="904" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="383" x2="974" y2="383" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="383" x2="939" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="974" y1="383" x2="974" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="418" x2="869" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="418" x2="834" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="418" x2="904" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="418" x2="869" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="418" x2="939" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="418" x2="904" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="418" x2="974" y2="418" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="418" x2="939" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="974" y1="418" x2="974" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="453" x2="869" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="453" x2="834" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="453" x2="904" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="453" x2="869" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="453" x2="939" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="453" x2="904" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="453" x2="974" y2="453" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="453" x2="939" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="974" y1="453" x2="974" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="834" y1="488" x2="869" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="869" y1="488" x2="904" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="904" y1="488" x2="939" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<line x1="939" y1="488" x2="974" y2="488" stroke="#445e6e" stroke-width="2.4"/>
+<circle cx="834" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="974" cy="348" r="4.6" fill="#132f42"/>
+<circle cx="834" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="974" cy="383" r="4.6" fill="#132f42"/>
+<circle cx="834" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="974" cy="418" r="4.6" fill="#132f42"/>
+<circle cx="834" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="974" cy="453" r="4.6" fill="#132f42"/>
+<circle cx="834" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="869" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="904" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="939" cy="488" r="4.6" fill="#132f42"/>
+<circle cx="974" cy="488" r="4.6" fill="#132f42"/>
+</g>
+<text x="904" y="524" text-anchor="middle" font-size="17" font-weight="700" fill="#445e6e">40 edges</text>
+<text x="785" y="261" text-anchor="middle" font-size="23" font-weight="400" fill="#132f42">≤</text>
+<text x="785" y="426" text-anchor="middle" font-size="23" font-weight="400" fill="#132f42">&gt;</text>
+<rect x="555" y="548" width="460" height="56" rx="6" fill="#eef5f5"/>
+<text x="785" y="584" text-anchor="middle" font-size="20" font-weight="700" fill="#132f42">9 + 48 = 57   &gt;   12 + 40 = 52</text>
+<line x1="41" y1="632" x2="71" y2="632" stroke="#b74716" stroke-width="3"/>
+<text x="84" y="637" text-anchor="start" font-size="16" font-weight="400" fill="#445e6e">Eight additional lower edges. The ninth upper edge was already present.</text>
+<line x1="40" y1="661" x2="1020" y2="661" stroke="#c8d6db" stroke-width="1"/>
+<text x="40" y="690" text-anchor="start" font-size="16" font-weight="400" fill="#132f42">Schematic edge accounting for two nested levels. The upper selections have 9 and 12 edges. Both lower</text>
+<text x="40" y="714" text-anchor="start" font-size="16" font-weight="400" fill="#132f42">selections initially have 40. Propagating the upper edges gives totals 9 + 48 = 57 and 12 + 40 = 52. This</text>
+<text x="40" y="738" text-anchor="start" font-size="16" font-weight="400" fill="#132f42">diagram illustrates the cost of taking unions. It makes no claim of feasibility or optimality for a</text>
+<text x="40" y="762" text-anchor="start" font-size="16" font-weight="400" fill="#132f42">specified input.</text>
+</svg>
