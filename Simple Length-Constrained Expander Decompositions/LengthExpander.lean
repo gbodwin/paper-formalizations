@@ -1,3 +1,4 @@
+import LengthExpander.ApprovedDecomposition
 import LengthExpander.BipartiteCounterexample
 import LengthExpander.CutSequenceMatching
 import LengthExpander.Cuts

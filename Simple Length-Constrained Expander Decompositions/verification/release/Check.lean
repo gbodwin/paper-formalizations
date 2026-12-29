@@ -25,3 +25,12 @@ import LengthExpander
 #print axioms LengthExpander.rounded_nonzero_iff
 #print axioms LengthExpander.volume_nonzero_on_edges
 #print axioms LengthExpander.union_nonzero_on_edges
+#check LengthExpander.ZeroException
+#check LengthExpander.ApprovedDecomposition
+#check LengthExpander.approved_zero_iff
+#check LengthExpander.approved_decomposition
+#check LengthExpander.approved_degree_decomposition
+#print axioms LengthExpander.zeroException_iff
+#print axioms LengthExpander.approved_zero_iff
+#print axioms LengthExpander.approved_decomposition
+#print axioms LengthExpander.approved_degree_decomposition
