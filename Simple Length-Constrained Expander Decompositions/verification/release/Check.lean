@@ -17,3 +17,11 @@ import LengthExpander
 #print axioms LengthExpander.rounded_decomposition
 #print axioms LengthExpander.SourceCorrections.no_uniform_four_fifths_forest_bound
 #print axioms LengthExpander.SharpCuts.sharp_cut_counterexamples
+#check LengthExpander.rounded_nonzero_iff
+#check LengthExpander.volume_nonzero_on_edges
+#check LengthExpander.union_nonzero_on_edges
+#print axioms LengthExpander.nonzero_necessary
+#print axioms LengthExpander.nonzero_from_uniform
+#print axioms LengthExpander.rounded_nonzero_iff
+#print axioms LengthExpander.volume_nonzero_on_edges
+#print axioms LengthExpander.union_nonzero_on_edges

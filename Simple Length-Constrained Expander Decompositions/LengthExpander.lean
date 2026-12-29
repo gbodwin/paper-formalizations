@@ -28,6 +28,7 @@ import LengthExpander.MatchingMetricBridge
 import LengthExpander.MatchingPermutations
 import LengthExpander.Metric
 import LengthExpander.NonnegativeCutSequence
+import LengthExpander.NonzeroOutput
 import LengthExpander.OrientationDispersion
 import LengthExpander.PairingLists
 import LengthExpander.ParallelGreedy
