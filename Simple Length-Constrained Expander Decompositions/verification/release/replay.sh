@@ -18,4 +18,6 @@ for f in "$1"/LengthExpander/*.lean; do
 done
 ' _ "$d"
 python3 "$d/verification/sharp/check_examples.py"
+python3 "$d/verification/release/check_source_examples.py"
+python3 "$d/verification/release/check_appendix_examples.py"
 echo "All module checks passed"

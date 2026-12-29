@@ -34,3 +34,31 @@ import LengthExpander
 #print axioms LengthExpander.approved_zero_iff
 #print axioms LengthExpander.approved_decomposition
 #print axioms LengthExpander.approved_degree_decomposition
+#check LengthExpander.AppendixProposal.union_A2
+#print axioms LengthExpander.AppendixProposal.union_A2
+#check LengthExpander.AppendixProposal.existence_A3
+#print axioms LengthExpander.AppendixProposal.existence_A3
+#check LengthExpander.AppendixProposal.count_layers
+#print axioms LengthExpander.AppendixProposal.count_layers
+#check LengthExpander.AppendixProposal.repaired_A6
+#print axioms LengthExpander.AppendixProposal.repaired_A6
+#check LengthExpander.AppendixProposal.literal_A6
+#print axioms LengthExpander.AppendixProposal.literal_A6
+#check LengthExpander.AppendixProposal.directed_A6
+#print axioms LengthExpander.AppendixProposal.directed_A6
+#check LengthExpander.AppendixProposal.once
+#print axioms LengthExpander.AppendixProposal.once
+#check LengthExpander.AppendixProposal.repaired_A7
+#print axioms LengthExpander.AppendixProposal.repaired_A7
+#check LengthExpander.AppendixProposal.attaining_A7
+#print axioms LengthExpander.AppendixProposal.attaining_A7
+#check LengthExpander.AppendixProposal.literal_A7
+#print axioms LengthExpander.AppendixProposal.literal_A7
+#check LengthExpander.AppendixProposal.role_transfer
+#print axioms LengthExpander.AppendixProposal.role_transfer
+#check LengthExpander.AppendixProposal.directed_A7
+#print axioms LengthExpander.AppendixProposal.directed_A7
+#check LengthExpander.AppendixProposal.all_cuts
+#print axioms LengthExpander.AppendixProposal.all_cuts
+#check LengthExpander.AppendixProposal.layered_volume
+#print axioms LengthExpander.AppendixProposal.layered_volume

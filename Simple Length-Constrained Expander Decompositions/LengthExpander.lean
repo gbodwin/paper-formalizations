@@ -1,3 +1,5 @@
+import LengthExpander.AppendixBridge
+import LengthExpander.AppendixProposal
 import LengthExpander.ApprovedDecomposition
 import LengthExpander.BipartiteCounterexample
 import LengthExpander.CutSequenceMatching
