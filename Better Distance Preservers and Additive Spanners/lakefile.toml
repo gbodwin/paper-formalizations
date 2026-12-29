@@ -1,0 +1,15 @@
+name = "better-preservers"
+version = "0.1.0"
+defaultTargets = ["LongPath"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5ed2965256430c3649e86755f9576b54eca72435"
+
+[[lean_lib]]
+name = "LongPath"
+roots = ["Spanner", "Better", "InitScale", "InitInner", "InitGuard", "InitLocal", "InitCover", "InitRate", "TouchScale", "TouchInner", "TouchGain", "TouchCount", "TouchBudget", "TouchCover", "TouchRate", "WideGuard", "WideExponents", "WideInner", "WideCover", "WideRate", "Coefficient", "Neighborhood", "ClusterDiameter", "PrintedInit", "PrintedEnds", "PrintedGain", "Unbalanced", "Payment", "PrintedRun", "PrintedScale", "Perturbation", "UniqueRoutes", "ConsistentRoutes", "BatchObstruction", "BatchRepair", "SchemeIff", "LinePartition", "Trim", "Rectangle", "Necessary", "General", "Denominator", "Branch", "Orientation", "Hyperplanes", "RandomWeight", "RandomOptimal", "RandomRule", "ProductLaw", "Inside", "Rooted", "SourceExtension", "RealGrowth", "RealCover", "RealScales", "RealEnds", "EventCounts", "RealSweep", "Balanced", "Continuum", "Potential", "Selection", "ExactRadii", "DenseLocal", "SharpInner", "Allocations", "LiteralInit", "LiteralScales", "ReserveCost", "BalancedConflict", "LiteralSweep", "Eligible", "LiteralBalance", "Literal", "ForkGraph", "ForkPaths", "ArcSupport", "ForkEvents", "InSupport", "EventBound", "Retie", "ForcedArcs", "ForkSeparation", "Branching", "LocalDelete", "Tracks", "Neighbors", "Hits", "LocalSize", "SplitRun", "Rounds", "CostRun", "GreedyRate", "MatrixRuns", "Greedy", "LongPath"]
