@@ -1,0 +1,4 @@
+PASS exhaustive simple weighted inputs through four vertices with k=1,2,3 12498
+PASS randomized larger inputs, shuffled ties and k above log n 120
+PASS weighted slack keeps the chord and still achieves stretch
+PASS sampling laws and empirical cardinality profiles 15 44400

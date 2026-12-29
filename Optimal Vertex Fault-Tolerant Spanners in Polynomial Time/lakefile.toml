@@ -1,0 +1,61 @@
+name = "bodwin-papers"
+version = "0.1.0"
+defaultTargets = ["Release"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5ed2965256430c3649e86755f9576b54eca72435"
+
+
+[[lean_lib]]
+name = "VFTSpanners"
+
+[[lean_lib]]
+name = "PolynomialVFT"
+
+[[lean_lib]]
+name = "Generate"
+
+[[lean_lib]]
+name = "Intervals"
+
+[[lean_lib]]
+name = "Universal"
+
+[[lean_lib]]
+name = "Ledger"
+
+[[lean_lib]]
+name = "Freeze"
+
+[[lean_lib]]
+name = "Mirror"
+
+[[lean_lib]]
+name = "Drop"
+
+[[lean_lib]]
+name = "Transfer"
+
+[[lean_lib]]
+name = "Empirical"
+
+[[lean_lib]]
+name = "Weighted"
+
+[[lean_lib]]
+name = "Release"
+
+[[lean_lib]]
+name = "Architect"
+srcDir = "vendor/Arch"
+leanOptions = {autoImplicit = true}
+
+[[lean_lib]]
+name = "PrimeNumberTheoremAnd"
+srcDir = "vendor/PNT"

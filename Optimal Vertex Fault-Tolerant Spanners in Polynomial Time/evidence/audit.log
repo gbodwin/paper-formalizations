@@ -1,0 +1,77 @@
+PASS recursive audit of 113 declarations
+PolynomialVFT.Weighted.combine_ok {α : Type} (cmp : α → α → Bool) (d : ℕ) (xs ys : List α)
+  (hd : xs.length + ys.length ≤ d) :
+  (combine cmp d xs ys).1 = xs.merge ys cmp ∧ (combine cmp d xs ys).2 ≤ 2 * (xs.length + ys.length)
+PolynomialVFT.Weighted.sort_ok {α : Type} (cmp : α → α → Bool) (d : ℕ) (l : List α) (hd : l.length ≤ 2 ^ d) :
+  (sort cmp d l).1 = l.mergeSort cmp ∧ (sort cmp d l).2 ≤ (6 * d + 1) * l.length
+PolynomialVFT.Weighted.enough {n m : ℕ} (hm : m ≤ n ^ 2) : m ≤ 2 ^ depth n
+PolynomialVFT.Weighted.absorb {k n U : ℕ} (hk : 1 ≤ k) (hu : n ^ (k + 1) ≤ U ^ k) : (Nat.log 2 n + 1) * n ≤ k * U
+PolynomialVFT.Weighted.budget {k n m U : ℕ} (hk : 1 ≤ k) (hu : n ^ (k + 1) ≤ U ^ k) (hm : m ≤ n ^ 2) :
+  (6 * depth n + 1) * m + 4 * (n * (2 * k)) + (8 + 4 * (2 * k)) * m ≤ 37 * k * n * U
+def PolynomialVFT.Weighted.emit : {V : Type} →
+  [DecidableEq V] → [Fintype V] → ℕ → List (Sym2 V) → PolynomialVFT.Propagation.State V × List (Sym2 V) :=
+fun {V} [DecidableEq V] [Fintype V] t x => List.brecOn x (emit._f t)
+PolynomialVFT.Weighted.emit_ok {V : Type} [DecidableEq V] [Fintype V] (t : ℕ) (l : List (Sym2 V)) (hl : l.Nodup) :
+  (emit t l).1 = PolynomialVFT.Ledger.process t l ∧
+    (emit t l).2.toFinset = PolynomialVFT.run (PolynomialVFT.Ledger.hop t) l ∧ (emit t l).2.Nodup
+def PolynomialVFT.Weighted.algorithm : {V : Type} →
+  [DecidableEq V] → [Fintype V] → SimpleGraph V → (Sym2 V → ℝ) → ℕ → List (Sym2 V) × ℕ :=
+fun {V} [DecidableEq V] [Fintype V] G w k =>
+  have n := Fintype.card V;
+  have E := G.edgeFinset.toList;
+  have s := sort (fun e d => decide (w d ≤ w e)) (depth n) E;
+  have z := emit (2 * k - 1) s.1;
+  (z.2, z.1.paid + s.1.length + (s.2 + 4 * (n * (2 * k)) + (8 + 4 * (2 * k)) * E.length))
+PolynomialVFT.Weighted.front {V : Type} [Fintype V] (G : SimpleGraph V) (w : Sym2 V → ℝ) :
+  have s := sort (fun e d => decide (w d ≤ w e)) (depth (Fintype.card V)) G.edgeFinset.toList;
+  s.1 = VFTSpanners.greedyInput G w ∧ s.2 ≤ 13 * G.edgeFinset.card * PolynomialVFT.depth V
+PolynomialVFT.Weighted.rounding (n k : ℕ) (hk : 1 ≤ k) :
+  n ^ (k + 1) ≤ scaleUp n k ^ k ∧ scaleUp n k ^ k ≤ 2 ^ k * n ^ (k + 1)
+PolynomialVFT.Weighted.page4 {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V) (w : Sym2 V → ℝ)
+  (hw : ∀ (e : Sym2 V), 0 ≤ w e) {k U : ℕ} (hk : 1 ≤ k) (hu : Fintype.card V ^ (k + 1) ≤ U ^ k) :
+  have z := algorithm G w k;
+  z.1.Nodup ∧
+    z.1.toFinset = (PolynomialVFT.output G w (PolynomialVFT.Ledger.hop (2 * k - 1))).edgeFinset ∧
+      PolynomialVFT.Stretch G (VFTSpanners.edgeGraph z.1.toFinset) w (2 * k - 1) 0 ∧
+        z.1.length ^ k ≤ 2 ^ k * Fintype.card V ^ (k + 1) ∧ z.2 ≤ 226 * k * Fintype.card V * U
+PolynomialVFT.Weighted.sortedHop {V : Type} [DecidableEq V] [Fintype V] (G : SimpleGraph V) (w : Sym2 V → ℝ)
+  (hw : ∀ (e : Sym2 V), 0 ≤ w e) (k : ℕ) (hk : 1 ≤ k) :
+  have n := Fintype.card V;
+  have z := algorithm G w k;
+  z.1.Nodup ∧
+    VFTSpanners.edgeGraph z.1.toFinset ≤ G ∧
+      PolynomialVFT.Stretch G (VFTSpanners.edgeGraph z.1.toFinset) w (2 * k - 1) 0 ∧
+        z.1.length ^ k ≤ 2 ^ k * n ^ (k + 1) ∧ z.2 ^ k ≤ (452 * k) ^ k * n ^ (2 * k + 1)
+'PolynomialVFT.Weighted.sortedHop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialVFT.Weighted.front' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PolynomialVFT.Empirical.exponent : ℕ → ℝ :=
+fun k => 1 + 1 / ↑k
+PolynomialVFT.Empirical.equation3 {V : Type} [Fintype V] [DecidableEq V] {f k : ℕ} [NeZero f] (hf : f ≤ Fintype.card V)
+  (hk : 1 ≤ k) :
+  ∑ u, ↑(PolynomialVFT.sample u).card ^ exponent k ≤
+    4 * ↑(Fintype.card (PolynomialVFT.Draw V f)) * (↑(Fintype.card V) / (2 * ↑f)) ^ exponent k
+PolynomialVFT.Empirical.mean (V : Type) [DecidableEq V] [Fintype V] (f : ℕ) [NeZero f] :
+  2 * f * ∑ u, (PolynomialVFT.sample u).card = Fintype.card V * Fintype.card (PolynomialVFT.Draw V f)
+PolynomialVFT.Empirical.batchSquares {V : Type} [Fintype V] [DecidableEq V] {f : ℕ} [NeZero f] (hf : f ≤ Fintype.card V)
+  {x : PolynomialVFT.Batch V f (PolynomialVFT.rounds V f)} (hl : PolynomialVFT.loads x) :
+  f ^ 2 * ∑ i, (PolynomialVFT.sample (x i)).card ^ 2 ≤
+    12 * Fintype.card V ^ 2 * PolynomialVFT.amount f (PolynomialVFT.rounds V f)
+PolynomialVFT.Empirical.frequent_whp (V : Type) [DecidableEq V] [Fintype V] (f : ℕ) [NeZero f] :
+  PolynomialVFT.WHP (Fintype.card V ^ 6) frequent
+def PolynomialVFT.Empirical.controlled : {V : Type} →
+  [inst : Fintype V] → {f : ℕ} → [NeZero f] → ℕ → PolynomialVFT.Batch V f (PolynomialVFT.rounds V f) → Prop :=
+fun {V} [Fintype V] {f} [NeZero f] k x =>
+  have n := Fintype.card V;
+  have m := PolynomialVFT.amount f (PolynomialVFT.rounds V f);
+  n * m ≤ 8 * f * total x ∧
+    f * total x ≤ 12 * n * m ∧ ∑ i, ↑(PolynomialVFT.sample (x i)).card ^ exponent k ≤ 13 * ↑m * (↑n / ↑f) ^ exponent k
+PolynomialVFT.Empirical.empirical {V : Type} [DecidableEq V] [Fintype V] {f k : ℕ} [NeZero f] (hf : f ≤ Fintype.card V)
+  (hk : 1 ≤ k) (hn : 2 ≤ Fintype.card V) : PolynomialVFT.WHP (Fintype.card V) (controlled k)
+PolynomialVFT.Empirical.relative {V : Type} [Fintype V] {f k : ℕ} [NeZero f]
+  {x : PolynomialVFT.Batch V f (PolynomialVFT.rounds V f)} (hk : 1 ≤ k) (hc : controlled k x) :
+  (∑ i, ↑(PolynomialVFT.sample (x i)).card ^ exponent k) *
+      ↑(PolynomialVFT.amount f (PolynomialVFT.rounds V f)) ^ exponent k ≤
+    832 * ↑(PolynomialVFT.amount f (PolynomialVFT.rounds V f)) * ↑(total x) ^ exponent k
+'PolynomialVFT.Empirical.empirical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialVFT.Empirical.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PolynomialVFT.Empirical.equation3' depends on axioms: [propext, Classical.choice, Quot.sound]

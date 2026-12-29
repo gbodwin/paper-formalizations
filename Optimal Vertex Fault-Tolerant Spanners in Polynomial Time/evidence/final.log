@@ -1,0 +1,18 @@
+2026-12-28 05:32:12.097780+00:00 ['bash', 'verify/check.sh', '.strict']
+Compiling Weighted.Sort
+Compiling Weighted.Budget
+Compiling Weighted.Output
+Compiling Weighted.Result
+compiler auxiliary outside kernel PolynomialVFT.Weighted.sort._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Weighted.emit._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Weighted.combine._unsafe_rec
+axiom Quot.sound
+axiom propext
+axiom Classical.choice
+roots 89, dependency closure 14276
+PASS fresh exact kernel replay
+replaying Weighted.Sort
+replaying Weighted.Budget
+replaying Weighted.Output
+replaying Weighted.Result
+elapsed=51.12s user=35.29s sys=14.26s maxrss=4649728KiB exit=0

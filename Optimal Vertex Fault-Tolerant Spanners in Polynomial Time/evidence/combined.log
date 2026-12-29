@@ -1,0 +1,44 @@
+2026-12-28 05:40:44.561365+00:00 ['bash', 'integrated.sh']
+PASS Empirical/Power
+PASS Empirical/Mean
+PASS Release
+replaying Empirical.Power
+replaying Empirical.Mean
+selected 177 modules
+compiler auxiliary outside kernel PolynomialVFT.Conditional.accumulate._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.seek._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Generate.dig._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.run._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Generate.Field.compute._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.bias._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.nested._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.total._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.build._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Mirror.pack._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.before._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.score._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Memory.visit._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Weighted.sort._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.common._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Ledger.process._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Weighted.emit._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.digits._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Oracle.simulate._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.slots._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Propagation.flood._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Propagation.sweep._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.train._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Memory.pass._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Interval.probe._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Weighted.combine._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.fits._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Freeze.Stars.stream._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.update._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.Conditional.scan._unsafe_rec
+compiler auxiliary outside kernel PolynomialVFT.horner._unsafe_rec
+axiom propext
+axiom Quot.sound
+axiom Classical.choice
+roots 3377, dependency closure 71223
+PASS fresh exact kernel replay
+elapsed=158.88s user=144.99s sys=12.85s maxrss=6324360KiB exit=0
