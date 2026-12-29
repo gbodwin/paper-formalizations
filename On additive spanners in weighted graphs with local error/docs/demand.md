@@ -1,0 +1,34 @@
+# Theorem 1.4 on a finite ordered demand set
+
+The pinned v2 text states the pairwise +4W result at lines 143–148. Its argument at lines 798–864 uses two random samples and a slack reduction. The result is existential. This executable refinement follows the deterministic greedy-cover proof of Network.theorem14. The paper's rates, with clipping and a corrected conditioning analysis, are handled separately in the [sampling proof](original-rates.md).
+
+## Inputs and outputs
+
+Run the example with the commands in the [README](../README.md). The program is LocalError.Pairwise.run L P.
+
+* L lists positive rational weights on unordered pairs of Fin n. Loops, repeated undirected entries and nonpositive weights cause rejection. The graph uses these weights exactly. The real-weight existential theorem remains available. This finite input format covers the rational case.
+* P is a finite set of ordered pairs. Opposite orientations are separate demands. Converting a list with toFinset counts duplicate demands once. Empty graphs and empty sets are allowed. A pair with no host route imposes no upper bound. Diagonal demands have an empty witness of cost zero.
+* When validation succeeds, the result contains an actual edge set H and a scan counter. Every edge belongs to the input. For every (s,t) in P and every shortest host walk π between them, there is a route in H of cost at most cost(π) + 4 peak(π). The lower distance inequality follows from edge inclusion. The result holds unconditionally, with no exceptional set.
+* With p = |P|, the proved integer inequality is |H|⁷ ≤ 169887768⁷ n⁷ p². This is precisely the coefficient and exponent of theorem14. The alternative coefficient 489600 from originalRate14 belongs to the separate sampling proof.
+
+## How the executable choices refine the proof
+
+1. For positive p choose the least r with p ≤ r⁷. Put d = r², b = r³, m = floor(n/r⁵), k = floor(n/r⁴). Form the d-light seed with increasing vertex order to resolve equal weights. Freeze it for all missing-edge decisions in the pass.
+2. Filter the ordered vertex product by P. For each active demand, compute the cheapest path with minimum peak, and cache its plan. The relaxation uses n−1 layers. Each candidate prepends the same edge to a suffix comparison, adding its cost and taking the maximum of the two peaks. These operations preserve the required weak lexicographic inequality. A positive-weight shortest walk has at most n−1 edges. A missing result therefore means disconnection. Each cell keeps the first remaining tie in vertex order.
+3. With at most 2m missing edges, pay for them all. Otherwise, if more than k are missing, record the light neighbors along the entire chosen path for the tree cover. In the remaining case split just before the (m+1)st missing edge, reverse the remainder and repeat the split. Buy the missing edges of both outer pieces. Use all vertices of each outer piece, including its terminal pivot, for the two light-neighbor sets. The threshold is the peak of the full chosen path. This covers m = 0. The two pieces occur in the correct order and the explicit detour uses at most k missing edges.
+4. For each of the three covers, take the first vertex whose incidence on remaining demands exceeds p divided by the root budget. Tree roots have budget 384·6d. Each endpoint cover has budget 384·12b. Only large enough uncovered sets count against the residual. The incidence estimate bounds each such family by p/384. Buy first-hop trees and frozen-budget connectors across the two endpoint covers, reusing the verified DP implementation. A completed pass costs at most 21235971 n r² edges. It certifies every pair outside a residual Q ⊆ P with 128|Q| ≤ p.
+5. Continue on Q. For r ≥ 2 the new radius is ceil(r/2), and for r = 1 it is zero. In both cases |Q| ≤ r′⁷ and 2r′² ≤ r². The geometric sum bounds the union by 42471942 n r² edges. Rounding r adds at most a factor of four. The program uses floor(log₂ p)+1 units of fuel for p > 0, which suffice because each pass reduces the residual by a factor of at least 128. An empty demand set exits immediately.
+
+The construction has no graph or path choice supplied by a proof. Demand, tree and connector ties serve different purposes. Only the demand paths minimize peak among shortest paths. The root and constrained tables minimize hop count after cost. For demand paths, first-neighbor tie breaking is local to each suffix. A heavy prefix can mask a suffix peak difference. For example, take a common weight-5 edge followed by either weights 3 and 1 or weights 2 and 2. Both paths have total cost 9 and peak 5. The suffix table selects 2 and 2 even if the other branch has the smaller first vertex. The raw contract checks minimum peak, without assuming a globally lexicographically first path.
+
+## Accounting and tests
+
+Write S(n,k) = (n−1)n²(k+1), with natural subtraction. Pairwise.pass_exact charges one peak table per active ordered demand, one tree table per selected root and one constrained table per selected right endpoint. For tree roots R and right endpoints T the charge equals
+
+    (p + |R|) S(n,0) + |T| S(n,k).
+
+The returned total is at most (floor(log₂ p)+1) times ((p+n) S(n,0) + n S(n,n)) for p > 0 and zero for p = 0. The cost model counts table neighbor positions. It excludes list lookups, exact rational arithmetic, seed selection, cover searches, evaluation strategy, unions and allocation. No wall-time or RAM bound follows here.
+
+DemandCheck.demandGraph expands the table contract and scan limit. DemandCheck.sharpTie independently checks rational sums and folded maxima. The Python checker enumerates vertex-simple paths by depth-first search with exact fractions and checks local suffix ties, the purchases, covers, edges, charges and all shortest witnesses. The tests cover 1,468 graph and demand instances with 2,275 shortest witnesses, 171 demands with peak differences and four occurrences of a masked suffix. The 16-vertex example has two stars, six isolated vertices and one cost-5/2 center edge. Requesting the diagonal alone yields eight leaf edges. Adding the cross-star demand forces the center edge through a k = 1 bridge between leaves. The 11-vertex test forces a root tree instead.
+
+The eight-vertex unit fixture uses a three-edge chain with one light leaf per center, d = m = 1 and k = 3. It checks two purchased ends, both attachment sets and a constrained connector. These are component inputs, independent of the top-level parameter formula. Two synthetic cover tests check the residual threshold on 385 vertices. A full 48-vertex interpreter experiment was stopped before completion. No full run on that input or observed multi-pass graph execution is claimed. The universal Lean proof covers arbitrary finite sizes and the recursion. The tests and fidelity checks were performed within this verification process, without outside human sign-off.

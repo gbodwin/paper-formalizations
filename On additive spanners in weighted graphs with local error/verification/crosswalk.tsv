@@ -1,0 +1,271 @@
+item	reference	declaration	module	theorem
+Definitions 1–2	Additive	LocalError.Network.Additive	LocalError.Graph	false
+Definitions 1–2	Spans	LocalError.Network.Spans	LocalError.Graph	false
+Definitions 1–2	Route	LocalError.Network.Route	LocalError.Graph	false
+Definitions 1–2	Short	LocalError.Network.Short	LocalError.Graph	false
+Definitions 1–2	Network.peak	LocalError.Network.peak	LocalError.Graph	false
+Definitions 1–2	Spans.stretch	LocalError.Network.Spans.stretch	LocalError.Graph	true
+Theorem 1.1	theorem11	LocalError.Network.theorem11	LocalError.TwoCompletion	true
+Theorem 1.1	theorem11Bounds	LocalError.Network.theorem11Bounds	LocalError.Relax	true
+Theorem 1.2	theorem12	LocalError.Network.theorem12	LocalError.PlusSix	true
+Theorem 1.3	theorem13	LocalError.Network.theorem13	LocalError.PlusTwo	true
+Theorem 1.4	theorem14	LocalError.Network.theorem14	LocalError.PlusFour	true
+Theorem 1.5	theorem15	LocalError.Network.theorem15	LocalError.AllPairs	true
+Theorem 2.1	theorem21	LocalError.Network.theorem21	LocalError.LightTheorems	true
+Theorem 2.2	budgetTheorem22	LocalError.Network.budgetTheorem22	LocalError.FundedLight	true
+Theorem 2.2	theorem22	LocalError.Network.theorem22	LocalError.LightTheorems	true
+§2, Lemma 1	cheapest	LocalError.Network.cheapest	LocalError.Light	true
+§2, Lemma 1	initLight	LocalError.Network.initLight	LocalError.Light	true
+§2, Lemma 1	pack	_private.LocalError.Neighbors.0.LocalError.Network.pack	LocalError.Neighbors	true
+§2, Lemma 1	attached_count	LocalError.Network.attached_count	LocalError.Neighbors	true
+§2, Lemma 1	lemma1	LocalError.Network.lemma1	LocalError.Neighbors	true
+Lemma 2	Stage.lemma2	LocalError.Network.Stage.lemma2	LocalError.Improvement	true
+Lemma 2	alongTriple	LocalError.Network.alongTriple	LocalError.Along	true
+Lemma 3	Stage.lemma3	LocalError.Network.Stage.lemma3	LocalError.Improvement	true
+Lemma 3	triple	LocalError.Network.triple	LocalError.Charge	true
+Lemma 4	alongCount	LocalError.Network.alongCount	LocalError.Along	true
+Lemma 4	chargeTwo	LocalError.Network.chargeTwo	LocalError.TwoCompletion	true
+Lemma 4	endWalk	LocalError.Network.endWalk	LocalError.TwoCompletion	true
+Lemma 4	prepareTwo	LocalError.Network.prepareTwo	LocalError.TwoCompletion	true
+Lemma 4	complete	LocalError.Network.complete	LocalError.Completion	true
+Lemma 4	twoBudget	LocalError.Network.twoBudget	LocalError.TwoCompletion	true
+Lemma 4	completeTwo	LocalError.Network.completeTwo	LocalError.TwoCompletion	true
+Lemma 5	Network.charge	LocalError.Network.charge	LocalError.Charge	true
+Lemma 5	prepareWalk	LocalError.Network.prepareWalk	LocalError.Prepare	true
+Lemma 5	Network.prepare	LocalError.Network.prepare	LocalError.Prepare	true
+Lemma 5	complete	LocalError.Network.complete	LocalError.Completion	true
+Lemma 5	sixBudget	LocalError.Network.sixBudget	LocalError.Completion	true
+Lemma 5	plusSix	LocalError.Network.plusSix	LocalError.PlusSix	true
+Unweighted corollary	unit_cost	LocalError.Network.unit_cost	LocalError.Unweighted	true
+Unweighted corollary	roundError	LocalError.Network.roundError	LocalError.Unweighted	true
+Unweighted corollary	unweighted	LocalError.Network.unweighted	LocalError.Unweighted	true
+Lemma 6	parent	_private.LocalError.Trees.0.LocalError.Network.parent	LocalError.Trees	true
+Lemma 6	Network.tree	LocalError.Network.tree	LocalError.Trees	true
+Lemma 6	Rooted.via	LocalError.Network.Rooted.via	LocalError.Trees	true
+Lemma 6	lemma6	LocalError.Network.lemma6	LocalError.Trees	true
+Lemma 7	lemma7	LocalError.Network.lemma7	LocalError.Amplify	true
+Lemma 8	lemma8	LocalError.Network.lemma8	LocalError.Bridge	true
+Lemma 8	connector	LocalError.Network.connector	LocalError.Bridge	true
+Lemma 8	detour	LocalError.Network.detour	LocalError.Window	true
+Lemma 8	window	LocalError.Network.window	LocalError.Window	true
+§4 preconditioning	scale_short	LocalError.Network.scale_short	LocalError.Scaling	true
+§4 preconditioning	scale_weight	LocalError.Network.scale_weight	LocalError.Scaling	true
+§4 preconditioning	scale_spans	LocalError.Network.scale_spans	LocalError.Scaling	true
+§4 preconditioning	prune	LocalError.Network.prune	LocalError.Scaling	true
+§4 preconditioning	unit_tight	LocalError.Network.unit_tight	LocalError.Scaling	true
+Budget initialization	afford	LocalError.Network.afford	LocalError.Budget	true
+Budget initialization	fundVertex	LocalError.Network.fundVertex	LocalError.Budget	true
+Budget initialization	budgetInit	LocalError.Network.budgetInit	LocalError.Budget	true
+Budget initialization	fundedRich	LocalError.Network.fundedRich	LocalError.FundedLight	true
+Lemma 9	ball_count	LocalError.Network.ball_count	LocalError.Unit	true
+Lemma 9	lemma9	LocalError.Network.lemma9	LocalError.Budget	true
+Lemma 10	unitPacking	LocalError.Network.unitPacking	LocalError.UnitPacking	true
+Lemma 10	lemma10	LocalError.Network.lemma10	LocalError.UnitPacking	true
+Lemma 11	Stage.lemma11	LocalError.Network.Stage.lemma11	LocalError.Improvement	true
+Lemma 12	Stage.lemma12	LocalError.Network.Stage.lemma12	LocalError.Improvement	true
+§4.2 counting	trim	LocalError.Network.trim	LocalError.Trim	true
+§4.2 counting	ball_mass	LocalError.Network.ball_mass	LocalError.Balls	true
+§4.2 counting	packMass	LocalError.Network.packMass	LocalError.Packing	true
+§4.2 counting	massCharge	LocalError.Network.massCharge	LocalError.MassCharge	true
+§4.2 counting	lightStep	LocalError.Network.lightStep	LocalError.LightStep	true
+§4.2 counting	lightComplete	LocalError.Network.lightComplete	LocalError.LightCompletion	true
+§4.2 counting	lightBound	LocalError.Network.lightBound	LocalError.LightBound	true
+§§3.2–3.3 sampling	Bernoulli.count	LocalError.Bernoulli.count	LocalError.Bernoulli	true
+§§3.2–3.3 sampling	mean	LocalError.Bernoulli.mean	LocalError.Bernoulli	true
+§§3.2–3.3 sampling	accepted	LocalError.Bernoulli.accepted	LocalError.Bernoulli	true
+§§3.2–3.3 sampling	miss	LocalError.Bernoulli.miss	LocalError.Bernoulli	true
+§§3.2–3.3 sampling	Bernoulli.sample	LocalError.Bernoulli.sample	LocalError.Bernoulli	true
+Theorem 1.3 sampling	trialTwo	LocalError.Network.trialTwo	LocalError.RandomRound	true
+Theorem 1.3 sampling	Trial.slack	LocalError.Network.Trial.slack	LocalError.Trials	true
+Theorem 1.3 sampling	sampledTwo	LocalError.Network.sampledTwo	LocalError.RandomSize	true
+Theorem 1.3 sampling	sampled13	LocalError.Network.sampled13	LocalError.RandomSize	true
+Theorem 1.4 sampling	trialFour	LocalError.Network.trialFour	LocalError.RandomRound	true
+Theorem 1.4 sampling	sampleRound	LocalError.Network.sampleRound	LocalError.RandomSize	true
+Theorem 1.4 sampling	sampledFour	LocalError.Network.sampledFour	LocalError.RandomSize	true
+Theorem 1.4 sampling	sampled14	LocalError.Network.sampled14	LocalError.RandomSize	true
+Theorem 1.5 sampling	Trial.repeatBound	LocalError.Network.Trial.repeatBound	LocalError.Trials	true
+Theorem 1.5 sampling	sampledAll	LocalError.Network.sampledAll	LocalError.RandomAll	true
+Theorem 1.5 sampling	sampled15	LocalError.Network.sampled15	LocalError.RandomAll	true
+§4.1 subdivision	Split.net	LocalError.Network.Split.net	LocalError.Split	false
+§4.1 subdivision	Split.expand	LocalError.Network.Split.expand	LocalError.Split	false
+§4.1 subdivision	Split.collapse	LocalError.Network.Split.collapse	LocalError.Collapse	true
+§4.1 subdivision	regularSplit	LocalError.Network.regularSplit	LocalError.Pieces	true
+§4.1 subdivision	subdivision	LocalError.Network.subdivision	LocalError.Subdivision	true
+§4.1 subdivision	scaledSubdivision	LocalError.Network.scaledSubdivision	LocalError.Subdivision	true
+§4.1 transfer	Transfer.liftShort	LocalError.Network.Transfer.liftShort	LocalError.Transferred	true
+§4.1 transfer	Transfer.originalError	LocalError.Network.Transfer.originalError	LocalError.Transfer	true
+§4.1 transfer	Transfer.pullSpanner	LocalError.Network.Transfer.pullSpanner	LocalError.Transferred	true
+§4.1 transfer	Transfer.originalNine	LocalError.Network.Transfer.originalNine	LocalError.Transferred	true
+§4.1 transfer	Transfer.originalTen	LocalError.Network.Transfer.originalTen	LocalError.Transferred	true
+§§3.2–3.3 mean-size cap	Protected.spare	LocalError.Bernoulli.Protected.spare	LocalError.Exchange	true
+§§3.2–3.3 mean-size cap	Protected.full	LocalError.Bernoulli.Protected.full	LocalError.Exchange	true
+§§3.2–3.3 mean-size cap	meanSingle	LocalError.Bernoulli.meanSingle	LocalError.Conditioning	true
+§§3.2–3.3 mean-size cap	meanBoth	LocalError.Bernoulli.meanBoth	LocalError.Conditioning	true
+§§3.2–3.3 mean-size cap	clippedSingle	LocalError.Bernoulli.clippedSingle	LocalError.Retry	true
+§§3.2–3.3 mean-size cap	clippedBoth	LocalError.Bernoulli.clippedBoth	LocalError.Retry	true
+Theorems 1.3–1.5	exactTwo	LocalError.Network.exactTwo	LocalError.ExactTwo	true
+Theorems 1.3–1.5	exactFour	LocalError.Network.exactFour	LocalError.ExactFour	true
+Theorems 1.3–1.5	originalRate13	LocalError.Network.originalRate13	LocalError.OriginalRate	true
+Theorems 1.3–1.5	originalRate14	LocalError.Network.originalRate14	LocalError.OriginalRate	true
+Theorems 1.3–1.5	originalRateAll	LocalError.Network.originalRateAll	LocalError.OriginalRate	true
+Theorems 1.3–1.5	originalRate15	LocalError.Network.originalRate15	LocalError.OriginalRate	true
+Lemma 10 original proof	positions	LocalError.Network.positions	LocalError.Positions	true
+Lemma 10 original proof	interval_bound	LocalError.Network.interval_bound	LocalError.Positions	true
+Lemma 10 original proof	Delete.mass	LocalError.Network.Delete.mass	LocalError.Deletion	true
+Lemma 10 original proof	Delete.far	LocalError.Network.Delete.far	LocalError.Deletion	true
+Lemma 10 original proof	Delete.disjoint	LocalError.Network.Delete.disjoint	LocalError.LongestFirst	true
+Lemma 10 original proof	longestFirst	LocalError.Network.longestFirst	LocalError.LongestFirst	true
+Runtime components	Bernoulli.drawBudget	LocalError.Bernoulli.drawBudget	LocalError.Draws	true
+Runtime components	Delete.work	LocalError.Network.Delete.work	LocalError.Deletion	true
+Lemma 10 runnable version	Scan.run	LocalError.Scan.run	LocalError.Executable	false
+Lemma 10 runnable version	scan_refines	LocalError.Network.scan_refines	LocalError.Screen	true
+Lemma 10 runnable version	executeDeletion	LocalError.Network.executeDeletion	LocalError.RunDeletion	true
+§§3.2–3.3 runnable rates	sampleTape	LocalError.Bernoulli.sampleTape	LocalError.LabelScan	false
+§§3.2–3.3 runnable rates	Bernoulli.sample_spec	LocalError.Bernoulli.sample_spec	LocalError.TapeSpec	true
+§§3.2–3.3 runnable rates	totalWork	LocalError.Bernoulli.totalWork	LocalError.TapeSpec	true
+§§3.2–3.3 runnable rates	event_card	LocalError.Bernoulli.event_card	LocalError.TapeLaw	true
+§§3.2–3.3 runnable rates	halfPass	LocalError.Bernoulli.halfPass	LocalError.Tapes	true
+§§3.2–3.3 runnable rates	tapeTwo	LocalError.Network.tapeTwo	LocalError.TapeGraph	true
+§§3.2–3.3 runnable rates	tapeFour	LocalError.Network.tapeFour	LocalError.TapeGraph	true
+Theorem 1.5 finite tapes	ConstantTrial.exhaustion	LocalError.Network.ConstantTrial.exhaustion	LocalError.Exhaustion	true
+Theorem 1.5 finite tapes	tapeAll	LocalError.Network.tapeAll	LocalError.TapeAll	true
+Theorem 1.5 finite tapes	cubicBill	LocalError.Bernoulli.cubicBill	LocalError.Charged	true
+Theorem 1.5 finite tapes	chargedAll	LocalError.Network.chargedAll	LocalError.Charged	true
+Theorem 1.3, current implementation	TwoDP.ready	LocalError.TwoDP.ready	LocalError.ReadyTwo	true
+Theorem 1.3, current implementation	TwoDP.assemble_spec	LocalError.TwoDP.assemble_spec	LocalError.TwoMap	true
+Theorem 1.3, current implementation	TwoDP.run_spec	LocalError.TwoDP.run_spec	LocalError.TwoRun	true
+Theorem 1.3, current implementation	agree_peak	LocalError.TwoDP.agree_peak	LocalError.TwoTies	true
+Theorem 1.3, current implementation	agree_hop	LocalError.TwoDP.agree_hop	LocalError.TwoTies	true
+Theorem 1.3, operation and operand bounds	TwoDP.meter_ok	LocalError.TwoDP.meter_ok	LocalError.CountMin	true
+Theorem 1.3, operation and operand bounds	sweep_work	LocalError.TwoDP.sweep_work	LocalError.SweepBill	true
+Theorem 1.3, operation and operand bounds	volume_eq	LocalError.TwoDP.volume_eq	LocalError.TwoOperands	true
+Theorem 1.3, operation and operand bounds	operand_size	LocalError.TwoDP.operand_size	LocalError.TwoOperands	true
+Theorem 1.3, operation and operand bounds	compare_size	LocalError.TwoDP.compare_size	LocalError.TwoOperands	true
+Theorem 1.3, historical executable greedy variant	Ordered.build_spec	LocalError.Ordered.build_spec	LocalError.BuildTwo	true
+Theorem 1.3, historical executable greedy variant	Ordered.run_spec	LocalError.Ordered.run_spec	LocalError.EdgeTable	true
+Theorem 1.3, historical executable greedy variant	Ordered.entry	LocalError.Ordered.entry	LocalError.EdgeTable	true
+Binary input to §§3.2–3.3	Bits.uniform	LocalError.Bits.uniform	LocalError.BitLaw	true
+Binary input to §§3.2–3.3	timeout_count	LocalError.Bits.timeout_count	LocalError.BitLaw	true
+Binary input to §§3.2–3.3	Bits.sample_spec	LocalError.Bits.sample_spec	LocalError.BitSample	true
+Binary input to §§3.2–3.3	mean_bits	LocalError.Bits.mean_bits	LocalError.BitSample	true
+Theorem 1.5 binary input	Bits.bitAll	LocalError.Bits.bitAll	LocalError.BitAll	true
+Theorem 1.5 executable graph map	DP.sweep_best	LocalError.DP.sweep_best	LocalError.RelaxProof	true
+Theorem 1.5 executable graph map	tree_spec	LocalError.DP.tree_spec	LocalError.DPTree	true
+Theorem 1.5 executable graph map	extra_spec	LocalError.DP.extra_spec	LocalError.DPBridge	true
+Theorem 1.5 executable graph map	trial_spec	LocalError.DP.trial_spec	LocalError.FourTrial	true
+Theorem 1.5 executable graph map	stack_spec	LocalError.DP.stack_spec	LocalError.FourStack	true
+Theorem 1.5 supplied bits	DP.binary_spec	LocalError.DP.binary_spec	LocalError.FourBinary	true
+Theorem 1.5 supplied bits	DP.run_spec	LocalError.DP.run_spec	LocalError.FourRun	true
+Theorem 1.5 supplied bits	packed_eq	LocalError.DP.packed_eq	LocalError.PackedFour	true
+Theorem 1.5 supplied bits	packed_spec	LocalError.DP.packed_spec	LocalError.PackedFour	true
+Theorem 1.5 supplied bits	allPairs	LocalError.DP.allPairs	LocalError.FourBudget	true
+Relaxation and sampler charges	DP.sweep_charge	LocalError.DP.sweep_charge	LocalError.RelaxTable	true
+Relaxation and sampler charges	make_slots	LocalError.DP.make_slots	LocalError.FourMap	true
+Relaxation and sampler charges	one_spec	LocalError.DP.one_spec	LocalError.FourWork	true
+Relaxation and sampler charges	execute_spec	LocalError.DP.execute_spec	LocalError.FourWork	true
+Relaxation and sampler charges	bit_limit	LocalError.DP.bit_limit	LocalError.FourBudget	true
+Theorem 1.4 executable pairwise construction	Pairwise.route_spec	LocalError.Pairwise.route_spec	LocalError.PeakRoute	true
+Theorem 1.4 executable pairwise construction	split_spec	LocalError.Pairwise.split_spec	LocalError.TakeMissing	true
+Theorem 1.4 executable pairwise construction	end_spec	LocalError.Pairwise.end_spec	LocalError.EndPurchase	true
+Theorem 1.4 executable pairwise construction	classify_spec	LocalError.Pairwise.classify_spec	LocalError.DemandPlan	true
+Theorem 1.4 executable pairwise construction	hit_spec	LocalError.Pairwise.hit_spec	LocalError.HitEnds	true
+Theorem 1.4 executable pairwise construction	pass_spec	LocalError.Pairwise.pass_spec	LocalError.DemandPass	true
+Theorem 1.4 executable pairwise construction	stage_spec	LocalError.Pairwise.stage_spec	LocalError.DemandFinish	true
+Theorem 1.4 executable pairwise construction	finish_spec	LocalError.Pairwise.finish_spec	LocalError.DemandFinish	true
+Theorem 1.4 executable pairwise construction	Pairwise.run_spec	LocalError.Pairwise.run_spec	LocalError.DemandFour	true
+Theorem 1.4 scan accounting	Pairwise.peakSweep_charge	LocalError.Pairwise.peakSweep_charge	LocalError.PeakSweep	true
+Theorem 1.4 scan accounting	pass_exact	LocalError.Pairwise.pass_exact	LocalError.DemandCharge	true
+Theorem 1.4 scan accounting	pass_slots	LocalError.Pairwise.pass_slots	LocalError.DemandScans	true
+Theorem 1.4 scan accounting	finish_spec	LocalError.Pairwise.finish_spec	LocalError.DemandFinish	true
+L119–120	Examples.globalGap	LocalError.Examples.globalGap	LocalError.Triangle	true
+L216–219	Network.exactPreserver	LocalError.Network.exactPreserver	LocalError.Preserver	true
+L223–225	Examples.potential	LocalError.Examples.potential	LocalError.Triangle	true
+L223–225	Examples.simulated	LocalError.Examples.simulated	LocalError.Strict	true
+L223–225	Examples.strictStretch	LocalError.Examples.strictStretch	LocalError.Strict	true
+L225–226	Network.Connected.card_lower	LocalError.Network.Connected.card_lower	LocalError.Preserver	true
+L225–226	Clique.star_ok	LocalError.Clique.star_ok	LocalError.Clique	true
+L225–226	Clique.full_cost	LocalError.Clique.full_cost	LocalError.Clique	true
+L225–226	Clique.forced	LocalError.Clique.forced	LocalError.Clique	true
+L225–226	Clique.star_spans	LocalError.Clique.star_spans	LocalError.Clique	true
+L225–226	Clique.boundary	LocalError.Clique.boundary	LocalError.Clique	true
+L253–254	Examples.endpoints	LocalError.Examples.endpoints	LocalError.Triangle	true
+L253–254	Examples.tiny	LocalError.Examples.tiny	LocalError.Triangle	true
+L900–908	Network.Connected.cross	LocalError.Network.Connected.cross	LocalError.Preserver	true
+L900–908	BadLight.net	LocalError.BadLight.net	LocalError.BadLight	false
+L900–908	BadLight.span_ok	LocalError.BadLight.span_ok	LocalError.BadLight	true
+L900–908	BadLight.span_min	LocalError.BadLight.span_min	LocalError.BadLight	true
+L900–908	BadLight.row_count	LocalError.BadLight.row_count	LocalError.BadLight	true
+L900–908	BadLight.many_heavy	LocalError.BadLight.many_heavy	LocalError.BadLight	true
+L900–908	BadLight.poor	LocalError.BadLight.poor	LocalError.BadLight	true
+L282–303, L503–587	Finish.divide_spec	LocalError.Finish.divide_spec	LocalError.EndsCost	true
+L282–303, L503–587	Finish.job_spec	LocalError.Finish.job_spec	LocalError.Job	true
+L282–303, L503–587	Finish.next_job	LocalError.Finish.next_job	LocalError.Dispatch	true
+L282–303, L503–587	Finish.drive	LocalError.Finish.drive	LocalError.Drive	true
+L282–303, L503–587	Finish.combine	LocalError.Finish.combine	LocalError.ChooseDegree	true
+L282–303, L503–587	Finish.run_spec	LocalError.Finish.run_spec	LocalError.OrderedRun	true
+L50–51, deterministic pairwise terms	Finish.start_meter	LocalError.Finish.start_meter	LocalError.MeterSeed	true
+L50–51, deterministic pairwise terms	Finish.assemble_counts	LocalError.Finish.assemble_counts	LocalError.Pipeline	true
+L50–51, deterministic pairwise terms	Finish.restriction	LocalError.Finish.restriction	LocalError.RestrictedWork	true
+L50–51, deterministic pairwise terms	Finish.restricted_work	LocalError.Finish.restricted_work	LocalError.RestrictedWork	true
+L50–51, deterministic pairwise terms	Finish.budget	LocalError.Finish.budget	LocalError.OrderedBill	true
+L50–51, deterministic pairwise terms	Finish.logged_spec	LocalError.Finish.logged_spec	LocalError.OrderedTrace	true
+L50–51, deterministic pairwise terms	Finish.actual	LocalError.Finish.actual	LocalError.OrderedTrace	true
+L41–51, spanning tree	Prim.cut	LocalError.Prim.cut	LocalError.PrimCut	true
+L41–51, spanning tree	Prim.residual	LocalError.Prim.residual	LocalError.PrimCut	true
+L41–51, spanning tree	Prim.grow_spec	LocalError.Prim.grow_spec	LocalError.PrimTree	true
+L41–51, spanning tree	Prim.build_spec	LocalError.Prim.build_spec	LocalError.PrimMinimum	true
+L41–51, spanning tree	Prim.scans	LocalError.Prim.scans	LocalError.PrimTree	true
+Theorems 2.1 and 2.2, executable	Lamp.prepare_spec	LocalError.Lamp.prepare_spec	LocalError.LightCap	true
+Theorems 2.1 and 2.2, executable	Lamp.action	LocalError.Lamp.action	LocalError.LightAction	true
+Theorems 2.1 and 2.2, executable	Lamp.scale_gain	LocalError.Lamp.scale_gain	LocalError.Rescale	true
+Theorems 2.1 and 2.2, executable	Lamp.sharper	LocalError.Lamp.sharper	LocalError.Rescale	true
+Theorems 2.1 and 2.2, executable	Lamp.phase_spec	LocalError.Lamp.phase_spec	LocalError.LightDrive	true
+Theorems 2.1 and 2.2, executable	Lamp.estimate	LocalError.Lamp.estimate	LocalError.LightEstimate	true
+Theorems 2.1 and 2.2, executable	Lamp.run_spec	LocalError.Lamp.run_spec	LocalError.LightRun	true
+L50–51, both lightness procedures	Lamp.phase_work	LocalError.Lamp.phase_work	LocalError.LightWork	true
+L50–51, both lightness procedures	Lamp.work_spec	LocalError.Lamp.work_spec	LocalError.LightWork	true
+L50–51, all-pairs +4W	Meter.erase_trace	LocalError.Meter.erase_trace	LocalError.CellMeter	true
+L50–51, all-pairs +4W	Meter.metered_work	LocalError.Meter.metered_work	LocalError.CellMeter	true
+L50–51, all-pairs +4W	Meter.stack_ok	LocalError.Meter.stack_ok	LocalError.StackMeter	true
+L50–51, all-pairs +4W	Meter.packedBill_ok	LocalError.Meter.packedBill_ok	LocalError.PackedMeter	true
+L50–51, all-pairs +4W	Meter.first_code	LocalError.Meter.first_code	LocalError.PackedMeter	true
+L50–51, all-pairs +4W	Meter.second_code	LocalError.Meter.second_code	LocalError.PackedMeter	true
+L50–51, all-pairs +4W	Meter.power_code	LocalError.Meter.power_code	LocalError.Radix	true
+L50–51, all-pairs +4W	Meter.radix_bits	LocalError.Meter.radix_bits	LocalError.Radix	true
+L50–51, all-pairs +4W	Meter.bounded_cost	LocalError.Meter.bounded_cost	LocalError.Padded	true
+L50–51, all-pairs +4W	Meter.all_costs	LocalError.Meter.all_costs	LocalError.AllCosts	true
+Rational operands	TwoDP.Fits.mul	LocalError.TwoDP.Fits.mul	LocalError.PayBits	true
+Rational operands	Meter.path_bits	LocalError.Meter.path_bits	LocalError.PayBits	true
+Rational operands	Meter.dp_bits	LocalError.Meter.dp_bits	LocalError.PayBits	true
+Rational operands	Meter.cap_bits	LocalError.Meter.cap_bits	LocalError.PayBits	true
+Rational operands	Meter.coefficient	LocalError.Meter.coefficient	LocalError.RationalSize	true
+Rational operands	Meter.decision	LocalError.Meter.decision	LocalError.RationalSize	true
+Rational operands	Meter.test_bits	LocalError.Meter.test_bits	LocalError.RationalSize	true
+L871–889	Clique.fullConnectors	LocalError.Clique.fullConnectors	LocalError.Uncapped	true
+L871–889	Clique.tooMany	LocalError.Clique.tooMany	LocalError.Uncapped	true
+L871–889	Clique.uncapped	LocalError.Clique.uncapped	LocalError.Uncapped	true
+L1112–1141	Family.chargePath	LocalError.Network.Family.chargePath	LocalError.RealCharge	true
+L1112–1141	Family.account	LocalError.Network.Family.account	LocalError.RealCharge	true
+L1112–1141	Network.linearExtra	LocalError.Network.linearExtra	LocalError.RealLight	true
+L1112–1141	Network.normalized21	LocalError.Network.normalized21	LocalError.RealLight	true
+L1112–1141	Network.theorem21Linear	LocalError.Network.theorem21Linear	LocalError.RealLight	true
+L1178–1185	Network.exposed	LocalError.Network.exposed	LocalError.Exposure	true
+L1178–1185	Family.nextPair	LocalError.Network.Family.nextPair	LocalError.Exposure	true
+L1178–1185	Family.earlier	LocalError.Network.Family.earlier	LocalError.Exposure	true
+L872–877, approved correction	Raised.cap	LocalError.Raised.cap	LocalError.WideCap	false
+L872–877, approved correction	Raised.accepts_three	LocalError.Raised.accepts_three	LocalError.WideCap	true
+L872–877, approved correction	Raised.hit_step	LocalError.Raised.hit_step	LocalError.WideCap	true
+L872–877, approved correction	Raised.joint_hit	LocalError.Raised.joint_hit	LocalError.WideCap	true
+L872–877, approved correction	Raised.exact_law	LocalError.Raised.exact_law	LocalError.WideLaw	true
+L871–898, corrected real case	Raised.wide_singleTape	LocalError.Raised.wide_singleTape	LocalError.WideHits	true
+L871–898, corrected real case	Raised.wide_bothTape	LocalError.Raised.wide_bothTape	LocalError.WideHits	true
+L871–898, corrected real case	Raised.wide_trial_spec	LocalError.Raised.wide_trial_spec	LocalError.WideTrial	true
+L871–898, corrected real case	Raised.wide_stack_spec	LocalError.Raised.wide_stack_spec	LocalError.WideStack	true
+L871–898, corrected real case	Raised.real_all	LocalError.Raised.real_all	LocalError.WideStack	true
+L871–898, corrected real case	Raised.corrected15	LocalError.Raised.corrected15	LocalError.WideLaw	true
+L50–51, L871–898, corrected program	Raised.dp_stack	LocalError.Raised.dp_stack	LocalError.WideStack	true
+L50–51, L871–898, corrected program	Raised.wide_execute_spec	LocalError.Raised.wide_execute_spec	LocalError.WideExecute	true
+L50–51, L871–898, corrected program	Raised.wide_binary_guarantee	LocalError.Raised.wide_binary_guarantee	LocalError.WideBinary	true
+L50–51, L871–898, corrected program	Raised.wide_packed_spec	LocalError.Raised.wide_packed_spec	LocalError.WidePacked	true
+L50–51, L871–898, corrected program	Raised.wide_packedBill_ok	LocalError.Raised.wide_packedBill_ok	LocalError.WideBill	true
+L50–51, L871–898, corrected program	Raised.wide_all_costs	LocalError.Raised.wide_all_costs	LocalError.WideCosts	true

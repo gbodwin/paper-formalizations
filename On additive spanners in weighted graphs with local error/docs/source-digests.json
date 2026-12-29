@@ -1,0 +1,114 @@
+{
+  "url": "https://arxiv.org/pdf/2103.09731v2",
+  "title": "On additive spanners in weighted graphs with local error",
+  "stamp": "arXiv:2103.09731v2",
+  "date": "8 May 2021",
+  "pages": 20,
+  "rendered_pages_reviewed": [
+    3,
+    4,
+    15,
+    18
+  ],
+  "raw_pdf_sha256": null,
+  "view_sha256": "24477400ec413f638ba167e4e562fe131490cbed5fc83dc3d08a7f6a5d9f6ab5",
+  "view_bytes": 65084,
+  "view_lines": 1305,
+  "sections": [
+    {
+      "first": 0,
+      "last": 61,
+      "sha256": "7ca7c25b5b26990fc0fd5e3c6f1a125e61c013dd291d7afa9f2e11cbdec9d10b"
+    },
+    {
+      "first": 62,
+      "last": 111,
+      "sha256": "0c48924e1f93470123874e47fc2c5099fe2540e2c1dcf352d424621dfcda65cc"
+    },
+    {
+      "first": 112,
+      "last": 164,
+      "sha256": "bb6384796f6ff13a5697659aca7b65a017c8ec7eb8a0c93ffe930795ea8abe2b"
+    },
+    {
+      "first": 165,
+      "last": 223,
+      "sha256": "92c24efa1087ab3c167411d1ae573945a7acc4b43f0301442d59bb3d8095741b"
+    },
+    {
+      "first": 224,
+      "last": 270,
+      "sha256": "291fa3b5acaceac9b7f7d2fdc5606d9fc85de7602e6e05516de1280a2104225b"
+    },
+    {
+      "first": 271,
+      "last": 309,
+      "sha256": "2e8b108653ddd302664052392c7d3747c14152d55419ab9a7d9f5cdac142febd"
+    },
+    {
+      "first": 310,
+      "last": 405,
+      "sha256": "bb76f8a7e073bde24f168d135e8012808f07c479ad534c21881fa9b0dcb152e9"
+    },
+    {
+      "first": 406,
+      "last": 461,
+      "sha256": "374b488c93205ad84c1572f652156f986ef99ede06f9aafa8c78853d34510b9f"
+    },
+    {
+      "first": 462,
+      "last": 570,
+      "sha256": "3731a6b2134ea3d1bbc97960efe6787e7c8781d4864d18c398f7c942de5a2a5a"
+    },
+    {
+      "first": 571,
+      "last": 616,
+      "sha256": "fae47315e64c11355b8d81763b4df4dc9dd44824c16234ecdfe48b31e37a3475"
+    },
+    {
+      "first": 617,
+      "last": 704,
+      "sha256": "e30c999bf7a6223980f79bbe90c3143efd6540902241970464a8321bcd079e1c"
+    },
+    {
+      "first": 705,
+      "last": 797,
+      "sha256": "37109e14ac68a0d311e0afe60cc49b6494197cf41fb059598d519f9dddeb1116"
+    },
+    {
+      "first": 798,
+      "last": 864,
+      "sha256": "b6fffdb3fcadcfd1282aa4259347180d77afe5f67cfa978e937dba2bc278dcea"
+    },
+    {
+      "first": 865,
+      "last": 926,
+      "sha256": "6e180a3d743be2f51a01a475526fbb65300d5d881d16e30c3d24845a7554d26c"
+    },
+    {
+      "first": 927,
+      "last": 995,
+      "sha256": "329c61e85738e73eed473ecc061ab9afeb377f1a0f339edfee1ba993ddb10d8a"
+    },
+    {
+      "first": 996,
+      "last": 1054,
+      "sha256": "480001d36ed715e5c0797b7cdf52e62ddf7be70ab94d840baa83a2449ed9ee5d"
+    },
+    {
+      "first": 1055,
+      "last": 1141,
+      "sha256": "7a4344aa5c43185fb0a2771e79a68e975e89a1b48840d53ca2a171866a7e1b06"
+    },
+    {
+      "first": 1142,
+      "last": 1220,
+      "sha256": "01b5ccdf29e77253908a1644f9a6c70925a631494b8e4c9fd6d750fdaf1d7505"
+    },
+    {
+      "first": 1221,
+      "last": 1304,
+      "sha256": "4bd85f44737c7c421ba796f01dcbb86ac7c63acf5b85b84081fd55482a87e958"
+    }
+  ]
+}

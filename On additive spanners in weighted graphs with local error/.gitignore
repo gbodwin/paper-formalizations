@@ -1,0 +1,8 @@
+.lake/
+__pycache__/
+*.olean
+*.ilean
+verification/reproduced.json
+verification/reproduced-index.txt
+/local-error-*.tar.gz
+/Local-Error-*-PaperLab-*.html
