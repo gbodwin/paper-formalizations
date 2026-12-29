@@ -7,7 +7,8 @@ Lean 4 formalizations of Greg Bodwin's papers, using mathlib.
 The implementation lives in the top-level [A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners](<A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/>) folder.
 Run the verification commands below from the repository root.
 
-The VFT and EFT main theorem and Corollary 2 are proved end to end: the defined weighted greedy algorithm
+The [approved corrections](<A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/Corrections.md>) specify the max-2 convention and independent vertex blow-up.
+Theorem 1 and Corollary 2 hold for both models and all tie orders. The weighted greedy algorithm
 returns a fault-tolerant spanner, constructs its small blocking set, and satisfies
 explicit finite versions of Theorem 1 and Corollary 2. The final edge-blocking
 limitation construction and real-exponent bounds are also formalized. Imported

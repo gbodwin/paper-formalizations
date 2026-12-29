@@ -2,7 +2,7 @@
 
 The source is [Bodwin and Patel, arXiv 1812.05778v2, 1 June 2019](https://arxiv.org/pdf/1812.05778v2), pp. 1–3. The original [statement map](../docs/statement-map.md) describes the 21-module proof package on [the VFT completion branch](https://github.com/gbodwin/paper-formalizations/tree/943cad9af50ae3b05d6c1728e0f0447141d5069c). The following results extend it. All declaration names below are in `VFTSpanners`.
 
-## Two literal readings that fail
+## Two approved corrections and their original obstructions
 
 **The last paragraph on p. 3.** Take the base graph to be a single edge ab. It has no cycles. Take f = 4 and a biclique on two vertices i,j. For k ≥ 3 the blocking set must meet every square.
 
@@ -31,7 +31,7 @@ The right diagram uses the vertex-copy operation in [reference 9, p. 9](https://
        a surviving pair needs a walk                 b(1,k+1) = 0
 ```
 
-[Literal dense obstruction](VFTSpanners/Rounding.lean) proves this for both actual greedy outputs, every n ≥ 2, every integer stretch k ≥ 1 and every natural multiplier C. The right side vanishes for real multipliers as well. The recovered finite theorem uses max(2,⌊n/f⌋). For n ≥ 2f this equals ⌊n/f⌋. The max-2 convention makes precise the paper's separate dense-case argument. No unpublished approval of either reading is presumed.
+[Literal dense obstruction](VFTSpanners/Rounding.lean) proves this for both actual greedy outputs, every n ≥ 2, every integer stretch k ≥ 1 and every natural multiplier C. The right side vanishes for real multipliers as well. The recovered finite theorem uses max(2,⌊n/f⌋). For n ≥ 2f this equals ⌊n/f⌋. The max-2 convention makes precise the paper's separate dense-case argument. Both corrections are [approved for this companion](Corrections.md).
 
 ## What the extension proves
 

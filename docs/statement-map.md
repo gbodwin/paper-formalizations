@@ -3,6 +3,8 @@
 Source: Greg Bodwin and Shyamal Patel, *A Trivial Yet Optimal Solution to Vertex
 Fault Tolerant Spanners*, arXiv:1812.05778v2, 1 June 2019.
 
+Greg Bodwin approved [two corrections](<../A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/Corrections.md>) for this release. The index below covers both models. The [source review](<../A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/SourceReview.md>) gives the literal obstructions and diagrams.
+
 ## Main verified statement
 
 Let `G` be any finite simple undirected graph on `n` vertices. Let its edge
@@ -73,12 +75,16 @@ endpoints, as required by Definition 3.
 
 ## Exact sampling and rounding
 
-The earlier exact counting theorem remains unchanged: for `3 ≤ r ≤ n`,
+For `3 ≤ r ≤ n`,
 there is a sample with `r` vertices and `q` retained edges such that
 
 `m*choose(n-2,r-2) ≤ choose(n,r)*q + |B|*choose(n-3,r-3)`.
 
-The proof now derives the two binomial-ratio identities, uses `|B| ≤ f*m`, and
+For the paper's exact ceiling, `paperSample_bounds` and `lemma_four_ceiling`
+give a pruned sample of size ⌈n/(2f)⌉ retaining at least m/(12f²) edges for
+n > 4f and f ≥ 1. This includes the eventual regime f = o(n).
+
+The alternate floor proof derives both binomial-ratio identities, uses `|B| ≤ f*m`, and
 specializes to `r=floor(n/(2f))` when `n ≥ 6f`. This deliberately uses a floor
 instead of the paper's ceiling; it proves a valid finite version with constant
 32, avoiding `o(1)` estimates. The graph in the counting argument is exactly the
@@ -164,8 +170,9 @@ an infimum over such walks, with infinity when none exists.
 `EdgeLimitation.lean` defines `independentBlowup G t` on `V × Fin t`:
 vertices are adjacent exactly when their first coordinates are adjacent in `G`.
 This replaces each base edge by a complete bipartite graph between its fibers.
-The paper calls it a Cartesian product; the implemented operation is the
-independent blowup intended by the paper's description and edge count.
+The approved independent blow-up replaces the literal Cartesian product.
+`cartesian_obstruction` exhibits the square and `blowup_pairs_exact` proves
+equality with the stated set of incident pairs over a common base edge.
 
 - A dart equivalence proves exactly `t²*|E(G)|` blowup edges.
 - The explicit blocker set pairs distinct incident blowup edges projecting
@@ -183,6 +190,16 @@ independent blowup intended by the paper's description and edge count.
 This is a limitation of the blocking-set property. It does **not** claim these
 blowups are EFT-greedy outputs or prove an EFT-spanner lower bound.
 
+`edge_blocking_limitation_all_n` pads the construction to every prescribed n,
+and `limitation_rounded` gives the max-2 version for 2 ≤ n and 1 ≤ f ≤ n.
+
+## Both fault models and every tie order
+
+`all_orders` gives subgraph inclusion, weighted stretch and Theorem 1 for
+both recursions on every sorted permutation. `all_orders_corollary` gives
+the real-exponent Corollary 2 with uniform constant 72 for both outputs.
+`literal_dense_obstruction` verifies the need for rounding at f = n.
+
 ## Runtime observation
 
 `Runtime.lean` defines the finite schedule for an eager exhaustive
@@ -190,9 +207,11 @@ implementation: all candidate edges crossed with all fault subsets of the
 allowed universe of size at most `f`. The checked cardinality is
 `m*sum_{j=0}^N (if j≤f then choose(N,j) else 0)`.
 If `f≤N`, it has at least `m*2^f` queries, and it never has more than `m*2^N`.
-The fault universe is surviving vertices for a VFT edge test, or eligible
-input edges for an EFT test. The distance-test equivalence theorems justify
-using these fault sets in Algorithm 1.
+This product is a count template. For each tested edge the eligible labels
+change, with N = n−2 vertices for VFT or N = m−1 input edges for EFT.
+`faultList_spec`, `faultList_nodup` and `faultList_length` certify the executable
+enumeration. `covered_faultList` and `edgeCovered_faultList` identify it with
+the two tests, and `eagerQueries_bounds` controls its length for f ≤ N.
 
 This verifies the paper's informal observation about naive enumeration. It
 is not a worst-case lower bound for all implementations, does not assert that

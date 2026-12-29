@@ -1,4 +1,6 @@
-# Verification record: full original-result extension
+# Historical verification records
+
+See the [approved corrections](<../A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/Corrections.md>) and [27-module verification](<../A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/verification/Checkpoint.md>). The counts below refer to earlier versions.
 
 ## 10 October 2026 continuation
 
