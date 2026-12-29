@@ -1,0 +1,2780 @@
+[
+  {
+    "item": "Definition 1",
+    "page": "842",
+    "lines": "A 104–107",
+    "status": "Defined",
+    "scope": "Undirected simple graph on one vertex type. Extended graph distance handles unreachable pairs.",
+    "links": [
+      {
+        "declaration": "Spans",
+        "file": "Amplification/Routes.lean",
+        "line": 14
+      }
+    ]
+  },
+  {
+    "item": "Preservers and terminals",
+    "page": "842–843",
+    "lines": "A 200–208, 226–227, 265–272",
+    "status": "Strengthened",
+    "scope": "Single-edge deletion is equivalent to requiring all edges.",
+    "links": [
+      {
+        "declaration": "terminals",
+        "file": "Amplification/Clique.lean",
+        "line": 21
+      },
+      {
+        "declaration": "Essential",
+        "file": "Amplification/Minimal.lean",
+        "line": 23
+      },
+      {
+        "declaration": "minimal",
+        "file": "Amplification/Minimal.lean",
+        "line": 32
+      },
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 9,
+        "declaration": "deletion_iff"
+      }
+    ]
+  },
+  {
+    "item": "Theorem 1.1",
+    "page": "843",
+    "lines": "A 229–238",
+    "status": "Approved k ≥ 1",
+    "scope": "The k-only size constants apply to the edge-essential statement. For fixed real C > 0 and e ≤ C m, see the size-constant supplement. Signed k = 0 fails on a demanded edge. Balanced tokens provide another proof in the dense case, with the common sparse fallback.",
+    "links": [
+      {
+        "declaration": "amplification",
+        "file": "Amplification/Main.lean",
+        "line": 11
+      },
+      {
+        "declaration": "Conclusion",
+        "file": "Amplification/Statement.lean",
+        "line": 10
+      },
+      {
+        "declaration": "Output",
+        "file": "Amplification/Statement.lean",
+        "line": 21
+      },
+      {
+        "declaration": "Conclusion.lower",
+        "file": "Amplification/Main.lean",
+        "line": 30
+      },
+      {
+        "declaration": "explicit_main",
+        "file": "verification/Contracts.lean",
+        "line": 8
+      },
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 84,
+        "declaration": "negative"
+      },
+      {
+        "file": "TokenProof/Finish.lean",
+        "line": 99,
+        "declaration": "repaired"
+      },
+      {
+        "file": "TokenProof/Finish.lean",
+        "line": 9,
+        "declaration": "Adjusted"
+      }
+    ]
+  },
+  {
+    "item": "Hypothesis 1",
+    "page": "843",
+    "lines": "A 282–295",
+    "status": "Conjecture",
+    "scope": "The conjectured exponents 2/3 and 4/3 can be substituted as inputs. No proof of the hypothesis is claimed.",
+    "links": [
+      {
+        "declaration": "real_corollaries",
+        "file": "Amplification/RealRates.lean",
+        "line": 59
+      }
+    ]
+  },
+  {
+    "item": "Corollary 1.1",
+    "page": "843, 851",
+    "lines": "A 326–327, 254–259, 1204–1210, 1231–1267",
+    "status": "Generated and exact budgets",
+    "scope": "For real a,b use exponent a on N and (b+(k−1)(1−a))/(k+1) on X. At generated sizes use the individual input, at prescribed sizes use the uniform worst-case premise for n ≥ s ≥ d ≥ 2. Every sufficiently large exact N and 1 ≤ X ≤ N² with X ≤ c N^(1+1/k), for each fixed c > 0. Both CE table powers and the clique have direct witnesses.",
+    "links": [
+      {
+        "declaration": "corollaries",
+        "file": "Amplification/Corollaries.lean",
+        "line": 61
+      },
+      {
+        "declaration": "real_corollaries",
+        "file": "Amplification/RealRates.lean",
+        "line": 59
+      },
+      {
+        "declaration": "rate",
+        "file": "Amplification/RealRates.lean",
+        "line": 20
+      },
+      {
+        "file": "Extension/Small.lean",
+        "line": 9,
+        "declaration": "Input"
+      },
+      {
+        "file": "Extension/Exact.lean",
+        "line": 56,
+        "declaration": "Family"
+      },
+      {
+        "file": "Extension/Scope.lean",
+        "line": 9,
+        "declaration": "Budget"
+      },
+      {
+        "file": "Extension/Scope.lean",
+        "line": 15,
+        "declaration": "family_iff_budget"
+      },
+      {
+        "file": "Extension/Scale.lean",
+        "line": 9,
+        "declaration": "scale"
+      },
+      {
+        "file": "Extension/Exact.lean",
+        "line": 16,
+        "declaration": "big"
+      },
+      {
+        "file": "Extension/Small.lean",
+        "line": 56,
+        "declaration": "few"
+      },
+      {
+        "file": "Extension/Exact.lean",
+        "line": 89,
+        "declaration": "pairwise"
+      },
+      {
+        "file": "Extension/Tables.lean",
+        "line": 46,
+        "declaration": "real_range"
+      },
+      {
+        "file": "Extension/Scope.lean",
+        "line": 48,
+        "declaration": "affine"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 24,
+        "declaration": "pair_bounds"
+      }
+    ]
+  },
+  {
+    "item": "Theorem 1.2",
+    "page": "843",
+    "lines": "A 324–325",
+    "status": "Proved",
+    "scope": "Same result as Theorem 4.1 with explicit constant 10.",
+    "links": [
+      {
+        "declaration": "pairwise_two",
+        "file": "Amplification/Upper.lean",
+        "line": 74
+      },
+      {
+        "declaration": "explicit_upper",
+        "file": "verification/Contracts.lean",
+        "line": 36
+      }
+    ]
+  },
+  {
+    "item": "Open Question 1",
+    "page": "844",
+    "lines": "A 375–417, 430–432",
+    "status": "Consequence proved",
+    "scope": "The strict linear obstruction for all feasible X is unconditional. It uses allowance 2k−1. The optimal threshold remains open here.",
+    "links": [
+      {
+        "declaration": "real_corollaries",
+        "file": "Amplification/RealRates.lean",
+        "line": 59
+      },
+      {
+        "file": "Extension/Linear.lean",
+        "line": 7,
+        "declaration": "cancel_ce"
+      },
+      {
+        "file": "Extension/Linear.lean",
+        "line": 25,
+        "declaration": "linear_barrier"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 67,
+        "declaration": "barrier"
+      }
+    ]
+  },
+  {
+    "item": "Corollary 1.2",
+    "page": "844, 851",
+    "lines": "A 439–444, 1279–1280",
+    "status": "Generated and exact budgets",
+    "scope": "The subset exponent on X is (b+(k−1)(1−a))/k. Same distinction as Corollary 1.1. Every sufficiently large exact N and 2 ≤ X ≤ N. A singleton cannot force any edge. Direct witnesses for both CE powers and clique.",
+    "links": [
+      {
+        "declaration": "to_subset",
+        "file": "Amplification/Corollaries.lean",
+        "line": 22
+      },
+      {
+        "declaration": "real_corollaries",
+        "file": "Amplification/RealRates.lean",
+        "line": 59
+      },
+      {
+        "file": "Extension/Exact.lean",
+        "line": 99,
+        "declaration": "subset"
+      },
+      {
+        "file": "Extension/Scope.lean",
+        "line": 15,
+        "declaration": "family_iff_budget"
+      },
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 79,
+        "declaration": "singleton"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 46,
+        "declaration": "subset_bounds"
+      }
+    ]
+  },
+  {
+    "item": "Tables 1–2 and figures 1–4",
+    "page": "843–846",
+    "lines": "A 239–253, 335–361, 448–449, 515–555",
+    "status": "All numerical rows accounted for",
+    "scope": "Direct unweighted constructions supply both CE rows in both tables at every budget in range. The CE journal quantifiers are unnecessary. Clique inputs are internal. Hypothesis 1 and outside upper estimates stay explicit. Plots are illustrations.",
+    "links": [
+      {
+        "declaration": "count",
+        "file": "Amplification/Clique.lean",
+        "line": 54
+      },
+      {
+        "declaration": "lower",
+        "file": "Amplification/Clique.lean",
+        "line": 67
+      },
+      {
+        "declaration": "real_corollaries",
+        "file": "Amplification/RealRates.lean",
+        "line": 59
+      },
+      {
+        "file": "Extension/Tables.lean",
+        "line": 66,
+        "declaration": "rates"
+      },
+      {
+        "file": "Extension/Tables.lean",
+        "line": 7,
+        "declaration": "cliqueFamily"
+      },
+      {
+        "file": "Extension/Tables.lean",
+        "line": 74,
+        "declaration": "clique_pair"
+      },
+      {
+        "file": "Extension/Tables.lean",
+        "line": 84,
+        "declaration": "clique_subset"
+      },
+      {
+        "file": "Extension/Plateau.lean",
+        "line": 17,
+        "declaration": "plateau"
+      },
+      {
+        "file": "Extension/Plateau.lean",
+        "line": 50,
+        "declaration": "separation"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 61,
+        "declaration": "windows"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 113,
+        "declaration": "families"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 9,
+        "declaration": "uniform"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 20,
+        "declaration": "ce"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 24,
+        "declaration": "pair_bounds"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 46,
+        "declaration": "subset_bounds"
+      }
+    ]
+  },
+  {
+    "item": "Proposition 1.1",
+    "page": "845, 852",
+    "lines": "A 470–472, 1298–1311, 1314–1317",
+    "status": "Approved threshold only",
+    "scope": "For k ≥ 1 and every integer 1 ≤ D < N use input distances ≥ D and error 2k−1. The exact-N graph and its forced spanner cost have order (N^(k+1)/D)^(1/k). The proof uses private copies and common tails. For D ≥ N no finite pair qualifies. The proof makes no exact-D or strict >D promise.",
+    "links": [
+      {
+        "declaration": "LongSpans",
+        "file": "Amplification/Transfer.lean",
+        "line": 79
+      },
+      {
+        "declaration": "transfer",
+        "file": "Amplification/Transfer.lean",
+        "line": 83
+      },
+      {
+        "declaration": "family",
+        "file": "Amplification/Threshold.lean",
+        "line": 52
+      },
+      {
+        "declaration": "all_sizes",
+        "file": "Amplification/AllSizes.lean",
+        "line": 33
+      },
+      {
+        "declaration": "explicit_threshold",
+        "file": "verification/Contracts.lean",
+        "line": 43
+      },
+      {
+        "file": "Extension/Linear.lean",
+        "line": 60,
+        "declaration": "long_barrier"
+      },
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 67,
+        "declaration": "vacuous"
+      }
+    ]
+  },
+  {
+    "item": "Definition 2",
+    "page": "847",
+    "lines": "A 654–655",
+    "status": "Defined",
+    "scope": "Reachability is required. Every shortest walk must contain the edge.",
+    "links": [
+      {
+        "declaration": "Requires",
+        "file": "Amplification/Detour.lean",
+        "line": 6
+      },
+      {
+        "declaration": "bypass",
+        "file": "Amplification/Minimal.lean",
+        "line": 8
+      }
+    ]
+  },
+  {
+    "item": "Preprocessing, ownership",
+    "page": "847",
+    "lines": "A 641–675, 710–745",
+    "status": "Positive floor repaired",
+    "scope": "For a positive printed floor the bin count lies in [p,4p) with at least half the edges assigned. The 3p claim and uniform positive ownership for sparse inputs fail. The token variant uses positive equal indexed blocks from the earlier partition.",
+    "links": [
+      {
+        "declaration": "minimal",
+        "file": "Amplification/Minimal.lean",
+        "line": 32
+      },
+      {
+        "declaration": "unpack_inj",
+        "file": "Amplification/Partition.lean",
+        "line": 52
+      },
+      {
+        "declaration": "bin_loss",
+        "file": "Amplification/Partition.lean",
+        "line": 29
+      },
+      {
+        "declaration": "sizes",
+        "file": "Amplification/Params.lean",
+        "line": 18
+      },
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 34,
+        "declaration": "sparse_obstruction"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 110,
+        "declaration": "floor_failures"
+      },
+      {
+        "file": "Final/Limits.lean",
+        "line": 35,
+        "declaration": "original_bins"
+      },
+      {
+        "file": "TokenProof/FromInput.lean",
+        "line": 8,
+        "declaration": "from_input"
+      }
+    ]
+  },
+  {
+    "item": "Preprocessing, terminal regularity",
+    "page": "847–848",
+    "lines": "A 676–709, 735–745, 750–782",
+    "status": "Tunable repair proved",
+    "scope": "A single simultaneous pass may leave a subthreshold terminal. Repeated peeling controls loss, and balanced positive-floor copies control record loads. Collapsing copies can destroy these degrees. Repeated deletion and splitting give any prescribed positive relative slack on active slots. Retained copies are records throughout.",
+    "links": [
+      {
+        "declaration": "slot_bounded",
+        "file": "Amplification/Partition.lean",
+        "line": 77
+      },
+      {
+        "declaration": "packing",
+        "file": "Amplification/Matching.lean",
+        "line": 13
+      },
+      {
+        "declaration": "allocate",
+        "file": "Amplification/Prepare.lean",
+        "line": 76
+      },
+      {
+        "declaration": "required",
+        "file": "Amplification/Leaves.lean",
+        "line": 84
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 56,
+        "declaration": "incidence_fails"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 67,
+        "declaration": "round_fails"
+      },
+      {
+        "file": "Final/Peel.lean",
+        "line": 7,
+        "declaration": "face"
+      },
+      {
+        "file": "Final/Peel.lean",
+        "line": 10,
+        "declaration": "peel"
+      },
+      {
+        "file": "Final/Peel.lean",
+        "line": 40,
+        "declaration": "clone"
+      },
+      {
+        "file": "Final/Peel.lean",
+        "line": 61,
+        "declaration": "recount"
+      },
+      {
+        "file": "TokenProof/Clones.lean",
+        "line": 75,
+        "declaration": "prune"
+      },
+      {
+        "file": "TokenProof/Clones.lean",
+        "line": 8,
+        "declaration": "band_of_split"
+      },
+      {
+        "file": "TokenProof/Clones.lean",
+        "line": 29,
+        "declaration": "clones"
+      },
+      {
+        "file": "TokenProof/Clones.lean",
+        "line": 59,
+        "declaration": "degree_sum"
+      },
+      {
+        "file": "TokenProof/Arrange.lean",
+        "line": 8,
+        "declaration": "scale"
+      },
+      {
+        "file": "TokenProof/Arrange.lean",
+        "line": 21,
+        "declaration": "arrange"
+      },
+      {
+        "file": "TokenProof/Tuning.lean",
+        "line": 4,
+        "declaration": "tuning"
+      }
+    ]
+  },
+  {
+    "item": "Bipartite double cover",
+    "page": "848",
+    "lines": "A 798–808, 838–870",
+    "status": "Strengthened",
+    "scope": "Exact doubling, participation by role and required edges on both sheets. The new route lifts one record per bin, attaches leaves and uses both orientations.",
+    "links": [
+      {
+        "declaration": "required",
+        "file": "Amplification/Double.lean",
+        "line": 63
+      },
+      {
+        "declaration": "colored",
+        "file": "Amplification/Double.lean",
+        "line": 13
+      },
+      {
+        "declaration": "edge_bound",
+        "file": "Amplification/Double.lean",
+        "line": 81
+      },
+      {
+        "declaration": "Raw",
+        "file": "Amplification/Prepare.lean",
+        "line": 14
+      },
+      {
+        "file": "Detail/Double.lean",
+        "line": 49,
+        "declaration": "twice"
+      },
+      {
+        "file": "Detail/Double.lean",
+        "line": 86,
+        "declaration": "doubled"
+      },
+      {
+        "file": "Detail/Double.lean",
+        "line": 148,
+        "declaration": "both"
+      },
+      {
+        "file": "Detail/Incidence.lean",
+        "line": 29,
+        "declaration": "participation"
+      },
+      {
+        "file": "TokenProof/Ports.lean",
+        "line": 11,
+        "declaration": "reverse"
+      },
+      {
+        "file": "TokenProof/Ports.lean",
+        "line": 21,
+        "declaration": "leaves_color"
+      },
+      {
+        "file": "TokenProof/Ports.lean",
+        "line": 50,
+        "declaration": "ports_reg"
+      },
+      {
+        "file": "TokenProof/Ports.lean",
+        "line": 69,
+        "declaration": "assign"
+      },
+      {
+        "file": "TokenProof/FromInput.lean",
+        "line": 8,
+        "declaration": "from_input"
+      }
+    ]
+  },
+  {
+    "item": "Product construction",
+    "page": "848–849",
+    "lines": "A 783–797, 809–837, 932–942",
+    "status": "Strengthened",
+    "scope": "Exact active-layer counts. The original project includes unused terminal levels after the last layer. The token plan changes one coordinate per step.",
+    "links": [
+      {
+        "declaration": "active",
+        "file": "Amplification/Product.lean",
+        "line": 15
+      },
+      {
+        "declaration": "Link",
+        "file": "Amplification/Product.lean",
+        "line": 40
+      },
+      {
+        "declaration": "graph",
+        "file": "Amplification/Product.lean",
+        "line": 44
+      },
+      {
+        "declaration": "node_bound",
+        "file": "Amplification/Size.lean",
+        "line": 28
+      },
+      {
+        "declaration": "nodes_lower",
+        "file": "Amplification/Size.lean",
+        "line": 38
+      },
+      {
+        "declaration": "edges_upper",
+        "file": "Amplification/Edges.lean",
+        "line": 8
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 44,
+        "declaration": "nodes_exact"
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 60,
+        "declaration": "edges_exact"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 8,
+        "declaration": "Cell"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 9,
+        "declaration": "put"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 16,
+        "declaration": "degrees"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 57,
+        "declaration": "stable"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 71,
+        "declaration": "links"
+      }
+    ]
+  },
+  {
+    "item": "Definitions 3 and 4",
+    "page": "848–849",
+    "lines": "A 871–883, 898–916",
+    "status": "Strengthened",
+    "scope": "Unique active-copy representation and induced adjacency.",
+    "links": [
+      {
+        "declaration": "copy",
+        "file": "Amplification/Product.lean",
+        "line": 24
+      },
+      {
+        "declaration": "context",
+        "file": "Amplification/Product.lean",
+        "line": 62
+      },
+      {
+        "declaration": "lift",
+        "file": "Amplification/Product.lean",
+        "line": 65
+      },
+      {
+        "declaration": "lay",
+        "file": "Amplification/Product.lean",
+        "line": 21
+      },
+      {
+        "declaration": "Fiber",
+        "file": "Amplification/Projection.lean",
+        "line": 90
+      },
+      {
+        "declaration": "copies",
+        "file": "Amplification/Product.lean",
+        "line": 71
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 8,
+        "declaration": "representation"
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 24,
+        "declaration": "unique_copy"
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 32,
+        "declaration": "induced"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.1",
+    "page": "849",
+    "lines": "A 887–899, 909–912, 943–998",
+    "status": "Repaired trajectory proved",
+    "scope": "Distinct first destinations are impossible for k ≥ 2. Even redistribution works under both degree bounds. Evidence/examples.py also tests symmetric peer sets after cloning on a 32-edge path. TokenProof constructs the entire sequence by splitting over indexed records. It proves the bounds on both arrival and departure and works even with repeated peers.",
+    "links": [
+      {
+        "declaration": "packing",
+        "file": "Amplification/Matching.lean",
+        "line": 13
+      },
+      {
+        "declaration": "Blocks",
+        "file": "Amplification/Amplify.lean",
+        "line": 9
+      },
+      {
+        "declaration": "demand_count",
+        "file": "Amplification/Amplify.lean",
+        "line": 96
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 56,
+        "declaration": "incidence_fails"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 67,
+        "declaration": "round_fails"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 7,
+        "declaration": "balanced"
+      },
+      {
+        "file": "Extension/Accounting.lean",
+        "line": 10,
+        "declaration": "all_rounds"
+      },
+      {
+        "file": "Detail/Incidence.lean",
+        "line": 51,
+        "declaration": "distinct_bounds"
+      },
+      {
+        "file": "Final/Limits.lean",
+        "line": 53,
+        "declaration": "distinct_impossible"
+      },
+      {
+        "file": "TokenProof/Spread.lean",
+        "line": 14,
+        "declaration": "distribute"
+      },
+      {
+        "file": "TokenProof/Spread.lean",
+        "line": 73,
+        "declaration": "split"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 52,
+        "declaration": "Stock"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 55,
+        "declaration": "Split"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 58,
+        "declaration": "one"
+      },
+      {
+        "file": "TokenProof/Run.lean",
+        "line": 9,
+        "declaration": "Trace"
+      },
+      {
+        "file": "TokenProof/Run.lean",
+        "line": 20,
+        "declaration": "run"
+      },
+      {
+        "file": "TokenProof/Tuple.lean",
+        "line": 37,
+        "declaration": "plans"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.2",
+    "page": "850",
+    "lines": "A 1004–1014, 1055–1110",
+    "status": "Contiguity proved",
+    "scope": "A mapped shortest base path occurs as a contiguous infix of the actual shortest walk, for tuple endpoints as in Definition 3.",
+    "links": [
+      {
+        "declaration": "canonical",
+        "file": "Amplification/Canonical.lean",
+        "line": 33
+      },
+      {
+        "declaration": "exact_distance",
+        "file": "Amplification/Canonical.lean",
+        "line": 78
+      },
+      {
+        "declaration": "forced_fiber",
+        "file": "Amplification/Projection.lean",
+        "line": 95
+      },
+      {
+        "declaration": "tight",
+        "file": "Amplification/Detour.lean",
+        "line": 90
+      },
+      {
+        "file": "Extension/Segment.lean",
+        "line": 63,
+        "declaration": "segment"
+      },
+      {
+        "file": "Extension/Segment.lean",
+        "line": 115,
+        "declaration": "literal_layer"
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 32,
+        "declaration": "induced"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.3",
+    "page": "850",
+    "lines": "A 1015–1045",
+    "status": "Disjointness fails · charge bound proved",
+    "scope": "A finite oriented example has 256 distinct product requests and 128 actual layer edges. The ownership replacement works with indexed blocks. Reconstruct the oriented record and context from a tagged edge. Bound the number of tokens using that charge.",
+    "links": [
+      {
+        "declaration": "copied_equal",
+        "file": "Amplification/Amplify.lean",
+        "line": 20
+      },
+      {
+        "declaration": "no_collision",
+        "file": "Amplification/Amplify.lean",
+        "line": 73
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 75,
+        "declaration": "regular"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 94,
+        "declaration": "split_counts"
+      },
+      {
+        "file": "Extension/Tokens.lean",
+        "line": 99,
+        "declaration": "cannot_assign"
+      },
+      {
+        "file": "Detail/Example.lean",
+        "line": 58,
+        "declaration": "actual_obstruction"
+      },
+      {
+        "file": "Extension/Missing.lean",
+        "line": 12,
+        "declaration": "lifted_required"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 9,
+        "declaration": "Ownership"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 21,
+        "declaration": "charge"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 32,
+        "declaration": "decode"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 45,
+        "declaration": "congestion"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.4",
+    "page": "850–851",
+    "lines": "A 1049–1053, 1116–1132, 1156–1215",
+    "status": "Token witness proved",
+    "scope": "The abstract intersection bound includes the coverage loss and transition edges. Missing required edges are produced in every layer on the repaired product. Arbitrary selection of one wholly retained layer per token would contradict the strict cap. Per-layer fractions at B983–1011 use indexed paths through the intersection. Take the endpoint pair of one witness afterwards. See the p. 851 entries.",
+    "links": [
+      {
+        "declaration": "amplify",
+        "file": "Amplification/Amplify.lean",
+        "line": 102
+      },
+      {
+        "declaration": "size_transfer",
+        "file": "Amplification/Dense.lean",
+        "line": 11
+      },
+      {
+        "declaration": "dense",
+        "file": "Amplification/Dense.lean",
+        "line": 25
+      },
+      {
+        "file": "Extension/Accounting.lean",
+        "line": 42,
+        "declaration": "intersection"
+      },
+      {
+        "file": "Extension/Missing.lean",
+        "line": 48,
+        "declaration": "missing"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 64,
+        "declaration": "account"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 49,
+        "declaration": "missing"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.5",
+    "page": "851",
+    "lines": "A 1132–1155, 1218–1230, 1268–1283",
+    "status": "Literal missing-edge implication proved",
+    "scope": "Arbitrary required layer edges suffice. The proof builds a shortest walk avoiding the allegedly missing edge if the strict threshold is violated. Applied to the token selected by congestion, with explicit reachability.",
+    "links": [
+      {
+        "declaration": "traceWithin",
+        "file": "Amplification/Projection.lean",
+        "line": 73
+      },
+      {
+        "declaration": "shortTrace",
+        "file": "Amplification/Detour.lean",
+        "line": 47
+      },
+      {
+        "declaration": "gap",
+        "file": "Amplification/Detour.lean",
+        "line": 21
+      },
+      {
+        "declaration": "detour",
+        "file": "Amplification/Detour.lean",
+        "line": 71
+      },
+      {
+        "declaration": "survives",
+        "file": "Amplification/Amplify.lean",
+        "line": 44
+      },
+      {
+        "file": "Extension/Detour.lean",
+        "line": 30,
+        "declaration": "avoiding"
+      },
+      {
+        "file": "Extension/Detour.lean",
+        "line": 80,
+        "declaration": "full_detour"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 63,
+        "declaration": "detour"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 73,
+        "declaration": "amplify"
+      }
+    ]
+  },
+  {
+    "item": "End of Theorem 1.1 proof",
+    "page": "851",
+    "lines": "A 1181–1182",
+    "status": "Two routes proved",
+    "scope": "Demand padding, matching fallback, and explicit estimates complete the result. The dense token construction has its own explicit size bounds and extra demands. No assumption of simple record endpoints is used here.",
+    "links": [
+      {
+        "declaration": "sparse",
+        "file": "Amplification/Sparse.lean",
+        "line": 59
+      },
+      {
+        "declaration": "dense",
+        "file": "Amplification/Dense.lean",
+        "line": 25
+      },
+      {
+        "declaration": "finish",
+        "file": "Amplification/Statement.lean",
+        "line": 30
+      },
+      {
+        "declaration": "amplification",
+        "file": "Amplification/Main.lean",
+        "line": 11
+      },
+      {
+        "file": "TokenProof/Bounds.lean",
+        "line": 27,
+        "declaration": "lower"
+      },
+      {
+        "file": "TokenProof/Build.lean",
+        "line": 9,
+        "declaration": "ProductBound"
+      },
+      {
+        "file": "TokenProof/Build.lean",
+        "line": 19,
+        "declaration": "build"
+      },
+      {
+        "file": "TokenProof/FromInput.lean",
+        "line": 8,
+        "declaration": "from_input"
+      },
+      {
+        "file": "TokenProof/Finish.lean",
+        "line": 18,
+        "declaration": "finish"
+      },
+      {
+        "file": "TokenProof/Finish.lean",
+        "line": 99,
+        "declaration": "repaired"
+      }
+    ]
+  },
+  {
+    "item": "Theorem 4.1",
+    "page": "852",
+    "lines": "A 1287–1297, 1312–1313, 1337–1338, 1374–1404",
+    "status": "Corrected marking proved",
+    "scope": "Use residual paths alone. At threshold r² remove touched routes, retain the tree separately, then mark the center with r−1 neighbors or mark a singleton. This proves 6nr edges for p ≤ r³. The printed local count fails.",
+    "links": [
+      {
+        "declaration": "bfs",
+        "file": "Amplification/Routes.lean",
+        "line": 43
+      },
+      {
+        "declaration": "route_exists",
+        "file": "Amplification/Routes.lean",
+        "line": 81
+      },
+      {
+        "declaration": "local_sum",
+        "file": "Amplification/Counting.lean",
+        "line": 30
+      },
+      {
+        "declaration": "sparse",
+        "file": "Amplification/Counting.lean",
+        "line": 46
+      },
+      {
+        "declaration": "buy",
+        "file": "Amplification/Upper.lean",
+        "line": 9
+      },
+      {
+        "declaration": "realize",
+        "file": "Amplification/Upper.lean",
+        "line": 59
+      },
+      {
+        "declaration": "pairwise_two",
+        "file": "Amplification/Upper.lean",
+        "line": 74
+      },
+      {
+        "file": "Final/Mark.lean",
+        "line": 7,
+        "declaration": "near"
+      },
+      {
+        "file": "Final/Mark.lean",
+        "line": 9,
+        "declaration": "incident"
+      },
+      {
+        "file": "Final/Mark.lean",
+        "line": 11,
+        "declaration": "live"
+      },
+      {
+        "file": "Final/Mark.lean",
+        "line": 14,
+        "declaration": "mark"
+      },
+      {
+        "file": "Final/Chain.lean",
+        "line": 14,
+        "declaration": "chains"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 8,
+        "declaration": "five"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 40,
+        "declaration": "progress"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 52,
+        "declaration": "serve"
+      },
+      {
+        "file": "Final/Purchase.lean",
+        "line": 7,
+        "declaration": "purchase"
+      },
+      {
+        "file": "Final/Purchase.lean",
+        "line": 61,
+        "declaration": "by_marking"
+      }
+    ]
+  },
+  {
+    "item": "Prior work and bibliography",
+    "page": "841–854",
+    "lines": "A 1–100, 109–225, 363–374, 474–571, 1339–1545",
+    "status": "External literature",
+    "scope": "Cited results and historical priority are outside the internal theorem set. Separately recorded deductions include the comparison at B102–109 and the Woodruff indexing issue at B322–325. A and B denote two text extractions of the same proceedings source.",
+    "links": []
+  },
+  {
+    "item": "Theorem 1.1 · essential input",
+    "page": "843, 846–847",
+    "lines": "A 229–238, 328, 641–675",
+    "status": "Supplement · proved",
+    "scope": "If every input edge is required, every exact preserver equals G. The original edge count can replace the minimum with no loss.",
+    "links": [
+      {
+        "declaration": "essential_eq",
+        "file": "AuthorReview/Bridge.lean",
+        "line": 8
+      },
+      {
+        "declaration": "essential_main",
+        "file": "AuthorReview/Bridge.lean",
+        "line": 23
+      }
+    ]
+  },
+  {
+    "item": "Theorem 1.1 · size constants",
+    "page": "843",
+    "lines": "A 229–238, 328–329",
+    "status": "Supplement · proved",
+    "scope": "For any fixed positive real C with e ≤ C m, an auxiliary component gives output edge bounds with constants depending only on k. Only the forced fraction uses C.",
+    "links": [
+      {
+        "declaration": "uniform_main",
+        "file": "AuthorReview/Uniform.lean",
+        "line": 69
+      },
+      {
+        "declaration": "lifted",
+        "file": "AuthorReview/Uniform.lean",
+        "line": 15
+      },
+      {
+        "declaration": "restrict",
+        "file": "AuthorReview/Uniform.lean",
+        "line": 42
+      },
+      {
+        "declaration": "restrict_count",
+        "file": "AuthorReview/Uniform.lean",
+        "line": 61
+      },
+      {
+        "declaration": "filler",
+        "file": "AuthorReview/Bridge.lean",
+        "line": 45
+      },
+      {
+        "declaration": "separate",
+        "file": "AuthorReview/Bridge.lean",
+        "line": 61
+      },
+      {
+        "declaration": "augment_card",
+        "file": "AuthorReview/Bridge.lean",
+        "line": 71
+      }
+    ]
+  },
+  {
+    "item": "Proposition 1.1 · terminal obstruction",
+    "page": "852",
+    "lines": "A 1298–1317 · BCE manuscript p. 7, lines 616–626",
+    "status": "Supplement · proved",
+    "scope": "On the cited G₁ with n = 2qD, every set covering all exact-D ordered pairs has at least qD terminals. For D > 2C this is strictly greater than C n/D.",
+    "links": [
+      {
+        "declaration": "G",
+        "file": "AuthorReview/BCE.lean",
+        "line": 13
+      },
+      {
+        "declaration": "step",
+        "file": "AuthorReview/BCE.lean",
+        "line": 8
+      },
+      {
+        "declaration": "tip_distance",
+        "file": "AuthorReview/BCE.lean",
+        "line": 41
+      },
+      {
+        "declaration": "terminal_count",
+        "file": "AuthorReview/BCE.lean",
+        "line": 62
+      },
+      {
+        "declaration": "mismatch",
+        "file": "AuthorReview/BCE.lean",
+        "line": 73
+      }
+    ]
+  },
+  {
+    "item": "Proposition 1.1 · restricting demands",
+    "page": "852",
+    "lines": "A 1298–1317 · new consequence of BCE G₁",
+    "status": "Supplement · proved",
+    "scope": "For every P with t terminals, an exact preserver has at most (t+D)q edges. For t ≤ C n/D, D > 4CK and q > 2K the preserver has K times its edge count strictly below Dq².",
+    "links": [
+      {
+        "declaration": "foldX",
+        "file": "AuthorReview/Fold.lean",
+        "line": 40
+      },
+      {
+        "declaration": "net_upper",
+        "file": "AuthorReview/Fold.lean",
+        "line": 8
+      },
+      {
+        "declaration": "fold_preserves",
+        "file": "AuthorReview/Fold.lean",
+        "line": 47
+      },
+      {
+        "declaration": "small_preserver",
+        "file": "AuthorReview/Fold.lean",
+        "line": 82
+      },
+      {
+        "declaration": "restriction_fails",
+        "file": "AuthorReview/Fold.lean",
+        "line": 91
+      }
+    ]
+  },
+  {
+    "item": "Linear-size implication",
+    "page": "844",
+    "lines": "A 401–415",
+    "status": "Unconditional",
+    "scope": "For fixed k and B, sufficiently large N and X^(k+3) > A N^(k+1) force more than BN edges. No CE premise remains.",
+    "links": [
+      {
+        "file": "Extension/Linear.lean",
+        "line": 25,
+        "declaration": "linear_barrier"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 67,
+        "declaration": "barrier"
+      }
+    ]
+  },
+  {
+    "item": "Inverse upper transfer",
+    "page": "844",
+    "lines": "A 422–425",
+    "status": "Additional consequence",
+    "scope": "Explicit budget-to-preserver inequality.",
+    "links": [
+      {
+        "file": "Extension/Scope.lean",
+        "line": 32,
+        "declaration": "inverse"
+      }
+    ]
+  },
+  {
+    "item": "Tight +2 example and separation",
+    "page": "843–844",
+    "lines": "A 305–325, 362–375",
+    "status": "Additional consequence",
+    "scope": "Pairwise lower and upper at t^12 demands. The lower beats any fixed multiple of the cited subset upper scale t^11.",
+    "links": [
+      {
+        "file": "Extension/Plateau.lean",
+        "line": 50,
+        "declaration": "separation"
+      }
+    ]
+  },
+  {
+    "item": "Threshold and plateau",
+    "page": "845–846",
+    "lines": "A 474–514, 554–571",
+    "status": "Additional consequence",
+    "scope": "Proved lower plateau and threshold implication. Statements of general optimality and comparative observations about upper bounds are outside this proof.",
+    "links": [
+      {
+        "file": "Extension/Plateau.lean",
+        "line": 17,
+        "declaration": "plateau"
+      },
+      {
+        "file": "Extension/Linear.lean",
+        "line": 60,
+        "declaration": "long_barrier"
+      }
+    ]
+  },
+  {
+    "item": "Overview definition",
+    "page": "846",
+    "lines": "A 572–600",
+    "status": "Additional consequence",
+    "scope": "Equivalence between essentiality and no exact single-edge deletion.",
+    "links": [
+      {
+        "file": "Extension/Boundary.lean",
+        "line": 9,
+        "declaration": "deletion_iff"
+      }
+    ]
+  },
+  {
+    "item": "Section 3 interpolation",
+    "page": "851",
+    "lines": "A 1231–1267",
+    "status": "Additional consequence",
+    "scope": "Affine identity, independent simultaneous scale selection and exact-budget padding.",
+    "links": [
+      {
+        "file": "Extension/Scope.lean",
+        "line": 48,
+        "declaration": "affine"
+      },
+      {
+        "file": "Extension/Scale.lean",
+        "line": 9,
+        "declaration": "scale"
+      },
+      {
+        "file": "Extension/Pad.lean",
+        "line": 34,
+        "declaration": "enlarge"
+      },
+      {
+        "file": "Extension/Pad.lean",
+        "line": 49,
+        "declaration": "pad"
+      }
+    ]
+  },
+  {
+    "item": "Subsequence versus all budgets",
+    "page": "843–844, 851",
+    "lines": "A 1231–1267",
+    "links": [
+      {
+        "file": "Final/Limits.lean",
+        "line": 8,
+        "declaration": "diagonal"
+      },
+      {
+        "file": "Final/Limits.lean",
+        "line": 14,
+        "declaration": "obstruction"
+      }
+    ],
+    "status": "Implication refuted",
+    "scope": "Diagonal clique witnesses for a = 2 and b = 0 do not transfer to arbitrary targets. Even growing X with 2LX < N violates the claimed bound."
+  },
+  {
+    "item": "Coverage of both CE exponents",
+    "page": "843–846, 853",
+    "lines": "A 1449–1452",
+    "links": [
+      {
+        "file": "Final/Window.lean",
+        "line": 8,
+        "declaration": "cost"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 10,
+        "declaration": "eleventh"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 17,
+        "declaration": "compare"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 25,
+        "declaration": "Supply"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 36,
+        "declaration": "from_supply"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 44,
+        "declaration": "falls"
+      },
+      {
+        "file": "Final/Window.lean",
+        "line": 61,
+        "declaration": "windows"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 8,
+        "declaration": "fit"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 27,
+        "declaration": "planar_start"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 34,
+        "declaration": "spatial_start"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 47,
+        "declaration": "planar_all"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 80,
+        "declaration": "spatial_all"
+      },
+      {
+        "file": "Geometry/Round.lean",
+        "line": 113,
+        "declaration": "families"
+      },
+      {
+        "file": "Geometry/Line.lean",
+        "line": 10,
+        "declaration": "small"
+      },
+      {
+        "file": "Geometry/Applications.lean",
+        "line": 9,
+        "declaration": "uniform"
+      }
+    ],
+    "status": "Both windows proved",
+    "scope": "The two integer grids and the path fallback supply both intermediate ranges. Padding gives exact orders and sizes for all n ≥ s ≥ 2."
+  },
+  {
+    "item": "Forcing core edges",
+    "page": "843–846, 853",
+    "lines": "A 1449–1452",
+    "links": [
+      {
+        "file": "Final/Saturation.lean",
+        "line": 8,
+        "declaration": "Exposure"
+      },
+      {
+        "file": "Final/Saturation.lean",
+        "line": 30,
+        "declaration": "saturated"
+      },
+      {
+        "file": "Final/Saturation.lean",
+        "line": 43,
+        "declaration": "forced"
+      },
+      {
+        "file": "Final/Saturation.lean",
+        "line": 58,
+        "declaration": "certified"
+      },
+      {
+        "file": "Final/Saturation.lean",
+        "line": 69,
+        "declaration": "region"
+      },
+      {
+        "file": "Final/Saturation.lean",
+        "line": 72,
+        "declaration": "middle_cut"
+      },
+      {
+        "file": "Geometry/Grid.lean",
+        "line": 48,
+        "declaration": "identify"
+      },
+      {
+        "file": "Geometry/Grid.lean",
+        "line": 66,
+        "declaration": "embed"
+      },
+      {
+        "file": "Geometry/Grid.lean",
+        "line": 97,
+        "declaration": "valid"
+      },
+      {
+        "file": "Geometry/Trees.lean",
+        "line": 55,
+        "declaration": "inner_ok"
+      },
+      {
+        "file": "Geometry/Trees.lean",
+        "line": 77,
+        "declaration": "outer_ok"
+      },
+      {
+        "file": "Geometry/Cert.lean",
+        "line": 17,
+        "declaration": "expose"
+      },
+      {
+        "file": "Geometry/Cert.lean",
+        "line": 35,
+        "declaration": "supply"
+      }
+    ],
+    "status": "Certificate instantiated",
+    "scope": "Support and the row cut give unique saturated crossings. The two subdivisions preserve the certificates all the way to the terminal roots."
+  },
+  {
+    "item": "Retriggering and progress",
+    "page": "852",
+    "lines": "A 1374–1404",
+    "links": [
+      {
+        "file": "Final/Chain.lean",
+        "line": 7,
+        "declaration": "Chain"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 7,
+        "declaration": "und"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 36,
+        "declaration": "residual"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 38,
+        "declaration": "touched"
+      },
+      {
+        "file": "Final/Trigger.lean",
+        "line": 40,
+        "declaration": "progress"
+      },
+      {
+        "file": "Final/Purchase.lean",
+        "line": 7,
+        "declaration": "purchase"
+      }
+    ],
+    "status": "Corrected batch proof",
+    "scope": "A paid BFS tree may immediately satisfy the trigger. Count distinct residual edges separately. At most five such local edges come from each route."
+  },
+  {
+    "item": "Subdivided attachments",
+    "page": "843–845, 853",
+    "lines": "A 239–253, 335–361, 515–555, 1449–1452",
+    "links": [
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 16,
+        "declaration": "Bundle"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 50,
+        "declaration": "up"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 67,
+        "declaration": "ramp"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 70,
+        "declaration": "slope"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 83,
+        "declaration": "Compatible"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 103,
+        "declaration": "transfer"
+      },
+      {
+        "file": "Geometry/Attach.lean",
+        "line": 138,
+        "declaration": "reach"
+      },
+      {
+        "file": "Geometry/Trees.lean",
+        "line": 10,
+        "declaration": "inner"
+      },
+      {
+        "file": "Geometry/Trees.lean",
+        "line": 14,
+        "declaration": "outer"
+      },
+      {
+        "file": "Geometry/Trees.lean",
+        "line": 37,
+        "declaration": "selected"
+      }
+    ],
+    "status": "New supporting proof",
+    "scope": "Every connection is an unweighted chain. A two-sided ramp extends the label map and preserves the designated crossing."
+  },
+  {
+    "item": "Integer supporting planes",
+    "page": "843–845, 853",
+    "lines": "A 239–253, 335–361, 515–555, 1449–1452",
+    "links": [
+      {
+        "file": "Geometry/Chart.lean",
+        "line": 9,
+        "declaration": "Chart"
+      },
+      {
+        "file": "Geometry/Chart.lean",
+        "line": 33,
+        "declaration": "box"
+      },
+      {
+        "file": "Geometry/Chart.lean",
+        "line": 50,
+        "declaration": "point"
+      },
+      {
+        "file": "Geometry/Chart.lean",
+        "line": 78,
+        "declaration": "potential"
+      },
+      {
+        "file": "Geometry/Support.lean",
+        "line": 8,
+        "declaration": "level"
+      },
+      {
+        "file": "Geometry/Support.lean",
+        "line": 13,
+        "declaration": "step"
+      },
+      {
+        "file": "Geometry/Support.lean",
+        "line": 29,
+        "declaration": "separate"
+      },
+      {
+        "file": "Geometry/Support.lean",
+        "line": 52,
+        "declaration": "wide"
+      },
+      {
+        "file": "Geometry/Near.lean",
+        "line": 8,
+        "declaration": "near"
+      },
+      {
+        "file": "Geometry/Near.lean",
+        "line": 38,
+        "declaration": "make"
+      }
+    ],
+    "status": "New supporting proof",
+    "scope": "An anisotropic box replaces the earlier cap construction. Strict slack follows from a squared distance. Coarse digits control height variation within each hub."
+  },
+  {
+    "item": "Planar and spatial budgets",
+    "page": "843–845, 853",
+    "lines": "A 239–253, 335–361, 515–555, 1449–1452",
+    "links": [
+      {
+        "file": "Geometry/Layouts.lean",
+        "line": 28,
+        "declaration": "digit"
+      },
+      {
+        "file": "Geometry/Layouts.lean",
+        "line": 36,
+        "declaration": "serial"
+      },
+      {
+        "file": "Geometry/Layouts.lean",
+        "line": 58,
+        "declaration": "plane"
+      },
+      {
+        "file": "Geometry/Layouts.lean",
+        "line": 86,
+        "declaration": "space"
+      },
+      {
+        "file": "Geometry/Pack.lean",
+        "line": 9,
+        "declaration": "budget"
+      },
+      {
+        "file": "Geometry/Pack.lean",
+        "line": 30,
+        "declaration": "pack"
+      },
+      {
+        "file": "Geometry/Pack.lean",
+        "line": 42,
+        "declaration": "planar"
+      },
+      {
+        "file": "Geometry/Pack.lean",
+        "line": 54,
+        "declaration": "spatial"
+      }
+    ],
+    "status": "New supporting proof",
+    "scope": "The layouts encode starts by a serial coordinate or two digits. Both fit 84m vertices and force rm edges, with exactly quantified terminal budgets."
+  },
+  {
+    "item": "Degree slack and exponential base",
+    "page": "849",
+    "lines": "A 887–1003",
+    "links": [
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 7,
+        "declaration": "load"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 11,
+        "declaration": "grow"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 20,
+        "declaration": "growth"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 30,
+        "declaration": "doubling"
+      },
+      {
+        "file": "TokenProof/Flow.lean",
+        "line": 38,
+        "declaration": "Band"
+      },
+      {
+        "file": "TokenProof/Bounds.lean",
+        "line": 8,
+        "declaration": "submul"
+      },
+      {
+        "file": "TokenProof/Tuning.lean",
+        "line": 4,
+        "declaration": "tuning"
+      }
+    ],
+    "status": "New supporting proof",
+    "scope": "For every ε > 0 choose h once. Incidences lie in [a,(1+ε)a] and integral loads grow at most as (h+1)(1+ε)ⁿ. Other size constants remain separate."
+  },
+  {
+    "item": "Tokens and distinct requests",
+    "page": "849–851",
+    "lines": "A 943–1003, 1015–1045, 1181–1182",
+    "links": [
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 17,
+        "declaration": "demand"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 19,
+        "declaration": "requests"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 11,
+        "declaration": "count"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 15,
+        "declaration": "distinct"
+      },
+      {
+        "file": "TokenProof/Bounds.lean",
+        "line": 46,
+        "declaration": "ports_used"
+      },
+      {
+        "file": "TokenProof/Finish.lean",
+        "line": 18,
+        "declaration": "finish"
+      }
+    ],
+    "status": "New supporting proof",
+    "scope": "The request image need not have the token count. Simple ordered records give a lower bound a·uᵏ. All records give at least uᵏ terminals. Padding supplies the final lower counts. The approved multiplicity convention applies before that image and padding."
+  },
+  {
+    "item": "High-girth edge demands",
+    "page": "842",
+    "lines": "B 82–89, 135–142",
+    "links": [
+      {
+        "file": "Consequences/Girth.lean",
+        "line": 8,
+        "declaration": "LongCycles"
+      },
+      {
+        "file": "Consequences/Girth.lean",
+        "line": 12,
+        "declaration": "forced"
+      },
+      {
+        "file": "Consequences/Girth.lean",
+        "line": 29,
+        "declaration": "girth"
+      }
+    ],
+    "status": "Implication proved",
+    "scope": "One orientation per edge suffices. Any missing edge and a short replacement path would make a forbidden cycle. Existence of such dense graphs is conjectural in general."
+  },
+  {
+    "item": "BW16 versus CE06",
+    "page": "842",
+    "lines": "B 102–109",
+    "links": [
+      {
+        "file": "Precision/Compare.lean",
+        "line": 35,
+        "declaration": "oldRate"
+      },
+      {
+        "file": "Precision/Compare.lean",
+        "line": 36,
+        "declaration": "newRate"
+      },
+      {
+        "file": "Precision/Compare.lean",
+        "line": 38,
+        "declaration": "comparison"
+      },
+      {
+        "file": "Precision/Compare.lean",
+        "line": 51,
+        "declaration": "endpoint"
+      }
+    ],
+    "status": "Endpoint correction",
+    "scope": "For p=n^x the displayed exponent improves strictly exactly on 3/4 < x < 2. At the quadratic endpoint both displayed powers are two. The estimates themselves are external."
+  },
+  {
+    "item": "Fewest terminals",
+    "page": "843",
+    "lines": "B 196–201",
+    "links": [
+      {
+        "file": "Consequences/Comparison.lean",
+        "line": 71,
+        "declaration": "terminal_min"
+      },
+      {
+        "file": "Precision/Compare.lean",
+        "line": 56,
+        "declaration": "attainable"
+      }
+    ],
+    "status": "Minimum attained",
+    "scope": "The least feasible t satisfies p ≤ t². Equality forces the square. For nonsquare p a minimizer uses a proper subset of a square."
+  },
+  {
+    "item": "Single power law before Hypothesis 1",
+    "page": "843",
+    "lines": "B 211–220",
+    "links": [
+      {
+        "file": "Consequences/Power.lean",
+        "line": 7,
+        "declaration": "Upper"
+      },
+      {
+        "file": "Consequences/Power.lean",
+        "line": 13,
+        "declaration": "lineFamily"
+      },
+      {
+        "file": "Consequences/Power.lean",
+        "line": 22,
+        "declaration": "exponent"
+      },
+      {
+        "file": "Consequences/Power.lean",
+        "line": 43,
+        "declaration": "product"
+      },
+      {
+        "file": "Consequences/Power.lean",
+        "line": 64,
+        "declaration": "simple_law"
+      },
+      {
+        "file": "Consequences/Tight.lean",
+        "line": 61,
+        "declaration": "weak_reading"
+      },
+      {
+        "file": "Precision/Compare.lean",
+        "line": 9,
+        "declaration": "incompatible"
+      }
+    ],
+    "status": "Strong premise incompatible",
+    "scope": "Matching uniform monomials force Ω(ns), hence the hypothesized expression. The matching premise conflicts with the cited upper at n=t⁶, s=t³. A lone lower monomial need not dominate the expression. Hypothesis 1 itself is unresolved."
+  },
+  {
+    "item": "Linear barrier by error allowance",
+    "page": "841, 844",
+    "lines": "B 22–27, 305–341",
+    "links": [
+      {
+        "file": "Consequences/Limits.lean",
+        "line": 9,
+        "declaration": "allowance"
+      }
+    ],
+    "status": "Index clarified",
+    "scope": "For actual additive allowance r use k = floor(r/2)+1. The ω obstruction uses the exponent (k+1)/(k+3)."
+  },
+  {
+    "item": "Amplifying pairwise inputs",
+    "page": "844",
+    "lines": "B 344–349, 157–160",
+    "links": [
+      {
+        "file": "Consequences/Tracks.lean",
+        "line": 9,
+        "declaration": "expose"
+      },
+      {
+        "file": "Consequences/Tracks.lean",
+        "line": 21,
+        "declaration": "core"
+      },
+      {
+        "file": "Consequences/Tracks.lean",
+        "line": 44,
+        "declaration": "tracks"
+      },
+      {
+        "file": "Consequences/Band.lean",
+        "line": 8,
+        "declaration": "onset"
+      },
+      {
+        "file": "Consequences/Band.lean",
+        "line": 9,
+        "declaration": "loss"
+      },
+      {
+        "file": "Consequences/Band.lean",
+        "line": 10,
+        "declaration": "alpha"
+      },
+      {
+        "file": "Consequences/Band.lean",
+        "line": 12,
+        "declaration": "scale"
+      },
+      {
+        "file": "Consequences/Band.lean",
+        "line": 34,
+        "declaration": "pairwise_gain"
+      },
+      {
+        "file": "Consequences/Comparison.lean",
+        "line": 7,
+        "declaration": "gain_rates"
+      },
+      {
+        "file": "History/Floors.lean",
+        "line": 5,
+        "declaration": "Fit"
+      },
+      {
+        "file": "History/Floors.lean",
+        "line": 9,
+        "declaration": "Fit.mul"
+      },
+      {
+        "file": "History/Floors.lean",
+        "line": 19,
+        "declaration": "Fit.pow"
+      },
+      {
+        "file": "History/Floors.lean",
+        "line": 29,
+        "declaration": "fit_floor"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 9,
+        "declaration": "frameSize"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 10,
+        "declaration": "directions"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 11,
+        "declaration": "density"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 12,
+        "declaration": "border"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 17,
+        "declaration": "CE"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 21,
+        "declaration": "sizes"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 47,
+        "declaration": "exact_pair"
+      },
+      {
+        "file": "History/Interpolate.lean",
+        "line": 90,
+        "declaration": "pairwise_interval"
+      },
+      {
+        "file": "History/Pair.lean",
+        "line": 13,
+        "declaration": "Frame"
+      },
+      {
+        "file": "History/Pair.lean",
+        "line": 19,
+        "declaration": "nloss"
+      },
+      {
+        "file": "History/Pair.lean",
+        "line": 20,
+        "declaration": "ploss"
+      },
+      {
+        "file": "History/Pair.lean",
+        "line": 21,
+        "declaration": "eloss"
+      },
+      {
+        "file": "History/Pair.lean",
+        "line": 25,
+        "declaration": "pairwise"
+      },
+      {
+        "file": "History/Power.lean",
+        "line": 9,
+        "declaration": "Rates"
+      },
+      {
+        "file": "History/Power.lean",
+        "line": 17,
+        "declaration": "rates"
+      },
+      {
+        "file": "History/Power.lean",
+        "line": 71,
+        "declaration": "dimensions"
+      }
+    ],
+    "status": "Direct proof and historical transfer",
+    "scope": "For each k ≥ 1 and fixed 1 ≤ x < 1+1/k the historical CE frame gives a strict gain at x over all three unconditional Table 1 exponents, below the hypothetical one. For every large exact N and N^x ≤ P ≤ N² the witness has exactly P pairs. Comparison is at x. History.CE is external, with a step-progression convention in HISTORY.md. Independently, Consequences.pairwise_gain uses no such premise and improves on 1 ≤ x ≤ 1+1/(100k)."
+  },
+  {
+    "item": "Separate subset improvement",
+    "page": "845",
+    "lines": "B 388–393",
+    "links": [
+      {
+        "file": "Consequences/Comparison.lean",
+        "line": 34,
+        "declaration": "pairCE"
+      },
+      {
+        "file": "Consequences/Comparison.lean",
+        "line": 38,
+        "declaration": "subset_limit"
+      },
+      {
+        "file": "Consequences/Comparison.lean",
+        "line": 56,
+        "declaration": "after_amplification"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 12,
+        "declaration": "Shape"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 14,
+        "declaration": "word"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 17,
+        "declaration": "word_inj"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 25,
+        "declaration": "endsOf"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 31,
+        "declaration": "few"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 38,
+        "declaration": "Pick"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 39,
+        "declaration": "token"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 41,
+        "declaration": "uses_ends"
+      },
+      {
+        "file": "History/Orbit.lean",
+        "line": 53,
+        "declaration": "unchanged"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 9,
+        "declaration": "cost"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 10,
+        "declaration": "wide"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 12,
+        "declaration": "select"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 42,
+        "declaration": "same_graph"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 84,
+        "declaration": "same_rates"
+      }
+    ],
+    "status": "Approved additional gain for k ≥ 2",
+    "scope": "The original amplified clique graph with a restriction of existing tokens and exact padding forces Ωₖ(X N^(1/k)) for N ≥ cost(k), N ≤ X^k, X ≤ N. Strict over all three unconditional Table 2 rows for fixed max{1/k,(10k−11)/(10k−3),(9k−11)/(9k−4)} < x < 1, X ≍ N^x. The earlier numerical obstruction concerns generic substitution alone. See HISTORY.md for the comparison with Woo06."
+  },
+  {
+    "item": "Tight +2 window and plateau",
+    "page": "841, 843, 845–846",
+    "lines": "B 32–37, 258–266, 424–445, 462–465",
+    "links": [
+      {
+        "file": "Consequences/Tight.lean",
+        "line": 10,
+        "declaration": "window"
+      },
+      {
+        "file": "Consequences/Tight.lean",
+        "line": 38,
+        "declaration": "sync"
+      },
+      {
+        "file": "Consequences/Limits.lean",
+        "line": 26,
+        "declaration": "small_obstruction"
+      }
+    ],
+    "status": "Approved window and upper plateau",
+    "scope": "For B ≥ 1 fixed integral, N³ ≤ B X² and X² ≤ B N³ give worst-case Θ_B(X) at +2 for every sufficiently large N and feasible X. From X² ≥ N³ the plateau upper uses the standard cited all-pairs estimate. At X=t³,N=t⁶ the cited exact upper precludes uniform sharpness of the lower branch."
+  },
+  {
+    "item": "All terminal tuple pairs",
+    "page": "849",
+    "lines": "B 772–779",
+    "links": [
+      {
+        "file": "Consequences/Long.lean",
+        "line": 51,
+        "declaration": "naive"
+      }
+    ],
+    "status": "Count proved",
+    "scope": "First and last terminal tuples alone give t^(2k) ordered pairs. Full layers may have additional nodes."
+  },
+  {
+    "item": "Layer requirements in both directions",
+    "page": "851",
+    "lines": "B 1056–1063",
+    "links": [
+      {
+        "file": "Precision/Required.lean",
+        "line": 9,
+        "declaration": "exactly"
+      }
+    ],
+    "status": "Equivalence proved",
+    "scope": "For terminal tuples with all coordinates reachable, required layer edges are exactly the images of required base edges. No parity hypothesis is needed for this identity."
+  },
+  {
+    "item": "Strict distance in the threshold argument",
+    "page": "851–852",
+    "lines": "B 1120–1135",
+    "links": [
+      {
+        "file": "Consequences/Long.lean",
+        "line": 9,
+        "declaration": "leaf_lift"
+      },
+      {
+        "file": "Consequences/Long.lean",
+        "line": 36,
+        "declaration": "long_product"
+      }
+    ],
+    "status": "Qualified proof",
+    "scope": "Distinct leaves with a required parent edge gain two on either parity sheet. Reachable product coordinates at least D+2 yield strict distance greater than D, without a claim about padded demands or equality to D."
+  },
+  {
+    "item": "Optional reflected endpoint restriction",
+    "page": "845",
+    "lines": "B 150–154, 388–393",
+    "status": "Additional argument",
+    "scope": "A two-ended adaptation of Par14, not attributed to Parter. For 2 ≤ X ≤ N with ((k+k²)2^k+4)N ≤ X² obtain Ωₖ(N^(1−1/k) X^(2/k)). Strict gain over the three unconditional powers for k=2 and 9/17<x<1 or k≥3 and 1/2<x<1. Independent of the proof using the unchanged graph.",
+    "links": [
+      {
+        "file": "History/Compare.lean",
+        "line": 5,
+        "declaration": "subsetPower"
+      },
+      {
+        "file": "History/Compare.lean",
+        "line": 7,
+        "declaration": "subset_rates"
+      },
+      {
+        "file": "History/Compare.lean",
+        "line": 30,
+        "declaration": "above_ce"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 9,
+        "declaration": "fromPort"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 11,
+        "declaration": "toPort"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 13,
+        "declaration": "request"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 15,
+        "declaration": "subset"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 20,
+        "declaration": "budget"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 27,
+        "declaration": "active"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 32,
+        "declaration": "liftPath"
+      },
+      {
+        "file": "History/Force.lean",
+        "line": 53,
+        "declaration": "force"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 8,
+        "declaration": "side"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 9,
+        "declaration": "all"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 10,
+        "declaration": "Tiny"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 11,
+        "declaration": "Big"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 12,
+        "declaration": "bip"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 14,
+        "declaration": "large"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 15,
+        "declaration": "small"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 19,
+        "declaration": "tag"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 24,
+        "declaration": "liftWord"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 27,
+        "declaration": "liftCtx"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 30,
+        "declaration": "expand"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 42,
+        "declaration": "port_eq"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 45,
+        "declaration": "copy_eq"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 55,
+        "declaration": "link"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 66,
+        "declaration": "Ground"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 68,
+        "declaration": "net"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 69,
+        "declaration": "embed"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 76,
+        "declaration": "volume"
+      },
+      {
+        "file": "History/Product.lean",
+        "line": 78,
+        "declaration": "order"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 10,
+        "declaration": "A"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 11,
+        "declaration": "B"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 12,
+        "declaration": "C"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 14,
+        "declaration": "round"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 46,
+        "declaration": "algebra"
+      },
+      {
+        "file": "History/Round.lean",
+        "line": 56,
+        "declaration": "subset_bound"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 8,
+        "declaration": "Request"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 9,
+        "declaration": "left"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 11,
+        "declaration": "right"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 13,
+        "declaration": "cross"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 14,
+        "declaration": "charge"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 17,
+        "declaration": "tagged"
+      },
+      {
+        "file": "History/Tokens.lean",
+        "line": 21,
+        "declaration": "recover"
+      }
+    ]
+  },
+  {
+    "item": "Limits of direct substitution",
+    "page": "845",
+    "lines": "B 388–393",
+    "status": "Obstructions proved",
+    "scope": "A supplied scale e ≤ t² gives e t^(k−1) ≤ t^(k+1). At k=1 complete bipartite one-layer products admit a subset spanner on at most 3X² edges. No universal impossibility follows.",
+    "links": [
+      {
+        "file": "History/Boundary.lean",
+        "line": 12,
+        "declaration": "one"
+      },
+      {
+        "file": "History/Boundary.lean",
+        "line": 47,
+        "declaration": "frame_vs_clique"
+      },
+      {
+        "file": "History/Unchanged.lean",
+        "line": 99,
+        "declaration": "ceiling"
+      }
+    ]
+  },
+  {
+    "item": "Woodruff threshold in the historical survey",
+    "page": "844",
+    "lines": "B 142–149, 322–325",
+    "status": "Cited background with index error",
+    "scope": "Woo06 Theorem 9 has error 2k−1. Its minimum is superlinear for P=ω(max(N,N^(2−2/k))). At error 2k+1 replace k by k+1. The printed k=1 threshold is contradicted by the cited exact upper. This annotation is arithmetic on an external result. The internal barrier is a separate checked proof.",
+    "links": []
+  },
+  {
+    "item": "Lemma 2.4 · per-layer fraction",
+    "page": "851",
+    "lines": "B 983–1011",
+    "status": "Author-approved indexed fraction",
+    "scope": "For fixed h,k, each d > 0 admits e = d/(18 L_(2k−1)) before the input, layer or retained subgraph is chosen. In a nonempty layer with retained edge fraction at most e, the fraction of complete indexed paths is at most d. Count tokens with multiplicity. The base size estimate follows from the existing build bounds. The distinct unpadded estimate with injective endpoint records is auxiliary only.",
+    "links": [
+      {
+        "file": "Release/Fraction.lean",
+        "line": 12,
+        "declaration": "tolerance"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 28,
+        "declaration": "assigned"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 47,
+        "declaration": "completeAt"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 51,
+        "declaration": "kept"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 59,
+        "declaration": "retained"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 92,
+        "declaration": "relative"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 116,
+        "declaration": "indexed"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 129,
+        "declaration": "set_bound"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 146,
+        "declaration": "base_size"
+      },
+      {
+        "file": "Release/Fraction.lean",
+        "line": 159,
+        "declaration": "uniform"
+      },
+      {
+        "file": "TokenProof/Build.lean",
+        "line": 19,
+        "declaration": "build"
+      },
+      {
+        "file": "Detail/Layers.lean",
+        "line": 60,
+        "declaration": "edges_exact"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 45,
+        "declaration": "congestion"
+      }
+    ]
+  },
+  {
+    "item": "Lemma 2.4 · intersection and endpoint image",
+    "page": "851",
+    "lines": "B 1012–1024, 801–816",
+    "status": "Ordered endpoint witness",
+    "scope": "Intersect the indexed failures across layers. The checked global charging proof directly produces one token missing a required edge per layer. Its ordered endpoint image satisfies the same condition. The additive detour then applies. No injectivity assumption is used.",
+    "links": [
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 49,
+        "declaration": "missing"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 63,
+        "declaration": "detour"
+      },
+      {
+        "file": "TokenProof/Charge.lean",
+        "line": 73,
+        "declaration": "amplify"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 17,
+        "declaration": "demand"
+      },
+      {
+        "file": "TokenProof/Congestion.lean",
+        "line": 19,
+        "declaration": "requests"
+      }
+    ]
+  },
+  {
+    "item": "Why distinct pairs cannot replace indexed paths",
+    "page": "847–851",
+    "lines": "B 563–618, 786–816, 983–1011",
+    "status": "Counting obstruction",
+    "scope": "At k=1 the complete distinct fraction can stay at least 1/17 while the retained layer fraction tends to zero. Aligned assignments give 1/5. Lean checks the finite endpoint-count model and the quantifiers. The graph realization is independently reviewed in writing and exercised by Evidence/Page851/example.py.",
+    "links": [
+      {
+        "file": "Gate/Counting.lean",
+        "line": 20,
+        "declaration": "counts"
+      },
+      {
+        "file": "Gate/Counting.lean",
+        "line": 66,
+        "declaration": "short_count"
+      },
+      {
+        "file": "Gate/Counting.lean",
+        "line": 71,
+        "declaration": "collision"
+      },
+      {
+        "file": "Gate/Counting.lean",
+        "line": 91,
+        "declaration": "aligned_exact"
+      },
+      {
+        "file": "Gate/Counting.lean",
+        "line": 120,
+        "declaration": "failure"
+      }
+    ]
+  }
+]

@@ -1,0 +1,61 @@
+lean -DautoImplicit=false -DwarningAsError=true Audit/Axioms.lean
+CHECK Gate.Counting Gate.counts._proof_1_10
+CHECK Gate.Counting Gate.counts._proof_1_6
+CHECK Gate.Counting Gate.counts._proof_1_7
+CHECK Gate.Counting Gate.counts._proof_1_3
+CHECK Gate.Counting Gate.longSet
+CHECK Gate.Counting Gate.Request
+CHECK Gate.Counting Gate.counts._proof_1_9
+CHECK Gate.Counting Gate.aligned_exact._proof_1_1
+CHECK Gate.Counting Gate.shortSet
+CHECK Gate.Counting Gate.counts
+CHECK Gate.Counting Gate.Placement
+CHECK Gate.Counting Gate.collision._proof_1_1
+CHECK Gate.Counting Gate.collision._proof_1_2
+CHECK Gate.Counting Gate.counts._proof_1_8
+CHECK Gate.Counting Gate.Key
+CHECK Gate.Counting Gate.M
+CHECK Gate.Counting Gate.aligned_exact
+CHECK Gate.Counting Gate.counts._proof_1_1
+CHECK Gate.Counting Gate.failure
+CHECK Gate.Counting Gate.counts._proof_1_5
+CHECK Gate.Counting Gate.terminals
+CHECK Gate.Counting Gate.collision._proof_1_3
+CHECK Gate.Counting Gate.failure._proof_1_1
+CHECK Gate.Counting Gate.counts._proof_1_2
+CHECK Gate.Counting Gate.collision
+CHECK Gate.Counting Gate.counts._proof_1_4
+CHECK Gate.Counting Gate.failure._proof_1_2
+CHECK Gate.Counting Gate.aligned
+CHECK Gate.Counting Gate.Copies
+CHECK Gate.Counting Gate.small
+CHECK Gate.Counting Gate.short_count
+CHECK Gate.Counting Gate.counts._proof_1_11
+CHECK Gate.Counting Gate.full
+CHECK Gate.Counting Gate.distinctSet
+CHECK Gate.Counting Gate.failure._proof_1_3
+MODULE Gate.Counting 35
+Axiom audit passed: 35 declarations in 1 modules. Allowed [propext, Classical.choice, Quot.sound]
+Gate.counts {n : ℕ} (hn : 5 ≤ n) :
+  have r := 4 * n;
+  have p := Gate.M r / 2;
+  2 * r ^ 2 ≤ p ∧
+    p - 2 * r ^ 2 ≤ r ^ 2 * (r ^ 2 - 1) ∧
+      Gate.M r / (2 * p) = 1 ∧
+        Gate.M r / (2 * Gate.terminals r) = n ∧
+          r / n = 4 ∧ r > 16 ∧ 2 * n > 4 ∧ Gate.full r = (r + 1) * Gate.small r ∧ Gate.M r = (r + 1) * r ^ 2
+'Gate.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.short_count (n : ℕ) : (Gate.shortSet n).card = (4 * n) ^ 2 * 4
+'Gate.short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.collision {n : ℕ} (f : Gate.Placement n) (hn : 5 ≤ n) :
+  (Gate.longSet f).card < Fintype.card (Gate.Copies n) ∧ (Gate.distinctSet f).card ≤ 17 * (Gate.shortSet n).card
+'Gate.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.aligned_exact {n : ℕ} (hn : 5 ≤ n) : (Gate.distinctSet (Gate.aligned n)).card = 5 * (Gate.shortSet n).card
+'Gate.aligned_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.failure (e : ℝ) (he : 0 < e) :
+  ∃ n,
+    5 ≤ n ∧
+      ↑(Gate.small (4 * n)) < e * ↑(Gate.full (4 * n)) ∧
+        ∀ (f : Gate.Placement n), 1 / 18 * ↑(Gate.distinctSet f).card < ↑(Gate.shortSet n).card
+'Gate.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Gate.Counting

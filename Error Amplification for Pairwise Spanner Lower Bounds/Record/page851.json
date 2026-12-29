@@ -1,0 +1,30 @@
+{
+  "source_index": {
+    "source": "https://www.weizmann.ac.il/math/AmirAbboud/sites/math.AmirAbboud/files/uploads/Error%20Amplification.pdf",
+    "title": "Error Amplification for Pairwise Spanner Lower Bounds",
+    "authors": [
+      "Amir Abboud",
+      "Greg Bodwin"
+    ],
+    "version": "SODA 2016, pp. 841–854. SIAM proceedings copy hosted by Amir Abboud.",
+    "original_text_sha256": "da6ac958ba2492ca0cb523c859c7c4fe9f1c5d15417f70a0d6731eab97f784a2",
+    "secondary_indexed_lines": 1328,
+    "method": "L0 through L1327 from the same URL, line and page prefixes removed. UTF-8 with LF following each line. The earlier text fingerprint and its offsets remain in source.json.",
+    "secondary_text_bytes": 60748,
+    "secondary_text_sha256": "d3f862411471b523bb08fe3e701502cd554d1fcb7cb753d6fb0c0da39096a110",
+    "pdf_sha256": null
+  },
+  "labeled_sha256": "2c2e31f983fded793b406d222f474f6a18eab4126c93364bcdf365e9c312e6eb",
+  "raw_text_slices_inclusive": {
+    "66-70": "b215fcaa05a4d602d9261bc6cc73ab9b15ce78e481fcc022c3d243f47b0c692e",
+    "537-550": "903b7ac46975566e7fd538523f13754e2d91c3c1f1569b0c99582008d717ffe8",
+    "560-630": "66c776d8a19e57ac4d572c541fa8fd11e83e99916a327e678a4f06d9f562727b",
+    "655-687": "d33050ac9bcdf122a1d64bc9ca23bea4b701bb160ef253f2ea672276a9cc56ed",
+    "786-816": "1bb6292f6e288db7e07b6a2dc597af7e4bd51c9373801cc0b645c84b213282f5",
+    "933-959": "fbfc0c665ec162823dcfa234fd928c2ce67492ff375d3c17cf7b5c205511c6a4",
+    "983-987": "e00c32adf270a7b69bab3d4c9d1fabb6e012e71599e6885e1fe9283053a655b1",
+    "983-1021": "e5670b875738d19dd516f37e4a1891c78f43c682c6228cdbe5dfdca8b226d24d"
+  },
+  "frozen_zip": "bc0ac14558d15724ad59c62085184a69245d9c733568d9a96a641ca0cb228761",
+  "proposal_zip": "6bbd916c36b2558c0ae37a3a900157316d5719d3aaa3f081f77907aee48e0ad8"
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Sparse Distance Preservers and Additive Spanners",
+  "authors": [
+    "Béla Bollobás",
+    "Don Coppersmith",
+    "Michael Elkin"
+  ],
+  "version": "Public author manuscript, 29 numbered pages, uploaded by Michael Elkin on 24 February 2016. Its p. 1 identifies SODA 2003 as the preliminary version. No byte identity with the shorter proceedings version is claimed.",
+  "source": "https://www.researchgate.net/publication/220778960_Sparse_Distance_Preservers_and_Additive_Spanners",
+  "conference_bibliography": "https://dblp.org/db/conf/soda/soda2003.html",
+  "conference": "SODA 2003, pp. 414–423, as cited in the SODA 2016 paper",
+  "related_journal_doi": "10.1137/S0895480103431046",
+  "crosscheck": "https://www.researchgate.net/publication/220533191_Sparse_Distance_Preservers_and_Additive_Spanners",
+  "location": "§2.2.1, pp. 5–7, G₁ at the top of p. 7, followed by Lemma 2.7 and Corollary 2.8. G₀ on p. 6 is a different graph.",
+  "pdf_sha256": null,
+  "method": "The web service exposed the author full text rather than binary PDF bytes. Digests are SHA-256 over unnormalized UTF-8 lines, with service line numbers and one separator space removed, one LF per line, including empty lines.",
+  "numbered_manuscript_lines_66_2859_sha256": "a0cfb8c6157766de6d58765538354ea7e869ffef7172ec17e79222c815afbacc",
+  "section_lines_528_726_sha256": "09953759aa3b788293b3d4f9a287a962d73d933a9cf2770fee5151bee5ca38b6",
+  "g1_lines_616_626_sha256": "b46f15a55a723a2b6f4a0b7d8a6925c66074608e7779f8062f98986089306ae3"
+}

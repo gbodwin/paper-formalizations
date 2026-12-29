@@ -1,0 +1,20 @@
+{
+  "lean": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "candidate_zip_sha256": "bc0ac14558d15724ad59c62085184a69245d9c733568d9a96a641ca0cb228761",
+  "module": "Gate.Counting",
+  "recursive_audit": 35,
+  "allowed": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sha256": {
+    "Gate/Counting.lean": "21e2297007f7b5d5f55d50c072399f9d43e4ac9a15e8622155e8472c684fdb50",
+    "Audit/Axioms.lean": "83fd85f7fdbf54a18c0a0ecdcd429ad17bf728226d65177931d21f49f6138ace",
+    "Audit/Replay.lean": "5f8f2c2a29dc339302a1d0e797d264bd8858634b834df1e0abc474aad55ebf9f",
+    "Audit/axioms.log": "f84fb070ae319eb1a48f8f6a32be9a85b5f8ec41f2364a21331189b97740d6a2",
+    "Audit/kernel.log": "2106a74419ecaf2eae595c6616230e29d809f74fb9306b6013a39b78802eda8d",
+    "Audit/strict.log": "1edc55fff9d55f46d2ec469a6c6e5c2a74be377c49b045a76623f3e95d9b7843",
+    "Audit/check.py": "d406507a29050f676c3ed2c5e8ce02d32269ec8aee67d23f3826b08f6f8eb0d4"
+  }
+}

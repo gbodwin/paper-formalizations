@@ -1,0 +1,5 @@
+10-vertex tree, p=27, all closed triples below 9, printed first block hits 9.
+Star BFS retriggers on each extra unit path, r=2..13.
+One simultaneous pass, p=57 t=13, threshold 2 leaves degree 1.
+32 pair records assigned evenly to 32 leaves, only 16 distinct requests.
+32-edge line through ownership, balanced copies and double cover. With symmetric peers, k=1 and alpha=4, each first port receives 2 < 4.

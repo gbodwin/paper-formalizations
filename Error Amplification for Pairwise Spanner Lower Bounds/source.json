@@ -1,0 +1,103 @@
+{
+  "title": "Error Amplification for Pairwise Spanner Lower Bounds",
+  "authors": [
+    "Amir Abboud",
+    "Greg Bodwin"
+  ],
+  "version": "SODA 2016, pp. 841–854. SIAM proceedings copy hosted by Amir Abboud.",
+  "doi": "10.1137/1.9781611974331.ch60",
+  "source": "https://www.weizmann.ac.il/math/AmirAbboud/sites/math.AmirAbboud/files/uploads/Error%20Amplification.pdf",
+  "listing": "https://gregbodwin.com/publications/",
+  "listing_entry": 43,
+  "exception": "No exact arXiv version found by title and authors. Used the authorized proceedings version indexed at this URL.",
+  "pdf_sha256": null,
+  "status": "Live host returned a 503 maintenance page. The search service provided the indexed PDF as extracted text only.",
+  "digest_method": "SHA-256 of search service PDF text lines L0 through L1545 inclusive, numbered prefixes removed, UTF-8, LF after every line, no Unicode normalization. Page ranges include footer. These are text fingerprints only.",
+  "extracted_text_sha256": "da6ac958ba2492ca0cb523c859c7c4fe9f1c5d15417f70a0d6731eab97f784a2",
+  "pages": [
+    {
+      "page": 841,
+      "first_line": 0,
+      "last_line": 103,
+      "text_sha256": "ebefe89b344972db245a1c62f409012f9d628dd4c12020a1d1b3485f6810772b"
+    },
+    {
+      "page": 842,
+      "first_line": 104,
+      "last_line": 225,
+      "text_sha256": "db31129c162761b9b15c1f0ced5fa5af39528dfb8444e52fa97e2b1fc1ef5bb6"
+    },
+    {
+      "page": 843,
+      "first_line": 226,
+      "last_line": 334,
+      "text_sha256": "dd8dde707f04a4cc3d43cd88201a146a80ba4bb40bf592b5bb4e9e77ab601570"
+    },
+    {
+      "page": 844,
+      "first_line": 335,
+      "last_line": 447,
+      "text_sha256": "28422df80ea8b499d32685d6784dd49f988819058a9e7547dc88c6055de20a94"
+    },
+    {
+      "page": 845,
+      "first_line": 448,
+      "last_line": 514,
+      "text_sha256": "d3abfbd0135ed78122dff3e785bf9a0cb17f131ad1bf22198023912b5738cce8"
+    },
+    {
+      "page": 846,
+      "first_line": 515,
+      "last_line": 623,
+      "text_sha256": "7f140d57ac47d79de7ff69d118c634da7a29ef573d5ad934af5cab078f79e95e"
+    },
+    {
+      "page": 847,
+      "first_line": 624,
+      "last_line": 748,
+      "text_sha256": "39f8299f7e7bcf93012a156cbcd4974db97e6fd4ffa7ccb71addac5ad7a060f8"
+    },
+    {
+      "page": 848,
+      "first_line": 749,
+      "last_line": 886,
+      "text_sha256": "87bbdfb62bd8d6e5a97e5cd1f61220a1803f277b1987e0bd650f461b25da14a9"
+    },
+    {
+      "page": 849,
+      "first_line": 887,
+      "last_line": 1003,
+      "text_sha256": "460d5b24660826b1e27931e59f5d99b3780e174556eb27602fb05ae16d5dc729"
+    },
+    {
+      "page": 850,
+      "first_line": 1004,
+      "last_line": 1128,
+      "text_sha256": "eedf34721d850e700c1c40e49ae2ef036d40f757dcaa8e0f686f554afb69589c"
+    },
+    {
+      "page": 851,
+      "first_line": 1129,
+      "last_line": 1286,
+      "text_sha256": "35e28f636d2502c9f54919b6bad315fcd025a2061b98b578c2f356edf0f3d00e"
+    },
+    {
+      "page": 852,
+      "first_line": 1287,
+      "last_line": 1407,
+      "text_sha256": "6b479ff679cf8cbb2b426146302f40283cdaba7eca15294c6b14286af0e8eeab"
+    },
+    {
+      "page": 853,
+      "first_line": 1408,
+      "last_line": 1515,
+      "text_sha256": "055961f7ac7c6549a9130ae2be6e7aa3bc5145ae37ef19ff4a1abdd58ab1c448"
+    },
+    {
+      "page": 854,
+      "first_line": 1516,
+      "last_line": 1545,
+      "text_sha256": "b41a22e1e566d7ab82be4575340feb7208353c6612757b1d78a60059588ef2b2"
+    }
+  ]
+}

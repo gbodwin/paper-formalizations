@@ -1,0 +1,2 @@
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Release/Fraction.olean Release/Fraction.lean
+PASS Release.Fraction

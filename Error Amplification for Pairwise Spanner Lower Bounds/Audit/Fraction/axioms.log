@@ -1,0 +1,86 @@
+lean -DautoImplicit=false -DwarningAsError=true Audit/Axioms.lean
+CHECK Release.Fraction Release.retained
+CHECK Release.Fraction Release.set_bound
+CHECK Release.Fraction Release.base_size._proof_1_1
+CHECK Release.Fraction Release.tolerance._simp_1_2
+CHECK Release.Fraction Release.base_size
+CHECK Release.Fraction Release.kept
+CHECK Release.Fraction Release.tolerance._simp_1_3
+CHECK Release.Fraction Release.relative
+CHECK Release.Fraction Release.uniform
+CHECK Release.Fraction Release.tolerance._simp_1_1
+CHECK Release.Fraction Release.indexed
+CHECK Release.Fraction Release.assigned
+CHECK Release.Fraction Release.tolerance
+CHECK Release.Fraction Release.tolerance._simp_1_5
+CHECK Release.Fraction Release.tolerance._simp_1_6
+CHECK Release.Fraction Release.completeAt
+CHECK Release.Fraction Release.tolerance._simp_1_7
+CHECK Release.Fraction Release.tolerance._simp_1_4
+MODULE Release.Fraction 18
+Axiom audit passed: 18 declarations in 1 modules. Allowed [propext, Classical.choice, Quot.sound]
+Release.tolerance (C : ℕ) (hc : 0 < C) (d : ℝ) (hd : 0 < d) :
+  ∃ e, 0 < e ∧ ∀ (x p h g : ℕ), 0 < g → x * g ≤ C * h * p → ↑h ≤ e * ↑g → ↑x ≤ d * ↑p
+'Release.tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.assigned {P E B : Type} [Fintype P] [Fintype B] [Nonempty B] (owner : P × B ↪ E) (H : Finset E)
+  (safe : Finset P) (retained : ∀ p ∈ safe, ∀ (b : B), owner (p, b) ∈ H) {g C : ℕ}
+  (cover : g ≤ C * (Fintype.card P * Fintype.card B)) : safe.card * g ≤ C * H.card * Fintype.card P
+'Release.assigned' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.completeAt {V : Type} {T : Finset V} {k : ℕ} (G : SimpleGraph V) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k))
+  (q : Amplification.Product.Node T k × Amplification.Product.Node T k) : Prop
+'Release.completeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.kept {V R : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T} (P : TokenProof.Plan f g a h k)
+  (hk : 0 < k) (i : Fin k) (H : SimpleGraph (Amplification.Product.Node T k)) : Finset (TokenProof.UnitToken T a h k)
+'Release.kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.retained {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] :
+  (Release.kept P hk i H).card * Fintype.card B ≤
+    TokenProof.load h (k + k - 1) * ((Finset.filter (Extension.LayerEdge i) H.edgeFinset).card * 2)
+'Release.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.relative {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) {n : ℕ} (mass : a * T.card ^ k ≤ n) :
+  (Release.kept P hk i H).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card * n
+'Release.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.indexed {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) :
+  (Release.kept P hk i H).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card *
+      Fintype.card (TokenProof.UnitToken T a h k)
+'Release.indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.set_bound {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (simple : Function.Injective fun r => (f r, g r)) (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) :
+  (Finset.filter (Release.completeAt G i H) (TokenProof.requests P hk)).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card *
+      (TokenProof.requests P hk).card
+'Release.set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.base_size {u m a b e : ℕ} (ha : 0 < a) (hb : 0 < b) (edges : e ≤ 2 * m + u) (owned : m ≤ 4 * (u * a) * b) :
+  e ≤ 9 * (u * a) * b
+'Release.base_size' depends on axioms: [propext, Quot.sound]
+Release.uniform (h k : ℕ) (d : ℝ) (hd : 0 < d) :
+  ∃ e,
+    0 < e ∧
+      ∀ {V R B : Type} [inst : Fintype V] [inst_1 : Fintype B] [Nonempty B] {G : SimpleGraph V} {T : Finset V} {a : ℕ}
+        {f g : R → ↥T} (P : TokenProof.Plan f g a h k) (x : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+        (H : SimpleGraph (Amplification.Product.Node T k)),
+        G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B →
+          0 < (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card →
+            ↑(Finset.filter (Extension.LayerEdge i) H.edgeFinset).card ≤
+                e * ↑(Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card →
+              ↑(Release.kept P hk i H).card ≤ d * ↑(Fintype.card (TokenProof.UnitToken T a h k)) ∧
+                ((Function.Injective fun r => (f r, g r)) →
+                  ↑(Finset.filter (Release.completeAt G i H) (TokenProof.requests P hk)).card ≤
+                    d * ↑(TokenProof.requests P hk).card)
+'Release.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Release.Fraction

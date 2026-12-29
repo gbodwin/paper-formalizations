@@ -1,0 +1,2 @@
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Gate/Counting.olean Gate/Counting.lean
+PASS Gate.Counting

@@ -1,0 +1,2 @@
+lean -DautoImplicit=false -DwarningAsError=true Audit/Replay.lean
+PASS Gate.Counting

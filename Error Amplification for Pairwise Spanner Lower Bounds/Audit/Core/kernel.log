@@ -1,0 +1,220 @@
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.RoutesReplay.lean
+PASS Amplification.Routes
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.CountingReplay.lean
+PASS Amplification.Counting
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.UpperReplay.lean
+PASS Amplification.Upper
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.PeelReplay.lean
+PASS Final.Peel
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.ProjectionReplay.lean
+PASS Amplification.Projection
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.MarkReplay.lean
+PASS Final.Mark
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.PartitionReplay.lean
+PASS Amplification.Partition
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.DetourReplay.lean
+PASS Amplification.Detour
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.ChainReplay.lean
+PASS Final.Chain
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.ProductReplay.lean
+PASS Amplification.Product
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.TriggerReplay.lean
+PASS Final.Trigger
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.ParamsReplay.lean
+PASS Amplification.Params
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.PurchaseReplay.lean
+PASS Final.Purchase
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.SizeReplay.lean
+PASS Amplification.Size
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.LeavesReplay.lean
+PASS Amplification.Leaves
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.CanonicalReplay.lean
+PASS Amplification.Canonical
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.MinimalReplay.lean
+PASS Amplification.Minimal
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.AmplifyReplay.lean
+PASS Amplification.Amplify
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.SegmentReplay.lean
+PASS Extension.Segment
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.DoubleReplay.lean
+PASS Amplification.Double
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.MatchingReplay.lean
+PASS Amplification.Matching
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.EdgesReplay.lean
+PASS Amplification.Edges
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.PrepareReplay.lean
+PASS Amplification.Prepare
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.CliqueReplay.lean
+PASS Amplification.Clique
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.StatementReplay.lean
+PASS Amplification.Statement
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.ArmsReplay.lean
+PASS Amplification.Arms
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.TransferReplay.lean
+PASS Amplification.Transfer
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.SparseReplay.lean
+PASS Amplification.Sparse
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.MainReplay.lean
+PASS Amplification.Main
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.DenseReplay.lean
+PASS Amplification.Dense
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.ThresholdReplay.lean
+PASS Amplification.Threshold
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.PadReplay.lean
+PASS Amplification.Pad
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.CorollariesReplay.lean
+PASS Amplification.Corollaries
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.LineReplay.lean
+PASS Amplification.Line
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/AuthorReview.BCEReplay.lean
+PASS AuthorReview.BCE
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.AllSizesReplay.lean
+PASS Amplification.AllSizes
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Amplification.RealRatesReplay.lean
+PASS Amplification.RealRates
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/AuthorReview.FoldReplay.lean
+PASS AuthorReview.Fold
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.ScaleReplay.lean
+PASS Extension.Scale
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.SpreadReplay.lean
+PASS TokenProof.Spread
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/AmplificationReplay.lean
+PASS Amplification
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/verification.ContractsReplay.lean
+PASS verification.Contracts
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.PadReplay.lean
+PASS Extension.Pad
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.TokensReplay.lean
+PASS Extension.Tokens
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.FlowReplay.lean
+PASS TokenProof.Flow
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.ProductReplay.lean
+PASS History.Product
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.AccountingReplay.lean
+PASS Extension.Accounting
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.OrbitReplay.lean
+PASS History.Orbit
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.TokensReplay.lean
+PASS History.Tokens
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.RunReplay.lean
+PASS TokenProof.Run
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.ForceReplay.lean
+PASS History.Force
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.TupleReplay.lean
+PASS TokenProof.Tuple
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.UnchangedReplay.lean
+PASS History.Unchanged
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.PairReplay.lean
+PASS History.Pair
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.RoundReplay.lean
+PASS History.Round
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.CompareReplay.lean
+PASS History.Compare
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.ClonesReplay.lean
+PASS TokenProof.Clones
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.ArrangeReplay.lean
+PASS TokenProof.Arrange
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.BoundaryReplay.lean
+PASS History.Boundary
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.SmallReplay.lean
+PASS Extension.Small
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.MissingReplay.lean
+PASS Extension.Missing
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.ExactReplay.lean
+PASS Extension.Exact
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.CongestionReplay.lean
+PASS TokenProof.Congestion
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.PowerReplay.lean
+PASS History.Power
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.FloorsReplay.lean
+PASS History.Floors
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.TablesReplay.lean
+PASS Extension.Tables
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/History.InterpolateReplay.lean
+PASS History.Interpolate
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.ScopeReplay.lean
+PASS Extension.Scope
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.LimitsReplay.lean
+PASS Final.Limits
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.PlateauReplay.lean
+PASS Extension.Plateau
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.SaturationReplay.lean
+PASS Final.Saturation
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.LinearReplay.lean
+PASS Extension.Linear
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.PowerReplay.lean
+PASS Consequences.Power
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Final.WindowReplay.lean
+PASS Final.Window
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.BoundaryReplay.lean
+PASS Extension.Boundary
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Extension.DetourReplay.lean
+PASS Extension.Detour
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.AttachReplay.lean
+PASS Geometry.Attach
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Detail.LayersReplay.lean
+PASS Detail.Layers
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.LineReplay.lean
+PASS Geometry.Line
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.ChargeReplay.lean
+PASS TokenProof.Charge
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Detail.ExampleReplay.lean
+PASS Detail.Example
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Detail.DoubleReplay.lean
+PASS Detail.Double
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.GirthReplay.lean
+PASS Consequences.Girth
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.GridReplay.lean
+PASS Geometry.Grid
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.PortsReplay.lean
+PASS TokenProof.Ports
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.BoundsReplay.lean
+PASS TokenProof.Bounds
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.CertReplay.lean
+PASS Geometry.Cert
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Detail.IncidenceReplay.lean
+PASS Detail.Incidence
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.BuildReplay.lean
+PASS TokenProof.Build
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/AuthorReview.BridgeReplay.lean
+PASS AuthorReview.Bridge
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.FromInputReplay.lean
+PASS TokenProof.FromInput
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.TreesReplay.lean
+PASS Geometry.Trees
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.ChartReplay.lean
+PASS Geometry.Chart
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/AuthorReview.UniformReplay.lean
+PASS AuthorReview.Uniform
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.FinishReplay.lean
+PASS TokenProof.Finish
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.SupportReplay.lean
+PASS Geometry.Support
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/TokenProof.TuningReplay.lean
+PASS TokenProof.Tuning
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.NearReplay.lean
+PASS Geometry.Near
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.LayoutsReplay.lean
+PASS Geometry.Layouts
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.PackReplay.lean
+PASS Geometry.Pack
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.RoundReplay.lean
+PASS Geometry.Round
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.TracksReplay.lean
+PASS Consequences.Tracks
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.BandReplay.lean
+PASS Consequences.Band
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.ComparisonReplay.lean
+PASS Consequences.Comparison
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Geometry.ApplicationsReplay.lean
+PASS Geometry.Applications
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.TightReplay.lean
+PASS Consequences.Tight
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.LongReplay.lean
+PASS Consequences.Long
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Consequences.LimitsReplay.lean
+PASS Consequences.Limits
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Precision.RequiredReplay.lean
+PASS Precision.Required
+lean -DautoImplicit=false -DwarningAsError=true <fresh>/Precision.CompareReplay.lean
+PASS Precision.Compare

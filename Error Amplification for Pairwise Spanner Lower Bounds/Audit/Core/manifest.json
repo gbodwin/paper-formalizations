@@ -1,0 +1,607 @@
+{
+  "lean": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "source_sha256": {
+    "Amplification/AllSizes.lean": "351a1d236a59c27cd9e45237951355cfaecfa49717042cd22e3944c985d8439a",
+    "Amplification/Amplify.lean": "a43f02e5f80fce0f97bc16419d91d6dc8419b31c5bd05d47c6dcb91ca631389c",
+    "Amplification/Arms.lean": "4b279b45eb66cf760e30fa532e252a1e6316dbadbcafaef93b67549ebfb605d4",
+    "Amplification/Canonical.lean": "d81aab159145f467d53d23ecd873c729deb1f7e07db23ed560e810677fc517c7",
+    "Amplification/Clique.lean": "78562ea07e6e9be520579549369a45d749889d3cd06602902b13105a5dc3ce60",
+    "Amplification/Corollaries.lean": "3b429ca1a580f2d929ef98a65c85364ecbed7e98f12a70509fe91ef67936b90c",
+    "Amplification/Counting.lean": "ab3826490984ff2444c5aeaffa6a426a277a26d1f989f2a2a2b5cac44211252f",
+    "Amplification/Dense.lean": "f106d43e12c6ada878fa452823df972af1e87a118d10db3e6df9c7d3f0f5a649",
+    "Amplification/Detour.lean": "89d8ff7afcfe70c4856bab2e1418969201e2892544f559d3f7ad9c9c453c0c95",
+    "Amplification/Double.lean": "fd69d97816421b8ec6b6a71729d31898766819497df5d119568893d60a42cddd",
+    "Amplification/Edges.lean": "520d0ddc5b84e5bf6e1ca88844a9a870400ef3d999870c48a5660be7b989b6a0",
+    "Amplification/Leaves.lean": "abd3601a5f1dd4e0bce135b12013efef527cac505e93b655365313b3419b8b6c",
+    "Amplification/Line.lean": "daa34ffa8c832fc3e7ac97aed9dd5bc513249826b7c5ea1064901fb1364b4e76",
+    "Amplification/Main.lean": "e8b2b1910fbc25d9c61ef23b1283120115481f46aaf3a164bca907828c64ad35",
+    "Amplification/Matching.lean": "e564682fa86cdf1aed5046ba0818500ec48d649e1f737e0ec3d758f2dff8aa3c",
+    "Amplification/Minimal.lean": "554bb3cd921c47138d72781422e70516407dadd8eb5d3a1bed94bf099032949e",
+    "Amplification/Pad.lean": "b61c2a39f3c15eaa5d87785d200ed6b5d556233a06fe7da0b1975dafb36637d0",
+    "Amplification/Params.lean": "e258b31a0639a7bbd6074645c5d6a38ede106c1ec674dc5d0ce5b4e82093b026",
+    "Amplification/Partition.lean": "7dcce13316851100caa00233955982da6354145df281aa74752ec53269b1629b",
+    "Amplification/Prepare.lean": "d4795c57e27624a42594b3ea14369dbdc214e3f0ab7108e0d3a8838e45f91177",
+    "Amplification/Product.lean": "050cebdb3c9bc30f864d2ef51ceb65a48c9a69ac6bd59dfbbe26069e0ae677c9",
+    "Amplification/Projection.lean": "f68597d33c1df2a5c947d7833a45d37bdb60d66d6f0f60ecb94f5e2bf1a2e529",
+    "Amplification/RealRates.lean": "16d24e6d49f4494d409d020c7a4eb6d34455977bc5da23f342af224c3e3fd441",
+    "Amplification/Routes.lean": "96fb6b9453c8875b1ddde1f808704dd9c7cfcb1af4e92d0a80310b76896b9d93",
+    "Amplification/Size.lean": "7dafe20d7e0e6a0ea83f09116ed7f48f22493a3d44119dc0c520f96959242a1c",
+    "Amplification/Sparse.lean": "f46b62f953d52021fac99987d32c25b335879b8bdde25862e3e01eb22587f86f",
+    "Amplification/Statement.lean": "925c5972c2dd71d0cf1deb7194c033bf31a5b7d56c2c8c280679799ca882d9e8",
+    "Amplification/Threshold.lean": "7ba925de05a679d424ca26be22c25dab7a94007d5998601a839dbfa0837ac25c",
+    "Amplification/Transfer.lean": "66e74c89e270191721d6f07f7acec24299d691ad942917ee725f7b0eedd8e3ac",
+    "Amplification/Upper.lean": "2257ea4ead5fef60707cf245acdca986088fdf840daad4dd6a506f8a7fc4f450",
+    "Amplification.lean": "e1e8db00d3b6eb61266473b89d8f7c6db97a8d068d3de77dd9fd5fe2c67ff415",
+    "AuthorReview/BCE.lean": "abf0069faaa8fb96dcbf3ffac7f4292a44fed3d748dfcc41c24be1716c668901",
+    "AuthorReview/Bridge.lean": "e673e0a5bcceba58d836fcb53de31e608f3bc5d265003f5c9288dc450abe9eb0",
+    "AuthorReview/Fold.lean": "f3e0fcad8ad0095692c825744d602a975f8790879d46aef369c0b3f8c79fba29",
+    "AuthorReview/Uniform.lean": "c357bc0a350ff6f46eb5c24af89081f51286fe381a7e0b2aefad1cf2879a73c0",
+    "Consequences/Band.lean": "5a4eef0797ce6ea453741f79e706f36650254fb61097ac7febac9372610bf8d7",
+    "Consequences/Comparison.lean": "bf64549288e5effa98d5dc51805e5fd8a10bc6b37c70665172772d1a81aeecd3",
+    "Consequences/Girth.lean": "e1fd10c6ed8e76c172c75234db4f678b7503ea04ba8b0941809f415f45e8a118",
+    "Consequences/Limits.lean": "a92f655e6b0bbc88867b9c8250a60824a91b69d00b6bb89f4087510a109fe2ef",
+    "Consequences/Long.lean": "3d3f6a0526462d695d1e225af94e2a3cb2b7e50c387f0a2f5a3d3ef1775d0a73",
+    "Consequences/Power.lean": "0e8a059053e02c197abdfc7981f43da5906702f42ec353d41195a9a9c842b860",
+    "Consequences/Tight.lean": "1629784bc0fc3dd46bfe8ae9e89073e58cc153f6c7ce576550caf4d51b97a080",
+    "Consequences/Tracks.lean": "f0b297962eeaaddab5444143930f6e29a93ddf470720b991ed532eab46ef3a8a",
+    "Detail/Double.lean": "754a2acb0e69d08d600306555feb569b37932e7b5c7edd61c3a99675f98acb40",
+    "Detail/Example.lean": "16d8f9033cb829f92e921230072f297b9dad70073d03c4ff06809f18f27bc832",
+    "Detail/Incidence.lean": "395af497988a7739d62da9676d366ad119298bbd0b04d7f6f6838c4a20f95750",
+    "Detail/Layers.lean": "91a096c3fda7437f078076dd5da66f0932dbb00132e968618ea01abacd6b0000",
+    "Extension/Accounting.lean": "a6eb1894f7fcf101744df3208ae362350d9153908f8c7764f56f81139fe8f403",
+    "Extension/Boundary.lean": "22b294854b392d1b60cafdd77b053ea5c675fac2ad0e1249bc117d2664aa031a",
+    "Extension/Detour.lean": "d1bd25f4eff4de169444165e2e05b05cac265ad819ae0db80db750dfee7462d5",
+    "Extension/Exact.lean": "0cbe5582b354cdfa89b807f1c45a7e9f7facb0ea63eeaf21e2fc031fa5e9a4f6",
+    "Extension/Linear.lean": "f428466b6d08848556ec386f876f831100e794792a91de93286123233e6dce8e",
+    "Extension/Missing.lean": "35057b09f269861eda5ddaabd091e2a4b3daa39e079d0edb993b91a6b81cfb33",
+    "Extension/Pad.lean": "8b147264ebffdf5182592e09512cb601c881269bf1d9f3a6eb028630f4fbc18c",
+    "Extension/Plateau.lean": "cf122ff936efdbb4c641c2c01259a1d34ca79a47696768ab9fdcf2b9cdf06263",
+    "Extension/Scale.lean": "7006826c5d6f76c9ed103e52dac3651cfb711b2f17cbec7979df9ca282cb2a3e",
+    "Extension/Scope.lean": "49bbea119684aacc4ec6bb4364447c95a728369aeda2534b69e09ff7b17938fd",
+    "Extension/Segment.lean": "9f7a9a3ac7b82e02fe67ff534f7c600dcd6d11ae32aec57723b5bd519b07a571",
+    "Extension/Small.lean": "7ff4d3fc273f696757a40df5841c5aad80d8e5f51a8f88907139a24d94ae08a2",
+    "Extension/Tables.lean": "fab36c8dc96c2469c9a5cf8ace31f3c588c81432dfa1028d71e4b3368b8b77ec",
+    "Extension/Tokens.lean": "9b4455c46ed840115966b0a51f410336b9ecd342057d2d520f3b4f7ebd5b29e6",
+    "Final/Chain.lean": "c8ddbb35d3a6dbf351e87622ca91888653f0bd0d7c78ab2882cfefed6aa3998c",
+    "Final/Limits.lean": "3055102d50c8c1ca6ce1331e163a0728b24a9e47369dc9e5f799267bc4b8a252",
+    "Final/Mark.lean": "9256625ae1402086bd87629e6157aaf48db6ae3cda19fe34a3905fe17700193c",
+    "Final/Peel.lean": "b24b75e6815cf5bfb41b1cbc8d30fd83d3f8cba19ebf0aaed493c4eb726ef1b0",
+    "Final/Purchase.lean": "4c808b0092f00271f48e477e55c75cf02385f51d8f224d8ace9b751ee4675907",
+    "Final/Saturation.lean": "51ebe4e764f3a4523a25947935ca5342f06ae5d493f41c509a5239a28ed334ad",
+    "Final/Trigger.lean": "e9343964335b504dc703ba46fe5b80ec30964a5aaa028212ace50f7bb8c641bf",
+    "Final/Window.lean": "a1993659c9da579201eccc25b6723874e5ddcfedd8b09d1308726147f8a1825c",
+    "Geometry/Applications.lean": "a54b478bc4c8392109700f8284769fd98d91b84ef31ed32c6bbdf19d6f2205e5",
+    "Geometry/Attach.lean": "47d069f2ebeb2880608ab5de6b4a395c78f4a66ae66d17171b8b9cbf5735a4bb",
+    "Geometry/Cert.lean": "f613ce02cf508d3b6d80b9c1ab72b002abb08c00aff5940c575eebe00aacfd7e",
+    "Geometry/Chart.lean": "3d5f754b8e7b4c50279c142f7d87953fc2a006526a0592a79ff1e57f23357ceb",
+    "Geometry/Grid.lean": "d8e02246809f64535fd52d8b911f875ba624b992a22bd9a472628bfa4bad2b47",
+    "Geometry/Layouts.lean": "90fc24d7586c21caacf3cd11a9e0c6ad977ea33a85b9a8d1c2d0e5cbdb2d2f9e",
+    "Geometry/Line.lean": "53b229d75c9ece266c297c39fac35741a535d5efc17082cf13cedc11584f10b8",
+    "Geometry/Near.lean": "097b1b72e9d17d1d9f8b7185980007a58f6dee005e4c0b1e0b22dec9b6e9c805",
+    "Geometry/Pack.lean": "9336c3127899bb7096109b0099c6d6e5dad280962f87c98516a94154286ed313",
+    "Geometry/Round.lean": "6461716db675cfa16555ba166c9a10521b8878aa149e26099598fe3ceca22fdd",
+    "Geometry/Support.lean": "a8ed6ac233ecf2ab6ad714af1d9787ab99fe0ca6def8eafb01209b0319fc089d",
+    "Geometry/Trees.lean": "e9af1afce1df518e5bdbf238463d014d5ec0dda6642db260d42a042f3805a1f5",
+    "History/Boundary.lean": "ae8d0ecf7e992632a02b676317e9506ead8ca91cd2cc8aa0b8ef7125de5826cc",
+    "History/Compare.lean": "f3d1ecf23e5b6c2b02e63cc730bc87c5a94fe42b2d9715685ae9777d16a22919",
+    "History/Floors.lean": "756d40a4f7606a244fa40206705e3745196f23f076be090adfa4547527221ed3",
+    "History/Force.lean": "fecdcd61bd33e77f1d67acb2f09a36e794ee46bd5487586834c71a30210c539d",
+    "History/Interpolate.lean": "dadea345573c6d949c41e325649516a1cf1a2102e86b955fc7201594f083f354",
+    "History/Orbit.lean": "887cfe0af9879ed5294ae1547fa7f0fb2d74facaffb622b41e1ec446e3ccdd7e",
+    "History/Pair.lean": "aad4766bbac4bf40160bcefdea670905066844ac8c57d5c5c5838adf92771e50",
+    "History/Power.lean": "df832f726074b11ec35becb4e88d1581e1ec8b37840b0c878073cd31de12d452",
+    "History/Product.lean": "15260edbde8e9523bdde144a3bb3f4e26ac76d37dedf26fe5209e61535356968",
+    "History/Round.lean": "12a3af5e77b112147e60b2fb79247aa158d045d275e771c02466ae8b8ddfb8fa",
+    "History/Tokens.lean": "d15159688dd2075d8dc4133a26186c035ac3b046fd22a68518f1ba9081292331",
+    "History/Unchanged.lean": "3a4c58edbf9d360111c595b025f1f5812a4c4278dd48d18bb39e9efbcc7db07b",
+    "Precision/Compare.lean": "b7a009e2d106ef9776455d5bb5ec663b017b8b8f803cee8365f7ee7744787fd7",
+    "Precision/Required.lean": "538d8ea4c6003a757585550a2469a20892231a854a7da8c89e1e02c935258c38",
+    "TokenProof/Arrange.lean": "134af3c4a15dd6cd6ae2ffc02123d20a2f4bea12f8a9896d7c3e49723d7e4414",
+    "TokenProof/Bounds.lean": "1a707b92700c8110fa0a59bf1aebd0a8e151e4a5614966fcbb8466c7c42f92e3",
+    "TokenProof/Build.lean": "a1ddbcff44fb4ee33d274ad4ed9acb75fe1146500afc6e5e4c657b9e27698b90",
+    "TokenProof/Charge.lean": "18037297ce66080a87170d25c268276689dd0056944440b1cd2fda1e32610bd7",
+    "TokenProof/Clones.lean": "1115eb4aeba18f37550eccf3c5d10db2ad3f8d707ca1a47312557b2b59f02b74",
+    "TokenProof/Congestion.lean": "ddabf08062b5425079fd5225cb7f6ca914e530be17866222d5b80b05e233e756",
+    "TokenProof/Finish.lean": "a0b5719de7b38b67b0acf6964487dee6babb4ad3b1439afee6ad81f6109ede04",
+    "TokenProof/Flow.lean": "2b2b1869d85a1038367441176bb2387ece23743bca237210e0fc5e72d574363f",
+    "TokenProof/FromInput.lean": "f50e60004c69f248c916262353672fb14a7348c1f2ac139fde3ee04ea4e0f901",
+    "TokenProof/Ports.lean": "3cb34e5e002890d8c57592e128119a3a0e1ac0c29719e681a07c7de8a827cb14",
+    "TokenProof/Run.lean": "454819554f96b44594196c2ef7d41ab0f31d5ef92fcbdb16a4175a6b30a2880a",
+    "TokenProof/Spread.lean": "02ab3d95397b205ff7f97f65a255ae989675a61f5418084ee090a6c289f31a39",
+    "TokenProof/Tuning.lean": "3f5f2299a5e18807fde6261841eab809fc3130628262b0ee7646ad86002e744c",
+    "TokenProof/Tuple.lean": "1012b9abf28a2e40f03ff4326af8d21014c94b497c19eb4a34ab57304c645cd3",
+    "verification/Contracts.lean": "1f559647c6496f64c259df40a78013e0a9d9f5fcdae98c2fa9aab2c00658d771"
+  },
+  "imports": {
+    "Amplification.AllSizes": [
+      "Amplification.Line"
+    ],
+    "Amplification.Amplify": [
+      "Amplification.Canonical",
+      "Amplification.Size"
+    ],
+    "Amplification.Arms": [
+      "Amplification.Clique"
+    ],
+    "Amplification.Canonical": [
+      "Amplification.Product"
+    ],
+    "Amplification.Clique": [
+      "Amplification.Edges",
+      "Mathlib.Algebra.Group.Fin.Basic"
+    ],
+    "Amplification.Corollaries": [
+      "Amplification.Main"
+    ],
+    "Amplification.Counting": [
+      "Amplification.Routes",
+      "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+    ],
+    "Amplification.Dense": [
+      "Amplification.Statement"
+    ],
+    "Amplification.Detour": [
+      "Amplification.Projection"
+    ],
+    "Amplification.Double": [
+      "Amplification.Detour"
+    ],
+    "Amplification.Edges": [
+      "Amplification.Amplify"
+    ],
+    "Amplification.Leaves": [
+      "Amplification.Detour"
+    ],
+    "Amplification.Line": [
+      "Amplification.Pad"
+    ],
+    "Amplification.Main": [
+      "Amplification.Sparse",
+      "Amplification.Dense"
+    ],
+    "Amplification.Matching": [
+      "Amplification.Partition"
+    ],
+    "Amplification.Minimal": [
+      "Amplification.Detour"
+    ],
+    "Amplification.Pad": [
+      "Amplification.Threshold"
+    ],
+    "Amplification.Params": [
+      "Amplification.Partition"
+    ],
+    "Amplification.Partition": [
+      "Amplification.Counting",
+      "Mathlib.Algebra.BigOperators.Ring.Finset"
+    ],
+    "Amplification.Prepare": [
+      "Amplification.Minimal",
+      "Amplification.Matching",
+      "Amplification.Params",
+      "Amplification.Clique",
+      "Amplification.Double",
+      "Amplification.Leaves"
+    ],
+    "Amplification.Product": [
+      "Amplification.Detour"
+    ],
+    "Amplification.Projection": [
+      "Amplification.Counting"
+    ],
+    "Amplification.RealRates": [
+      "Amplification.Corollaries",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+      "Mathlib.Tactic.Positivity"
+    ],
+    "Amplification.Routes": [
+      "Mathlib.Combinatorics.SimpleGraph.Metric",
+      "Mathlib.Combinatorics.SimpleGraph.Finite",
+      "Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.Ring"
+    ],
+    "Amplification.Size": [
+      "Amplification.Product"
+    ],
+    "Amplification.Sparse": [
+      "Amplification.Statement"
+    ],
+    "Amplification.Statement": [
+      "Amplification.Prepare"
+    ],
+    "Amplification.Threshold": [
+      "Amplification.Transfer",
+      "Amplification.Statement"
+    ],
+    "Amplification.Transfer": [
+      "Amplification.Arms"
+    ],
+    "Amplification.Upper": [
+      "Amplification.Counting"
+    ],
+    "Amplification": [
+      "Amplification.Upper",
+      "Amplification.RealRates",
+      "Amplification.AllSizes"
+    ],
+    "AuthorReview.BCE": [
+      "Amplification.Line"
+    ],
+    "AuthorReview.Bridge": [
+      "Amplification"
+    ],
+    "AuthorReview.Fold": [
+      "AuthorReview.BCE"
+    ],
+    "AuthorReview.Uniform": [
+      "AuthorReview.Bridge"
+    ],
+    "Consequences.Band": [
+      "Consequences.Tracks",
+      "Consequences.Power"
+    ],
+    "Consequences.Comparison": [
+      "Consequences.Band"
+    ],
+    "Consequences.Girth": [
+      "Amplification"
+    ],
+    "Consequences.Limits": [
+      "Consequences.Long",
+      "Geometry.Applications"
+    ],
+    "Consequences.Long": [
+      "Detail.Double",
+      "Consequences.Tight"
+    ],
+    "Consequences.Power": [
+      "Extension.Tables"
+    ],
+    "Consequences.Tight": [
+      "Extension.Plateau",
+      "Consequences.Comparison"
+    ],
+    "Consequences.Tracks": [
+      "Geometry.Layouts",
+      "Consequences.Girth"
+    ],
+    "Detail.Double": [
+      "Amplification"
+    ],
+    "Detail.Example": [
+      "Detail.Layers",
+      "Extension.Tokens"
+    ],
+    "Detail.Incidence": [
+      "Detail.Double",
+      "Extension.Tokens"
+    ],
+    "Detail.Layers": [
+      "Extension.Missing"
+    ],
+    "Extension.Accounting": [
+      "Extension.Tokens"
+    ],
+    "Extension.Boundary": [
+      "Extension.Exact"
+    ],
+    "Extension.Detour": [
+      "Extension.Missing"
+    ],
+    "Extension.Exact": [
+      "Extension.Small",
+      "Extension.Scale"
+    ],
+    "Extension.Linear": [
+      "Extension.Tables"
+    ],
+    "Extension.Missing": [
+      "Amplification"
+    ],
+    "Extension.Pad": [
+      "Amplification"
+    ],
+    "Extension.Plateau": [
+      "Extension.Tables"
+    ],
+    "Extension.Scale": [
+      "Amplification.AllSizes"
+    ],
+    "Extension.Scope": [
+      "Extension.Exact"
+    ],
+    "Extension.Segment": [
+      "Amplification.Canonical"
+    ],
+    "Extension.Small": [
+      "Extension.Pad"
+    ],
+    "Extension.Tables": [
+      "Extension.Exact"
+    ],
+    "Extension.Tokens": [
+      "Amplification"
+    ],
+    "Final.Chain": [
+      "Final.Mark"
+    ],
+    "Final.Limits": [
+      "Extension.Tables"
+    ],
+    "Final.Mark": [
+      "Amplification.Upper"
+    ],
+    "Final.Peel": [
+      "Amplification.Counting"
+    ],
+    "Final.Purchase": [
+      "Final.Trigger"
+    ],
+    "Final.Saturation": [
+      "Extension.Scope"
+    ],
+    "Final.Trigger": [
+      "Final.Chain"
+    ],
+    "Final.Window": [
+      "Final.Saturation",
+      "Extension.Tables"
+    ],
+    "Geometry.Applications": [
+      "Geometry.Round",
+      "Extension.Linear"
+    ],
+    "Geometry.Attach": [
+      "Final.Window"
+    ],
+    "Geometry.Cert": [
+      "Geometry.Trees"
+    ],
+    "Geometry.Chart": [
+      "Geometry.Grid",
+      "Mathlib.Data.Int.Interval"
+    ],
+    "Geometry.Grid": [
+      "Geometry.Attach"
+    ],
+    "Geometry.Layouts": [
+      "Geometry.Near"
+    ],
+    "Geometry.Line": [
+      "Geometry.Attach"
+    ],
+    "Geometry.Near": [
+      "Geometry.Support"
+    ],
+    "Geometry.Pack": [
+      "Geometry.Cert",
+      "Geometry.Layouts"
+    ],
+    "Geometry.Round": [
+      "Geometry.Pack",
+      "Geometry.Line"
+    ],
+    "Geometry.Support": [
+      "Geometry.Chart"
+    ],
+    "Geometry.Trees": [
+      "Geometry.Grid"
+    ],
+    "History.Boundary": [
+      "History.Pair"
+    ],
+    "History.Compare": [
+      "History.Round"
+    ],
+    "History.Floors": [
+      "History.Power"
+    ],
+    "History.Force": [
+      "History.Tokens"
+    ],
+    "History.Interpolate": [
+      "History.Floors"
+    ],
+    "History.Orbit": [
+      "History.Product"
+    ],
+    "History.Pair": [
+      "Extension.Pad"
+    ],
+    "History.Power": [
+      "History.Pair"
+    ],
+    "History.Product": [
+      "Extension.Pad"
+    ],
+    "History.Round": [
+      "History.Force"
+    ],
+    "History.Tokens": [
+      "History.Product"
+    ],
+    "History.Unchanged": [
+      "History.Orbit"
+    ],
+    "Precision.Compare": [
+      "Precision.Required"
+    ],
+    "Precision.Required": [
+      "Extension.Detour",
+      "Consequences.Limits"
+    ],
+    "TokenProof.Arrange": [
+      "TokenProof.Clones"
+    ],
+    "TokenProof.Bounds": [
+      "TokenProof.Ports"
+    ],
+    "TokenProof.Build": [
+      "TokenProof.Bounds"
+    ],
+    "TokenProof.Charge": [
+      "TokenProof.Congestion",
+      "Extension.Detour"
+    ],
+    "TokenProof.Clones": [
+      "TokenProof.Flow",
+      "Final.Peel"
+    ],
+    "TokenProof.Congestion": [
+      "TokenProof.Tuple",
+      "Extension.Missing"
+    ],
+    "TokenProof.Finish": [
+      "TokenProof.FromInput",
+      "Extension.Pad"
+    ],
+    "TokenProof.Flow": [
+      "TokenProof.Spread"
+    ],
+    "TokenProof.FromInput": [
+      "TokenProof.Build"
+    ],
+    "TokenProof.Ports": [
+      "TokenProof.Arrange",
+      "TokenProof.Charge",
+      "Detail.Double"
+    ],
+    "TokenProof.Run": [
+      "TokenProof.Flow"
+    ],
+    "TokenProof.Spread": [
+      "Amplification"
+    ],
+    "TokenProof.Tuning": [
+      "TokenProof.Finish"
+    ],
+    "TokenProof.Tuple": [
+      "TokenProof.Run"
+    ],
+    "verification.Contracts": [
+      "Amplification"
+    ]
+  },
+  "strict_fresh_build_and_replay_from_imports": [
+    "Amplification.Routes",
+    "Amplification.Counting",
+    "Amplification.Partition",
+    "Amplification.Projection",
+    "Amplification.Upper",
+    "Final.Peel",
+    "Amplification.Matching",
+    "Amplification.Params",
+    "Amplification.Detour",
+    "Final.Mark",
+    "Amplification.Double",
+    "Amplification.Leaves",
+    "Amplification.Minimal",
+    "Amplification.Product",
+    "Final.Chain",
+    "Amplification.Canonical",
+    "Amplification.Size",
+    "Final.Trigger",
+    "Extension.Segment",
+    "Amplification.Amplify",
+    "Final.Purchase",
+    "Amplification.Edges",
+    "Amplification.Clique",
+    "Amplification.Arms",
+    "Amplification.Prepare",
+    "Amplification.Transfer",
+    "Amplification.Statement",
+    "Amplification.Dense",
+    "Amplification.Sparse",
+    "Amplification.Threshold",
+    "Amplification.Main",
+    "Amplification.Pad",
+    "Amplification.Corollaries",
+    "Amplification.Line",
+    "Amplification.RealRates",
+    "Amplification.AllSizes",
+    "AuthorReview.BCE",
+    "Amplification",
+    "Extension.Scale",
+    "AuthorReview.Fold",
+    "AuthorReview.Bridge",
+    "Consequences.Girth",
+    "Detail.Double",
+    "Extension.Missing",
+    "Extension.Pad",
+    "Extension.Tokens",
+    "TokenProof.Spread",
+    "verification.Contracts",
+    "AuthorReview.Uniform",
+    "Detail.Layers",
+    "Extension.Detour",
+    "Extension.Small",
+    "History.Pair",
+    "History.Product",
+    "Detail.Incidence",
+    "Extension.Accounting",
+    "TokenProof.Flow",
+    "Detail.Example",
+    "Extension.Exact",
+    "History.Boundary",
+    "History.Power",
+    "History.Orbit",
+    "History.Tokens",
+    "TokenProof.Clones",
+    "TokenProof.Run",
+    "Extension.Boundary",
+    "Extension.Scope",
+    "Extension.Tables",
+    "History.Floors",
+    "History.Unchanged",
+    "History.Force",
+    "TokenProof.Arrange",
+    "TokenProof.Tuple",
+    "Final.Saturation",
+    "Consequences.Power",
+    "Extension.Linear",
+    "Extension.Plateau",
+    "Final.Limits",
+    "History.Interpolate",
+    "History.Round",
+    "TokenProof.Congestion",
+    "Final.Window",
+    "History.Compare",
+    "TokenProof.Charge",
+    "Geometry.Attach",
+    "TokenProof.Ports",
+    "Geometry.Grid",
+    "Geometry.Line",
+    "TokenProof.Bounds",
+    "Geometry.Chart",
+    "Geometry.Trees",
+    "TokenProof.Build",
+    "Geometry.Support",
+    "Geometry.Cert",
+    "TokenProof.FromInput",
+    "Geometry.Near",
+    "TokenProof.Finish",
+    "Geometry.Layouts",
+    "TokenProof.Tuning",
+    "Consequences.Tracks",
+    "Geometry.Pack",
+    "Consequences.Band",
+    "Geometry.Round",
+    "Consequences.Comparison",
+    "Geometry.Applications",
+    "Consequences.Tight",
+    "Consequences.Long",
+    "Consequences.Limits",
+    "Precision.Required",
+    "Precision.Compare"
+  ],
+  "recursive_audit_declarations": 1643,
+  "forbidden_tokens": 0,
+  "evidence": {
+    "Audit/check.py": "0e2883a6e8f93380eb336dd8ea78a8db4c704aa513faa5597dc16355d78f5467",
+    "Audit/Audit.lean": "3399b2aa58a7582f16d334cb6e9f1f77009f3b99d1c1c57b5170fe826c543c85",
+    "Audit/strict.log": "e605820b4686187426654ee72ca3fda3b802ef7998c3d44eb1455721efc8ea6e",
+    "Audit/kernel.log": "ed7ead4bb280f0a2357a5d5f58c435987ec3eebb1599099852e5aa49b9b08a70",
+    "Audit/audit.log": "52e7f4a7441dffed13533f9493932e0d6f8f708ed38a0254d50304f44db4f4b3"
+  }
+}

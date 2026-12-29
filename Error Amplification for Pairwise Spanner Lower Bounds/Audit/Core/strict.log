@@ -1,0 +1,224 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Routes.olean Amplification/Routes.lean
+PASS Amplification.Routes
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Counting.olean Amplification/Counting.lean
+PASS Amplification.Counting
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Upper.olean Amplification/Upper.lean
+PASS Amplification.Upper
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Peel.olean Final/Peel.lean
+PASS Final.Peel
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Projection.olean Amplification/Projection.lean
+PASS Amplification.Projection
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Mark.olean Final/Mark.lean
+PASS Final.Mark
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Partition.olean Amplification/Partition.lean
+PASS Amplification.Partition
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Detour.olean Amplification/Detour.lean
+PASS Amplification.Detour
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Chain.olean Final/Chain.lean
+PASS Final.Chain
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Product.olean Amplification/Product.lean
+PASS Amplification.Product
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Trigger.olean Final/Trigger.lean
+PASS Final.Trigger
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Params.olean Amplification/Params.lean
+PASS Amplification.Params
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Purchase.olean Final/Purchase.lean
+PASS Final.Purchase
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Size.olean Amplification/Size.lean
+PASS Amplification.Size
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Canonical.olean Amplification/Canonical.lean
+PASS Amplification.Canonical
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Leaves.olean Amplification/Leaves.lean
+PASS Amplification.Leaves
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Minimal.olean Amplification/Minimal.lean
+PASS Amplification.Minimal
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Amplify.olean Amplification/Amplify.lean
+PASS Amplification.Amplify
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Segment.olean Extension/Segment.lean
+PASS Extension.Segment
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Double.olean Amplification/Double.lean
+PASS Amplification.Double
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Edges.olean Amplification/Edges.lean
+PASS Amplification.Edges
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Matching.olean Amplification/Matching.lean
+PASS Amplification.Matching
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Clique.olean Amplification/Clique.lean
+PASS Amplification.Clique
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Prepare.olean Amplification/Prepare.lean
+PASS Amplification.Prepare
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Arms.olean Amplification/Arms.lean
+PASS Amplification.Arms
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Statement.olean Amplification/Statement.lean
+PASS Amplification.Statement
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Transfer.olean Amplification/Transfer.lean
+PASS Amplification.Transfer
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Sparse.olean Amplification/Sparse.lean
+PASS Amplification.Sparse
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Dense.olean Amplification/Dense.lean
+PASS Amplification.Dense
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Main.olean Amplification/Main.lean
+PASS Amplification.Main
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Threshold.olean Amplification/Threshold.lean
+PASS Amplification.Threshold
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Corollaries.olean Amplification/Corollaries.lean
+PASS Amplification.Corollaries
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Pad.olean Amplification/Pad.lean
+PASS Amplification.Pad
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/Line.olean Amplification/Line.lean
+PASS Amplification.Line
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/AuthorReview/BCE.olean AuthorReview/BCE.lean
+PASS AuthorReview.BCE
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/AllSizes.olean Amplification/AllSizes.lean
+PASS Amplification.AllSizes
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification/RealRates.olean Amplification/RealRates.lean
+PASS Amplification.RealRates
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/AuthorReview/Fold.olean AuthorReview/Fold.lean
+PASS AuthorReview.Fold
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Scale.olean Extension/Scale.lean
+PASS Extension.Scale
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Amplification.olean Amplification.lean
+PASS Amplification
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/verification/Contracts.olean verification/Contracts.lean
+'Review.explicit_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.explicit_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Review.explicit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS verification.Contracts
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Spread.olean TokenProof/Spread.lean
+PASS TokenProof.Spread
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Pad.olean Extension/Pad.lean
+PASS Extension.Pad
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Tokens.olean Extension/Tokens.lean
+PASS Extension.Tokens
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Flow.olean TokenProof/Flow.lean
+PASS TokenProof.Flow
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Product.olean History/Product.lean
+PASS History.Product
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Accounting.olean Extension/Accounting.lean
+PASS Extension.Accounting
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Orbit.olean History/Orbit.lean
+PASS History.Orbit
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Tokens.olean History/Tokens.lean
+PASS History.Tokens
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Run.olean TokenProof/Run.lean
+PASS TokenProof.Run
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Force.olean History/Force.lean
+PASS History.Force
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Tuple.olean TokenProof/Tuple.lean
+PASS TokenProof.Tuple
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Unchanged.olean History/Unchanged.lean
+PASS History.Unchanged
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Round.olean History/Round.lean
+PASS History.Round
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Pair.olean History/Pair.lean
+PASS History.Pair
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Clones.olean TokenProof/Clones.lean
+PASS TokenProof.Clones
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Compare.olean History/Compare.lean
+PASS History.Compare
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Arrange.olean TokenProof/Arrange.lean
+PASS TokenProof.Arrange
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Boundary.olean History/Boundary.lean
+PASS History.Boundary
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Small.olean Extension/Small.lean
+PASS Extension.Small
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Missing.olean Extension/Missing.lean
+PASS Extension.Missing
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Exact.olean Extension/Exact.lean
+PASS Extension.Exact
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Power.olean History/Power.lean
+PASS History.Power
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Congestion.olean TokenProof/Congestion.lean
+PASS TokenProof.Congestion
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Floors.olean History/Floors.lean
+PASS History.Floors
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Tables.olean Extension/Tables.lean
+PASS Extension.Tables
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/History/Interpolate.olean History/Interpolate.lean
+PASS History.Interpolate
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Scope.olean Extension/Scope.lean
+PASS Extension.Scope
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Limits.olean Final/Limits.lean
+PASS Final.Limits
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Plateau.olean Extension/Plateau.lean
+PASS Extension.Plateau
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Saturation.olean Final/Saturation.lean
+PASS Final.Saturation
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Linear.olean Extension/Linear.lean
+PASS Extension.Linear
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Power.olean Consequences/Power.lean
+PASS Consequences.Power
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Final/Window.olean Final/Window.lean
+PASS Final.Window
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Boundary.olean Extension/Boundary.lean
+PASS Extension.Boundary
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Extension/Detour.olean Extension/Detour.lean
+PASS Extension.Detour
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Attach.olean Geometry/Attach.lean
+PASS Geometry.Attach
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Detail/Layers.olean Detail/Layers.lean
+PASS Detail.Layers
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Line.olean Geometry/Line.lean
+PASS Geometry.Line
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Charge.olean TokenProof/Charge.lean
+PASS TokenProof.Charge
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Detail/Example.olean Detail/Example.lean
+PASS Detail.Example
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Detail/Double.olean Detail/Double.lean
+PASS Detail.Double
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Girth.olean Consequences/Girth.lean
+PASS Consequences.Girth
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Grid.olean Geometry/Grid.lean
+PASS Geometry.Grid
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Ports.olean TokenProof/Ports.lean
+PASS TokenProof.Ports
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Detail/Incidence.olean Detail/Incidence.lean
+PASS Detail.Incidence
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Trees.olean Geometry/Trees.lean
+PASS Geometry.Trees
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Bounds.olean TokenProof/Bounds.lean
+PASS TokenProof.Bounds
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Cert.olean Geometry/Cert.lean
+PASS Geometry.Cert
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Build.olean TokenProof/Build.lean
+PASS TokenProof.Build
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/AuthorReview/Bridge.olean AuthorReview/Bridge.lean
+PASS AuthorReview.Bridge
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/FromInput.olean TokenProof/FromInput.lean
+PASS TokenProof.FromInput
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Chart.olean Geometry/Chart.lean
+PASS Geometry.Chart
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/AuthorReview/Uniform.olean AuthorReview/Uniform.lean
+PASS AuthorReview.Uniform
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Finish.olean TokenProof/Finish.lean
+PASS TokenProof.Finish
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Support.olean Geometry/Support.lean
+PASS Geometry.Support
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/TokenProof/Tuning.olean TokenProof/Tuning.lean
+PASS TokenProof.Tuning
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Near.olean Geometry/Near.lean
+PASS Geometry.Near
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Layouts.olean Geometry/Layouts.lean
+PASS Geometry.Layouts
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Pack.olean Geometry/Pack.lean
+PASS Geometry.Pack
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Tracks.olean Consequences/Tracks.lean
+PASS Consequences.Tracks
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Round.olean Geometry/Round.lean
+PASS Geometry.Round
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Band.olean Consequences/Band.lean
+PASS Consequences.Band
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Geometry/Applications.olean Geometry/Applications.lean
+PASS Geometry.Applications
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Comparison.olean Consequences/Comparison.lean
+PASS Consequences.Comparison
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Tight.olean Consequences/Tight.lean
+PASS Consequences.Tight
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Long.olean Consequences/Long.lean
+PASS Consequences.Long
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Consequences/Limits.olean Consequences/Limits.lean
+PASS Consequences.Limits
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Precision/Required.olean Precision/Required.lean
+PASS Precision.Required
+lean -DautoImplicit=false -DwarningAsError=true -o <fresh>/Precision/Compare.olean Precision/Compare.lean
+PASS Precision.Compare

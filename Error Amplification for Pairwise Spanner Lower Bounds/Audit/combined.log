@@ -1,0 +1,2821 @@
+CHECK Geometry.Trees Geometry.Grid.Inner
+CHECK History.Product History.tag.congr_simp
+CHECK Geometry.Attach Geometry.Bundle.mk
+CHECK Geometry.Grid Geometry.Track
+CHECK Amplification.Counting Amplification.Route.local_bound._simp_1_2
+CHECK Extension.Detour Extension.avoiding._proof_1_4
+CHECK TokenProof.Flow TokenProof.Stock
+CHECK Amplification.Projection Amplification.Layout.noConfusionType
+CHECK Geometry.Layouts Geometry.code_inj._proof_1_1
+CHECK Amplification.Dense Amplification.dense._proof_1_3
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_10
+CHECK History.Round History.A
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_7
+CHECK Geometry.Support Geometry.Chart.wide._proof_1_2
+CHECK Amplification.Counting Amplification.local_sum
+CHECK Gate.Counting Gate.counts._proof_1_10
+CHECK Geometry.Grid Geometry.Grid
+CHECK History.Product History.embed._proof_2
+CHECK Geometry.Grid Geometry.Grid.core
+CHECK TokenProof.Ports TokenProof.leaf
+CHECK Consequences.Power Consequences.exponent._proof_1_1
+CHECK Detail.Incidence Detail.distinct_bounds._proof_1_2
+CHECK Geometry.Trees Geometry.Grid.inner
+CHECK Amplification.Canonical Amplification.Product.mix
+CHECK Amplification.Projection Amplification.Layout.mk.injEq
+CHECK Amplification.Leaves _private.Amplification.Leaves.0.Amplification.Leaves.adj.match_1.splitter
+CHECK Amplification.Product Amplification.Product.lay
+CHECK Gate.Counting Gate.counts._proof_1_6
+CHECK Amplification.Corollaries Amplification.overhead
+CHECK Final.Limits Final.obstruction
+CHECK History.Orbit History.word
+CHECK TokenProof.Build TokenProof.build._proof_1_1
+CHECK Release.Fraction Release.retained
+CHECK Amplification.Arms Amplification.Threshold.height.eq_2
+CHECK Precision.Compare Consequences.newRate.eq_1
+CHECK Amplification.Prepare Amplification.Raw.d
+CHECK Extension.Missing Extension.missing
+CHECK AuthorReview.Fold AuthorReview.BCE.restriction_fails._proof_1_1
+CHECK Extension.Scope Extension.family_iff_budget
+CHECK Extension.Tokens Extension.Tokens.row
+CHECK Amplification.Detour Amplification.mapLe_edges
+CHECK Amplification.AllSizes Amplification.Threshold.choose_scale
+CHECK Extension.Segment Extension.segment._proof_1_1
+CHECK AuthorReview.BCE AuthorReview.BCE.tip
+CHECK History.Product History.expand.congr_simp
+CHECK Geometry.Round Geometry.families
+CHECK TokenProof.Congestion TokenProof.Ownership.mk.sizeOf_spec
+CHECK Amplification.Product Amplification.Product.first
+CHECK Extension.Boundary Extension.vacuous
+CHECK Geometry.Attach Geometry.Bundle.mk.noConfusion
+CHECK Geometry.Chart Geometry.Chart._sizeOf_inst
+CHECK Geometry.Grid Geometry.hub
+CHECK Amplification.Arms Amplification.Threshold.up
+CHECK Geometry.Grid Geometry.Grid.Index
+CHECK TokenProof.Tuple TokenProof.links
+CHECK Amplification.Partition Amplification.Partition.unpack_inj._proof_1_2
+CHECK Geometry.Grid Geometry.Hub
+CHECK Gate.Counting Gate.counts._proof_1_7
+CHECK Final.Chain Final.Chain.recOn
+CHECK Geometry.Attach Geometry.Bundle.along
+CHECK Amplification.Params Amplification.sizes._proof_1_4
+CHECK Geometry.Layouts Geometry.space._proof_6
+CHECK Extension.Scale Extension.scale._proof_1_1
+CHECK Amplification.Counting Amplification.sparse._proof_1_1
+CHECK Extension.Tokens Extension.Tokens.Token
+CHECK Amplification.Canonical Amplification.Product.exact_distance._proof_1_1
+CHECK Geometry.Grid Geometry.Grid.mk.inj
+CHECK Consequences.Comparison Consequences.after_amplification
+CHECK Amplification.Arms Amplification.Threshold.next
+CHECK Detail.Double Detail.swapHom._proof_1
+CHECK TokenProof.Build TokenProof.ProductBound.terms
+CHECK History.Round History.subset_bound
+CHECK Amplification.AllSizes Amplification.Threshold.monomial
+CHECK TokenProof.Build TokenProof.ProductBound.terms'
+CHECK Extension.Pad Extension.Target
+CHECK Gate.Counting Gate.counts._proof_1_3
+CHECK History.Interpolate History.sizes._simp_1_8
+CHECK Geometry.Grid Geometry.Grid.big
+CHECK Geometry.Line Geometry.small._proof_1_6
+CHECK Extension.Exact Extension.weaken
+CHECK Amplification.Arms _private.Amplification.Arms.0.Amplification.Threshold.height.match_1.splitter
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_1
+CHECK Amplification.Leaves Amplification.Leaves.proj
+CHECK Gate.Counting Gate.longSet
+CHECK Geometry.Attach Geometry.Bundle.atD.eq_1
+CHECK Amplification.Partition Amplification.Partition.bin_loss._simp_1_2
+CHECK Geometry.Chart Geometry.Chart.point._proof_5
+CHECK Geometry.Chart Geometry.Chart.rate
+CHECK Geometry.Support Geometry.Chart.separate._proof_1_1
+CHECK AuthorReview.Bridge AuthorReview.augment.eq_1
+CHECK Precision.Compare Consequences.newRate
+CHECK AuthorReview.BCE AuthorReview.BCE.step
+CHECK Amplification.RealRates Amplification.rate
+CHECK AuthorReview.BCE AuthorReview.BCE.walk_bound
+CHECK Amplification.Prepare Amplification.terminal_bounds
+CHECK TokenProof.Congestion TokenProof.Ownership._sizeOf_inst
+CHECK History.Product History.liftCtx
+CHECK Amplification.Amplify Amplification.Blocks.finish.eq_1
+CHECK Consequences.Power Consequences.lineFamily
+CHECK Geometry.Attach Geometry.Label.mk.noConfusion
+CHECK Amplification.Clique Amplification.Clique.family
+CHECK Amplification.Clique Amplification.Clique.family._proof_2
+CHECK TokenProof.Run TokenProof.Trace.stock
+CHECK Extension.Boundary Extension.sparse_obstruction._proof_1_3
+CHECK TokenProof.Congestion TokenProof.Ownership
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_7
+CHECK Amplification.Clique Amplification.Blocks.pair_card
+CHECK Detail.Example Detail.Example.req
+CHECK AuthorReview.Fold AuthorReview.BCE.foldX.eq_2
+CHECK Detail.Example Detail.Example.inj2
+CHECK Amplification.Statement Amplification.Conclusion
+CHECK Amplification.Upper Amplification.pairwise_two
+CHECK TokenProof.Bounds TokenProof.submul._proof_1_1
+CHECK Extension.Small Extension.Input
+CHECK Geometry.Line Geometry.small._proof_1_3
+CHECK Geometry.Line Geometry.small._proof_1_2
+CHECK Geometry.Grid Geometry.Grid.height
+CHECK Extension.Small Extension.smallConst
+CHECK Amplification.Sparse Amplification.Matching.forced
+CHECK Amplification.Params Amplification.sizes._proof_1_10
+CHECK History.Interpolate History.exact_pair._proof_1_5
+CHECK Final.Chain Final.Chain
+CHECK Geometry.Trees Geometry.Grid.anchor.eq_1
+CHECK History.Interpolate History.border
+CHECK Consequences.Long Consequences.leaf_lift
+CHECK Final.Saturation Final.Exposure.mk.noConfusion
+CHECK TokenProof.Flow TokenProof.load
+CHECK AuthorReview.Fold _private.AuthorReview.Fold.0.AuthorReview.BCE.foldX.match_1.splitter
+CHECK Detail.Example Detail.Example.sixteen
+CHECK Geometry.Applications Geometry.ce._proof_3
+CHECK Release.Fraction Release.set_bound
+CHECK Geometry.Support Geometry.Chart.level
+CHECK AuthorReview.BCE AuthorReview.BCE.forward
+CHECK Amplification.Routes Amplification.route_exists._proof_1_3
+CHECK Amplification.Projection Amplification.Layout.single
+CHECK Extension.Plateau Extension.plateau._proof_1_1
+CHECK Amplification.Sparse Amplification.Matching.graph
+CHECK Final.Saturation Final.Exposure.noConfusionType
+CHECK Amplification.Detour Amplification.TwoColor
+CHECK Amplification.Product Amplification.Product.context
+CHECK Geometry.Trees Geometry.Grid.Total
+CHECK Amplification.Product Amplification.Product.walk_port._proof_1_1
+CHECK Geometry.Support Geometry.Chart.separate._simp_1_4
+CHECK Extension.Plateau Extension.more
+CHECK Geometry.Attach Geometry.Label.noConfusionType
+CHECK Extension.Scale Extension.width
+CHECK Final.Saturation Final.Exposure._sizeOf_inst
+CHECK Amplification.Routes Amplification.route_exists._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle.root.eq_1
+CHECK Geometry.Layouts Geometry.plane._proof_2
+CHECK Amplification.Pad Amplification.Threshold.reflect
+CHECK Extension.Missing Extension.lifted_required
+CHECK Extension.Accounting Extension.Tokens.intersection
+CHECK Release.Fraction Release.base_size._proof_1_1
+CHECK Consequences.Power Consequences.Upper
+CHECK Amplification.Routes Amplification.Uses
+CHECK Geometry.Grid Geometry.Grid.level
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_9
+CHECK Geometry.Chart Geometry.Chart.z
+CHECK Extension.Small Extension.few._proof_1_2
+CHECK Extension.Linear Extension.linear_barrier._proof_1_3
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.step.match_1.eq_2
+CHECK TokenProof.Congestion TokenProof.congestion._proof_1_1
+CHECK AuthorReview.Bridge AuthorReview.filler
+CHECK Amplification.Upper Amplification.pairwise_two._proof_1_4
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_3
+CHECK TokenProof.Tuple TokenProof.record.eq_1
+CHECK Extension.Exact Extension.subset
+CHECK Consequences.Tight Consequences.weak_reading._proof_1_3
+CHECK Amplification.Transfer Amplification.Threshold.restrict
+CHECK Final.Window Final.windows
+CHECK Amplification.Product Amplification.Product.step
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_8
+CHECK TokenProof.Flow TokenProof.mono
+CHECK Detail.Double Detail.terminal_iff
+CHECK TokenProof.Finish TokenProof.repaired
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_5
+CHECK Amplification.Line Amplification.Threshold.line_reach._proof_1_2
+CHECK TokenProof.Run TokenProof.Trace._sizeOf_inst
+CHECK Geometry.Layouts Geometry.plane._proof_6
+CHECK History.Force History.fromPort._proof_2
+CHECK Amplification.Canonical Amplification.Product.exact_distance
+CHECK Amplification.Arms Amplification.Threshold.vertical._proof_1_8
+CHECK Amplification.Partition Amplification.Partition.total
+CHECK AuthorReview.Bridge AuthorReview.room
+CHECK TokenProof.Finish TokenProof.repaired._proof_1_2
+CHECK Extension.Boundary Extension.sparse_obstruction
+CHECK Extension.Tables Extension.cliqueFamily
+CHECK AuthorReview.BCE AuthorReview.BCE.tip_distance._proof_1_4
+CHECK Amplification.Projection Amplification.Layout.x
+CHECK Geometry.Layouts Geometry.plane
+CHECK Extension.Tokens Extension.Tokens.dest._proof_2
+CHECK Amplification.Canonical Amplification.Product.mix.eq_1
+CHECK Amplification.Leaves Amplification.Leaves.grow
+CHECK History.Orbit History.token
+CHECK Amplification.Counting Amplification.sparse
+CHECK History.Product History.net
+CHECK Gate.Counting Gate.Request
+CHECK Geometry.Grid Geometry.Grid.mk
+CHECK Amplification.Canonical Amplification.Product.ends._simp_1_4
+CHECK Precision.Compare Consequences.oldRate
+CHECK History.Product History.embed._proof_1
+CHECK Geometry.Chart Geometry.Chart.mk.inj
+CHECK Extension.Tables Extension.cliqueFamily._proof_1_1
+CHECK Extension.Linear Extension.long_barrier
+CHECK Extension.Detour Extension.avoiding._proof_1_1
+CHECK Amplification.Routes Amplification.Route.mk
+CHECK Geometry.Layouts Geometry.space._proof_8
+CHECK Extension.Segment Extension.segment._proof_1_3
+CHECK Amplification.Amplify Amplification.Blocks.noConfusionType
+CHECK Geometry.Attach Geometry.Bundle.foot
+CHECK Amplification.Size Amplification.Product.node_bound
+CHECK verification.Contracts Review.explicit_main
+CHECK Geometry.Grid Geometry.Group
+CHECK Final.Peel Final.peel
+CHECK AuthorReview.Uniform Amplification.terminals.eq_1
+CHECK Amplification.Product Amplification.Product.Link
+CHECK Geometry.Applications Geometry.ce._proof_5
+CHECK Geometry.Applications Geometry.pair_bounds
+CHECK Amplification.Projection Amplification.Layout.level
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_1
+CHECK TokenProof.Congestion TokenProof.Ownership.ctorIdx
+CHECK TokenProof.Run TokenProof.Trace.even
+CHECK Amplification.Arms Amplification.Threshold.root_adj
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.step.match_1.eq_1
+CHECK Extension.Exact Extension.big._proof_1_2
+CHECK Amplification.Partition Amplification.Partition.bin_loss
+CHECK Gate.Counting Gate.counts._proof_1_9
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_4
+CHECK Amplification.Product Amplification.Product.link_step
+CHECK Final.Purchase Final.purchase._proof_1_2
+CHECK Amplification.Transfer Amplification.Threshold.horizontal
+CHECK Geometry.Chart Geometry.Chart.point._proof_7
+CHECK Geometry.Chart Geometry.Chart.yp
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_1
+CHECK Extension.Boundary Extension.vacuous._proof_1_1
+CHECK Final.Window Final.cost
+CHECK TokenProof.Congestion TokenProof.Ownership.distinct
+CHECK TokenProof.Flow TokenProof.grow
+CHECK History.Orbit History.Shape
+CHECK TokenProof.Spread TokenProof.distribute._proof_1_4
+CHECK Geometry.Layouts Geometry.digit_inj
+CHECK Final.Saturation Final.Exposure.step
+CHECK Amplification.Clique Amplification.Clique.base._proof_2
+CHECK Amplification.Transfer Amplification.Threshold.Cost
+CHECK TokenProof.Finish TokenProof.repaired._proof_1_1
+CHECK History.Interpolate History.sizes._proof_1_2
+CHECK History.Unchanged History.cost
+CHECK TokenProof.FromInput TokenProof.from_input._proof_1_1
+CHECK Detail.Double Detail.other
+CHECK History.Product History.tag
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_3
+CHECK Amplification.Line Amplification.Threshold.line_reach._proof_1
+CHECK Extension.Tokens Extension.Tokens.row._proof_1
+CHECK Geometry.Attach Geometry.Bundle.extend
+CHECK Amplification.Transfer Amplification.Threshold.accounting
+CHECK Geometry.Grid Geometry.Grid.noConfusion
+CHECK Detail.Double Detail.up_bijective._simp_1_2
+CHECK TokenProof.Tuple TokenProof.Cell
+CHECK AuthorReview.BCE AuthorReview.BCE.column._proof_1_2
+CHECK Amplification.Prepare Amplification.Raw.mk.sizeOf_spec
+CHECK Amplification.Product Amplification.Product.copy.eq_1
+CHECK AuthorReview.Bridge AuthorReview.room._proof_1_1
+CHECK Geometry.Line Geometry.loss
+CHECK Amplification.Leaves Amplification.Leaves.edge_bound
+CHECK Amplification.Canonical Amplification.Product.port.eq_1
+CHECK Geometry.Layouts Geometry.space._proof_4
+CHECK Gate.Counting Gate.aligned_exact._proof_1_1
+CHECK TokenProof.Congestion TokenProof.congestion
+CHECK Amplification.Projection Amplification.Layout.compose._proof_1_4
+CHECK Geometry.Round Geometry.spatial_all
+CHECK Detail.Double Detail.up
+CHECK Final.Saturation Final.Exposure.recOn
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_9
+CHECK Amplification.Product Amplification.Product.copy_adj
+CHECK Consequences.Long Amplification.Product.last.eq_1
+CHECK History.Product History.large
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_7
+CHECK Final.Chain Final.chains._proof_1_2
+CHECK Extension.Boundary Extension.sparse_obstruction._proof_1_4
+CHECK Amplification.Amplify Amplification.Blocks.noConfusion
+CHECK Amplification.Amplify Amplification.Product.survives._proof_1_1
+CHECK Amplification.Double Amplification.Double.colored
+CHECK Consequences.Band Consequences.loss
+CHECK Consequences.Power Consequences.product._proof_1_1
+CHECK Geometry.Grid Geometry.Grid.identify
+CHECK TokenProof.Finish TokenProof.finish._proof_1_4
+CHECK Geometry.Attach Geometry.Bundle._sizeOf_inst
+CHECK AuthorReview.BCE AuthorReview.BCE.height.match_1
+CHECK Geometry.Near Geometry.Chart.near._proof_1_6
+CHECK Amplification.Arms Amplification.Threshold.limit._proof_1_4
+CHECK Precision.Required Amplification.Product.lift.eq_1
+CHECK Amplification.Transfer Amplification.Threshold.step_cases._proof_1_1
+CHECK Amplification.Line Amplification.Threshold.line
+CHECK Amplification.Arms _private.Amplification.Arms.0.Amplification.Threshold.height.match_1.eq_1
+CHECK Detail.Double Detail.both
+CHECK Extension.Small Extension.few
+CHECK TokenProof.Ports TokenProof.assign._proof_2
+CHECK TokenProof.Flow TokenProof.growth
+CHECK Extension.Detour Extension.walking._proof_1_1
+CHECK Final.Mark Final.mark
+CHECK Geometry.Attach Geometry.Label.mk
+CHECK Geometry.Round Geometry.planar_all
+CHECK Amplification.Product Amplification.Product.walk_port._proof_1_2
+CHECK TokenProof.Spread TokenProof.mem
+CHECK Amplification.Projection Amplification.Layout.compose._proof_1_3
+CHECK Geometry.Applications Geometry.uniform
+CHECK Gate.Counting Gate.shortSet
+CHECK History.Tokens History.right.congr_simp
+CHECK Amplification.Matching Amplification.packing._proof_1_1
+CHECK AuthorReview.Uniform AuthorReview.liftPairs.eq_1
+CHECK Amplification.Projection Amplification.Layout.single._proof_1_2
+CHECK Amplification.Main Amplification.amplification
+CHECK Amplification.Double Amplification.Double.trace._proof_1_2
+CHECK Geometry.Grid Geometry.Grid.valid
+CHECK Amplification.Params Amplification.sizes._proof_1_2
+CHECK Consequences.Limits Consequences.small_obstruction._proof_1_3
+CHECK Geometry.Chart Geometry.Chart.recOn
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_2
+CHECK Detail.Double Detail.twice
+CHECK Amplification.Arms Amplification.Threshold.limit
+CHECK Geometry.Trees Geometry.Grid.speed
+CHECK Geometry.Chart Geometry.Chart.axis
+CHECK Amplification.Sparse Amplification.Matching.sparse._proof_1_4
+CHECK Amplification.Projection Amplification.Layout.noConfusion
+CHECK Geometry.Grid Geometry.Grid.separate
+CHECK Amplification.Params Amplification.Sizes.enough
+CHECK Extension.Small Extension.ends._proof_1_2
+CHECK Amplification.Arms Amplification.Threshold.Arm
+CHECK Precision.Compare Consequences.comparison
+CHECK Amplification.Product Amplification.Product.copies
+CHECK Amplification.Statement Amplification.power
+CHECK Final.Trigger Final.serve
+CHECK Amplification.Leaves Amplification.Leaves.graph._proof_2
+CHECK Amplification.Prepare Amplification.Raw.edge
+CHECK Amplification.Leaves Amplification.Leaves.adj.eq_3
+CHECK Amplification.Product Amplification.Product.context.eq_1
+CHECK Amplification.Leaves Amplification.Leaves.graph
+CHECK Amplification.Dense Amplification.Blocks.pairs.congr_simp
+CHECK History.Force History.toPort
+CHECK History.Tokens History.recover._proof_1_7
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_4
+CHECK Detail.Double Detail.distinct
+CHECK Final.Saturation Final.Exposure.mk.inj
+CHECK Amplification.Arms Amplification.Threshold.next.eq_1
+CHECK History.Orbit History.endsOf._proof_3
+CHECK Geometry.Layouts Geometry.code_lt
+CHECK TokenProof.Flow TokenProof.factor
+CHECK TokenProof.FromInput TokenProof.from_input._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle.transfer
+CHECK History.Product History.side
+CHECK TokenProof.Tuple TokenProof.plans
+CHECK TokenProof.Spread TokenProof.fib
+CHECK Extension.Detour Extension.avoiding._proof_1_3
+CHECK Amplification.Product Amplification.Product.vec
+CHECK Detail.Double Detail.pair_fst
+CHECK Final.Trigger Final.five._proof_1_3
+CHECK Geometry.Attach Geometry.Bundle.mk._flat_ctor
+CHECK Consequences.Band Consequences.scale
+CHECK Geometry.Near Geometry.hub.eq_1
+CHECK Final.Saturation Final.Exposure.M
+CHECK Amplification.Edges _private.Amplification.Edges.0.Amplification.Product.edges_upper.match_1_1.eq_1
+CHECK Final.Saturation Final.Exposure.cut
+CHECK TokenProof.Congestion TokenProof.charge
+CHECK Gate.Counting Gate.counts
+CHECK Amplification.Sparse Amplification.Matching.W
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_12
+CHECK Amplification.Prepare Amplification.Raw.recOn
+CHECK AuthorReview.BCE AuthorReview.BCE.step._sparseCasesOn_1
+CHECK Geometry.Layouts Geometry.encode
+CHECK Amplification.Params Amplification.sizes._proof_1_3
+CHECK Amplification.Double Amplification.Double.lift._proof_1_2
+CHECK History.Product History.embed
+CHECK verification.Contracts Review.explicit_threshold
+CHECK Geometry.Attach Geometry.Bundle.slope
+CHECK Detail.Example Detail.Example.arc
+CHECK AuthorReview.BCE AuthorReview.BCE.step._sparseCasesOn_1.else_eq
+CHECK Extension.Small Extension.few._proof_1_3
+CHECK AuthorReview.BCE AuthorReview.BCE.height.eq_1
+CHECK Geometry.Chart Geometry.Chart.coarse
+CHECK Extension.Pad Extension.shape.eq_1
+CHECK Amplification.Projection Amplification.Layout.compose._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle.mk.sizeOf_spec
+CHECK History.Unchanged History.same_graph._proof_1_2
+CHECK Amplification.RealRates Amplification.real_corollaries._proof_1_1
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_7
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_6
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_8
+CHECK Release.Fraction Release.tolerance._simp_1_2
+CHECK Extension.Segment Extension.traceCost
+CHECK AuthorReview.Bridge AuthorReview.left.eq_1
+CHECK Amplification.Partition Amplification.Partition.Slot
+CHECK Consequences.Girth Consequences.forced._proof_1_1
+CHECK Amplification.Amplify Amplification.Blocks.dst
+CHECK Geometry.Attach Geometry.Bundle.ramp.eq_1
+CHECK Detail.Double Detail.other._proof_1
+CHECK TokenProof.Run TokenProof.Trace.ctorIdx
+CHECK Amplification.Counting Amplification.localArcs
+CHECK Gate.Counting Gate.Placement
+CHECK History.Interpolate History.sizes._proof_1_3
+CHECK Amplification.Sparse Amplification.Matching.sparse
+CHECK Extension.Tokens Extension.Tokens.dest
+CHECK TokenProof.Run TokenProof.Trace.noConfusionType
+CHECK AuthorReview.Uniform AuthorReview.liftPairs
+CHECK Amplification.Dense Amplification.dense._proof_1_2
+CHECK History.Boundary History.frame_vs_clique
+CHECK Amplification.Product Amplification.Product.last._proof_2
+CHECK Geometry.Chart Geometry.Chart.point.eq_1
+CHECK Consequences.Girth Consequences.forced
+CHECK Amplification.Minimal Amplification.minimal
+CHECK Amplification.Routes Amplification.step_eq
+CHECK History.Compare History.subsetPower._proof_1
+CHECK verification.Contracts Review.explicit_upper
+CHECK Geometry.Support Geometry.Chart.separate._proof_1_5
+CHECK Detail.Layers Detail.representation
+CHECK TokenProof.Congestion TokenProof.Ownership.casesOn
+CHECK Amplification.Dense Amplification.Blocks.origin
+CHECK Final.Window Final.Supply
+CHECK Amplification.Params Amplification.Sizes.rec
+CHECK Geometry.Chart Geometry.Chart.mk.noConfusion
+CHECK TokenProof.Arrange TokenProof.arrange
+CHECK Amplification.Params Amplification.sizes._proof_1_9
+CHECK Geometry.Chart Geometry.Chart.mk.sizeOf_spec
+CHECK TokenProof.Tuple TokenProof.Plan
+CHECK Amplification.Size Amplification.Product.nodes_lower
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_12
+CHECK Amplification.Product Amplification.Product.copy
+CHECK Extension.Scope Extension.inverse._proof_1_1
+CHECK Amplification.Double Amplification.Double.lift._proof_1_4
+CHECK Amplification.Product Amplification.Product.lift
+CHECK Amplification.Detour Amplification.Layout.detour
+CHECK Amplification.Product Amplification.Product.walk_port
+CHECK Geometry.Chart Geometry.Chart.rec
+CHECK Final.Saturation Final.Exposure.target
+CHECK TokenProof.Spread TokenProof.fib.eq_1
+CHECK Amplification.Upper Amplification.pairwise_two._proof_1_2
+CHECK Amplification.Partition Amplification.Partition.bin_loss._proof_1_1
+CHECK Extension.Tokens Extension.Tokens.unique
+CHECK Amplification.Dense Amplification.dense._proof_1_5
+CHECK Amplification.Size Amplification.Product.context_count
+CHECK TokenProof.Flow TokenProof.grow._proof_1_1
+CHECK Geometry.Cert Geometry.Grid.term
+CHECK Geometry.Layouts Geometry.serial
+CHECK Detail.Double Detail.invert
+CHECK Final.Saturation Final.Exposure.casesOn
+CHECK Detail.Example Detail.Example.actual_obstruction
+CHECK Geometry.Pack Geometry.planar
+CHECK TokenProof.Tuple TokenProof.links._proof_1_1
+CHECK Final.Peel Final.recount._proof_1_1
+CHECK Geometry.Trees Geometry.Grid.outer_ok
+CHECK TokenProof.Ports TokenProof.ports.eq_1
+CHECK Geometry.Attach Geometry.Label.recOn
+CHECK TokenProof.Run TokenProof.Trace.mk.inj
+CHECK Detail.Incidence Detail.sheet
+CHECK Geometry.Grid Geometry.Grid.recOn
+CHECK Amplification.Sparse Amplification.Matching.graph._proof_2
+CHECK Amplification.Arms _private.Amplification.Arms.0.Amplification.Threshold.height.match_1.eq_2
+CHECK Amplification.Projection Amplification.Layout.mk.noConfusion
+CHECK Precision.Compare Consequences.endpoint
+CHECK Amplification.Size Amplification.Product.decode.match_1
+CHECK Geometry.Chart Geometry.Chart._sizeOf_1
+CHECK Amplification.Canonical Amplification.Product.canonical._simp_1_13
+CHECK History.Product History.bip
+CHECK Amplification.Transfer Amplification.Threshold.transfer._proof_1_3
+CHECK Extension.Detour Extension.avoiding._simp_1_8
+CHECK Final.Saturation Final.Exposure.pos
+CHECK Amplification.Size Amplification.Product.ports_inj
+CHECK Amplification.Params Amplification.Sizes.narrow
+CHECK Extension.Accounting Extension.Tokens.all_rounds
+CHECK Final.Saturation Final.Exposure.rec
+CHECK Amplification.Sparse Amplification.Matching.edges._proof_1_1
+CHECK Geometry.Layouts Geometry.code_inj
+CHECK Amplification.Transfer Amplification.Threshold.accounting._proof_1_3
+CHECK Final.Window Final.Hard
+CHECK Geometry.Attach Geometry.Label.mk.sizeOf_spec
+CHECK Amplification.Arms Amplification.Threshold.height.match_1
+CHECK TokenProof.Congestion TokenProof.Ownership.mk.inj
+CHECK History.Interpolate History.sizes._simp_1_10
+CHECK History.Floors History.Fit.lo
+CHECK Amplification.Threshold Amplification.Threshold.multiply
+CHECK Final.Purchase Final.by_marking
+CHECK Geometry.Cert Geometry.Grid.sel.eq_1
+CHECK Amplification.Detour Amplification.Requires
+CHECK Consequences.Comparison Consequences.pairCE._proof_1
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_5
+CHECK History.Force History.active
+CHECK Extension.Tokens Extension.Tokens.Layer
+CHECK Geometry.Trees Geometry.Grid.top.eq_1
+CHECK Extension.Segment Extension.frozen._proof_1_1
+CHECK Amplification.Leaves Amplification.Leaves.required._proof_1_2
+CHECK TokenProof.Bounds TokenProof.lower
+CHECK TokenProof.Clones TokenProof.prune
+CHECK TokenProof.Congestion TokenProof.Ownership.noConfusionType
+CHECK Amplification.Params Amplification.sizes._proof_1_12
+CHECK Precision.Compare Consequences.newRate._proof_1
+CHECK Final.Limits Final.original_bins._proof_1_1
+CHECK Geometry.Attach Geometry.Bundle.rec
+CHECK Extension.Tokens Extension.Tokens.endpoints.eq_1
+CHECK Amplification.Partition Amplification.Partition.serial
+CHECK History.Orbit History.few
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_2
+CHECK Extension.Segment Extension.Tight
+CHECK Extension.Tables Extension.clique_subset
+CHECK Amplification.Size Amplification.Product.Bridge
+CHECK Geometry.Grid Geometry.Grid.identify._proof_1_1
+CHECK Geometry.Attach Geometry.Bundle.mk.injEq
+CHECK Geometry.Round Geometry.loss.eq_1
+CHECK Geometry.Layouts Geometry.space._proof_11
+CHECK TokenProof.Spread Amplification.Partition.index.eq_1
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.height.match_1.eq_2
+CHECK TokenProof.Ports TokenProof.leaf_inj
+CHECK Geometry.Attach Geometry.Label._sizeOf_inst
+CHECK Amplification.Detour Amplification.parity._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle.lift._proof_1
+CHECK Extension.Pad Extension.liftP.eq_1
+CHECK Amplification.Leaves _private.Amplification.Leaves.0.Amplification.Leaves.adj.match_1.eq_4
+CHECK AuthorReview.BCE AuthorReview.BCE.height
+CHECK Amplification.Minimal Amplification.smaller
+CHECK AuthorReview.Bridge AuthorReview.left
+CHECK TokenProof.Congestion TokenProof.Ownership._sizeOf_1
+CHECK Consequences.Band Consequences.pairwise_gain
+CHECK Amplification.Prepare Amplification.Raw.ports
+CHECK Geometry.Grid Geometry.Grid.ctorIdx
+CHECK Amplification.Routes Amplification.descent
+CHECK History.Power History.Rates._proof_3
+CHECK TokenProof.Run TokenProof.Trace.mk.sizeOf_spec
+CHECK Amplification.Double Amplification.Double.lift
+CHECK TokenProof.Build TokenProof.ProductBound.edges
+CHECK History.Product History.order
+CHECK History.Tokens History.recover._proof_1_6
+CHECK Amplification.Amplify Amplification.Blocks.right
+CHECK Final.Trigger Final.five
+CHECK Amplification.Canonical Amplification.Product.within_layer
+CHECK Extension.Exact Extension.bigConst
+CHECK Extension.Pad Extension.shape
+CHECK Amplification.Counting Amplification.Route.local_bound
+CHECK Precision.Compare Consequences.incompatible._proof_1_1
+CHECK Geometry.Near Geometry.Chart.near._proof_1_4
+CHECK History.Product History.tag._proof_1
+CHECK Geometry.Chart Geometry.Chart.ab
+CHECK Amplification.Detour Amplification.Layout.tight
+CHECK Extension.Pad Extension.feasible
+CHECK Geometry.Line Geometry.small
+CHECK Final.Window Final.falls
+CHECK Final.Saturation Final.Exposure.source
+CHECK Geometry.Attach Geometry.Label.mk.inj
+CHECK History.Product History.copy_eq
+CHECK AuthorReview.Bridge AuthorReview.right
+CHECK History.Boundary History.frame_vs_clique._proof_1_1
+CHECK Amplification.Dense Amplification.dense._proof_1_7
+CHECK Amplification.Partition Amplification.Partition.index
+CHECK Amplification.Detour Amplification.Layout.required_survives
+CHECK Geometry.Layouts Geometry.space._proof_1
+CHECK History.Floors History.Fit.mul
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_4
+CHECK Amplification.Product Amplification.Product.graph
+CHECK TokenProof.Flow TokenProof.doubling
+CHECK Geometry.Applications Geometry.ce._proof_1
+CHECK Release.Fraction Release.base_size
+CHECK Geometry.Grid Geometry.Grid.strict
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_10
+CHECK Extension.Tokens Extension.Tokens.balanced._proof_1_1
+CHECK Geometry.Trees Geometry.Grid.val
+CHECK Amplification.Arms Amplification.Threshold.lip._proof_1_10
+CHECK Geometry.Chart Geometry.Chart.bounds._proof_1_1
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_6
+CHECK Consequences.Comparison Consequences.gain_rates
+CHECK Amplification.Edges Amplification.Product.edges_upper._simp_1_4
+CHECK Amplification.Double Amplification.Double.forget
+CHECK TokenProof.Spread TokenProof.distribute._proof_1_3
+CHECK Gate.Counting Gate.collision._proof_1_1
+CHECK History.Product History.liftWord
+CHECK Amplification.Sparse Amplification.Matching.edges
+CHECK Amplification.Double Amplification.Double.graph._proof_2
+CHECK Geometry.Layouts Geometry.plane._proof_7
+CHECK Amplification.Product Amplification.Product.copy_off
+CHECK History.Tokens History.tagged
+CHECK Detail.Double Detail.project
+CHECK Amplification.Statement Amplification.Conclusion.recOn
+CHECK Amplification.Projection Amplification.Layout.compose._proof_1_1
+CHECK Detail.Incidence Detail.permutes
+CHECK Geometry.Layouts Geometry.plane._proof_1
+CHECK Geometry.Line Geometry.small._proof_1_5
+CHECK TokenProof.Run TokenProof.Trace.noConfusion
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_6
+CHECK Consequences.Tracks Consequences.expose._proof_1_1
+CHECK Extension.Scale Extension.scale._proof_1_2
+CHECK Extension.Missing Extension.LayerEdge
+CHECK Amplification.Transfer Amplification.Threshold.LongSpans
+CHECK Extension.Linear Extension.long_barrier._proof_1_1
+CHECK Amplification.Projection Amplification.Layout.Within
+CHECK TokenProof.Ports TokenProof.twice
+CHECK Amplification.Partition Amplification.Partition.serial._proof_1
+CHECK Extension.Segment Extension.horizontal._proof_1_1
+CHECK Final.Saturation Final.Exposure.ctorIdx
+CHECK AuthorReview.BCE AuthorReview.BCE.G
+CHECK Detail.Example Detail.Example.vec2._proof_1
+CHECK Amplification.Partition Amplification.Partition.slot_bounded
+CHECK Amplification.Arms Amplification.Threshold.next.eq_2
+CHECK Final.Saturation Final.middle_cut
+CHECK Amplification.Sparse Amplification.Matching.graph._proof_1
+CHECK Geometry.Grid Geometry.Grid.mk.sizeOf_spec
+CHECK Final.Trigger Final.five._proof_1_1
+CHECK Amplification.Transfer Amplification.Threshold.root.eq_1
+CHECK History.Unchanged History.wide
+CHECK Amplification.Double Amplification.Double.tag._proof_2
+CHECK Amplification.Dense Amplification.dense
+CHECK Geometry.Chart Geometry.Chart.point._proof_1
+CHECK Amplification.Routes Amplification.Route
+CHECK Geometry.Attach Geometry.Bundle.chain
+CHECK Amplification.Prepare Amplification.allocate
+CHECK Gate.Counting Gate.collision._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle._sizeOf_1
+CHECK Amplification.Statement Amplification.Conclusion.endpoints
+CHECK Amplification.Dense Amplification.dense._proof_1_4
+CHECK Amplification.Detour Amplification.Layout.CopyAt
+CHECK Final.Trigger Final.residual
+CHECK Amplification.Statement Amplification.Conclusion.endpoints'
+CHECK Amplification.Partition Amplification.Partition.unpack_inj
+CHECK Geometry.Chart Geometry.Chart.point
+CHECK Geometry.Cert Geometry.Grid.supply
+CHECK Amplification.Statement Amplification.finish._proof_1_1
+CHECK TokenProof.Run TokenProof.Trace.move
+CHECK Amplification.Partition Amplification.Partition.slot_bounded._proof_1_2
+CHECK History.Product History.volume
+CHECK History.Interpolate History.sizes
+CHECK AuthorReview.Fold AuthorReview.BCE.net_upper._proof_1_2
+CHECK History.Product History.link
+CHECK Final.Saturation Final.region
+CHECK Amplification.Clique Amplification.Clique.count
+CHECK Amplification.Matching Amplification.Bounded
+CHECK TokenProof.Finish TokenProof.finish
+CHECK History.Floors History.fit_floor
+CHECK Detail.Layers Detail.nodes_exact
+CHECK Amplification.Partition Amplification.Partition.bin_le
+CHECK Extension.Detour Extension.avoiding._proof_1_9
+CHECK Final.Mark Final.mark._proof_1_4
+CHECK Extension.Scale Extension.scale
+CHECK Detail.Example Detail.Example.req_inj
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_5
+CHECK Amplification.Product Amplification.Product.active
+CHECK Consequences.Power Consequences.simple_law
+CHECK Geometry.Attach Geometry.Bundle.extend.eq_1
+CHECK TokenProof.Flow TokenProof.load._sunfold
+CHECK Geometry.Chart Geometry.Chart.offset
+CHECK Amplification.Projection Amplification.Layout
+CHECK TokenProof.Build TokenProof.ProductBound.nodes
+CHECK History.Force History.fromPort
+CHECK Detail.Double Detail.twist.eq_1
+CHECK Amplification.Product Amplification.Product.Context
+CHECK Geometry.Layouts Geometry.space._proof_7
+CHECK Amplification.Transfer Amplification.Threshold.step_cases._proof_1_2
+CHECK Extension.Linear Extension.long_barrier._proof_1_2
+CHECK Final.Trigger Final.five._proof_1_5
+CHECK TokenProof.Finish TokenProof.repaired._proof_1_3
+CHECK Gate.Counting Gate.counts._proof_1_8
+CHECK Amplification.Leaves _private.Amplification.Leaves.0.Amplification.Leaves.adj.match_1.eq_1
+CHECK History.Interpolate History.frameSize
+CHECK Extension.Missing Extension.layer_map
+CHECK TokenProof.Tuple TokenProof.stable._proof_1_2
+CHECK TokenProof.Tuple TokenProof.links._proof_1_6
+CHECK Extension.Detour Extension.walking._proof_1_4
+CHECK Geometry.Near Geometry.Chart.near._proof_1_3
+CHECK Geometry.Grid Geometry.Grid.close
+CHECK Amplification.Leaves Amplification.Leaves.adj.match_1
+CHECK History.Force History.liftPath
+CHECK Consequences.Tight Consequences.weak_reading
+CHECK Precision.Compare Consequences.incompatible
+CHECK Geometry.Grid Geometry.Grid.mk._flat_ctor
+CHECK Geometry.Applications Geometry.subset_bounds
+CHECK Detail.Double Detail.twist
+CHECK Extension.Exact Extension.q.eq_1
+CHECK Geometry.Grid Geometry.Grid.color.eq_1
+CHECK Consequences.Band Consequences.alpha._proof_1
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_6
+CHECK Amplification.Prepare Amplification.Raw.l.eq_1
+CHECK AuthorReview.Uniform AuthorReview.mapped
+CHECK Amplification.Main Amplification.Conclusion.lower
+CHECK Amplification.Arms Amplification.Threshold.vertical
+CHECK Final.Chain Final.Chain.valid
+CHECK Consequences.Limits Consequences.small_obstruction._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle
+CHECK Final.Saturation Final.middle_cut._proof_1_1
+CHECK Release.Fraction Release.kept
+CHECK Amplification.Leaves Amplification.Leaves.proj.eq_1
+CHECK Amplification.Arms Amplification.Threshold.lip._proof_1_6
+CHECK Amplification.Leaves Amplification.Leaves.extension._proof_1_2
+CHECK Detail.Double Detail.terminal_iff._simp_1_3
+CHECK Consequences.Tight Consequences.window
+CHECK Geometry.Round Geometry.planar_start._simp_1_1
+CHECK Detail.Example Detail.Example.req._proof_1
+CHECK Extension.Detour Extension.full_detour
+CHECK TokenProof.Arrange TokenProof.scale
+CHECK Amplification.Pad Amplification.Threshold.pad
+CHECK Geometry.Grid Geometry.Grid.arc
+CHECK Amplification.Detour Amplification.gap._proof_1_1
+CHECK Final.Saturation Final.Exposure.mk.injEq
+CHECK Extension.Tokens Extension.Tokens.pred
+CHECK AuthorReview.Bridge AuthorReview.essential_eq
+CHECK Release.Fraction Release.tolerance._simp_1_3
+CHECK Geometry.Layouts Geometry.space._proof_12
+CHECK Consequences.Long Consequences.long_product._proof_1_3
+CHECK Geometry.Attach Geometry.Label.mk._flat_ctor
+CHECK Geometry.Attach Geometry.Bundle.up
+CHECK Geometry.Grid Geometry.Branch
+CHECK Geometry.Applications Geometry.barrier
+CHECK Amplification.Line Amplification.Threshold.line_walk._proof_1_1
+CHECK Final.Saturation Final.Exposure.forced
+CHECK Amplification.Leaves Amplification.Leaves.adj.eq_1
+CHECK History.Product History.port_eq
+CHECK Final.Saturation Final.Exposure.exactHeight
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_5
+CHECK TokenProof.Ports TokenProof.turn.eq_1
+CHECK Geometry.Line Geometry.small._proof_1_1
+CHECK Detail.Example Detail.Example.arcs
+CHECK Geometry.Round Geometry.spatial_start
+CHECK Amplification.Params Amplification.Sizes.mk._flat_ctor
+CHECK Amplification.Size Amplification.Product.nodes
+CHECK Extension.Small Extension.smallConst._proof_1
+CHECK TokenProof.Tuple TokenProof.terminal.eq_1
+CHECK History.Product History.link._proof_1_1
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_3
+CHECK Amplification.Routes Amplification.Spans
+CHECK TokenProof.Ports TokenProof.turn
+CHECK Amplification.Product Amplification.Product.port._proof_1
+CHECK Consequences.Girth Consequences.LongCycles
+CHECK Geometry.Grid Geometry.Grid.rec
+CHECK Extension.Scope Extension.inverse
+CHECK Detail.Example Detail.Example.Q
+CHECK Amplification.Sparse Amplification.Matching.key
+CHECK Amplification.AllSizes Amplification.Threshold.all_sizes._proof_1_2
+CHECK Consequences.Band Consequences.alpha
+CHECK Amplification.Corollaries Amplification.corollaries
+CHECK Amplification.Clique Amplification.adjacent_requires
+CHECK Geometry.Attach Geometry.Bundle.ramp
+CHECK Geometry.Chart Geometry.Chart.ti
+CHECK Final.Chain Final.Chain.mk
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_5
+CHECK Amplification.Projection Amplification.Layout.forced_fiber._proof_1_1
+CHECK Amplification.Partition Amplification.Partition.unpack_inj._proof_1_1
+CHECK Amplification.Transfer Amplification.Threshold.charge
+CHECK Geometry.Attach Geometry.Label.noConfusion
+CHECK Amplification.Routes Amplification.Route.rec
+CHECK Detail.Double Detail.demands
+CHECK Amplification.Leaves Amplification.Leaves.peel
+CHECK Detail.Double Detail.up_bijective
+CHECK Amplification.Upper Amplification.buy._proof_1_1
+CHECK Amplification.Routes Amplification.bfs
+CHECK Geometry.Trees Geometry.Grid.anchor
+CHECK Extension.Detour Extension.avoiding
+CHECK Amplification.Params Amplification.Sizes.jobs
+CHECK TokenProof.Ports TokenProof.ports_reg
+CHECK History.Compare History.subsetPower
+CHECK Detail.Double Detail.twist_onto
+CHECK Amplification.Amplify Amplification.Blocks.finish
+CHECK Final.Trigger Final.touched
+CHECK History.Floors History.Fit.hi
+CHECK Amplification.Canonical Amplification.Product.ends
+CHECK Amplification.Detour Amplification.gap
+CHECK Detail.Double Detail.other._proof_2
+CHECK Final.Limits Final.distinct_impossible._proof_1_1
+CHECK Release.Fraction Release.relative
+CHECK AuthorReview.BCE AuthorReview.BCE.terminal_count
+CHECK Geometry.Attach Geometry.Label.rec
+CHECK Final.Chain Final.Chain.rec
+CHECK Amplification.Partition Amplification.Partition.index._proof_2
+CHECK Amplification.Arms Amplification.Threshold.root
+CHECK Geometry.Line Geometry.small._proof_1_8
+CHECK Gate.Counting Gate.Key
+CHECK Amplification.Leaves _private.Amplification.Leaves.0.Amplification.Leaves.adj.match_1.eq_3
+CHECK Amplification.Routes Amplification.Route.unique
+CHECK History.Interpolate History.sizes._simp_1_5
+CHECK TokenProof.Congestion TokenProof.Ownership.mk._flat_ctor
+CHECK Geometry.Near Geometry.Chart.near._proof_1_5
+CHECK AuthorReview.BCE AuthorReview.BCE.step.eq_2
+CHECK Geometry.Layouts Geometry.code_inj._proof_1_2
+CHECK Geometry.Round Geometry.fit._proof_1_5
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_3
+CHECK History.Product History.Big
+CHECK Geometry.Pack Geometry.budget
+CHECK Geometry.Attach Geometry.Bundle.transfer._proof_1_2
+CHECK Amplification.Prepare Amplification.Raw.rec
+CHECK Amplification.Prepare Amplification.Raw.ports_card
+CHECK Geometry.Round Geometry.fit
+CHECK TokenProof.Spread TokenProof.split
+CHECK Detail.Incidence Detail.participation
+CHECK Geometry.Attach Geometry.Bundle.root
+CHECK Amplification.Amplify Amplification.Blocks._sizeOf_1
+CHECK Extension.Detour Extension.avoiding._simp_1_10
+CHECK Geometry.Support Geometry.Chart.step
+CHECK TokenProof.Spread TokenProof.mem._simp_1
+CHECK Extension.Tokens Extension.Tokens.cannot_assign
+CHECK Amplification.Prepare Amplification.Raw.mk.inj
+CHECK Amplification.Counting Amplification.Route.local_bound._simp_1_3
+CHECK Amplification.Detour Amplification.Layout.shortTrace
+CHECK Amplification.Projection Amplification.Layout.forced_fiber._proof_1_3
+CHECK Amplification.Prepare Amplification.Raw.left
+CHECK Detail.Incidence Detail.distinct_bounds._simp_1_1
+CHECK Extension.Accounting Extension.Tokens.intersection._proof_1_1
+CHECK Geometry.Layouts Geometry.code_lt._proof_1_1
+CHECK TokenProof.Build TokenProof.ProductBound.hardness
+CHECK Detail.Incidence Detail.basepoint
+CHECK Consequences.Comparison Consequences.pairCE
+CHECK Amplification.Projection Amplification.Layout.traceWithin
+CHECK Extension.Detour Extension.avoiding._proof_1_6
+CHECK TokenProof.Charge TokenProof.detour
+CHECK Extension.Segment Extension.literal_layer
+CHECK Geometry.Support Geometry.Chart.separate._proof_1_3
+CHECK TokenProof.Clones TokenProof.band_of_split
+CHECK TokenProof.Finish TokenProof.finish._proof_1_3
+CHECK Amplification.Statement Amplification.finish._proof_1_3
+CHECK Extension.Tokens Extension.Tokens.round_fails
+CHECK Geometry.Attach Geometry.Label.side
+CHECK TokenProof.Flow TokenProof.load._unsafe_rec
+CHECK Detail.Double Detail.swapped
+CHECK Geometry.Attach Geometry.Label._sizeOf_1
+CHECK Extension.Exact Extension.q
+CHECK History.Tokens History.cross
+CHECK Geometry.Layouts Geometry.digit_lt
+CHECK TokenProof.Tuple TokenProof.stable
+CHECK History.Tokens History.recover._proof_1_8
+CHECK Geometry.Near Geometry.Chart.near
+CHECK Amplification.Edges Amplification.Product.edges_upper.match_1_1
+CHECK TokenProof.Flow TokenProof.one._proof_1_3
+CHECK Geometry.Pack Geometry.pack
+CHECK Extension.Tokens Extension.Tokens.split_counts
+CHECK TokenProof.Congestion TokenProof.Ownership.tag
+CHECK History.Orbit History.endsOf._proof_2
+CHECK Amplification.Edges _private.Amplification.Edges.0.Amplification.Product.edges_upper.match_1_1.eq_2
+CHECK AuthorReview.Fold AuthorReview.BCE.fixed
+CHECK Final.Window Final.eleventh
+CHECK Amplification.Clique Amplification.Clique.family._proof_7
+CHECK Amplification.Double Amplification.Double.required
+CHECK Amplification.Amplify Amplification.Blocks.start.eq_1
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_9
+CHECK Extension.Detour Extension.avoiding._proof_1_5
+CHECK Amplification.Arms Amplification.Threshold.point
+CHECK Amplification.Arms Amplification.Threshold.potential.eq_2
+CHECK Amplification.Amplify Amplification.Blocks.no_collision
+CHECK Geometry.Line Geometry.small._proof_1_9
+CHECK History.Power History.rates
+CHECK Amplification.Product Amplification.Product.walk_port._proof_1_3
+CHECK Amplification.Prepare Amplification.Raw.graph
+CHECK Amplification.Canonical Amplification.Product.ends._proof_1_5
+CHECK History.Floors History.Fit.recOn
+CHECK Amplification.Prepare Amplification.Raw.ctorIdx
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.step.match_1.eq_3
+CHECK Geometry.Applications Geometry.ce._proof_4
+CHECK Consequences.Band Consequences.onset
+CHECK AuthorReview.Fold AuthorReview.BCE.fold_preserves
+CHECK AuthorReview.BCE AuthorReview.BCE.height.eq_2
+CHECK Geometry.Chart Geometry.Chart.mk.injEq
+CHECK Amplification.Projection Amplification.Layout.forced_fiber._proof_1_2
+CHECK Detail.Double Detail.pair.eq_1
+CHECK TokenProof.Charge TokenProof.count
+CHECK Amplification.Amplify Amplification.Blocks.amplify
+CHECK History.Power History.Rates._proof_2
+CHECK Detail.Double Detail.undo
+CHECK Geometry.Chart Geometry.Chart.y
+CHECK Amplification.Leaves Amplification.Leaves.compress._proof_1_1
+CHECK Gate.Counting Gate.M
+CHECK Extension.Accounting Extension.Tokens.all_rounds._proof_1_2
+CHECK Geometry.Cert Geometry.Grid.expose._proof_1_1
+CHECK History.Interpolate History.sizes._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.point._proof_3
+CHECK Geometry.Near Geometry.Chart.make._proof_5
+CHECK Amplification.Amplify Amplification.Blocks.mk.noConfusion
+CHECK Geometry.Attach Geometry.Label.mk.injEq
+CHECK TokenProof.Build TokenProof.ProductBound.pairs
+CHECK Amplification.Statement Amplification.Conclusion.mk
+CHECK Extension.Tables Extension.rates
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_4
+CHECK Final.Chain Final.Chain.unique
+CHECK Detail.Layers Detail.edges_exact
+CHECK Amplification.Routes Amplification.Route.rank
+CHECK Amplification.Arms Amplification.Threshold.lip._proof_1_7
+CHECK TokenProof.Clones TokenProof.face_iff
+CHECK Geometry.Grid Geometry.Grid.on_track
+CHECK Final.Mark Final.mark._proof_1_3
+CHECK TokenProof.Run TokenProof.Trace.mk
+CHECK Consequences.Limits Consequences.allowance._proof_1_1
+CHECK Amplification.Product Amplification.Product.copy_x
+CHECK Geometry.Chart Geometry.Chart.point._proof_6
+CHECK Amplification.Partition Amplification.Partition.slot_card
+CHECK Amplification.Amplify Amplification.Blocks.mk.sizeOf_spec
+CHECK TokenProof.Ports TokenProof.leaves_color
+CHECK Amplification.Threshold Amplification.Threshold.family
+CHECK Final.Purchase Final.live.eq_1
+CHECK Geometry.Layouts Geometry.serial_diff._proof_1_1
+CHECK Extension.Scale Extension.scale._proof_1_4
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_8
+CHECK History.Orbit History.Pick
+CHECK Extension.Exact Extension.big
+CHECK Amplification.Double Amplification.Double.lift._proof_1_3
+CHECK Amplification.Transfer Amplification.Threshold.subgraph
+CHECK Final.Saturation Final.Exposure.witness
+CHECK Extension.Tokens Extension.Tokens.endpoints
+CHECK History.Orbit History.unchanged
+CHECK Geometry.Layouts Geometry.space._proof_9
+CHECK Geometry.Grid Geometry.Grid.point
+CHECK Amplification.Sparse Amplification.Matching.demands._proof_1
+CHECK Geometry.Near Geometry.Chart.make._proof_3
+CHECK Amplification.Amplify Amplification.Blocks.src
+CHECK History.Interpolate History.sizes._simp_1_7
+CHECK Detail.Double Detail.twist._proof_1
+CHECK Amplification.Amplify Amplification.Blocks.rec
+CHECK TokenProof.Flow TokenProof.one
+CHECK Final.Saturation Final.Exposure.height
+CHECK History.Tokens History.right
+CHECK Geometry.Grid Geometry.Grid.walk
+CHECK TokenProof.Congestion TokenProof.Ownership.mk.injEq
+CHECK Gate.Counting Gate.aligned_exact
+CHECK Geometry.Grid Geometry.Grid.color
+CHECK Extension.Segment Extension.literal_layer._proof_1_1
+CHECK History.Pair History.pairwise
+CHECK Amplification.Routes Amplification.Route.casesOn
+CHECK Amplification.Prepare Amplification.Raw.mk.noConfusion
+CHECK Geometry.Layouts Geometry.digit_diff
+CHECK Detail.Example Detail.Example.actual_obstruction._proof_1_3
+CHECK Geometry.Near Geometry.Chart.make._proof_2
+CHECK Geometry.Grid Geometry.Port
+CHECK Geometry.Layouts Geometry.digit_diff._proof_1_1
+CHECK Geometry.Layouts Geometry.digit
+CHECK History.Floors History.Fit.casesOn
+CHECK Amplification.Amplify Amplification.Blocks.edge
+CHECK AuthorReview.Fold AuthorReview.BCE.fold_preserves._proof_1_4
+CHECK Extension.Detour Extension.full_detour._proof_1_3
+CHECK TokenProof.Run TokenProof.Trace.mk.injEq
+CHECK TokenProof.Ports TokenProof.leaf._proof_1
+CHECK Amplification.Pad Amplification.Threshold.map_count
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_3
+CHECK Consequences.Comparison Consequences.subset_limit
+CHECK Extension.Segment Extension.horizontal._proof_1_2
+CHECK Amplification.Sparse Amplification.Matching.demands
+CHECK Detail.Example Detail.Example.G
+CHECK Amplification.Params Amplification.Sizes.wide
+CHECK TokenProof.Flow TokenProof.one._proof_1_2
+CHECK Amplification.Prepare Amplification.Raw.lifted
+CHECK Extension.Exact Extension.pairwise
+CHECK Amplification.Params Amplification.sizes._proof_1_7
+CHECK Amplification.Threshold Amplification.Threshold.constant
+CHECK Amplification.Clique Amplification.Clique.family._proof_5
+CHECK Geometry.Chart Geometry.Chart.ctorIdx
+CHECK Amplification.Leaves Amplification.Leaves.adj.eq_2
+CHECK Amplification.Amplify Amplification.Blocks.recOn
+CHECK Precision.Required Consequences.exactly
+CHECK Amplification.Counting Amplification.hit
+CHECK AuthorReview.BCE AuthorReview.BCE.step.eq_3
+CHECK Amplification.RealRates Amplification.factor
+CHECK Amplification.Params Amplification.Sizes.rows
+CHECK Geometry.Grid Geometry.Grid.noConfusionType
+CHECK Amplification.Statement Amplification.Conclusion.mk._flat_ctor
+CHECK TokenProof.Finish TokenProof.Adjusted
+CHECK Amplification.Partition Amplification.Partition.m
+CHECK Gate.Counting Gate.counts._proof_1_1
+CHECK Extension.Scope Extension.affine
+CHECK Geometry.Cert Geometry.Grid.expose
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_5
+CHECK Amplification.Sparse Amplification.Matching.sparse._proof_1_1
+CHECK Final.Saturation Final.Exposure.cross
+CHECK Geometry.Attach Geometry.Bundle.ctorIdx
+CHECK Amplification.Product Amplification.Product.lay.eq_1
+CHECK Amplification.Amplify Amplification.Blocks.pairs
+CHECK Amplification.Transfer Amplification.Threshold.point.eq_1
+CHECK Extension.Exact Extension.Family
+CHECK Consequences.Tracks Consequences.tracks
+CHECK Extension.Pad Extension.pad
+CHECK TokenProof.Tuple TokenProof.put.eq_1
+CHECK Geometry.Round Geometry.fit._proof_1_4
+CHECK TokenProof.Congestion TokenProof.demand
+CHECK History.Pair History.Frame
+CHECK Amplification.Params Amplification.sizes._proof_1_1
+CHECK Final.Saturation Final.Exposure.mk.sizeOf_spec
+CHECK TokenProof.Ports TokenProof.size
+CHECK Geometry.Chart Geometry.Chart.di
+CHECK Amplification.Projection Amplification.Layout._sizeOf_1
+CHECK Geometry.Trees Geometry.Grid.val.eq_1
+CHECK Geometry.Grid Geometry.Grid.embed._proof_1
+CHECK Geometry.Applications Geometry.ce._proof_6
+CHECK Geometry.Attach Geometry.Bundle.atD
+CHECK Amplification.Minimal Amplification.Essential
+CHECK Amplification.Main Amplification.amplification._proof_1_3
+CHECK Detail.Layers Detail.unique_copy
+CHECK Geometry.Attach Geometry.Bundle.head
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_5
+CHECK TokenProof.Charge TokenProof.amplify._proof_1_1
+CHECK History.Tokens History.recover._simp_1_2
+CHECK AuthorReview.BCE AuthorReview.BCE.walk_bound._proof_1_2
+CHECK Extension.Exact Extension.K
+CHECK Amplification.Upper Amplification.realize
+CHECK Amplification.Prepare Amplification.Raw.separate
+CHECK Amplification.Partition Amplification.Partition.Bin
+CHECK Geometry.Layouts Geometry.space._proof_2
+CHECK Consequences.Tight Consequences.weak_reading._proof_1_2
+CHECK TokenProof.Tuple TokenProof.stable._proof_1_1
+CHECK TokenProof.Charge TokenProof.missing
+CHECK Final.Saturation Final.middle_cut._proof_1_2
+CHECK Consequences.Tight Consequences.sync
+CHECK History.Power History.Rates._proof_1
+CHECK Amplification.Double Amplification.Double.edge_bound
+CHECK Amplification.Amplify Amplification.Blocks.charge
+CHECK Amplification.Projection Amplification.Layout.forced_fiber
+CHECK Amplification.Partition Amplification.Partition.slot._proof_1
+CHECK Amplification.Arms Amplification.Threshold.tip.eq_1
+CHECK Consequences.Power Consequences.simple_law._proof_1_1
+CHECK Amplification.Prepare Amplification.Raw.l
+CHECK Release.Fraction Release.uniform
+CHECK History.Orbit History.word_inj
+CHECK Consequences.Power Consequences.product
+CHECK Amplification.Counting Amplification.Route.local_bound._simp_1_1
+CHECK TokenProof.Run TokenProof.Trace.spread
+CHECK History.Product History.expand._proof_1
+CHECK Amplification.Statement Amplification.Conclusion.casesOn
+CHECK TokenProof.Congestion TokenProof.account
+CHECK Geometry.Support Geometry.Chart.wide._proof_1_1
+CHECK Detail.Example Detail.Example.vec2._proof_3
+CHECK History.Orbit History.endsOf._proof_1
+CHECK Amplification.Clique Amplification.Clique.family._proof_1
+CHECK TokenProof.Congestion TokenProof.Ownership.noConfusion
+CHECK TokenProof.Run TokenProof.Trace.before
+CHECK Geometry.Grid Geometry.Grid.bound
+CHECK History.Force History.force
+CHECK Amplification.Sparse Amplification.Matching.sparse._proof_1_2
+CHECK TokenProof.Flow TokenProof.load._f
+CHECK Release.Fraction Release.tolerance._simp_1_1
+CHECK TokenProof.Congestion TokenProof.base
+CHECK Amplification.Product Amplification.Product.last._proof_1
+CHECK History.Orbit History.endsOf
+CHECK AuthorReview.BCE AuthorReview.BCE.mismatch
+CHECK History.Product History.liftWord._proof_1
+CHECK TokenProof.Build TokenProof.ProductBound.nodes'
+CHECK TokenProof.Run TokenProof.Trace.mk.noConfusion
+CHECK Amplification.Transfer Amplification.Threshold.horizontal._proof_1_1
+CHECK Amplification.Amplify Amplification.Product.copied_equal
+CHECK TokenProof.Finish TokenProof.finish._proof_1_5
+CHECK Detail.Example Detail.Example.vec2
+CHECK Amplification.Statement Amplification.Conclusion.hard
+CHECK Amplification.Routes Amplification.bfs._proof_1_1
+CHECK Amplification.Partition Amplification.Partition.index._proof_1
+CHECK Geometry.Attach Geometry.Bundle.chain._proof_1_2
+CHECK History.Interpolate History.exact_pair._proof_1_4
+CHECK Geometry.Attach Geometry.Label
+CHECK History.Interpolate History.sizes._simp_1_9
+CHECK Geometry.Attach Geometry.Bundle.casesOn
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_11
+CHECK History.Force History.toPort._proof_1
+CHECK Amplification.Size Amplification.Product.decode
+CHECK Geometry.Trees Geometry.Grid.middle.eq_1
+CHECK History.Interpolate History.sizes._simp_1_4
+CHECK History.Interpolate History.sizes._simp_1_6
+CHECK Geometry.Near Geometry.Chart.make
+CHECK Geometry.Line Geometry.small._proof_1_10
+CHECK TokenProof.Spread TokenProof.distribute
+CHECK AuthorReview.Uniform AuthorReview.restrict
+CHECK Final.Peel Final.clone._proof_1_2
+CHECK Amplification.Transfer Amplification.Threshold.transfer._proof_1_2
+CHECK Extension.Tokens Extension.Tokens.floor_failures
+CHECK Geometry.Chart Geometry.Chart.Path
+CHECK Final.Window Final.weaken
+CHECK Geometry.Layouts Geometry.plane._proof_9
+CHECK TokenProof.Charge TokenProof.distinct
+CHECK Amplification.Leaves Amplification.Leaves.extension
+CHECK Gate.Counting Gate.failure
+CHECK AuthorReview.Fold _private.AuthorReview.Fold.0.AuthorReview.BCE.foldX.match_1.eq_2
+CHECK Geometry.Layouts Geometry.plane._proof_5
+CHECK Amplification.Prepare Amplification.Raw.injL
+CHECK Amplification.Arms Amplification.Threshold.ascend
+CHECK Geometry.Layouts Geometry.plane._proof_4
+CHECK Geometry.Attach Geometry.Bundle.lift
+CHECK AuthorReview.Fold AuthorReview.BCE.foldX
+CHECK Extension.Detour Extension.walking._proof_1_3
+CHECK Amplification.Sparse Amplification.Matching.forced._proof_1_1
+CHECK AuthorReview.BCE AuthorReview.BCE.column
+CHECK Gate.Counting Gate.counts._proof_1_5
+CHECK TokenProof.Tuple TokenProof.degrees
+CHECK Amplification.Main Amplification.amplification._proof_1_2
+CHECK Consequences.Long Consequences.leaf_lift._proof_1_3
+CHECK Final.Chain Final.Chain.casesOn
+CHECK Detail.Double Detail.swapHom
+CHECK Geometry.Layouts Geometry.space._proof_10
+CHECK Geometry.Layouts Geometry.serial_diff._proof_1_2
+CHECK AuthorReview.BCE AuthorReview.BCE.net
+CHECK AuthorReview.Uniform AuthorReview.lifted
+CHECK TokenProof.Flow TokenProof.load.eq_def
+CHECK Amplification.Double Amplification.Double.tag
+CHECK Amplification.Params Amplification.Sizes.forced
+CHECK Amplification.Threshold Amplification.Threshold.factor
+CHECK AuthorReview.Fold AuthorReview.BCE.restriction_fails._proof_1_2
+CHECK Amplification.Amplify Amplification.Blocks.mk._flat_ctor
+CHECK Amplification.Arms Amplification.Threshold.height
+CHECK Amplification.Transfer Amplification.Threshold.step_cases
+CHECK TokenProof.Run TokenProof.Trace.casesOn
+CHECK Geometry.Applications Geometry.pos
+CHECK Extension.Boundary Extension.negative
+CHECK Geometry.Grid Geometry.Grid.small
+CHECK Detail.Double Detail.forced
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_2
+CHECK Amplification.Amplify Amplification.Blocks.demand_count
+CHECK History.Pair History.eloss
+CHECK Amplification.Edges _private.Amplification.Edges.0.Amplification.Product.edges_upper.match_1_1.splitter
+CHECK Amplification.Partition Amplification.Partition.unpack
+CHECK Gate.Counting Gate.terminals
+CHECK Extension.Boundary Extension.sparse_obstruction._proof_1_2
+CHECK Amplification.Detour Amplification.parity._proof_1_1
+CHECK Extension.Segment Extension.horizontal
+CHECK Amplification.Double Amplification.Double.forget._proof_1
+CHECK AuthorReview.BCE AuthorReview.BCE.last
+CHECK Amplification.Clique Amplification.Clique.base._proof_1
+CHECK Geometry.Trees Geometry.Grid.sel
+CHECK Amplification.Leaves _private.Amplification.Leaves.0.Amplification.Leaves.adj.match_1.eq_2
+CHECK Final.Window Final.cost._proof_1
+CHECK Detail.Double Detail.up._proof_1
+CHECK TokenProof.Flow TokenProof.Split
+CHECK Geometry.Round Geometry.spatial_all._proof_1_1
+CHECK History.Boundary History.frame_vs_clique._proof_1_2
+CHECK Extension.Boundary Extension.deletion_iff
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_8
+CHECK Amplification.Statement Amplification.finish
+CHECK Geometry.Attach Geometry.Label.casesOn
+CHECK TokenProof.Flow TokenProof.load.match_1
+CHECK TokenProof.Congestion TokenProof.Ownership.rec
+CHECK Amplification.Double Amplification.Double.tag.eq_1
+CHECK TokenProof.Clones TokenProof.degree_sum
+CHECK TokenProof.Bounds TokenProof.lower._proof_1_1
+CHECK Amplification.Params Amplification.Sizes.few
+CHECK Amplification.Routes Amplification.Route.reroute
+CHECK Amplification.Projection Amplification.Layout.Step
+CHECK Geometry.Grid Geometry.Grid.pos
+CHECK Amplification.Transfer Amplification.Threshold.restrict.congr_simp
+CHECK Extension.Tables Extension.clique_pair
+CHECK Consequences.Tracks Consequences.expose
+CHECK Geometry.Applications Geometry.ce
+CHECK History.Interpolate History.directions
+CHECK Final.Chain Final.Chain.rank
+CHECK Amplification.Statement Amplification.Conclusion.edges
+CHECK AuthorReview.Fold AuthorReview.BCE.net_upper._proof_1_1
+CHECK Amplification.Prepare Amplification.Raw.ports_card._proof_1_1
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_4
+CHECK Amplification.Prepare Amplification.Raw.mk.injEq
+CHECK Extension.Linear Extension.linear_barrier._proof_1_1
+CHECK Amplification.Prepare Amplification.Raw.noConfusionType
+CHECK Amplification.Product Amplification.Product.link_step._proof_1_1
+CHECK Geometry.Grid Geometry.port
+CHECK Final.Chain Final.Chain.mk._flat_ctor
+CHECK Amplification.AllSizes Amplification.Threshold.choose_scale._proof_1_1
+CHECK Detail.Double Detail.up.eq_1
+CHECK Amplification.Statement Amplification.Conclusion.rec
+CHECK Detail.Double Detail.terminal_iff._simp_1_2
+CHECK Detail.Example Detail.Example.T.eq_1
+CHECK Geometry.Pack Geometry.spatial
+CHECK TokenProof.Congestion TokenProof.Ownership.mk
+CHECK History.Unchanged History.same_graph
+CHECK Amplification.Product Amplification.Product.node_ext
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_1
+CHECK TokenProof.Build TokenProof.ProductBound.rec
+CHECK Final.Saturation Final.Exposure
+CHECK AuthorReview.BCE AuthorReview.BCE.mismatch._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.mk._flat_ctor
+CHECK Extension.Pad Extension.liftP
+CHECK Geometry.Grid Geometry.Key
+CHECK Final.Chain Final.Chain.reroute
+CHECK Geometry.Chart Geometry.Chart.xy
+CHECK Amplification.Upper Amplification.pairwise_two._proof_1_3
+CHECK Geometry.Near Geometry.port.eq_1
+CHECK Final.Limits Final.original_bins
+CHECK Geometry.Attach Geometry.Bundle.reach
+CHECK Consequences.Long Consequences.naive
+CHECK AuthorReview.Uniform AuthorReview.restrict_count
+CHECK AuthorReview.Fold AuthorReview.BCE.foldX.match_1
+CHECK Geometry.Chart Geometry.Chart.jp
+CHECK Geometry.Layouts Geometry.serial_diff
+CHECK Amplification.Detour Amplification.Layout.tight._proof_1_1
+CHECK Amplification.Routes Amplification.Route.recOn
+CHECK Geometry.Chart Geometry.Chart.noConfusion
+CHECK Consequences.Long Detail.other.eq_1
+CHECK Amplification.Leaves Amplification.Leaves.required
+CHECK Amplification.Prepare Amplification.Raw.casesOn
+CHECK TokenProof.Run TokenProof.run._proof_1_1
+CHECK History.Power History.Rates._proof_6
+CHECK Amplification.Leaves Amplification.Leaves.graph._proof_1
+CHECK Amplification.Prepare Amplification.Raw.right
+CHECK Amplification.Partition Amplification.Partition.slot
+CHECK Detail.Double Detail.pair
+CHECK Amplification.Statement Amplification.Conclusion.pairs'
+CHECK AuthorReview.BCE AuthorReview.BCE.V
+CHECK History.Power History.Rates._proof_5
+CHECK History.Floors History.Fit
+CHECK Geometry.Trees Geometry.Grid.speed.eq_1
+CHECK Amplification.Projection Amplification.Layout.rec
+CHECK Amplification.Amplify Amplification.Blocks.demand
+CHECK Amplification.Corollaries Amplification.square
+CHECK Geometry.Grid Geometry.Grid.casesOn
+CHECK Amplification.Prepare Amplification.Raw.mk
+CHECK Consequences.Tight Consequences.weak_reading._proof_1_1
+CHECK History.Interpolate History.density
+CHECK Amplification.Double Amplification.Double.tag._proof_1
+CHECK Gate.Counting Gate.collision._proof_1_3
+CHECK Amplification.Partition Amplification.Partition.serial.eq_1
+CHECK Amplification.Amplify Amplification.Blocks.start
+CHECK Amplification.Prepare Amplification.allocate._proof_1_2
+CHECK Precision.Compare Consequences.attainable
+CHECK History.Floors History.Fit.rec
+CHECK Final.Purchase Final.purchase
+CHECK Amplification.Amplify Amplification.Product.survives
+CHECK Geometry.Line Geometry.small._proof_1_7
+CHECK Amplification.Arms Amplification.Threshold.graph
+CHECK Geometry.Layouts Geometry.space._proof_3
+CHECK Geometry.Layouts Geometry.plane._proof_3
+CHECK Extension.Exact Extension.big._proof_1_1
+CHECK AuthorReview.Uniform AuthorReview.pull
+CHECK Detail.Double Detail.demands.eq_1
+CHECK Amplification.Amplify Amplification.Blocks.mk
+CHECK Amplification.Params Amplification.Sizes.mk
+CHECK Amplification.Routes Amplification.Route.exactPath
+CHECK History.Tokens History.left
+CHECK TokenProof.Flow TokenProof.Band
+CHECK History.Product History.expand
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_4
+CHECK Geometry.Trees Geometry.Grid.outer_ok._proof_1_11
+CHECK Amplification.Partition Amplification.Partition.bin_loss._simp_1_3
+CHECK History.Interpolate History.exact_pair._proof_1_3
+CHECK Amplification.Amplify Amplification.Blocks.ctorIdx
+CHECK AuthorReview.Fold _private.AuthorReview.Fold.0.AuthorReview.BCE.foldX.match_1.eq_1
+CHECK Precision.Compare Consequences.incompatible._proof_1_3
+CHECK Amplification.Product Amplification.Product.copy._proof_1
+CHECK Gate.Counting Gate.failure._proof_1_1
+CHECK Geometry.Attach Geometry.Bundle.transfer._proof_1_1
+CHECK Amplification.Partition Amplification.Partition.take
+CHECK Amplification.Transfer Amplification.Threshold.charge._proof_1_1
+CHECK Amplification.Partition Amplification.Partition.bin_card
+CHECK Gate.Counting Gate.counts._proof_1_2
+CHECK AuthorReview.Uniform AuthorReview.uniform_main
+CHECK TokenProof.Bounds TokenProof.submul
+CHECK History.Unchanged History.ceiling
+CHECK Amplification.Partition Amplification.Partition.owns
+CHECK Gate.Counting Gate.collision
+CHECK Extension.Plateau Extension.plateau
+CHECK History.Interpolate History.CE
+CHECK Amplification.Prepare Amplification.Raw
+CHECK Amplification.Statement Amplification.Conclusion.vertices
+CHECK AuthorReview.BCE AuthorReview.BCE.tip._proof_2
+CHECK TokenProof.Run TokenProof.Trace._sizeOf_1
+CHECK Extension.Boundary Extension.sparse_obstruction._proof_1_1
+CHECK Geometry.Attach Geometry.Label.ctorIdx
+CHECK Geometry.Chart Geometry.Chart.box
+CHECK Amplification.Canonical Amplification.Product.vec.eq_1
+CHECK Amplification.Routes Amplification.Route.mk._flat_ctor
+CHECK AuthorReview.Bridge AuthorReview.essential_main
+CHECK TokenProof.Tuple TokenProof.put
+CHECK Amplification.Detour Amplification.Layout.cost
+CHECK History.Tokens History.Request
+CHECK Extension.Exact Extension.all_targets
+CHECK Amplification.Projection Amplification.Layout.mk.inj
+CHECK AuthorReview.BCE AuthorReview.BCE.column._simp_1_3
+CHECK TokenProof.Tuning TokenProof.tuning
+CHECK History.Unchanged History.same_graph._proof_1_1
+CHECK History.Product History.Ground
+CHECK Final.Chain Final.chains._proof_1_1
+CHECK TokenProof.Finish TokenProof.finish._proof_1_2
+CHECK Amplification.Amplify Amplification.Blocks.mk.inj
+CHECK Geometry.Trees Geometry.Grid.top
+CHECK Amplification.Arms Amplification.Threshold.next._proof_1
+CHECK Geometry.Chart Geometry.Chart.point._proof_2
+CHECK Geometry.Chart Geometry.Chart.casesOn
+CHECK TokenProof.Run TokenProof.run._proof_1_2
+CHECK Geometry.Attach Geometry.Bundle.mk.inj
+CHECK AuthorReview.BCE AuthorReview.BCE.step.match_1
+CHECK Amplification.Params Amplification.sizes._proof_1_5
+CHECK Release.Fraction Release.indexed
+CHECK TokenProof.Spread TokenProof.distribute._proof_1_2
+CHECK Amplification.Amplify Amplification.Blocks.Token
+CHECK TokenProof.Spread TokenProof.comp
+CHECK History.Pair History.nloss
+CHECK Geometry.Grid Geometry.stage
+CHECK AuthorReview.BCE AuthorReview.BCE.column._proof_1_1
+CHECK Final.Saturation Final.Exposure.mk._flat_ctor
+CHECK TokenProof.Flow _private.TokenProof.Flow.0.TokenProof.load.match_1.eq_1
+CHECK History.Product History.volume.eq_1
+CHECK Amplification.Arms Amplification.Threshold.ascend._proof_1_6
+CHECK Consequences.Limits Consequences.small_obstruction
+CHECK Extension.Detour Extension.avoiding._proof_1_2
+CHECK AuthorReview.Fold AuthorReview.BCE.small_preserver
+CHECK History.Unchanged History.same_rates
+CHECK Gate.Counting Gate.counts._proof_1_4
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_4
+CHECK Consequences.Power Consequences.exponent
+CHECK Amplification.Product Amplification.Product.last
+CHECK Amplification.Product Amplification.Product.fill
+CHECK TokenProof.Flow TokenProof.regular
+CHECK Consequences.Comparison Consequences.after_amplification._simp_1_6
+CHECK Extension.Tokens Extension.Tokens.regular
+CHECK TokenProof.Congestion TokenProof.Ownership.edge
+CHECK TokenProof.Build TokenProof.ProductBound.casesOn
+CHECK Final.Limits Final.obstruction._proof_1_1
+CHECK Amplification.Pad Amplification.Threshold.pull
+CHECK Geometry.Layouts Geometry.plane._proof_8
+CHECK Extension.Pad Extension.mapped
+CHECK AuthorReview.Fold AuthorReview.BCE.restriction_fails
+CHECK TokenProof.Congestion TokenProof.requests
+CHECK TokenProof.Run TokenProof.Trace.recOn
+CHECK Consequences.Long Consequences.long_product
+CHECK Final.Trigger Final.five._proof_1_4
+CHECK Geometry.Layouts Geometry.space._proof_5
+CHECK Amplification.Sparse Amplification.Matching.sparse._proof_1_3
+CHECK Extension.Tables Extension.real_range
+CHECK Geometry.Layouts Geometry.space._proof_13
+CHECK Geometry.Support Geometry.Chart.separate._proof_1_2
+CHECK TokenProof.Build TokenProof.ProductBound
+CHECK Geometry.Attach Geometry.Bundle.Node
+CHECK Geometry.Attach Geometry.Bundle.noConfusion
+CHECK Amplification.Leaves Amplification.Leaves.adj
+CHECK TokenProof.Ports TokenProof.neq
+CHECK AuthorReview.Bridge AuthorReview.right.eq_1
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_3
+CHECK Amplification.Amplify Amplification.Blocks.forced
+CHECK Consequences.Comparison Consequences.terminal_min
+CHECK AuthorReview.BCE AuthorReview.BCE.tip_distance
+CHECK Amplification.Routes Amplification.Route.valid
+CHECK Consequences.Long Consequences.leaf_lift._proof_1_2
+CHECK Amplification.RealRates Amplification.real_corollaries
+CHECK Amplification.Amplify Amplification.Blocks
+CHECK Amplification.Projection Amplification.Layout.Trace
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_8
+CHECK Extension.Segment Extension.segment
+CHECK Final.Mark Final.mark._proof_1_2
+CHECK Amplification.Projection Amplification.Layout.ctorIdx
+CHECK History.Floors History.Fit.mk
+CHECK TokenProof.Bounds TokenProof.pos
+CHECK Amplification.Routes Amplification.route_exists
+CHECK Amplification.Edges Amplification.Product.edges_upper
+CHECK Geometry.Grid Geometry.Grid._sizeOf_1
+CHECK Final.Saturation Final.certified
+CHECK Detail.Example Detail.Example.adjacent
+CHECK Extension.Pad Extension.lift_count
+CHECK TokenProof.Finish TokenProof.finish._proof_1_6
+CHECK History.Tokens History.recover
+CHECK TokenProof.Tuple TokenProof.terminal
+CHECK Release.Fraction Release.assigned
+CHECK Geometry.Cert Geometry.Grid.edges
+CHECK Amplification.Product Amplification.Product.port
+CHECK Geometry.Near Geometry.Chart.make._proof_4
+CHECK Amplification.Params Amplification.Sizes.recOn
+CHECK TokenProof.Run TokenProof.Trace.mk._flat_ctor
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.height.match_1.splitter
+CHECK Detail.Double Detail.doubled
+CHECK Amplification.Routes Amplification.via_step
+CHECK TokenProof.Congestion TokenProof.decode
+CHECK Amplification.Projection Amplification.Layout.Fiber
+CHECK Amplification.Canonical Amplification.Product.canonical._proof_1_6
+CHECK History.Floors History.Fit.pow
+CHECK TokenProof.Run TokenProof.run
+CHECK Detail.Incidence Detail.endpoint
+CHECK Geometry.Attach Geometry.Bundle.along._proof_1_5
+CHECK Amplification.Arms Amplification.Threshold.tip
+CHECK Amplification.Line Amplification.Threshold.line_forced
+CHECK Extension.Accounting Extension.Tokens.all_rounds._proof_1_4
+CHECK History.Boundary History.one
+CHECK Consequences.Limits Consequences.allowance
+CHECK Geometry.Applications Geometry.ce._proof_2
+CHECK Amplification.Routes Amplification.descent._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.a
+CHECK Geometry.Near Geometry.Chart.make._proof_1
+CHECK Amplification.Arms Amplification.Threshold.potential.eq_1
+CHECK Amplification.Clique Amplification.Clique.family._proof_6
+CHECK Final.Chain Final.Chain.exactPath
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_6
+CHECK Amplification.Statement Amplification.Conclusion.pairs
+CHECK TokenProof.Finish TokenProof.finish._proof_1_1
+CHECK Detail.Example Detail.Example.Q.eq_1
+CHECK TokenProof.Tuple TokenProof.UnitToken
+CHECK Geometry.Layouts Geometry.space
+CHECK Amplification.Line Amplification.Threshold.line_reach._proof_1_1
+CHECK Amplification.Prepare Amplification.Raw.owned
+CHECK Amplification.Params Amplification.Sizes.pos
+CHECK Amplification.Corollaries Amplification.corollaries._proof_1_1
+CHECK TokenProof.Tuple TokenProof.links._proof_1_4
+CHECK TokenProof.Tuple TokenProof.stable._proof_1_3
+CHECK Amplification.Canonical Amplification.Product.canonical
+CHECK Final.Saturation Final.Exposure.saturated
+CHECK Final.Window Final.compare
+CHECK Extension.Tokens Extension.Tokens.row.match_1
+CHECK History.Round History.round
+CHECK TokenProof.Congestion TokenProof.Ownership.owned
+CHECK History.Unchanged History.select
+CHECK Gate.Counting Gate.failure._proof_1_2
+CHECK Geometry.Trees Geometry.Grid.inner_ok
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_1
+CHECK Extension.Linear Extension.linear_barrier
+CHECK Amplification.Prepare Amplification.Raw.noConfusion
+CHECK Extension.Detour Amplification.Product.last.congr_simp
+CHECK Extension.Detour Extension.walking._proof_1_2
+CHECK Amplification.Canonical Amplification.Product.canonical._simp_1_11
+CHECK Geometry.Chart Geometry.Chart.fp
+CHECK Amplification.Prepare Amplification.Raw.blocks._proof_2
+CHECK Extension.Tokens Extension.Tokens.Request
+CHECK Amplification.Clique Amplification.Clique.Side
+CHECK TokenProof.Flow TokenProof.one._proof_1_1
+CHECK Geometry.Layouts Geometry.serial_lt
+CHECK Amplification.Params Amplification.Sizes.budget
+CHECK Amplification.Arms Amplification.Threshold.lip._proof_1_8
+CHECK Detail.Incidence Detail.distinct_bounds
+CHECK TokenProof.Run TokenProof.Trace
+CHECK Amplification.Projection Amplification.Layout.mk
+CHECK Extension.Accounting Extension.Tokens.all_rounds._proof_1_3
+CHECK Extension.Detour Extension.avoiding._proof_1_7
+CHECK Geometry.Attach Geometry.Bundle.link
+CHECK History.Round History.C
+CHECK Extension.Tokens Extension.Tokens.incidence_fails
+CHECK Amplification.Arms Amplification.Threshold.limit._proof_1_5
+CHECK Amplification.Line Amplification.Threshold.line_forced._proof_1_1
+CHECK Final.Peel Final.clone
+CHECK Final.Mark Final.near
+CHECK AuthorReview.Fold AuthorReview.BCE.net_upper
+CHECK Extension.Small Extension.ends._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.eval_pt
+CHECK History.Compare History.above_ce
+CHECK Geometry.Attach Geometry.Bundle.chain._proof_1_1
+CHECK Amplification.Params Amplification.Sizes.casesOn
+CHECK Extension.Boundary Extension.singleton
+CHECK Amplification.RealRates Amplification.real_transfer
+CHECK Amplification.Prepare Amplification.Raw._sizeOf_1
+CHECK Final.Saturation Final.Exposure.mk
+CHECK Amplification.Statement Amplification.Conclusion.vertices'
+CHECK Amplification.RealRates Amplification.rpow_interval
+CHECK Amplification.Matching Amplification.packing
+CHECK Amplification.AllSizes Amplification.Threshold.choose_scale._proof_1_3
+CHECK Extension.Linear Extension.linear_barrier._proof_1_2
+CHECK Amplification.Prepare Amplification.allocate._proof_1_1
+CHECK Release.Fraction Release.tolerance
+CHECK History.Product History.all
+CHECK Final.Limits Final.diagonal
+CHECK Extension.Detour Extension.walking
+CHECK Geometry.Cert Geometry.Grid.graph
+CHECK Amplification.Routes Amplification.Uses.eq_1
+CHECK History.Tokens History.recover._simp_1_1
+CHECK TokenProof.Run TokenProof.Trace.start
+CHECK Amplification.Projection Amplification.Layout.mk._flat_ctor
+CHECK Extension.Tokens Extension.Tokens.flow
+CHECK Geometry.Grid Geometry.Grid.walk._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.potential
+CHECK Amplification.Line Amplification.Threshold.line_walk
+CHECK History.Force History.budget
+CHECK Amplification.Amplify Amplification.Blocks.left
+CHECK Amplification.AllSizes Amplification.Threshold.all_sizes
+CHECK Geometry.Chart Geometry.Chart.b
+CHECK Extension.Exact Extension.all_targets._proof_1_1
+CHECK Amplification.Transfer Amplification.Threshold.transfer
+CHECK History.Interpolate History.pairwise_interval
+CHECK TokenProof.Build TokenProof.build._proof_1_2
+CHECK Amplification.Projection Amplification.Layout.single._proof_1_3
+CHECK Final.Peel Final.clone._proof_1_1
+CHECK Amplification.Partition Amplification.Partition.Fiber
+CHECK Geometry.Grid Geometry.Grid.M
+CHECK Extension.Segment Extension.segment._proof_1_4
+CHECK History.Force History.fromPort._proof_1
+CHECK Amplification.Dense Amplification.dense._proof_1_1
+CHECK Amplification.Amplify Amplification.Blocks._sizeOf_inst
+CHECK Geometry.Chart Geometry.Chart.bounds
+CHECK Amplification.Double Amplification.Double.trace
+CHECK Gate.Counting Gate.aligned
+CHECK History.Interpolate History.exact_pair._proof_1_2
+CHECK Amplification.Statement Amplification.Output
+CHECK Release.Fraction Release.tolerance._simp_1_5
+CHECK Geometry.Trees Geometry.Grid.selected
+CHECK History.Floors History.Fit.mk._flat_ctor
+CHECK Amplification.Double Amplification.Double.recover
+CHECK Gate.Counting Gate.Copies
+CHECK History.Power History.dimensions
+CHECK Release.Fraction Release.tolerance._simp_1_6
+CHECK History.Pair History.ploss
+CHECK AuthorReview.BCE AuthorReview.BCE.first
+CHECK Geometry.Chart Geometry.Chart.Axis
+CHECK Amplification.Clique Amplification.Clique.family._proof_4
+CHECK Amplification.Double Amplification.Double.graph
+CHECK Amplification.Amplify Amplification.Blocks.casesOn
+CHECK AuthorReview.BCE AuthorReview.BCE.tip._proof_1
+CHECK Extension.Accounting Extension.Tokens.sources
+CHECK Precision.Compare Consequences.incompatible._proof_1_2
+CHECK Amplification.Leaves Amplification.Leaves.compress
+CHECK Geometry.Chart Geometry.Chart.x
+CHECK Extension.Detour Amplification.Product.first.congr_simp
+CHECK Geometry.Attach Geometry.Bundle.Compatible
+CHECK History.Round History.subset.congr_simp
+CHECK Amplification.Clique Amplification.Clique.family._proof_3
+CHECK Geometry.Attach Geometry.Bundle.pos
+CHECK History.Tokens History.left.congr_simp
+CHECK Amplification.Clique Amplification.Blocks.pairs.eq_1
+CHECK Final.Trigger Final.five._proof_1_2
+CHECK TokenProof.Flow TokenProof.load.eq_2
+CHECK TokenProof.Clones TokenProof.clones
+CHECK Amplification.Line Amplification.Threshold.line_reach
+CHECK AuthorReview.BCE AuthorReview.BCE.order
+CHECK TokenProof.Build TokenProof.ProductBound.recOn
+CHECK Amplification.Arms Amplification.Threshold.ascend._proof_1_5
+CHECK Amplification.Projection Amplification.Layout.compose
+CHECK TokenProof.Flow _private.TokenProof.Flow.0.TokenProof.load.match_1.eq_2
+CHECK History.Product History.liftCtx.eq_1
+CHECK Geometry.Attach Geometry.Valid
+CHECK Amplification.Canonical Amplification.Product.first.eq_1
+CHECK Release.Fraction Release.completeAt
+CHECK Amplification.Pad Amplification.Threshold.preserve
+CHECK TokenProof.Ports TokenProof.reverse
+CHECK Detail.Layers Detail.induced
+CHECK Extension.Tokens Extension.Tokens.balanced
+CHECK Precision.Compare Consequences.oldRate._proof_1
+CHECK Extension.Pad Extension.enlarge
+CHECK Amplification.Prepare Amplification.Raw.blocks
+CHECK Geometry.Grid Geometry.Grid.embed
+CHECK Amplification.Clique Amplification.Clique.base
+CHECK Geometry.Chart Geometry.Chart.point._proof_8
+CHECK Geometry.Support Geometry.Chart.wide
+CHECK AuthorReview.Fold AuthorReview.BCE.net_upper._proof_1_3
+CHECK Final.Saturation Final.Exposure.φ
+CHECK AuthorReview.Bridge AuthorReview.augment_card
+CHECK TokenProof.Ports TokenProof.assign._proof_1
+CHECK Amplification.Leaves Amplification.Leaves.adj.eq_4
+CHECK Geometry.Chart Geometry.Chart.noConfusionType
+CHECK Extension.Plateau Extension.separation
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_9
+CHECK Amplification.Sparse Amplification.Matching.sparse._proof_1_5
+CHECK Amplification.Prepare Amplification.Raw._sizeOf_inst
+CHECK Geometry.Grid Geometry.Grid.identify._proof_1_2
+CHECK Final.Mark Final.incident
+CHECK Amplification.Arms Amplification.Threshold.vertical._proof_1_6
+CHECK TokenProof.Run TokenProof.Trace.state
+CHECK Final.Peel Final.recount
+CHECK Gate.Counting Gate.small
+CHECK Geometry.Attach Geometry.Bundle.noConfusionType
+CHECK Amplification.Arms Amplification.Threshold.edge_bound
+CHECK Gate.Counting Gate.short_count
+CHECK Consequences.Girth Consequences.girth
+CHECK History.Orbit History.word.eq_1
+CHECK Extension.Accounting Extension.Tokens.all_rounds._proof_1_1
+CHECK Detail.Example Detail.Example.vec2._proof_2
+CHECK Geometry.Attach Geometry.Bundle.graph
+CHECK TokenProof.Flow TokenProof.load.eq_1
+CHECK Amplification.Arms Amplification.Threshold.link
+CHECK Extension.Small Extension.exact_upper
+CHECK History.Product History.liftCtx._proof_1
+CHECK TokenProof.Charge TokenProof.amplify
+CHECK Final.Window Final.cost.eq_1
+CHECK Final.Trigger Final.und
+CHECK Amplification.Statement Amplification.finish._proof_1_2
+CHECK Final.Peel Final.face
+CHECK History.Orbit History.uses_ends
+CHECK AuthorReview.Bridge AuthorReview.separate
+CHECK Amplification.Size Amplification.Product.Layer
+CHECK Amplification.Threshold Amplification.Threshold.family._proof_1_2
+CHECK Amplification.Params Amplification.sizes._proof_1_6
+CHECK Amplification.Projection Amplification.Layout.casesOn
+CHECK Final.Saturation Final.Exposure._sizeOf_1
+CHECK TokenProof.Run TokenProof.Trace.after
+CHECK Amplification.Params Amplification.Sizes
+CHECK History.Round History.algebra
+CHECK Gate.Counting Gate.counts._proof_1_11
+CHECK Amplification.Projection Amplification.Layout.trace
+CHECK Geometry.Round Geometry.fit._proof_1_1
+CHECK Amplification.Dense Amplification.size_transfer
+CHECK AuthorReview.Fold AuthorReview.BCE.net_upper._proof_1_4
+CHECK TokenProof.Ports TokenProof.assign
+CHECK Geometry.Grid Geometry.Grid.valid._proof_1_7
+CHECK TokenProof.Congestion TokenProof.Ownership.mk.noConfusion
+CHECK Geometry.Round Geometry.fit._proof_1_2
+CHECK Detail.Example Detail.Example.T
+CHECK History.Force History.subset
+CHECK Geometry.Cert Geometry.Grid.edges._proof_1
+CHECK Geometry.Chart Geometry.Chart.qp
+CHECK Precision.Compare Consequences.oldRate.eq_1
+CHECK Geometry.Attach Geometry.Bundle.recOn
+CHECK Amplification.Transfer Amplification.Threshold.transfer._proof_1_1
+CHECK Amplification.AllSizes Amplification.Threshold.all_sizes._proof_1_1
+CHECK Amplification.Prepare Amplification.Raw.ports.eq_1
+CHECK Geometry.Grid Geometry.Grid.len
+CHECK Amplification.Detour Amplification.Layout.detour._proof_1_1
+CHECK Amplification.AllSizes Amplification.Threshold.choose_scale._proof_1_2
+CHECK Amplification.Arms Amplification.Threshold.ascend._proof_1_7
+CHECK Release.Fraction Release.tolerance._simp_1_7
+CHECK Amplification.Arms Amplification.Threshold.potential
+CHECK Geometry.Chart Geometry.Chart
+CHECK Amplification.Clique Amplification.terminals
+CHECK Final.Mark Final.mark._proof_1_1
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.step.match_1.splitter
+CHECK TokenProof.Arrange TokenProof.scale._proof_1_1
+CHECK Final.Window Final.from_supply
+CHECK TokenProof.Bounds TokenProof.ports_used
+CHECK Amplification.Projection Amplification.Layout.single._proof_1_1
+CHECK Amplification.Clique Amplification.Clique.lower
+CHECK Amplification.Arms Amplification.Threshold.height.eq_1
+CHECK Extension.Scale Extension.scale._proof_1_3
+CHECK Amplification.Prepare Amplification.Raw.injR
+CHECK AuthorReview.BCE _private.AuthorReview.BCE.0.AuthorReview.BCE.height.match_1.eq_1
+CHECK TokenProof.Build TokenProof.ProductBound.mk._flat_ctor
+CHECK AuthorReview.Bridge AuthorReview.augment
+CHECK Amplification.Projection Amplification.Layout.recOn
+CHECK History.Round History.B
+CHECK Final.Peel Final.peel._proof_1_1
+CHECK Geometry.Grid Geometry.Grid.mk.injEq
+CHECK History.Interpolate History.exact_pair
+CHECK Amplification.Projection Amplification.Layout.mk.sizeOf_spec
+CHECK Geometry.Support Geometry.Chart.separate
+CHECK TokenProof.Build TokenProof.ProductBound.mk
+CHECK Extension.Small Extension.ends._proof_1_4
+CHECK History.Power History.Rates
+CHECK Amplification.Amplify Amplification.Blocks.mk.injEq
+CHECK Amplification.Leaves Amplification.Leaves.required._proof_1_1
+CHECK Amplification.Detour Amplification.Layout.tight._proof_1_2
+CHECK Amplification.Corollaries Amplification.to_subset
+CHECK History.Product History.small
+CHECK Extension.Pad Extension.count
+CHECK Geometry.Round Geometry.planar_all._proof_1_1
+CHECK History.Product History.Tiny
+CHECK Extension.Small Extension.ends
+CHECK TokenProof.Build TokenProof.build
+CHECK Extension.Linear Extension.cancel_ce
+CHECK History.Interpolate History.exact_pair._proof_1_1
+CHECK Amplification.Double Amplification.Double.trace._proof_1_3
+CHECK Detail.Double Detail.pair_inj
+CHECK Geometry.Chart Geometry.Chart.mk
+CHECK Amplification.Statement Amplification.growth._proof_1_1
+CHECK TokenProof.Bounds TokenProof.ports_used._proof_1_1
+CHECK Amplification.Params Amplification.sizes._proof_1_8
+CHECK History.Tokens History.charge
+CHECK AuthorReview.BCE AuthorReview.BCE.step.eq_1
+CHECK Amplification.Params Amplification.sizes._proof_1_11
+CHECK TokenProof.Arrange TokenProof.arrange._proof_1_5
+CHECK Amplification.Line Amplification.Threshold.line_upper
+CHECK Geometry.Grid Geometry.Grid.mk.noConfusion
+CHECK Amplification.Prepare Amplification.Raw.parent
+CHECK Amplification.Params Amplification.sizes
+CHECK Amplification.Double Amplification.Double.graph._proof_1
+CHECK Final.Trigger Final.progress
+CHECK Geometry.Trees Geometry.Grid.outer
+CHECK Amplification.Line Amplification.Threshold.line_forced._proof_1_3
+CHECK AuthorReview.Fold AuthorReview.BCE.foldX.eq_1
+CHECK Amplification.Prepare Amplification.Raw.mk._flat_ctor
+CHECK Amplification.Main Amplification.Spans.eq_1
+CHECK Amplification.Counting Amplification.out
+CHECK History.Round History.round._proof_1_2
+CHECK Geometry.Trees Geometry.Grid.middle
+CHECK Amplification.Partition Amplification.Partition.unpack_inj._proof_1_3
+CHECK Amplification.Product Amplification.Product.Node
+CHECK Extension.Small Extension.feasible.eq_1
+CHECK Final.Limits Final.distinct_impossible
+CHECK Geometry.Grid Geometry.Grid._sizeOf_inst
+CHECK History.Compare History.subset_rates
+CHECK Geometry.Trees Geometry.Grid.inner_ok._proof_1_10
+CHECK Consequences.Tracks Consequences.core
+CHECK Geometry.Layouts Geometry.space._proof_14
+CHECK Amplification.Upper Amplification.buy
+CHECK Geometry.Attach Geometry.Label.val
+CHECK Amplification.Minimal Amplification.bypass
+CHECK History.Power History.Rates._proof_4
+CHECK Final.Chain Final.chains
+CHECK TokenProof.Run TokenProof.Trace.rec
+CHECK Amplification.Detour Amplification.parity
+CHECK Extension.Segment Extension.segment._proof_1_5
+CHECK Geometry.Chart Geometry.Chart.point._proof_4
+CHECK Amplification.Size Amplification.Product.onto
+CHECK Amplification.Projection Amplification.Layout._sizeOf_inst
+CHECK Geometry.Line Geometry.small._proof_1_4
+CHECK Final.Mark Final.live
+CHECK Extension.Scope Extension.Budget
+CHECK Gate.Counting Gate.full
+CHECK Detail.Double Detail.both._proof_1_1
+CHECK Final.Saturation Final.Exposure.noConfusion
+CHECK Geometry.Round Geometry.fit._proof_1_3
+CHECK Amplification.Projection Amplification.Layout.traceWithin._proof_1_1
+CHECK AuthorReview.BCE AuthorReview.BCE.walk_bound._proof_1_1
+CHECK Geometry.Chart Geometry.Chart.potential.eq_1
+CHECK TokenProof.FromInput TokenProof.from_input
+CHECK Amplification.Prepare Amplification.Raw.d.eq_1
+CHECK Geometry.Round Geometry.planar_start
+CHECK TokenProof.Ports TokenProof.ports
+CHECK Amplification.Line Amplification.Threshold.line_forced._proof_1_2
+CHECK Gate.Counting Gate.distinctSet
+CHECK Amplification.Arms Amplification.Threshold.lip
+CHECK Amplification.Product Amplification.Product.fill.eq_1
+CHECK History.Round History.round._proof_1_1
+CHECK Geometry.Grid Geometry.Grid.delta
+CHECK History.Tokens History.recover._proof_1_5
+CHECK Consequences.Limits Consequences.small_obstruction._proof_1_1
+CHECK Extension.Segment Extension.frozen
+CHECK Amplification.Statement Amplification.growth
+CHECK Gate.Counting Gate.failure._proof_1_3
+CHECK Extension.Tables Amplification.rate.eq_1
+CHECK TokenProof.Tuple TokenProof.record
+CHECK Extension.Small Extension.count.eq_1
+CHECK Release.Fraction Release.tolerance._simp_1_4
+CHECK History.Force History.request
+CHECK Amplification.Corollaries Amplification.exponents
+CHECK Geometry.Chart Geometry.Chart.Box
+CHECK TokenProof.Congestion TokenProof.Ownership.recOn
+CHECK Consequences.Long Amplification.Layout.cost.eq_1
+CHECK Amplification.Arms Amplification.Threshold.lip._proof_1_9
+CHECK TokenProof.Flow _private.TokenProof.Flow.0.TokenProof.load.match_1.splitter
+CHECK Extension.Tokens Extension.Tokens.dest._proof_1
+MODULE Amplification.AllSizes 8
+MODULE Amplification.Amplify 35
+MODULE Amplification.Arms 40
+MODULE Amplification.Canonical 22
+MODULE Amplification.Clique 18
+MODULE Amplification.Corollaries 6
+MODULE Amplification.Counting 10
+MODULE Amplification.Dense 10
+MODULE Amplification.Detour 17
+MODULE Amplification.Double 20
+MODULE Amplification.Edges 6
+MODULE Amplification.Leaves 26
+MODULE Amplification.Line 12
+MODULE Amplification.Main 5
+MODULE Amplification.Matching 3
+MODULE Amplification.Minimal 4
+MODULE Amplification.Pad 5
+MODULE Amplification.Params 28
+MODULE Amplification.Partition 29
+MODULE Amplification.Prepare 46
+MODULE Amplification.Product 34
+MODULE Amplification.Projection 37
+MODULE Amplification.RealRates 6
+MODULE Amplification.Routes 23
+MODULE Amplification.Size 10
+MODULE Amplification.Sparse 17
+MODULE Amplification.Statement 22
+MODULE Amplification.Threshold 10
+MODULE Amplification.Transfer 20
+MODULE Amplification.Upper 7
+MODULE Amplification 0
+MODULE AuthorReview.BCE 40
+MODULE AuthorReview.Bridge 13
+MODULE AuthorReview.Fold 19
+MODULE AuthorReview.Uniform 9
+MODULE Consequences.Band 6
+MODULE Consequences.Comparison 13
+MODULE Consequences.Girth 4
+MODULE Consequences.Limits 6
+MODULE Consequences.Long 9
+MODULE Consequences.Power 8
+MODULE Consequences.Tight 6
+MODULE Consequences.Tracks 4
+MODULE Detail.Double 33
+MODULE Detail.Example 19
+MODULE Detail.Incidence 8
+MODULE Detail.Layers 5
+MODULE Extension.Accounting 8
+MODULE Extension.Boundary 10
+MODULE Extension.Detour 20
+MODULE Extension.Exact 13
+MODULE Extension.Linear 8
+MODULE Extension.Missing 4
+MODULE Extension.Pad 11
+MODULE Extension.Plateau 4
+MODULE Extension.Scale 6
+MODULE Extension.Scope 5
+MODULE Extension.Segment 14
+MODULE Extension.Small 13
+MODULE Extension.Tables 7
+MODULE Extension.Tokens 22
+MODULE Final.Chain 14
+MODULE Final.Limits 7
+MODULE Final.Mark 8
+MODULE Final.Peel 8
+MODULE Final.Purchase 4
+MODULE Final.Saturation 33
+MODULE Final.Trigger 11
+MODULE Final.Window 11
+MODULE Geometry.Applications 12
+MODULE Geometry.Attach 61
+MODULE Geometry.Cert 8
+MODULE Geometry.Chart 51
+MODULE Geometry.Grid 59
+MODULE Geometry.Layouts 41
+MODULE Geometry.Line 12
+MODULE Geometry.Near 13
+MODULE Geometry.Pack 4
+MODULE Geometry.Round 15
+MODULE Geometry.Support 11
+MODULE Geometry.Trees 34
+MODULE History.Boundary 4
+MODULE History.Compare 4
+MODULE History.Floors 11
+MODULE History.Force 11
+MODULE History.Interpolate 23
+MODULE History.Orbit 13
+MODULE History.Pair 5
+MODULE History.Power 9
+MODULE History.Product 30
+MODULE History.Round 9
+MODULE History.Tokens 15
+MODULE History.Unchanged 8
+MODULE Precision.Compare 13
+MODULE Precision.Required 2
+MODULE TokenProof.Arrange 9
+MODULE TokenProof.Bounds 7
+MODULE TokenProof.Build 16
+MODULE TokenProof.Charge 6
+MODULE TokenProof.Clones 5
+MODULE TokenProof.Congestion 27
+MODULE TokenProof.Finish 12
+MODULE TokenProof.Flow 25
+MODULE TokenProof.FromInput 3
+MODULE TokenProof.Ports 16
+MODULE TokenProof.Run 26
+MODULE TokenProof.Spread 11
+MODULE TokenProof.Tuning 1
+MODULE TokenProof.Tuple 19
+MODULE verification.Contracts 3
+MODULE Gate.Counting 35
+MODULE Release.Fraction 18
+Axiom audit passed: 1696 declarations in 112 modules. Allowed [propext, Classical.choice, Quot.sound]
+Review.explicit_main {V : Type} [Fintype V] (G : SimpleGraph V) (P : Finset (V × V)) (C k : ℕ) (hk : 0 < k)
+  (hard : ∀ M ≤ G, (∀ p ∈ P, M.edist p.1 p.2 ≤ G.edist p.1 p.2) → G.edgeFinset.card ≤ C * M.edgeFinset.card) :
+  have t := (Finset.image Prod.fst P ∪ Finset.image Prod.snd P).card;
+  have n := Fintype.card V;
+  ∃ W _inst F Q,
+    n * t ^ (k - 1) ≤ Fintype.card W ∧
+      Fintype.card W ≤ 10 * (k + k * k) * 10 ^ k * (n * t ^ (k - 1)) ∧
+        P.card * t ^ (k - 1) ≤ Q.card ∧
+          Q.card ≤ 7 * (P.card * t ^ (k - 1)) ∧
+            t ^ k ≤ (Finset.image Prod.fst Q ∪ Finset.image Prod.snd Q).card ∧
+              (Finset.image Prod.fst Q ∪ Finset.image Prod.snd Q).card ≤ 2 * 10 ^ k * t ^ k ∧
+                F.edgeFinset.card ≤ 36 * (k + k * k) * 10 ^ k * (G.edgeFinset.card * t ^ (k - 1)) ∧
+                  G.edgeFinset.card * t ^ (k - 1) ≤ C * (2 * 32 ^ k * F.edgeFinset.card) ∧
+                    ∀ H ≤ F,
+                      (∀ q ∈ Q, H.edist q.1 q.2 ≤ F.edist q.1 q.2 + ↑(2 * k - 1)) →
+                        G.edgeFinset.card * t ^ (k - 1) ≤ C * (2 * 32 ^ k * H.edgeFinset.card)
+'Review.explicit_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+Review.explicit_upper {V : Type} [Fintype V] (G : SimpleGraph V) (P : Finset (V × V)) :
+  ∃ H ≤ G, (∀ p ∈ P, H.edist p.1 p.2 ≤ G.edist p.1 p.2 + 2) ∧ H.edgeFinset.card ^ 3 ≤ (10 * Fintype.card V) ^ 3 * P.card
+'Review.explicit_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Review.explicit_threshold (k N D : ℕ) (hk : 0 < k) (hd : 0 < D) (hn : D < N) :
+  have C := Amplification.Threshold.constant k;
+  ∃ F,
+    D * F.edgeFinset.card ^ k ≤ C ^ k * N ^ (k + 1) ∧
+      ∀ H ≤ F,
+        (∀ (x y : Fin N), ↑D ≤ F.edist x y → H.edist x y ≤ F.edist x y + ↑(2 * k - 1)) →
+          N ^ (k + 1) ≤ (C * 2 ^ k) ^ (k + 1) * (D * H.edgeFinset.card ^ k)
+'Review.explicit_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.essential_main {V : Type} {G : SimpleGraph V} {P : Finset (V × V)} [Fintype V]
+  (he : Amplification.Essential G P) {k : ℕ} (hk : 0 < k) :
+  Amplification.Output (Fintype.card V) P.card (Amplification.terminals P).card G.edgeFinset.card k
+'AuthorReview.essential_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.uniform_main {V : Type} [Fintype V] (G : SimpleGraph V) (P : Finset (V × V)) {k : ℕ} (hk : 0 < k) (C : ℝ)
+  (hc : 0 < C)
+  (hard : ∀ (M : SimpleGraph V), Amplification.Spans G M P 0 → ↑G.edgeFinset.card ≤ C * ↑M.edgeFinset.card) :
+  have t := (Amplification.terminals P).card;
+  have u := t ^ (k - 1);
+  have n := Fintype.card V;
+  have e := G.edgeFinset.card;
+  ∃ Z _inst J Q,
+    n * u ≤ Fintype.card Z ∧
+      Fintype.card Z ≤ (10 * (k + k * k) * 10 ^ k + 1) * (n * u) ∧
+        P.card * u ≤ Q.card ∧
+          Q.card ≤ 7 * (P.card * u) ∧
+            t ^ k ≤ (Amplification.terminals Q).card ∧
+              (Amplification.terminals Q).card ≤ 2 * 10 ^ k * t ^ k ∧
+                e * u ≤ J.edgeFinset.card ∧
+                  J.edgeFinset.card ≤ (36 * (k + k * k) * 10 ^ k + 1) * (e * u) ∧
+                    ∀ (H : SimpleGraph Z),
+                      Amplification.Spans J H Q (2 * k - 1) → ↑e * ↑u ≤ C * ↑(2 * 32 ^ k) * ↑H.edgeFinset.card
+'AuthorReview.uniform_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.BCE.tip_distance {q D : ℕ} (hd : 0 < D) (x : Fin (q * D)) (c : Fin q) :
+  (AuthorReview.BCE.G q D).edist (Sum.inl x) (AuthorReview.BCE.tip hd c) = ↑D
+'AuthorReview.BCE.tip_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.BCE.mismatch {q D : ℕ} (hq : 0 < q) (C : ℕ) (hc : 2 * C < D)
+  (P : Finset (AuthorReview.BCE.V q D × AuthorReview.BCE.V q D))
+  (covers : ∀ (x y : AuthorReview.BCE.V q D), (AuthorReview.BCE.G q D).edist x y = ↑D → (x, y) ∈ P) :
+  C * (Fintype.card (AuthorReview.BCE.V q D) / D) < (Amplification.terminals P).card
+'AuthorReview.BCE.mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.BCE.small_preserver {q D : ℕ} (hq : 0 < q) (hd : 0 < D)
+  (P : Finset (AuthorReview.BCE.V q D × AuthorReview.BCE.V q D)) :
+  ∃ H,
+    Amplification.Spans (AuthorReview.BCE.G q D) H P 0 ∧ H.edgeFinset.card ≤ ((Amplification.terminals P).card + D) * q
+'AuthorReview.BCE.small_preserver' depends on axioms: [propext, Classical.choice, Quot.sound]
+AuthorReview.BCE.restriction_fails {q D : ℕ} (C K : ℕ) (hq : 2 * K < q) (hd : 4 * C * K < D)
+  (P : Finset (AuthorReview.BCE.V q D × AuthorReview.BCE.V q D))
+  (ht : (Amplification.terminals P).card ≤ C * (Fintype.card (AuthorReview.BCE.V q D) / D)) :
+  ∃ H, Amplification.Spans (AuthorReview.BCE.G q D) H P 0 ∧ K * H.edgeFinset.card < D * q ^ 2
+'AuthorReview.BCE.restriction_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.Exposure.forced {V : Type} {G H : SimpleGraph V} {x y : V} {e : Sym2 V} (D : Final.Exposure G x y e) (sub : H ≤ G)
+  (h : H.edist x y ≤ G.edist x y) : e ∈ H.edgeSet
+'Final.Exposure.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.certified {V : Type} [Fintype V] {ι : Type} [Fintype ι] (G : SimpleGraph V) (S : Finset V) (f : ι ↪ Sym2 V)
+  (cert : ∀ (i : ι), ∃ x ∈ S, ∃ y ∈ S, Nonempty (Final.Exposure G x y (f i))) (H : SimpleGraph V)
+  (h : Amplification.Spans G H (S ×ˢ S) 0) : Fintype.card ι ≤ H.edgeFinset.card
+'Final.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.middle_cut {I : Type} (row col : Set I) {x : I} (unique : ∀ a ∈ row, a ∈ col → a = x) {j : ℤ} {a b : I × ℤ}
+  (same : a.1 = b.1) (inc : b.2 = a.2 + 1) (ha : Final.region row col j a) (hb : ¬Final.region row col j b) :
+  a = (x, j) ∧ b = (x, j + 1)
+'Final.middle_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.windows {L : ℝ} {d : ℕ} (hd : 2 ≤ d) (hl : 4 ≤ L)
+  (plane : ∀ (n s : ℕ), d ≤ s → s ≤ n → n ≤ s ^ 4 → s ^ 2 ≤ n → Final.Supply n s 10 4 L)
+  (space : ∀ (n s : ℕ), d ≤ s → s ≤ n → n ≤ s ^ 2 → s ^ 16 ≤ n ^ 9 → Final.Supply n s 9 6 L) :
+  Extension.Family (10 / 11) (4 / 11) L d ∧ Extension.Family (9 / 11) (6 / 11) L d
+'Final.windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.diagonal {n : ℕ} (h : 2 ≤ n) : Extension.Input 2 0 4 n n
+'Final.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.obstruction {N X : ℕ} {L : ℝ} (hl : 0 < L) (small : 2 * L * ↑X < ↑N) (sub : Bool) (b : ℕ) :
+  ¬Extension.Target sub N X b (↑N ^ 2) L
+'Final.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.original_bins {X Y : Type} [Fintype X] [Fintype Y] (f : X → Y) (p : ℕ) (hp : 0 < p) (eq : Fintype.card Y = p)
+  (b : ℕ) (hb : b = Fintype.card X / (2 * p)) (pos : 0 < b) :
+  have c := Fintype.card (Amplification.Partition.Bin f b);
+  Fintype.card X ≤ 2 * (c * b) ∧ p ≤ c ∧ c < 4 * p
+'Final.original_bins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.peel {X Y : Type} (f : X → Y → Prop) (P : Finset X) (T : Finset Y) (a : ℕ) :
+  ∃ Q ⊆ P, P.card ≤ Q.card + T.card * a ∧ ∀ v ∈ T, Final.face f Q v = ∅ ∨ a ≤ (Final.face f Q v).card
+'Final.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.clone {a c : ℕ} (ha : 0 < a) (hc : a ≤ c) (load : Fin (c / a) → ℕ) (sum : ∑ i, load i = c)
+  (even : ∀ (i j : Fin (c / a)), load i ≤ load j + 1) (j : Fin (c / a)) : a ≤ load j ∧ load j ≤ 2 * a
+'Final.clone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.recount {p t q u a : ℕ} (ht : 0 < t) (ha : 0 < a) (fixa : a = p / (2 * t)) (loss : p ≤ q + t * a) (sub : q ≤ p)
+  (low : u * a ≤ 2 * q) (high : 2 * q ≤ u * (2 * a)) : p ≤ 2 * q ∧ t ≤ u ∧ u < 8 * t
+'Final.recount' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.distinct_impossible {α k : ℕ} (ha : 0 < α) (hk : 2 ≤ k) (U : Type) [Fintype U] (cap : Fintype.card U ≤ 2 * α) :
+  ¬Nonempty (Fin (2 ^ k * α) ↪ U)
+'Final.distinct_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.mark {V : Type} {G : SimpleGraph V} (A : Finset (Sym2 V)) (sub : ∀ e ∈ A, e ∈ G.edgeSet) (r : ℕ) (hr : 0 < r)
+  (stop : ∀ (x : V) (S : Finset V), Final.near G x S → S.card = r → (Final.incident A S).card < r ^ 2) (U : Finset V) :
+  (Final.live A U).card ≤ U.card * r
+'Final.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.chains {V : Type} (G : SimpleGraph V) (s t : V) : ∃ A, Final.Chain G s t A
+'Final.chains' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.five {V : Type} {G : SimpleGraph V} {s t : V} {A : Finset (V × V)} (c : Final.Chain G s t A) {x : V}
+  {S : Finset V} (close : Final.near G x S) : (Final.incident (Final.und A) S).card ≤ 5
+'Final.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.progress {V : Type} {G : SimpleGraph V} {F : V × V → Finset (V × V)} {P : Finset (V × V)} {x : V} {S : Finset V}
+  (hF : ∀ (q : V × V), Final.Chain G q.1 q.2 (F q)) (close : Final.near G x S) :
+  (Final.incident (Final.residual F P) S).card ≤ (Final.touched F P S).card * 5
+'Final.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.serve {V : Type} {G : SimpleGraph V} {F : V × V → Finset (V × V)} {P : Finset (V × V)} {x : V} {S : Finset V}
+  (hF : ∀ (q : V × V), Final.Chain G q.1 q.2 (F q)) (close : Final.near G x S) {q : V × V}
+  (hq : q ∈ Final.touched F P S) : G.edist q.1 x + G.edist x q.2 ≤ G.edist q.1 q.2 + 2
+'Final.serve' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.purchase {V : Type} [Fintype V] {G : SimpleGraph V} (F : V × V → Finset (V × V))
+  (hF : ∀ (q : V × V), Final.Chain G q.1 q.2 (F q)) (r : ℕ) (hr : 0 < r) (P : Finset (V × V)) :
+  ∃ A,
+    (∀ e ∈ A, e ∈ G.edgeSet) ∧
+      A.card * r ^ 2 ≤ Fintype.card V * (r ^ 3 + P.card * 5) ∧
+        ∀ (H : SimpleGraph V), (∀ e ∈ A, e ∈ H.edgeSet) → ∀ q ∈ P, H.edist q.1 q.2 ≤ G.edist q.1 q.2 + 2
+'Final.purchase' depends on axioms: [propext, Classical.choice, Quot.sound]
+Final.by_marking {V : Type} [Fintype V] (G : SimpleGraph V) (P : Finset (V × V)) (r : ℕ) (hr : 0 < r)
+  (bound : P.card ≤ r ^ 3) : ∃ H, Amplification.Spans G H P 2 ∧ H.edgeFinset.card ≤ 6 * Fintype.card V * r
+'Final.by_marking' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.big {N X k n s B : ℕ} {a b L : ℝ} {sub : Bool} (hk : 0 < k) (hs : 0 < s) (hsn : s ≤ n) (hL : 0 < L)
+  (space : Extension.feasible sub N X) (h : Extension.Input a b L n s)
+  (h₁ : Amplification.overhead k * (n * s ^ (k - 1)) ≤ N) (h₂ : N ≤ 2 * Amplification.overhead k * (n * s ^ (k - 1)))
+  (h₃ : Extension.K sub k * s ^ Extension.q sub k ≤ X) (h₄ : X ≤ B * s ^ Extension.q sub k) :
+  Extension.Target sub N X (2 * k - 1) (↑N ^ a * ↑X ^ Amplification.rate a b k (Extension.q sub k))
+    (Extension.bigConst a b L k (Extension.q sub k) B)
+'Extension.big' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.few {N X d : ℕ} {a b L : ℝ} {sub : Bool} {B : ℕ} (g : ℝ) (r : ℕ) (hn : 2 ≤ N) (hd : 0 < d) (hL : 0 < L)
+  (h : Extension.Input a b L N d) (hx : Extension.feasible sub N X) (hX : X ≤ B) :
+  Extension.Target sub N X r (↑N ^ a * ↑X ^ g) (Extension.smallConst b L g d B)
+'Extension.few' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.family_iff_budget {a b L : ℝ} {d : ℕ} (hd : 2 ≤ d) (hl : 0 < L) :
+  Extension.Family a b L d ↔ Extension.Budget a b L d
+'Extension.family_iff_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.pairwise {k d C : ℕ} {a b L : ℝ} (hk : 0 < k) (hc : 0 < C) (hd : 2 ≤ d) (hl : 0 < L)
+  (family : Extension.Family a b L d) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * d ^ k ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              X ^ k ≤ C * N ^ (k + 1) →
+                ∃ G P,
+                  P.card = X ∧
+                    ∀ (H : SimpleGraph (Fin N)),
+                      Amplification.Spans G H P (2 * k - 1) →
+                        ↑N ^ a * ↑X ^ Amplification.rate a b k (k + 1) ≤ R * ↑H.edgeFinset.card
+'Extension.pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.real_range {k d : ℕ} {a b L : ℝ} (hk : 0 < k) (c : ℝ) (hc : 0 < c) (hd : 2 ≤ d) (hl : 0 < L)
+  (family : Extension.Family a b L d) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * d ^ k ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              ↑X ≤ c * ↑N ^ (1 + 1 / ↑k) →
+                ∃ G P,
+                  P.card = X ∧
+                    ∀ (H : SimpleGraph (Fin N)),
+                      Amplification.Spans G H P (2 * k - 1) →
+                        ↑N ^ a * ↑X ^ Amplification.rate a b k (k + 1) ≤ R * ↑H.edgeFinset.card
+'Extension.real_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.subset {k d : ℕ} {a b L : ℝ} (hk : 0 < k) (hd : 2 ≤ d) (hl : 0 < L) (family : Extension.Family a b L d) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * d ^ k ≤ N →
+          2 ≤ X →
+            X ≤ N →
+              ∃ G T,
+                T.card = X ∧
+                  ∀ (H : SimpleGraph (Fin N)),
+                    Amplification.Spans G H (T ×ˢ T) (2 * k - 1) →
+                      ↑N ^ a * ↑X ^ Amplification.rate a b k k ≤ R * ↑H.edgeFinset.card
+'Extension.subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.rates {k : ℕ} (hk : 0 < k) (r : ℕ) :
+  Amplification.rate (10 / 11) (4 / 11) k r = (↑k + 3) / (11 * ↑r) ∧
+    Amplification.rate (9 / 11) (6 / 11) k r = (2 * ↑k + 4) / (11 * ↑r) ∧
+      Amplification.rate (2 / 3) (4 / 3) k r = (↑k + 3) / (3 * ↑r) ∧ Amplification.rate 0 2 k r = (↑k + 1) / ↑r
+'Extension.rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.clique_pair {k C : ℕ} (hk : 0 < k) (hc : 0 < C) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              X ^ k ≤ C * N ^ (k + 1) →
+                ∃ G P,
+                  P.card = X ∧
+                    ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P (2 * k - 1) → ↑X ≤ R * ↑H.edgeFinset.card
+'Extension.clique_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.clique_subset {k : ℕ} (hk : 0 < k) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          2 ≤ X →
+            X ≤ N →
+              ∃ G S,
+                S.card = X ∧
+                  ∀ (H : SimpleGraph (Fin N)),
+                    Amplification.Spans G H (S ×ˢ S) (2 * k - 1) → ↑X ^ (1 + 1 / ↑k) ≤ R * ↑H.edgeFinset.card
+'Extension.clique_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.linear_barrier {k d : ℕ} {L : ℝ} (hk : 0 < k) (hd : 2 ≤ d) (hl : 0 < L)
+  (ce : Extension.Family (10 / 11) (4 / 11) L d) (B : ℝ) (hb : 0 < B) :
+  ∃ A,
+    0 < A ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * d ^ k ≤ N →
+          A < ↑N ^ 2 →
+            1 ≤ X →
+              X ≤ N ^ 2 →
+                A * ↑N ^ (k + 1) < ↑X ^ (k + 3) →
+                  ∃ G P,
+                    P.card = X ∧
+                      ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P (2 * k - 1) → B * ↑N < ↑H.edgeFinset.card
+'Extension.linear_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.long_barrier (r B : ℕ) :
+  ∃ A,
+    0 < A ∧
+      ∀ (N D : ℕ),
+        0 < D →
+          A * D < N →
+            ∃ G, ∀ (H : SimpleGraph (Fin N)), Amplification.Threshold.LongSpans G H D r → B * N < H.edgeFinset.card
+'Extension.long_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.plateau {k b : ℕ} (hk : 0 < k) (hb : b ≤ 2 * k - 1) :
+  ∃ L,
+    0 < L ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              ∃ G P,
+                P.card = X ∧
+                  ∀ (H : SimpleGraph (Fin N)),
+                    Amplification.Spans G H P b → min (↑X ^ k) (↑N ^ (k + 1)) ≤ L * ↑H.edgeFinset.card ^ k
+'Extension.plateau' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.separation :
+  ∃ R,
+    0 < R ∧
+      ∀ (t : ℕ),
+        Amplification.overhead 2 * 2 ^ 2 ≤ t ^ 8 →
+          0 < t →
+            ∃ G P,
+              P.card = (t ^ 6) ^ 2 ∧
+                (∃ H, Amplification.Spans G H P 2 ∧ H.edgeFinset.card ^ 3 ≤ (10 * t ^ 12) ^ 3) ∧
+                  ∀ (H : SimpleGraph (Fin (t ^ 8))),
+                    Amplification.Spans G H P 2 →
+                      ↑t ^ 12 ≤ R * ↑H.edgeFinset.card ∧ ∀ (C : ℝ), R * C < ↑t → C * ↑t ^ 11 < ↑H.edgeFinset.card
+'Extension.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.inverse {V : Type} [Fintype V] (G : SimpleGraph V) (S : Finset V) {k U : ℕ} (hk : 0 < k)
+  (upper :
+    ∀ (W : Type) [inst : Fintype W] (F : SimpleGraph W) (P : Finset (W × W)),
+      Fintype.card W ≤ Amplification.overhead k * (Fintype.card V * S.card ^ (k - 1)) →
+        P.card ≤ 7 * S.card ^ (k + 1) → ∃ H, Amplification.Spans F H P (2 * k - 1) ∧ H.edgeFinset.card ≤ U) :
+  ∃ M, Amplification.Spans G M (S ×ˢ S) 0 ∧ M.edgeFinset.card * S.card ^ (k - 1) ≤ 2 * 32 ^ k * U
+'Extension.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.affine {k r : ℕ} {s : ℝ} (hs : 0 ≤ s) (hr : 0 < r) (a b : ℝ) :
+  (a + s * b + s * ↑(k - 1)) / (1 + s * ↑(k - 1)) = a + s * ↑r / (1 + s * ↑(k - 1)) * Amplification.rate a b k r
+'Extension.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.literal_layer.{u_1} {V : Type u_1} {k : ℕ} {G : SimpleGraph V} {T : Finset V} (hk : 0 < k) {u v : Fin k → ↥T}
+  (w : (Amplification.Product.graph G T k).Walk (Amplification.Product.first hk u) (Amplification.Product.last hk v))
+  (hw :
+    w.length =
+      (Amplification.Product.graph G T k).dist (Amplification.Product.first hk u) (Amplification.Product.last hk v))
+  (i : Fin k) :
+  ∃ p,
+    p.length = G.dist (Amplification.Product.vec u i) (Amplification.Product.vec v i) ∧
+      List.map (Amplification.Product.lift u v i) p.support <:+: w.support
+'Extension.literal_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.lifted_required {V : Type} {k : ℕ} {G : SimpleGraph V} {T : Finset V} {u v : Fin k → ↥T} (hk : 0 < k)
+  (hr : ∀ (i : Fin k), G.Reachable (Amplification.Product.vec u i) (Amplification.Product.vec v i)) (i : Fin k)
+  {e : Sym2 V} (he : Amplification.Requires G (Amplification.Product.vec u i) (Amplification.Product.vec v i) e) :
+  Amplification.Requires (Amplification.Product.graph G T k) (Amplification.Product.first hk u)
+    (Amplification.Product.last hk v) (Sym2.map (Amplification.Product.lift u v i) e)
+'Extension.lifted_required' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.missing {V : Type} {k : ℕ} {G : SimpleGraph V} {T : Finset V} {J R B : Type} [Fintype V] [Fintype J]
+  [Fintype R] [Fintype B] [Nonempty B] (D : Amplification.Blocks G T J R B) (hk : 0 < k)
+  (H : SimpleGraph (Amplification.Product.Node T k))
+  (few : H.edgeFinset.card < Fintype.card J * Fintype.card R ^ k * Fintype.card B) :
+  ∃ p ∈ D.pairs hk,
+    ∀ (i : Fin k),
+      ∃ e,
+        Extension.LayerEdge i e ∧ Amplification.Requires (Amplification.Product.graph G T k) p.1 p.2 e ∧ e ∉ H.edgeSet
+'Extension.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.full_detour {V : Type} {k : ℕ} {G : SimpleGraph V} {T : Finset V} {u v : Fin k → ↥T} (hk : 0 < k)
+  (hg : Amplification.TwoColor G) (H : SimpleGraph (Amplification.Product.Node T k))
+  (le : H ≤ Amplification.Product.graph G T k)
+  (miss :
+    ∀ (i : Fin k),
+      ∃ e,
+        Extension.LayerEdge i e ∧
+          Amplification.Requires (Amplification.Product.graph G T k) (Amplification.Product.first hk u)
+              (Amplification.Product.last hk v) e ∧
+            e ∉ H.edgeSet) :
+  (Amplification.Product.graph G T k).edist (Amplification.Product.first hk u) (Amplification.Product.last hk v) +
+      ↑(2 * k) ≤
+    H.edist (Amplification.Product.first hk u) (Amplification.Product.last hk v)
+'Extension.full_detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.Tokens.incidence_fails :
+  (∀ (v : Fin 6),
+      (Extension.Tokens.row v).card + (Extension.Tokens.pred v).card = 3 ∧ (Extension.Tokens.row v).Nonempty) ∧
+    (∀ (x y : Fin 6), y ∈ Extension.Tokens.row x → x ∉ Extension.Tokens.row y ∧ (↑x < 3 ↔ 3 ≤ ↑y)) ∧
+      (Extension.Tokens.pred 0).card = 0
+'Extension.Tokens.incidence_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.Tokens.round_fails :
+  (∀ (u : Fin 6),
+      ∑ v ∈ Extension.Tokens.row u, Extension.Tokens.flow u v = 4 ∧
+        ∀ a ∈ Extension.Tokens.row u,
+          ∀ b ∈ Extension.Tokens.row u, Extension.Tokens.flow u a ≤ Extension.Tokens.flow u b + 1) ∧
+    ∑ u ∈ Extension.Tokens.pred 0, Extension.Tokens.flow u 0 < 2 ^ (1 - 0 - 1) * 2
+'Extension.Tokens.round_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.Tokens.cannot_assign :
+  Fintype.card Extension.Tokens.Token = 512 ∧
+    (Finset.image Extension.Tokens.endpoints Finset.univ).card = 256 ∧
+      Fintype.card Extension.Tokens.Layer = 128 ∧ ¬∃ f, Function.Injective f
+'Extension.Tokens.cannot_assign' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.Tokens.all_rounds {U : Type} [Fintype U] [DecidableEq U] {k α : ℕ} (ha : 0 < α) (out : ℕ → U → Finset U)
+  (next : ℕ → U ≃ U) (stock : ℕ → U → ℕ) (sent : ℕ → U → U → ℕ) (init : ∀ (u : U), stock 0 u = 2 ^ k * α)
+  (deg : ∀ l < k, ∀ (u : U), α ≤ (out l u).card ∧ (out l u).card ≤ 2 * α)
+  (indeg :
+    ∀ l < k,
+      ∀ (v : U), α ≤ (Extension.Tokens.sources (out l) v).card ∧ (Extension.Tokens.sources (out l) v).card ≤ 2 * α)
+  (even : ∀ l < k, ∀ (u v : U), v ∈ out l u → ∀ w ∈ out l u, sent l u v ≤ sent l u w + 1)
+  (mass : ∀ l < k, ∀ (u : U), ∑ v ∈ out l u, sent l u v = stock l u)
+  (shift : ∀ l < k, ∀ (v : U), stock (l + 1) ((next l) v) = ∑ u ∈ Extension.Tokens.sources (out l) v, sent l u v) :
+  (∀ l ≤ k, ∀ (u : U), 2 ^ (k - l) * α ≤ stock l u ∧ stock l u ≤ 2 ^ (k + l) * α) ∧
+    ∀ l < k,
+      ∀ (v : U),
+        2 ^ (k - l - 1) * α ≤ ∑ u ∈ Extension.Tokens.sources (out l) v, sent l u v ∧
+          ∑ u ∈ Extension.Tokens.sources (out l) v, sent l u v ≤ 2 ^ (k + l + 1) * α
+'Extension.Tokens.all_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.Tokens.intersection {P E B : Type} [Fintype P] [Fintype B] {k C : ℕ} (owner : Fin k → P × B ↪ E)
+  (G H : Finset E) (pos : 0 < G.card) (size : G.card ≤ C * (Fintype.card P * Fintype.card B))
+  (few : 2 * C * k * H.card ≤ G.card) : ∃ p, ∀ (i : Fin k), ∃ b, (owner i) (p, b) ∉ H
+'Extension.Tokens.intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.sparse_obstruction (C D : ℕ) :
+  ∃ n G P,
+    Amplification.Essential G P ∧
+      G.edgeFinset.card = 1 ∧
+        ∀ (E Q : Type) (x : Fintype E) (x_1 : Fintype Q),
+          Fintype.card E ≤ C * G.edgeFinset.card → P.card ≤ D * Fintype.card Q → ¬Nonempty (Q ↪ E)
+'Extension.sparse_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.vacuous {V : Type} {G : SimpleGraph V} [Fintype V] {D b : ℕ} (h : Fintype.card V ≤ D) :
+  Amplification.Threshold.LongSpans G ⊥ D b
+'Extension.vacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.negative {V : Type} {G : SimpleGraph V} {x y : V} (h : G.Adj x y) (H : SimpleGraph V) (sub : H ≤ G) :
+  ¬H.edist x y + 1 ≤ G.edist x y
+'Extension.negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Extension.singleton {V : Type} {G : SimpleGraph V} [Fintype V] (x : V) :
+  Amplification.Spans G ⊥ ({x} ×ˢ {x}) 0 ∧ ⊥.edgeFinset.card = 0
+'Extension.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.twice {V : Type} [Fintype V] (G : SimpleGraph V) :
+  Fintype.card (V × Fin 2) = Fintype.card V * 2 ∧ (Amplification.Double.graph G).edgeFinset.card = G.edgeFinset.card * 2
+'Detail.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.doubled {V : Type} (G : SimpleGraph V) (P : Finset (V × V)) :
+  (Detail.demands G P).card = P.card * 2 ∧
+    (Amplification.terminals (Detail.demands G P)).card = (Amplification.terminals P).card * 2
+'Detail.doubled' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.both {V : Type} {G : SimpleGraph V} {u v : V} {e : Sym2 V} (h : Amplification.Requires G u v e) (i : Fin 2) :
+  Amplification.Requires (Amplification.Double.graph G) (Detail.pair G ((u, v), i)).1 (Detail.pair G ((u, v), i)).2
+    (Sym2.map (Detail.twist i) (Sym2.map (Amplification.Double.tag G v) e))
+'Detail.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.participation {V : Type} (G : SimpleGraph V) (P : Finset (V × V)) (left : Bool) (x : V) (c : Fin 2) :
+  {p ∈ Detail.demands G P | Detail.endpoint left p = (x, c)}.card = {p ∈ P | Detail.endpoint left p = x}.card
+'Detail.participation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.distinct_bounds {U W Y Z : Type} [Fintype U] [Fintype Z] {α k : ℕ} (_ha : 0 < α) (start : Z → U) (finish : Z → W)
+  (first : W → Y) (out : U → Finset Y) (degree : ∀ (x : U), α ≤ (out x).card)
+  (legal : ∀ (z : Z), first (finish z) ∈ out (start z)) (mass : ∀ (x : U), {z | start z = x}.card = 2 ^ k * α)
+  (even :
+    ∀ (x : U),
+      ∀ i ∈ out x,
+        ∀ j ∈ out x,
+          {z | start z = x ∧ first (finish z) = i}.card ≤ {z | start z = x ∧ first (finish z) = j}.card + 1) :
+  have Q := Finset.image (fun z => (start z, finish z)) Finset.univ;
+  α * Fintype.card U ≤ Q.card ∧ Q.card ≤ 2 ^ k * (α * Fintype.card U)
+'Detail.distinct_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.nodes_exact {V : Type} {k : ℕ} {T : Finset V} [Fintype V] (i : Fin k) :
+  {a | (Amplification.Product.lay T k).level a = ↑i * k}.card = T.card ^ (k - 1) * Fintype.card V
+'Detail.nodes_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.edges_exact {V : Type} {k : ℕ} {T : Finset V} {G : SimpleGraph V} [Fintype V] (i : Fin k) :
+  (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card =
+    T.card ^ (k - 1) * G.edgeFinset.card
+'Detail.edges_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.induced {V : Type} {k : ℕ} {T : Finset V} {G : SimpleGraph V} (i : Fin k) (c : Amplification.Product.Context T i)
+  (x y : V) :
+  (Amplification.Product.graph G T k).Adj (Amplification.Product.copy i c x) (Amplification.Product.copy i c y) ↔
+    G.Adj x y
+'Detail.induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+Detail.Example.actual_obstruction (i : Fin 2) :
+  Detail.Example.Q.card = 256 ∧
+    (Finset.filter (Extension.LayerEdge i)
+            (Amplification.Product.graph Detail.Example.G Detail.Example.T 2).edgeFinset).card =
+        128 ∧
+      ¬Nonempty
+          (↥Detail.Example.Q ↪
+            ↥(Finset.filter (Extension.LayerEdge i)
+                (Amplification.Product.graph Detail.Example.G Detail.Example.T 2).edgeFinset))
+'Detail.Example.actual_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.Bundle.transfer {C R E : Type} {N : ℕ} (D : Geometry.Bundle C R E N) {G : SimpleGraph C} {f : Geometry.Label C}
+  {g : Geometry.Label R} {m : E → ℤ} {M : ℤ} {e : Sym2 C} (good : Geometry.Valid G f M e) (h : D.Compatible f g M m) :
+  Geometry.Valid (D.graph G) (D.extend f g m) M (Sym2.map Sum.inl e)
+'Geometry.Bundle.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.Grid.expose {C D : Type} {a r k F H U : ℕ} (g : Geometry.Grid C D a r k F H U)
+  (w : Geometry.Grid.Index D a r k F) :
+  Nonempty
+    (Final.Exposure g.graph (Geometry.Grid.term (Geometry.port (false, w.1)))
+      (Geometry.Grid.term (Geometry.port (true, w.1))) (g.edges w))
+'Geometry.Grid.expose' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.Grid.supply {C D : Type} {a r k F H U : ℕ} (g : Geometry.Grid C D a r k F H U) [Fintype C] [Fintype D]
+  {n s i j : ℕ} {L : ℝ}
+  (size :
+    Fintype.card C + (2 * r * Fintype.card D * a * (r * k) + 2 * Fintype.card D * a * (r * k) ^ 2 * H) +
+        (2 * Fintype.card D * a * (r * k) + 2 * r * Fintype.card D * a * (r * k) * U) ≤
+      n)
+  (terms : 2 * Fintype.card D * a * (r * k) ≤ s)
+  (price : ↑n ^ i * ↑s ^ j ≤ (L * ↑(Fintype.card D * a * (r * k) ^ 2 * F)) ^ 11) : Final.Supply n s i j L
+'Geometry.Grid.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.Chart.step {D : Type} {q r k F J Y : ℕ} (g : Geometry.Chart D q r k F J Y) (d : D)
+  (p : Geometry.Chart.Path D q r k) (i : ℕ) (hi : i < F) (ne : d ≠ p.1.1) :
+  |g.potential d (g.point p (i + 1)) - g.potential d (g.point p i)| < g.rate d
+'Geometry.Chart.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.Chart.make {D : Type} {q r k F J Y : ℕ} (g : Geometry.Chart D q r k F J Y) :
+  Geometry.Grid (Geometry.Chart.Box F q Y) D (q ^ 2) r k F (4 * J) (12 * F)
+'Geometry.Chart.make' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.budget {q r k F J Y : ℕ} (pk : r ≤ k) (pf : 0 < F) (pr : 0 < r) (width : F * q * Y = (r * k) ^ 2)
+  (scale : r * J = F) :
+  48 * (F * q) * Y * (F * q ^ 2) + (2 * r * r * q ^ 2 * (r * k) + 2 * r * q ^ 2 * (r * k) ^ 2 * (4 * J)) +
+      (2 * r * q ^ 2 * (r * k) + 2 * r * r * q ^ 2 * (r * k) * (12 * F)) ≤
+    84 * (q ^ 2 * (r * k) ^ 2 * F)
+'Geometry.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.planar {n s : ℕ} {L : ℝ} {t z : ℕ} (pt : 0 < t) (pz : 0 < z) (size : 84 * (t ^ 22 * z ^ 4) ≤ n)
+  (term : 2 * t ^ 11 * z ≤ s) (price : ↑n ^ 10 * ↑s ^ 4 ≤ (L * ↑(t ^ 24 * z ^ 4)) ^ 11) : Final.Supply n s 10 4 L
+'Geometry.planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.spatial {n s : ℕ} {L : ℝ} {t z : ℕ} (pt : 0 < t) (pz : 0 < z) (size : 84 * (t ^ 48 * z ^ 3) ≤ n)
+  (term : 2 * t ^ 27 * z ≤ s) (price : ↑n ^ 9 * ↑s ^ 6 ≤ (L * ↑(t ^ 54 * z ^ 3)) ^ 11) : Final.Supply n s 9 6 L
+'Geometry.spatial' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.small {n s i j : ℕ} (hs : 2 ≤ s) (sn : s ≤ n) (bound : n ^ i * s ^ j ≤ 84 ^ 2 * n ^ 11) :
+  Final.Supply n s i j ↑Geometry.loss
+'Geometry.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.planar_all {n s : ℕ} (hs : 2 ≤ s) (sn : s ≤ n) (cap : s ^ 2 ≤ n) : Final.Supply n s 10 4 ↑Geometry.loss
+'Geometry.planar_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.spatial_all {n s : ℕ} (hs : 2 ≤ s) (sn : s ≤ n) (cap : s ^ 16 ≤ n ^ 9) : Final.Supply n s 9 6 ↑Geometry.loss
+'Geometry.spatial_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.families :
+  Extension.Family (10 / 11) (4 / 11) (↑Geometry.loss) 2 ∧ Extension.Family (9 / 11) (6 / 11) (↑Geometry.loss) 2
+'Geometry.families' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.uniform (n s : ℕ) (hs : 2 ≤ s) (sn : s ≤ n) :
+  ∃ G T,
+    T.card = s ∧
+      ∀ (H : SimpleGraph (Fin n)),
+        Amplification.Spans G H (T ×ˢ T) 0 →
+          max (↑n ^ (10 / 11) * ↑s ^ (4 / 11)) (↑n ^ (9 / 11) * ↑s ^ (6 / 11)) ≤ ↑Geometry.loss * ↑H.edgeFinset.card
+'Geometry.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.pair_bounds {k : ℕ} (hk : 0 < k) (c : ℝ) (hc : 0 < c) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              ↑X ≤ c * ↑N ^ (1 + 1 / ↑k) →
+                ∃ G P,
+                  P.card = X ∧
+                    ∀ (H : SimpleGraph (Fin N)),
+                      Amplification.Spans G H P (2 * k - 1) → Geometry.ce N X k (k + 1) ≤ R * ↑H.edgeFinset.card
+'Geometry.pair_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.subset_bounds {k : ℕ} (hk : 0 < k) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          2 ≤ X →
+            X ≤ N →
+              ∃ G T,
+                T.card = X ∧
+                  ∀ (H : SimpleGraph (Fin N)),
+                    Amplification.Spans G H (T ×ˢ T) (2 * k - 1) → Geometry.ce N X k k ≤ R * ↑H.edgeFinset.card
+'Geometry.subset_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Geometry.barrier {k : ℕ} (hk : 0 < k) (B : ℝ) (hb : 0 < B) :
+  ∃ A,
+    0 < A ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          A < ↑N ^ 2 →
+            1 ≤ X →
+              X ≤ N ^ 2 →
+                A * ↑N ^ (k + 1) < ↑X ^ (k + 3) →
+                  ∃ G P,
+                    P.card = X ∧
+                      ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P (2 * k - 1) → B * ↑N < ↑H.edgeFinset.card
+'Geometry.barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.girth {V : Type} [Fintype V] {k : ℕ} (G : SimpleGraph V) (hk : 0 < k)
+  (hg : Consequences.LongCycles G (2 * k + 2)) :
+  ∃ P,
+    P.card = G.edgeFinset.card ∧
+      (∀ p ∈ P, G.Adj p.1 p.2) ∧ ∀ (H : SimpleGraph V), Amplification.Spans G H P (2 * k - 1) → H = G
+'Consequences.girth' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.lineFamily : Extension.Family 1 0 2 2
+'Consequences.lineFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.Upper (a b C : ℝ) (d : ℕ) : Prop
+'Consequences.Upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.exponent {a b C : ℝ} {d : ℕ} (hd : 2 ≤ d) (hc : 0 < C) (up : Consequences.Upper a b C d) : 1 ≤ a
+'Consequences.exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.product {a b C : ℝ} {d : ℕ} (hd : 2 ≤ d) (hc : 0 < C) (up : Consequences.Upper a b C d) {n s : ℕ}
+  (hs : d ≤ s) (sn : s ≤ n) : ↑n * ↑s ≤ 4 * C * (↑n ^ a * ↑s ^ b)
+'Consequences.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.simple_law {a b C L : ℝ} {d : ℕ} (hd : 2 ≤ d) (hc : 0 < C) (up : Consequences.Upper a b C d)
+  (lo : Extension.Family a b L d) : Extension.Family (2 / 3) (4 / 3) (4 * C * L) d
+'Consequences.simple_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.weak_reading (C : ℝ) (d : ℕ) :
+  Extension.Family 1 0 2 2 ∧ ∃ n, d ≤ n ∧ 2 ≤ n ∧ C * (↑n ^ 1 * ↑n ^ 0) < ↑n ^ (2 / 3) * ↑n ^ (4 / 3)
+'Consequences.weak_reading' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.terminal_min {V : Type} (P : Finset (V × V)) :
+  P.card ≤ (Amplification.terminals P).card ^ 2 ∧
+    (P.card = (Amplification.terminals P).card ^ 2 ↔ P = Amplification.terminals P ×ˢ Amplification.terminals P)
+'Consequences.terminal_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.tracks (t : ℕ) (ht : 0 < t) :
+  ∃ V x G P,
+    Fintype.card V = 48 * t ^ 5 ∧
+      (Amplification.terminals P).card = 48 * t ^ 5 ∧
+        P.card ≤ 49 * t ^ 5 ∧ ∀ (H : SimpleGraph V), Amplification.Spans G H P 0 → t ^ 6 ≤ H.edgeFinset.card
+'Consequences.tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.pairwise_gain {N X k : ℕ} (hk : 0 < k) (hn : Consequences.onset k ≤ N) (nx : N ≤ X) (cap : X ≤ N ^ 2) :
+  ∃ G P,
+    P.card = X ∧
+      ∀ (H : SimpleGraph (Fin N)),
+        Amplification.Spans G H P (2 * k - 1) → ↑N ^ Consequences.alpha k ≤ ↑(Consequences.loss k) * ↑H.edgeFinset.card
+'Consequences.pairwise_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.gain_rates {k : ℕ} (hk : 0 < k) {x : ℝ} (lo : 1 ≤ x) (hi : x ≤ 1 + 1 / (100 * ↑k)) :
+  max x (max (10 / 11 + x * (↑k + 3) / (11 * (↑k + 1))) (9 / 11 + x * (2 * ↑k + 4) / (11 * (↑k + 1)))) <
+      Consequences.alpha k ∧
+    Consequences.alpha k < 2 / 3 + x * (↑k + 3) / (3 * (↑k + 1))
+'Consequences.gain_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.subset_limit {d z : ℝ} (hd : 2 ≤ d) (hz : 0 ≤ z) (hz' : z ≤ 2) :
+  have x := min 1 z;
+  Consequences.pairCE d z ≤ max (2 * x) (9 / 11 + 6 / 11 * x)
+'Consequences.subset_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.after_amplification {d z : ℝ} (hd : 2 ≤ d) (hz : 0 ≤ z) (hz' : z ≤ 2) {k : ℕ} (hk : 0 < k) :
+  have x := min 1 z;
+  have u := k - 1;
+  have N := 1 + ↑u * x;
+  have S := ↑k * x;
+  Consequences.pairCE d z + ↑u * x ≤ max ((1 + 1 / ↑k) * S) (9 / 11 * N + (2 * ↑k + 4) / (11 * ↑k) * S)
+'Consequences.after_amplification' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.window (B : ℕ) (hb : 0 < B) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead 2 * 2 ^ 2 ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              N ^ 3 ≤ B * X ^ 2 →
+                X ^ 2 ≤ B * N ^ 3 →
+                  (∀ (G : SimpleGraph (Fin N)) (P : Finset (Fin N × Fin N)),
+                      P.card = X → ∃ H, Amplification.Spans G H P 2 ∧ H.edgeFinset.card ^ 3 ≤ 1000 * B * X ^ 3) ∧
+                    ∃ G P,
+                      P.card = X ∧
+                        ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P 2 → ↑X ^ 2 ≤ R * ↑H.edgeFinset.card ^ 2
+'Consequences.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.sync {C : ℝ}
+  (standard :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
+      ∃ H, Amplification.Spans G H Finset.univ 2 ∧ ↑H.edgeFinset.card ^ 2 ≤ C * ↑n ^ 3) :
+  ∃ R,
+    0 < R ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead 2 * 2 ^ 2 ≤ N →
+          1 ≤ X →
+            X ≤ N ^ 2 →
+              N ^ 3 ≤ X ^ 2 →
+                (∀ (G : SimpleGraph (Fin N)) (P : Finset (Fin N × Fin N)),
+                    ∃ H, Amplification.Spans G H P 2 ∧ ↑H.edgeFinset.card ^ 2 ≤ C * ↑N ^ 3) ∧
+                  ∃ G P,
+                    P.card = X ∧
+                      ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P 2 → ↑N ^ 3 ≤ R * ↑H.edgeFinset.card ^ 2
+'Consequences.sync' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.small_obstruction (C d : ℕ)
+  (externalBound :
+    ∀ (t : ℕ),
+      d ≤ t →
+        ∀ (G : SimpleGraph (Fin (t ^ 6))) (P : Finset (Fin (t ^ 6) × Fin (t ^ 6))),
+          P.card = t ^ 3 → ∃ H, Amplification.Spans G H P 0 ∧ H.edgeFinset.card ≤ C * t ^ 6)
+  (B n₀ : ℕ) :
+  ∃ t,
+    n₀ ≤ t ∧
+      1 ≤ t ∧
+        (t ^ 3) ^ 2 ≤ (t ^ 6) ^ 3 ∧
+          ∀ (G : SimpleGraph (Fin (t ^ 6))) (P : Finset (Fin (t ^ 6) × Fin (t ^ 6))),
+            P.card = t ^ 3 → ∃ H, Amplification.Spans G H P 2 ∧ B * H.edgeFinset.card < t ^ 6 * t
+'Consequences.small_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.allowance (r : ℕ) {B : ℝ} (hb : 0 < B) :
+  have k := r / 2 + 1;
+  ∃ A,
+    0 < A ∧
+      ∀ (N X : ℕ),
+        Amplification.overhead k * 2 ^ k ≤ N →
+          A < ↑N ^ 2 →
+            1 ≤ X →
+              X ≤ N ^ 2 →
+                A * ↑N ^ (k + 1) < ↑X ^ (k + 3) →
+                  ∃ G P,
+                    P.card = X ∧ ∀ (H : SimpleGraph (Fin N)), Amplification.Spans G H P r → B * ↑N < ↑H.edgeFinset.card
+'Consequences.allowance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.leaf_lift {V S : Type} {G : SimpleGraph V} {f : S → V} {x y : S} {e : Sym2 V} (ne : x ≠ y)
+  (he : Amplification.Requires G (f x) (f y) e) (i : Fin 2) :
+  have A := Amplification.Leaves.graph G f;
+  have q := Detail.pair A ((Sum.inr x, Sum.inr y), i);
+  (Amplification.Double.graph A).Reachable q.1 q.2 ∧
+    (Amplification.Double.graph A).dist q.1 q.2 = G.dist (f x) (f y) + 2
+'Consequences.leaf_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.long_product {k D : ℕ} {W : Type} {A : SimpleGraph W} {T : Finset W} (hk : 0 < k) (u v : Fin k → ↥T)
+  (hr : ∀ (i : Fin k), A.Reachable (Amplification.Product.vec u i) (Amplification.Product.vec v i))
+  (hd : ∀ (i : Fin k), D + 2 ≤ A.dist (Amplification.Product.vec u i) (Amplification.Product.vec v i)) :
+  (Amplification.Product.graph A T k).Reachable (Amplification.Product.first hk u) (Amplification.Product.last hk v) ∧
+    (k - 1) * k + k * (D + 2) ≤
+        (Amplification.Product.graph A T k).dist (Amplification.Product.first hk u) (Amplification.Product.last hk v) ∧
+      D < (Amplification.Product.graph A T k).dist (Amplification.Product.first hk u) (Amplification.Product.last hk v)
+'Consequences.long_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.naive {V : Type} {k : ℕ} {T : Finset V} (hk : 0 < k) :
+  (Finset.image (Amplification.Product.first hk) Finset.univ ×ˢ
+        Finset.image (Amplification.Product.last hk) Finset.univ).card =
+    T.card ^ (2 * k)
+'Consequences.naive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.exactly {V : Type} {k : ℕ} {G : SimpleGraph V} {T : Finset V} {u v : Fin k → ↥T} (hk : 0 < k)
+  (hr : ∀ (j : Fin k), G.Reachable (Amplification.Product.vec u j) (Amplification.Product.vec v j)) (i : Fin k)
+  (e : Sym2 (Amplification.Product.Node T k)) :
+  Extension.LayerEdge i e ∧
+      Amplification.Requires (Amplification.Product.graph G T k) (Amplification.Product.first hk u)
+        (Amplification.Product.last hk v) e ↔
+    ∃ b,
+      Amplification.Requires G (Amplification.Product.vec u i) (Amplification.Product.vec v i) b ∧
+        Sym2.map (Amplification.Product.lift u v i) b = e
+'Consequences.exactly' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.incompatible {a b C L : ℝ} {d : ℕ} (hd : 2 ≤ d) (hc : 0 < C) (hl : 0 < L) (B : ℝ) (t₀ : ℕ)
+  (bw :
+    ∀ (t : ℕ),
+      t₀ ≤ t →
+        ∀ (G : SimpleGraph (Fin (t ^ 6))) (S : Finset (Fin (t ^ 6))),
+          S.card = t ^ 3 → ∃ H, Amplification.Spans G H (S ×ˢ S) 0 ∧ ↑H.edgeFinset.card ≤ B * ↑t ^ 8) :
+  ¬(Consequences.Upper a b C d ∧ Extension.Family a b L d)
+'Consequences.incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.comparison {x : ℝ} (lo : 0 ≤ x) : Consequences.newRate x < Consequences.oldRate x ↔ 3 / 4 < x ∧ x < 2
+'Consequences.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.endpoint : Consequences.newRate 2 = 2 ∧ Consequences.oldRate 2 = 2
+'Consequences.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Consequences.attainable {V : Type} [Fintype V] {p t : ℕ} (room : t ≤ Fintype.card V) (enough : p ≤ t ^ 2)
+  (least : ∀ (c : ℕ), p ≤ c ^ 2 → t ≤ c) :
+  ∃ P,
+    P.card = p ∧
+      (Amplification.terminals P).card = t ∧ ∀ (Q : Finset (V × V)), Q.card = p → t ≤ (Amplification.terminals Q).card
+'Consequences.attainable' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.split {X Y U : Type} [Fintype X] [Fintype Y] (f : X → U) (g : Y → U)
+  (pos : ∀ (u : U), 0 < (TokenProof.fib g u).card) :
+  ∃ a,
+    g ∘ a = f ∧
+      ∀ (y : Y),
+        (TokenProof.fib a y).card * (TokenProof.fib g (g y)).card <
+            (TokenProof.fib f (g y)).card + (TokenProof.fib g (g y)).card ∧
+          (TokenProof.fib f (g y)).card < ((TokenProof.fib a y).card + 1) * (TokenProof.fib g (g y)).card
+'TokenProof.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.growth {h : ℕ} (hp : 0 < h) (n : ℕ) : (TokenProof.load h n + h) * h ^ n ≤ (h + 1) ^ (n + 1)
+'TokenProof.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.doubling (n : ℕ) : TokenProof.load 1 n = 2 ^ n
+'TokenProof.doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.one {X U E : Type} [Fintype X] [Fintype E] {a h l r : ℕ} (hp : 0 < h) (ap : 0 < a) {f : X → U} {g w : E → U}
+  (source : TokenProof.regular a h g) (target : TokenProof.regular a h w) (stock : TokenProof.Stock a h (l + 1) r f) :
+  ∃ b,
+    g ∘ b = f ∧
+      TokenProof.Split g b ∧
+        (∀ (e : E), TokenProof.load h l ≤ (TokenProof.fib b e).card ∧ (TokenProof.fib b e).card ≤ TokenProof.load h r) ∧
+          TokenProof.Stock a h l (r + 1) (w ∘ b)
+'TokenProof.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.run {X U : Type} [Fintype X] {a h k : ℕ} {E : Fin k → Type} [(i : Fin k) → Fintype (E i)] (hp : 0 < h)
+  (ap : 0 < a) (init : X → U) (src dst : (i : Fin k) → E i → U) (left : ∀ (i : Fin k), TokenProof.regular a h (src i))
+  (right : ∀ (i : Fin k), TokenProof.regular a h (dst i))
+  (mass : ∀ (u : U), (TokenProof.fib init u).card = TokenProof.load h k * a) :
+  Nonempty (TokenProof.Trace a h init src dst)
+'TokenProof.run' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.plans {V R : Type} {T : Finset V} {a h : ℕ} [Fintype R] {f g : R → ↥T} (ap : 0 < a) (hp : 0 < h)
+  (le : TokenProof.regular a h f) (ri : TokenProof.regular a h g) (k : ℕ) : Nonempty (TokenProof.Plan f g a h k)
+'TokenProof.plans' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.links {V R : Type} {T : Finset V} {a h k : ℕ} {f g : R → ↥T} (P : TokenProof.Plan f g a h k)
+  (z : TokenProof.UnitToken T a h k) (i : Fin k) :
+  f (TokenProof.record P z i) = z.1 i ∧
+    g (TokenProof.record P z i) = TokenProof.terminal P z i ∧
+      (P.move i z).2 = Amplification.Product.context z.1 (TokenProof.terminal P z) i
+'TokenProof.links' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.congestion {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) [Fintype B]
+  (l : TokenProof.UnitToken T a h k → Fin k) (y : Sym2 (Amplification.Product.Node T k) × Bool) :
+  (TokenProof.fib (fun p => TokenProof.charge P D (l p.1) p.1 p.2) y).card ≤ TokenProof.load h (k + k - 1)
+'TokenProof.congestion' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.account {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) [Fintype B] [Fintype V]
+  (l : TokenProof.UnitToken T a h k → Fin k) (H : SimpleGraph (Amplification.Product.Node T k))
+  (paid : ∀ (z : TokenProof.UnitToken T a h k) (b : B), (TokenProof.charge P D (l z) z b).1 ∈ H.edgeSet) :
+  T.card ^ k * (TokenProof.load h k * a) * Fintype.card B ≤ TokenProof.load h (k + k - 1) * (H.edgeFinset.card * 2)
+'TokenProof.account' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.distinct {V R : Type} {T : Finset V} {a h k : ℕ} {f g : R → ↥T} (P : TokenProof.Plan f g a h k) (hk : 0 < k)
+  (simple : Function.Injective fun r => (f r, g r)) : a * T.card ^ k ≤ (TokenProof.requests P hk).card
+'TokenProof.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.missing {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) [Fintype V] [Fintype B] [Nonempty B] (D : TokenProof.Ownership G f g B) (hk : 0 < k)
+  (H : SimpleGraph (Amplification.Product.Node T k))
+  (few :
+    TokenProof.load h (k + k - 1) * (H.edgeFinset.card * 2) < T.card ^ k * (TokenProof.load h k * a) * Fintype.card B) :
+  ∃ z,
+    ∀ (i : Fin k),
+      ∃ e,
+        Extension.LayerEdge i e ∧
+          Amplification.Requires (Amplification.Product.graph G T k) (Amplification.Product.first hk z.1)
+              (Amplification.Product.last hk (TokenProof.terminal P z)) e ∧
+            e ∉ H.edgeSet
+'TokenProof.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.detour {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) [Fintype V] [Fintype B] [Nonempty B] (D : TokenProof.Ownership G f g B) (hk : 0 < k)
+  (hg : Amplification.TwoColor G) (H : SimpleGraph (Amplification.Product.Node T k))
+  (le : H ≤ Amplification.Product.graph G T k)
+  (few :
+    TokenProof.load h (k + k - 1) * (H.edgeFinset.card * 2) < T.card ^ k * (TokenProof.load h k * a) * Fintype.card B) :
+  ∃ p ∈ TokenProof.requests P hk,
+    (Amplification.Product.graph G T k).Reachable p.1 p.2 ∧
+      (Amplification.Product.graph G T k).edist p.1 p.2 + ↑(2 * k) ≤ H.edist p.1 p.2
+'TokenProof.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.amplify {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) [Fintype V] [Fintype B] [Nonempty B] (D : TokenProof.Ownership G f g B) (hk : 0 < k)
+  (hg : Amplification.TwoColor G) (H : SimpleGraph (Amplification.Product.Node T k))
+  (hs : Amplification.Spans (Amplification.Product.graph G T k) H (TokenProof.requests P hk) (2 * k - 1)) :
+  T.card ^ k * (TokenProof.load h k * a) * Fintype.card B ≤ TokenProof.load h (k + k - 1) * (H.edgeFinset.card * 2)
+'TokenProof.amplify' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.clones {X Y : Type} [Fintype X] (f : X → Y) {h d : ℕ} (hh : 0 < h) (hd : 0 < d)
+  (big : ∀ (x : X), h * (h * d) ≤ (TokenProof.fib f (f x)).card) :
+  ∃ S x slot parent, (∀ (x : X), parent (slot x) = f x) ∧ TokenProof.regular (h * d) h slot
+'TokenProof.clones' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.prune {Y Q : Type} [Fintype Q] [Fintype Y] (endpt : Q × Bool → Y) (a : ℕ) :
+  ∃ P,
+    Fintype.card Q ≤ P.card + Fintype.card Y * a ∧
+      ∀ (x : ↥P × Bool), a ≤ (TokenProof.fib (fun z => endpt (↑z.1, z.2)) (endpt (↑x.1, x.2))).card
+'TokenProof.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.arrange {Y Q : Type} [Fintype Q] [Fintype Y] (endpt : Q × Bool → Y) {h : ℕ} (hh : 0 < h)
+  (hy : 0 < Fintype.card Y) :
+  ∃ P S x a f g,
+    0 < a ∧
+      (∀ (x : ↥P × Bool), g (f x) = endpt (↑x.1, x.2)) ∧
+        TokenProof.regular a h f ∧
+          Fintype.card Q ≤ 2 * P.card ∧
+            min (Fintype.card Y) (Fintype.card Q) ≤ Fintype.card S ∧ Fintype.card S ≤ 8 * Fintype.card Y * h ^ 2
+'TokenProof.arrange' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.assign {V Q B S : Type} {G : SimpleGraph V} [Fintype S] (p : S → V) (f : Q × Bool → S)
+  (edge : Q × B ↪ Sym2 V)
+  (owned : ∀ (q : Q) (b : B), Amplification.Requires G (p (f (q, false))) (p (f (q, true))) (edge (q, b))) :
+  TokenProof.Ownership (Amplification.Leaves.graph G p) (TokenProof.leaf V ∘ f)
+    (TokenProof.leaf V ∘ f ∘ TokenProof.turn) B
+'TokenProof.assign' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.submul {h : ℕ} (hh : 0 < h) (a b : ℕ) : TokenProof.load h (a + b) ≤ TokenProof.load h a * TokenProof.load h b
+'TokenProof.submul' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.lower {a b h k u : ℕ} (hh : 0 < h) (hk : 0 < k) {m e : ℕ} (owned : m ≤ 4 * (u * a) * b)
+  (accounted : u ^ k * (TokenProof.load h k * a) * b ≤ TokenProof.load h (k + k - 1) * (e * 2)) :
+  m * u ^ (k - 1) ≤ 8 * TokenProof.load h (k - 1) * e
+'TokenProof.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.ports_used {a h k : ℕ} {V R : Type} {T : Finset V} {f g : R → ↥T} (P : TokenProof.Plan f g a h k)
+  (hk : 0 < k) (ha : 0 < a) :
+  T.card ^ k ≤ (Amplification.terminals (TokenProof.requests P hk)).card ∧
+    (Amplification.terminals (TokenProof.requests P hk)).card ≤ 2 * T.card ^ k
+'TokenProof.ports_used' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.build {V Y Q B : Type} [Fintype V] [Fintype Y] [Fintype Q] [Fintype B] [Nonempty B] {G : SimpleGraph V}
+  {k h m p : ℕ} (hh : 0 < h) (hk : 0 < k) (hy : 0 < Fintype.card Y) (color : Amplification.TwoColor G)
+  (endpt : Q × Bool → Y) (v : Y → V) (edge : Q × B ↪ Sym2 V)
+  (owned : ∀ (q : Q) (b : B), Amplification.Requires G (v (endpt (q, false))) (v (endpt (q, true))) (edge (q, b)))
+  (gsize : G.edgeFinset.card ≤ 2 * m) (large : m ≤ 2 * (Fintype.card Q * Fintype.card B))
+  (few : Fintype.card Q ≤ 4 * p) :
+  ∃ u W x H P,
+    min (Fintype.card Y) (Fintype.card Q) ≤ u ∧
+      u ≤ 8 * Fintype.card Y * h ^ 2 ∧ TokenProof.ProductBound H P (Fintype.card V) m p u h k
+'TokenProof.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.from_input {V : Type} [Fintype V] {G : SimpleGraph V} {P : Finset (V × V)} {k h : ℕ} (hh : 0 < h)
+  (hk : 0 < k) (essential : Amplification.Essential G P) (ht : 0 < (Amplification.terminals P).card)
+  (hm : (Amplification.terminals P).card ≤ 2 * G.edgeFinset.card) :
+  ∃ u W x H A,
+    (Amplification.terminals P).card ≤ 32 * u ∧
+      u ≤ 16 * (Amplification.terminals P).card * h ^ 2 ∧
+        TokenProof.ProductBound H A (2 * Fintype.card V) G.edgeFinset.card P.card u h k
+'TokenProof.from_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.Adjusted (n p t m h k : ℕ) : Prop
+'TokenProof.Adjusted' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.finish {n t p m u h k : ℕ} {W : Type} [Fintype W] {H : SimpleGraph W} {P : Finset (W × W)} (hk : 0 < k)
+  (hn : t ≤ n) (ht : t ≤ 2 * p) (hp : p ≤ t ^ 2) (lo : t ≤ 32 * u) (hi : u ≤ 16 * t * h ^ 2)
+  (pr : TokenProof.ProductBound H P (2 * n) m p u h k) : TokenProof.Adjusted n p t m h k
+'TokenProof.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.repaired {h k : ℕ} {V : Type} [Fintype V] (G : SimpleGraph V) (P : Finset (V × V)) (hh : 0 < h)
+  (hk : 0 < k) :
+  ∃ M,
+    Amplification.Spans G M P 0 ∧
+      (∀ (L : SimpleGraph V), Amplification.Spans G L P 0 → M.edgeFinset.card ≤ L.edgeFinset.card) ∧
+        (M.edgeFinset.card ≤ (Amplification.terminals P).card ∧
+            Amplification.Output (Fintype.card V) P.card (Amplification.terminals P).card M.edgeFinset.card k ∨
+          (Amplification.terminals P).card < M.edgeFinset.card ∧
+            TokenProof.Adjusted (Fintype.card V) P.card (Amplification.terminals P).card M.edgeFinset.card h k)
+'TokenProof.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+TokenProof.tuning (ε : ℝ) (he : 0 < ε) :
+  ∃ h,
+    0 < h ∧
+      (∀ (a d : ℕ), TokenProof.Band a h d → ↑d ≤ (1 + ε) * ↑a) ∧
+        ∀ (n : ℕ), ↑(TokenProof.load h n) ≤ (↑h + 1) * (1 + ε) ^ n
+'TokenProof.tuning' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.Frame (L F D c : ℕ) : Prop
+'History.Frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.CE (d : ℕ) : Prop
+'History.CE' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.pairwise {k L F D c N P : ℕ} (hk : 0 < k) (raw : History.Frame L F D c)
+  (hn : History.nloss k c * (L * F ^ k) ≤ N) (hp : History.ploss k c * (D * F ^ k) ≤ P) (low : 1 ≤ P)
+  (cap : P ≤ N ^ 2) :
+  ∃ G Q,
+    Q.card = P ∧
+      ∀ (H : SimpleGraph (Fin N)),
+        Amplification.Spans G H Q (2 * k - 1) → L * D * F ^ k ≤ History.eloss k c * H.edgeFinset.card
+'History.pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.Rates (k z d l t : ℝ) : Prop
+'History.Rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.dimensions {k z : ℝ} (hk : 1 ≤ k) (hz : 0 ≤ z) (hi : z < 1) : ∃ d, 3 ≤ d ∧ ∃ l t, History.Rates k z (↑d) l t
+'History.dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.exact_pair {k d : ℕ} {z l t : ℝ} (hd : 3 ≤ d) (hk : 0 < k) (raw : History.CE d)
+  (rates : History.Rates (↑k) z (↑d) l t) :
+  ∃ R N₀,
+    0 < R ∧
+      ∀ (N P : ℕ),
+        N₀ ≤ N →
+          1 ≤ P →
+            P ≤ N ^ 2 →
+              ↑N ^ (1 + z / ↑k) ≤ ↑P →
+                ∃ G Q,
+                  Q.card = P ∧
+                    ∀ (H : SimpleGraph (Fin N)),
+                      Amplification.Spans G H Q (2 * k - 1) → ↑N ^ (1 + History.density d t) ≤ ↑R * ↑H.edgeFinset.card
+'History.exact_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.pairwise_interval {k : ℕ} {z : ℝ} (hk : 0 < k) (lo : 0 ≤ z) (hi : z < 1)
+  (input : ∀ (d : ℕ), 3 ≤ d → History.CE d) :
+  ∃ d l t,
+    3 ≤ d ∧
+      History.Rates (↑k) z (↑d) l t ∧
+        ∃ R N₀,
+          0 < R ∧
+            ∀ (N P : ℕ),
+              N₀ ≤ N →
+                1 ≤ P →
+                  P ≤ N ^ 2 →
+                    ↑N ^ (1 + z / ↑k) ≤ ↑P →
+                      ∃ G Q,
+                        Q.card = P ∧
+                          ∀ (H : SimpleGraph (Fin N)),
+                            Amplification.Spans G H Q (2 * k - 1) →
+                              ↑N ^ (1 + History.density d t) ≤ ↑R * ↑H.edgeFinset.card
+'History.pairwise_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.unchanged {m k : ℕ} (hk : 0 < k) (R : Finset (History.Shape m hk)) (H : SimpleGraph (History.Tiny m k))
+  (h : Amplification.Spans (History.small m k) H (History.endsOf hk R ×ˢ History.endsOf hk R) (2 * k - 1)) :
+  R.card * m ^ 2 ≤ H.edgeFinset.card
+'History.unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.same_graph {k N X : ℕ} (hk : 0 < k) (hn : History.cost k ≤ N) (low : N ≤ X ^ k) (hi : X ≤ N) :
+  ∃ G T,
+    T.card = X ∧
+      ∀ (H : SimpleGraph (Fin N)),
+        Amplification.Spans G H (T ×ˢ T) (2 * k - 1) → N * X ^ k ≤ History.wide k ^ (k + 1) * H.edgeFinset.card ^ k
+'History.same_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.same_rates {a x : ℝ} (ha : 2 ≤ a) (hi : x < 1) (ce1 : (10 * a - 11) / (10 * a - 3) < x)
+  (ce2 : (9 * a - 11) / (9 * a - 4) < x) :
+  10 / 11 + x * (a + 3) / (11 * a) < x + 1 / a ∧
+    9 / 11 + x * (2 * a + 4) / (11 * a) < x + 1 / a ∧
+      x * (1 + 1 / a) < x + 1 / a ∧ x + 1 / a < 2 / 3 + x * (a + 3) / (3 * a)
+'History.same_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.recover {m u k : ℕ} [NeZero u] (q r : History.Request m u k) (i j : Fin k)
+  (he : History.charge q i = History.charge r j) : q = r
+'History.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.liftPath {m u k : ℕ} [NeZero u] (hk : 0 < k) (q : History.Request m u k) :
+  (History.net m u k).edist (History.request hk q).1 (History.request hk q).2 ≤
+    (History.large m u k).edist (Amplification.Product.first hk (History.left q))
+      (Amplification.Product.last hk (History.right q))
+'History.liftPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.force {m u k : ℕ} [NeZero u] (hk : 0 < k) (H : SimpleGraph ↑(History.Ground m u k))
+  (hs : Amplification.Spans (History.net m u k) H (History.subset m u hk ×ˢ History.subset m u hk) (2 * k - 1)) :
+  u ^ 2 * m ^ (k + 1) ≤ H.edgeFinset.card
+'History.force' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.subset_bound {k N X : ℕ} (hk : 0 < k) (hx : 2 ≤ X) (fit : X ≤ N) (room : History.A k * N ≤ X ^ 2) :
+  ∃ G T,
+    T.card = X ∧
+      ∀ (H : SimpleGraph (Fin N)),
+        Amplification.Spans G H (T ×ˢ T) (2 * k - 1) → N ^ (k - 1) * X ^ 2 ≤ History.C k * H.edgeFinset.card ^ k
+'History.subset_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.subset_rates {k x : ℝ} (hk : 2 ≤ k) (lo : 1 / 2 ≤ x) (hi : x < 1) (front : 11 - k < (19 - k) * x) :
+  10 / 11 + x * (k + 3) / (11 * k) < History.subsetPower k x ∧
+    9 / 11 + x * (2 * k + 4) / (11 * k) < History.subsetPower k x ∧
+      x * (1 + 1 / k) < History.subsetPower k x ∧
+        x + 1 / k ≤ History.subsetPower k x ∧
+          (2 < k → x + 1 / k < History.subsetPower k x) ∧
+            History.subsetPower k x - (2 / 3 + x * (k + 3) / (3 * k)) = (k - 3) * (1 - x) / (3 * k)
+'History.subset_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.above_ce {k x : ℝ} (hk : 2 ≤ k) (hi : x < 1) (lo : 9 / 17 < x ∨ 3 ≤ k ∧ 1 / 2 < x) : 11 - k < (19 - k) * x
+'History.above_ce' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.one {V : Type} [Fintype V] (G : SimpleGraph V) (color : V → Fin 2)
+  (full : ∀ (x y : V), G.Adj x y ↔ color x ≠ color y) (S : Finset V) :
+  ∃ H, Amplification.Spans G H (S ×ˢ S) 1 ∧ H.edgeFinset.card ≤ 3 * S.card ^ 2
+'History.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+History.ceiling {k : ℕ} (hk : 0 < k) {e t : ℕ} (small : e ≤ t ^ 2) : e * t ^ (k - 1) ≤ t ^ k * t
+'History.ceiling' depends on axioms: [propext]
+History.frame_vs_clique (d L t k : ℕ) (hd : 2 ≤ d) (ht : 0 < t) :
+  have F := L ^ (d - 1) * t ^ (d * (d + 1));
+  have D := t ^ (d * (d - 1));
+  L * D * F ^ k ≤ F ^ k * F
+'History.frame_vs_clique' depends on axioms: [propext, Quot.sound]
+Gate.counts {n : ℕ} (hn : 5 ≤ n) :
+  have r := 4 * n;
+  have p := Gate.M r / 2;
+  2 * r ^ 2 ≤ p ∧
+    p - 2 * r ^ 2 ≤ r ^ 2 * (r ^ 2 - 1) ∧
+      Gate.M r / (2 * p) = 1 ∧
+        Gate.M r / (2 * Gate.terminals r) = n ∧
+          r / n = 4 ∧ r > 16 ∧ 2 * n > 4 ∧ Gate.full r = (r + 1) * Gate.small r ∧ Gate.M r = (r + 1) * r ^ 2
+'Gate.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.short_count (n : ℕ) : (Gate.shortSet n).card = (4 * n) ^ 2 * 4
+'Gate.short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.collision {n : ℕ} (f : Gate.Placement n) (hn : 5 ≤ n) :
+  (Gate.longSet f).card < Fintype.card (Gate.Copies n) ∧ (Gate.distinctSet f).card ≤ 17 * (Gate.shortSet n).card
+'Gate.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.aligned_exact {n : ℕ} (hn : 5 ≤ n) : (Gate.distinctSet (Gate.aligned n)).card = 5 * (Gate.shortSet n).card
+'Gate.aligned_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Gate.failure (e : ℝ) (he : 0 < e) :
+  ∃ n,
+    5 ≤ n ∧
+      ↑(Gate.small (4 * n)) < e * ↑(Gate.full (4 * n)) ∧
+        ∀ (f : Gate.Placement n), 1 / 18 * ↑(Gate.distinctSet f).card < ↑(Gate.shortSet n).card
+'Gate.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.tolerance (C : ℕ) (hc : 0 < C) (d : ℝ) (hd : 0 < d) :
+  ∃ e, 0 < e ∧ ∀ (x p h g : ℕ), 0 < g → x * g ≤ C * h * p → ↑h ≤ e * ↑g → ↑x ≤ d * ↑p
+'Release.tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.assigned {P E B : Type} [Fintype P] [Fintype B] [Nonempty B] (owner : P × B ↪ E) (H : Finset E)
+  (safe : Finset P) (retained : ∀ p ∈ safe, ∀ (b : B), owner (p, b) ∈ H) {g C : ℕ}
+  (cover : g ≤ C * (Fintype.card P * Fintype.card B)) : safe.card * g ≤ C * H.card * Fintype.card P
+'Release.assigned' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.completeAt {V : Type} {T : Finset V} {k : ℕ} (G : SimpleGraph V) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k))
+  (q : Amplification.Product.Node T k × Amplification.Product.Node T k) : Prop
+'Release.completeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.kept {V R : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T} (P : TokenProof.Plan f g a h k)
+  (hk : 0 < k) (i : Fin k) (H : SimpleGraph (Amplification.Product.Node T k)) : Finset (TokenProof.UnitToken T a h k)
+'Release.kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.retained {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] :
+  (Release.kept P hk i H).card * Fintype.card B ≤
+    TokenProof.load h (k + k - 1) * ((Finset.filter (Extension.LayerEdge i) H.edgeFinset).card * 2)
+'Release.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.relative {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) {n : ℕ} (mass : a * T.card ^ k ≤ n) :
+  (Release.kept P hk i H).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card * n
+'Release.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.indexed {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) :
+  (Release.kept P hk i H).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card *
+      Fintype.card (TokenProof.UnitToken T a h k)
+'Release.indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.set_bound {V R B : Type} {G : SimpleGraph V} {T : Finset V} {a h k : ℕ} {f g : R → ↥T}
+  (P : TokenProof.Plan f g a h k) (D : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+  (H : SimpleGraph (Amplification.Product.Node T k)) [Fintype V] [Fintype B] [Nonempty B]
+  (simple : Function.Injective fun r => (f r, g r)) (size : G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B) :
+  (Finset.filter (Release.completeAt G i H) (TokenProof.requests P hk)).card *
+      (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card ≤
+    18 * TokenProof.load h (k + k - 1) * (Finset.filter (Extension.LayerEdge i) H.edgeFinset).card *
+      (TokenProof.requests P hk).card
+'Release.set_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Release.base_size {u m a b e : ℕ} (ha : 0 < a) (hb : 0 < b) (edges : e ≤ 2 * m + u) (owned : m ≤ 4 * (u * a) * b) :
+  e ≤ 9 * (u * a) * b
+'Release.base_size' depends on axioms: [propext, Quot.sound]
+Release.uniform (h k : ℕ) (d : ℝ) (hd : 0 < d) :
+  ∃ e,
+    0 < e ∧
+      ∀ {V R B : Type} [inst : Fintype V] [inst_1 : Fintype B] [Nonempty B] {G : SimpleGraph V} {T : Finset V} {a : ℕ}
+        {f g : R → ↥T} (P : TokenProof.Plan f g a h k) (x : TokenProof.Ownership G f g B) (hk : 0 < k) (i : Fin k)
+        (H : SimpleGraph (Amplification.Product.Node T k)),
+        G.edgeFinset.card ≤ 9 * (T.card * a) * Fintype.card B →
+          0 < (Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card →
+            ↑(Finset.filter (Extension.LayerEdge i) H.edgeFinset).card ≤
+                e * ↑(Finset.filter (Extension.LayerEdge i) (Amplification.Product.graph G T k).edgeFinset).card →
+              ↑(Release.kept P hk i H).card ≤ d * ↑(Fintype.card (TokenProof.UnitToken T a h k)) ∧
+                ((Function.Injective fun r => (f r, g r)) →
+                  ↑(Finset.filter (Release.completeAt G i H) (TokenProof.requests P hk)).card ≤
+                    d * ↑(TokenProof.requests P hk).card)
+'Release.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]

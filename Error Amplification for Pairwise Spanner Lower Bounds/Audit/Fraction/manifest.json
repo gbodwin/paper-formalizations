@@ -1,0 +1,20 @@
+{
+  "lean": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "candidate_zip_sha256": "bc0ac14558d15724ad59c62085184a69245d9c733568d9a96a641ca0cb228761",
+  "module": "Release.Fraction",
+  "recursive_audit": 18,
+  "allowed": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sha256": {
+    "Release/Fraction.lean": "8ec13d4b272468781c92ae4db96376801bb073de64e8fa3f6c4236823af12ff3",
+    "Audit/Axioms.lean": "f60742da618c2f767504730800993651238956d28253c19a1bc521d7d425443b",
+    "Audit/Replay.lean": "59f20a8e697af5e47aff2f38b4693bae43c06c977f7fe1ce234c40ce45825d22",
+    "Audit/axioms.log": "a5381a20b8d17cf2703b5bd0a856cfa997c783a870efe6a14f749c2fdbde9e3b",
+    "Audit/kernel.log": "b916d54ae2fdfb6f43c7c2d2e23f0c54ebac9c5072d7dbb0475fa4770289693e",
+    "Audit/strict.log": "317bcb738eb8b8b9e73872563b782d9da04175321cdc842b3725ea04ddbffdd4",
+    "Audit/check.py": "8c05348ab1f52581d2d33d2a31813707f5df0c2e4fde1864fd53ba6f318f7c53"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "CE05": {
+    "indexed_lines_inclusive": [
+      [
+        0,
+        5
+      ],
+      [
+        160,
+        166
+      ],
+      [
+        662,
+        694
+      ],
+      [
+        752,
+        811
+      ],
+      [
+        819,
+        864
+      ],
+      [
+        1384,
+        1386
+      ]
+    ],
+    "utf8_bytes": 5564,
+    "sha256": "8ceaf59a7c6d3e5f2845dadc22328b19ca404d4d2010ca12d67ca0a0e34bc87d",
+    "pdf_byte_hash": null
+  },
+  "Woo06": {
+    "indexed_lines_inclusive": [
+      [
+        0,
+        3
+      ],
+      [
+        274,
+        331
+      ],
+      [
+        382,
+        392
+      ],
+      [
+        408,
+        417
+      ],
+      [
+        426,
+        451
+      ],
+      [
+        460,
+        504
+      ],
+      [
+        523,
+        613
+      ]
+    ],
+    "utf8_bytes": 10482,
+    "sha256": "d70c7a5a60525969142bf9095440f7511525d971ce6fecb5f18d8237e4cc0eb3",
+    "pdf_byte_hash": null
+  },
+  "Par14": {
+    "indexed_lines_inclusive": [
+      [
+        0,
+        9
+      ],
+      [
+        640,
+        696
+      ]
+    ],
+    "utf8_bytes": 5488,
+    "sha256": "7d8f07acd2d516132db320a351336d53dba9af01b58226e7a361f0f9f174476e",
+    "pdf_byte_hash": null
+  }
+}
