@@ -1,3 +1,5 @@
+> Historical checkpoint. See the [current proof package](README.md) for binding scope, review and replay evidence.
+
 # Statement-by-statement coverage audit
 
 Source: [arXiv:2510.10227v1](https://arxiv.org/pdf/2510.10227v1). Printed page numbers are one less than PDF page numbers. Repeated statements are counted once: **17 results (6 theorems, 11 lemmas) and 17 definitions**. Theorem 2.1 is cited background; the other five theorems are the paper's main results.

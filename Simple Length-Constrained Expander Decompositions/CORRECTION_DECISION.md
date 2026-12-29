@@ -1,3 +1,5 @@
+> Historical checkpoint. See the [current proof package](README.md) for binding scope, review and replay evidence.
+
 # Proposed correction to Theorems 4.1 and 5.1
 
 **Recommended edit for real s.** Replace the exponent 2/s in both statements by

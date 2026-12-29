@@ -1,3 +1,5 @@
+> Historical checkpoint. See the [current proof package](README.md) for binding scope, review and replay evidence.
+
 # Verification record
 
 ## Repaired union and parameter-domain checkpoint — 10 October 2026

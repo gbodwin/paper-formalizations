@@ -1,3 +1,5 @@
+> Historical checkpoint. See the [current proof package](README.md) for binding scope, review and replay evidence.
+
 # Statement map — arXiv:2510.10227v1
 
 The main corrected proof chains are complete locally and independently reviewed. Exact-checkpoint CI is reported separately in `VERIFICATION.md`. Finite simple graphs, integral capacities and node budgets, and finite cut sequences are explicit. Source statements do not explicitly require integral s; this matters for the exact exponent.

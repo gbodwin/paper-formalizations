@@ -1,3 +1,5 @@
+> Historical checkpoint. See the [current proof package](README.md) for binding scope, review and replay evidence.
+
 # Source corrections and convention audit
 
 Source: arXiv:2510.10227v1. Page numbers below are the printed PDF page numbers.

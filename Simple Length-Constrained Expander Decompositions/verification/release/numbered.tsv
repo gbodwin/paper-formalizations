@@ -1,0 +1,34 @@
+1.1	Implemented	IsRealParallelGreedy,real_parallelGreedy_iff_floor	Unit-hop distances above real s exclude exactly walks up to floor(s). No explicit integrality in the statement.
+1.2	Verified with conventions	exists_real_degree_decomposition,exists_degree_decomposition	Unit capacities and original degrees. Cost ≤ 256s n^(8/s) φm for real s, ≤ 64s n^(4/s) φm for integral s. Zero decomposition allowed.
+1.3	Author decision pending	parallelGreedy_forest_partition,completeBipartite_real_parallelGreedy,no_uniform_four_fifths_forest_bound,real_radius_partition	Unrestricted real exponent refuted. Integer result verified. Separate real alternative gives ceil(8r n^(1/r)) forests for r = floor((s+1)/2). No replacement authorized here.
+1.4	Verified with conventions	real_degree_sparseSequence_union,degree_sparseSequence_union	Nonempty sparse sequence, original degrees and unit capacities. Exact scaled union. Loss 2048s n^(8/s) for real s and 2048s n^(4/s) for integral s.
+2.1	Cited and bypassed	partition_of_forest_cover	The Nash–Williams density test uses nonempty subsets and integer forest counts. No invocation in Lean. The empty subset violates the printed test for positive α.
+2.2	Implemented	demandSize,CutWitness	Natural ordered demand and size. Positive entries have actual witnessing walks of bounded length.
+2.3	Implemented in broader scope	weightSize	General statements allow arbitrary integral budgets. The original capacity-weighted degree upper bound is therefore included.
+2.4	Implemented	Respects	All row and column sums separately bounded. Equivalent to the printed maximum.
+2.5	Convention	cutCost,actual_cuts	Nonnegative increases. Cost sums over actual edges. Decompositions may be zero. Positive-volume sparse inputs in the counterexample are nonzero on actual edges.
+2.6	Implemented	applyCut	Scale b applies ℓ + bC. All theorem scales are real.
+2.7	Implemented	Far,far_iff_not_near	Every walk has length strictly above threshold. On finite nonnegative graphs a minimum exists among simple paths for connected pairs.
+2.8	Implemented	separatedVolume,full_separation_iff	Exact partial sum and equality with total mass iff every positive entry is separated.
+2.9	Implemented	demandVolume,exists_volume_witness	Bounded natural maximum and an attained respecting integral witness.
+2.10	Positive denominator	SparseCut	The quotient inequality is cross-multiplied only at positive volume. No claim at an undefined ratio.
+2.11	Verified for finite lists	SparseSequence,exists_finite_maximal_sequence	Lengths include all earlier cuts at scale hs. Every sparse step strictly decreases near ordered pairs. Thus even an arbitrarily continued sparse sequence terminates.
+2.12	Implemented	IsExpander	Absence of sparse cuts under the positive-volume convention.
+2.13	Zero-output convention	IsDecomposition	Cost ≤ κφN and expansion after adding hsC. Definition 2.5 literally forbids zero even on edgeless inputs.
+3.1	Implemented	Increasing,increasing_isPath	Increasing matching indices. Required short walks are simple.
+3.2	Verified	short_cycle_max_twice	A unique largest index on a cycle of length at most s+1 would contradict earlier-walk exclusion.
+3.3	Verified	increasing_walk_unique,monotoneCount_le_square	At most one increasing walk per ordered endpoint pair at fixed radius with 2r ≤ s+1.
+3.4	Verified for positive vertex count	graph_hiker_total_travel,weak_counting_path	Total travel 2m yields a length-r prefix if nr ≤ 2m. The entire trajectory need not be simple.
+3.5	Verified	medium_counting,deletion_counting	At nr ≤ m there are more than nr/2 paths. The deletion inequality also covers the odd-width boundary range.
+3.6	Verified for printed even regime	full_counting_polynomial,uniform_edge_bound	Exact finite sampling at nr ≤ m. The separate low-density case completes the partition. See paper argument for odd intermediate thresholds.
+4.1	Approved corrected theorem	rounded_union,union_sparseCut_explicit,sharp_cut_counterexamples	Finite cuts with M > 0. Output sparsity ≤ 512t N^(2/t) T/M at original real output parameters. Integer bound retained.
+4.2	Verified with printed constant	lemma_4_2,cap_order,roles_card,support_injection,generic_volume	For a general nonnegative arboricity bound α on N-node real s-parallel-greedy graphs the loss is exactly bounded by 8α. No 2N hypothesis needed.
+5.1	Approved corrected theorem	rounded_decomposition,exists_direct_decomposition,sharp_cut_counterexamples	Slack 8t (2N)^(2/t) at the actual hs scale, under zero-output convention. Integer bound retained.
+5.2	Verified	sparseCut_size_bound	Cost ≤ φN. Both equalities using φ in the proof need inequalities.
+A.1	Literal encoding fails	asymmetric_demand_not_undirected_count,twoWay_exceeds_copy_capacity	Undirected counts are symmetric. One distinct edge per directed unit can exceed available copies. The proof uses separate directed copies and then selects roles.
+A.2	Conditional and replaced	parallelGreedy,parallelGreedy_comap,cap_order	The claimed single-pool matching need not exist. Reverse ordering works when it exists. Role selection gives genuine N-node subgraphs with the required property.
+A.3	Arbitrary supplied matchings	TreeMatchings,treeDemand	Augment odd child sets by the parent. Endpoint lists are permutations of augmented child sets, with one canonical direction per pair.
+A.4	Verified in general child-set form	lemma_A4,tree_size	Every covering family of child sets for nonroot vertices and every supplied matching give mass at least (n−1)/2. Rooting data are inputs.
+A.5	Invalid as integral demand	half_not_integral,support_demand	The factor 1/(2α) can give 1/2. At α = 0 it is undefined. The generic proof constructs an integral demand by Hall's theorem.
+A.6	False as universally stated	forest_mass	Repeated stages may reuse edges. Only arithmetic conditional on positive α and exact edge accounting is verified for this formula.
+A.7	False as universally stated	short_pair_near,short_pair_far,generic_volume	An arbitrary separated demand can be much smaller than the maximum. The successful proof uses stagewise near maximizing witnesses and preserves strict separation.
