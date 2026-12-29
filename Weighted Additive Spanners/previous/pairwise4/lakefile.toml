@@ -1,0 +1,36 @@
+name = "bodwin-papers"
+version = "0.1.0"
+defaultTargets = ["WeightedAdditive","SpannerExec","AllTwo","AllEight","PairTwo","PairEight","AllFour","PairFour"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5ed2965256430c3649e86755f9576b54eca72435"
+
+[[lean_lib]]
+name = "WeightedAdditive"
+
+[[lean_lib]]
+name = "SpannerExec"
+
+[[lean_lib]]
+name = "AllTwo"
+
+[[lean_lib]]
+name = "AllEight"
+
+[[lean_lib]]
+name = "PairTwo"
+
+[[lean_lib]]
+name = "PairEight"
+
+[[lean_lib]]
+name = "AllFour"
+
+[[lean_lib]]
+name = "PairFour"

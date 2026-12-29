@@ -1,0 +1,25 @@
+name = "bodwin-papers"
+version = "0.1.0"
+defaultTargets = ["Orientation"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "5ed2965256430c3649e86755f9576b54eca72435"
+
+[[lean_lib]]
+name = "WeightedAdditive"
+srcDir = "previous/pairwise4"
+
+[[lean_lib]]
+name = "Adjacency"
+
+[[lean_lib]]
+name = "Boundary"
+
+[[lean_lib]]
+name = "Orientation"
