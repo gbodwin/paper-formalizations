@@ -1,0 +1,636 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Game.olean Game.lean
+elapsed 0.747 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Boards.olean Boards.lean
+elapsed 0.908 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Moves.olean Moves.lean
+elapsed 0.663 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Hex.olean Hex.lean
+elapsed 0.818 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Poset.olean Poset.lean
+elapsed 0.842 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Examples.olean Examples.lean
+elapsed 1.190 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Circuit.olean Circuit.lean
+elapsed 1.649 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Program.olean Program.lean
+elapsed 1.562 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Serialize.olean Serialize.lean
+elapsed 1.242 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Generate.olean Generate.lean
+elapsed 1.099 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Machine.olean Machine.lean
+elapsed 0.524 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Width.olean Width.lean
+elapsed 0.871 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Promise.olean Promise.lean
+elapsed 0.538 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o StrategyStealing.olean StrategyStealing.lean
+elapsed 1.490 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o DFS.olean DFS.lean
+elapsed 1.733 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o PosetSpace.olean PosetSpace.lean
+elapsed 0.697 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Evaluate.olean Evaluate.lean
+elapsed 1.093 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Subsets.olean Subsets.lean
+elapsed 0.684 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o MakerSpace.olean MakerSpace.lean
+elapsed 1.167 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Upper.olean Upper.lean
+elapsed 0.755 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o BitTape.olean BitTape.lean
+elapsed 0.567 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o BitEval.olean BitEval.lean
+elapsed 1.203 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o BitProgram.olean BitProgram.lean
+elapsed 1.160 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o BitHard.olean BitHard.lean
+elapsed 0.708 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Nested.olean Nested.lean
+elapsed 1.076 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Poison.olean Poison.lean
+elapsed 0.457 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Completeness.olean Completeness.lean
+elapsed 0.742 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Six.olean Six.lean
+elapsed 19.905 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Counterexample.olean Counterexample.lean
+elapsed 0.495 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Storage.olean Storage.lean
+elapsed 0.986 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Banks.olean Banks.lean
+elapsed 0.927 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Packed.olean Packed.lean
+elapsed 0.879 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Repair.olean Repair.lean
+elapsed 1.132 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Minimal.olean Minimal.lean
+elapsed 0.598 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Domain.olean Domain.lean
+elapsed 0.916 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Readback.olean Readback.lean
+elapsed 2.709 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Fidelity.olean Fidelity.lean
+elapsed 0.549 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Results.olean Results.lean
+elapsed 0.387 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Unique.olean Unique.lean
+elapsed 0.698 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Stream.olean Stream.lean
+elapsed 1.155 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Crossing.olean Crossing.lean
+elapsed 2.167 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Separate.olean Separate.lean
+elapsed 5.690 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o CompleteHex.olean CompleteHex.lean
+elapsed 0.722 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Control.olean Control.lean
+elapsed 1.076 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Sheet.olean Sheet.lean
+elapsed 0.919 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Sweep.olean Sweep.lean
+elapsed 0.740 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Probe.olean Probe.lean
+elapsed 1.524 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Lower.olean Lower.lean
+elapsed 1.152 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Count.olean Count.lean
+elapsed 0.943 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Lookup.olean Lookup.lean
+elapsed 0.648 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Fetch.olean Fetch.lean
+elapsed 0.984 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o BinaryOps.olean BinaryOps.lean
+elapsed 4.081 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Expr.olean Expr.lean
+elapsed 0.861 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o Translate.olean Translate.lean
+elapsed 0.879 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o LinkTape.olean LinkTape.lean
+elapsed 0.570 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o FrontTape.olean FrontTape.lean
+elapsed 1.334 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o SingleTape.olean SingleTape.lean
+elapsed 0.726 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 -o TapeResults.olean TapeResults.lean
+elapsed 0.330 s
+lean -DwarningAsError=true -DautoImplicit=false -t0 Audit.lean
+Game 47
+Boards 57
+Moves 18
+Hex 42
+Poset 61
+Examples 25
+Circuit 161
+Program 237
+Serialize 84
+Generate 32
+Machine 80
+Width 70
+Promise 5
+StrategyStealing 115
+DFS 138
+PosetSpace 16
+Evaluate 99
+Subsets 26
+MakerSpace 51
+Upper 27
+BitTape 85
+BitEval 71
+BitProgram 53
+BitHard 16
+Nested 37
+Poison 24
+Completeness 34
+Six 41
+Counterexample 29
+Storage 41
+Banks 40
+Packed 24
+Repair 37
+Minimal 11
+Domain 92
+Readback 140
+Fidelity 20
+Results 4
+Unique 4
+Stream 36
+Crossing 77
+Separate 31
+CompleteHex 18
+Control 159
+Sheet 78
+Sweep 36
+Probe 167
+Lower 62
+Count 22
+Lookup 25
+Fetch 20
+BinaryOps 78
+Expr 56
+Translate 47
+LinkTape 43
+FrontTape 57
+SingleTape 13
+TapeResults 4
+All 3223 project declarations passed. Recursive axioms [propext, Classical.choice, Quot.sound]
+'Steal.Hex.theorem11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Chomp.theorem12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.lemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.lemma24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.lemma25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Hex.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Order.theorem18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Code.smm_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Code.mp_hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.smm_hard (hex : Steal.Hex.HexTheorem) (reisch : Steal.Code.Reisch22) :
+  Steal.Code.SearchHard Steal.Code.SMMMove
+Steal.Code.mp_hard (grier : Steal.Code.Grier27) : Steal.Code.SearchHard Steal.Code.MPMove
+Steal.Hex.theorem15 {n : Nat} (Q : Steal.Hex.Board n) (external : Steal.Hex.HexTheorem) (pos : 0 < n) :
+  Steal.Covers (Steal.Hex.inputs Q) ∧
+    (Steal.Hex.inputs Q).length ≤ 2 * (n * n) + 2 ∧
+      (Steal.Hex.build Q).size = Steal.Hex.circuitCost (n * n) ∧
+        Steal.Dual (Steal.Hex.build Q).wins (Steal.Hex.build Q).wins ∧
+          (∃ x, Steal.Winning (Steal.Hex.build Q).wins x) ∧
+            ∀ (x : Steal.Tile (Steal.Hex.Blank Q)),
+              Steal.Optimal (Steal.Hex.build Q).wins x → (x ≠ Steal.Tile.b ↔ Steal.Hex.decision Q)
+Steal.Order.theorem18 {X : Type} (xs : List X) (c : Steal.Covers xs) (P : Steal.Order.Order X) :
+  (∀ (y : Option X), (Steal.Order.bottom P).le none y = true) ∧
+    (∃ x, Steal.Order.Move (Steal.Order.bottom P) x) ∧
+      ∀ (x : Option X),
+        Steal.Order.Move (Steal.Order.bottom P) x → (x ≠ none ↔ Steal.Order.Result P Steal.Order.full true)
+Steal.Chomp.theorem12 (m n : Nat) : Steal.Order.Result (Steal.Chomp.bar m n) Steal.Order.full true ↔ 0 < m + n
+'Steal.Six.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Six.witness :
+  (∀ (x : Steal.Six.V), Steal.Six.p (Steal.Six.p (Steal.Six.p x)) = x) ∧
+    (∀ (S : Steal.Hand Steal.Six.V), Steal.Six.A.accept S ↔ Steal.Six.B.accept (Steal.Six.image S)) ∧
+      (¬Steal.Six.A.wins Steal.nil ∧ ¬Steal.Six.B.wins Steal.nil) ∧
+        Steal.DrawFree Steal.Six.A.wins Steal.Six.B.wins ∧
+          Steal.Force Steal.Six.B.wins Steal.Six.A.wins false Steal.nil Steal.nil ∧
+            ¬Steal.Force Steal.Six.A.wins Steal.Six.B.wins true Steal.nil Steal.nil
+'Steal.Six.noExchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Six.noExchange : ¬Nonempty (Steal.Exchange Steal.Six.A.wins Steal.Six.B.wins)
+'Steal.corrected13' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.corrected13 {X : Type} {R B : Steal.Goal X} (u : Steal.Up R) (e : Steal.Exchange R B) :
+  ¬Steal.Force B R false Steal.nil Steal.nil
+'Steal.dualExchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.dualExchange {X : Type} {R B : Steal.Goal X} (d : Steal.Dual R B) (q : X → X)
+  (f : ∀ (A : Steal.Hand X), R A ↔ B fun x => A (q x)) (A : Steal.Hand X) : B A ↔ R fun x => A (q x)
+'Steal.repairedDrawFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.repairedDrawFree {X : Type} {R B : Steal.Goal X} (xs : List X) (c : Steal.Covers xs) (u : Steal.Up R)
+  (v : Steal.Up B) (e : Steal.Exchange R B) (d : Steal.DrawFree R B) (start : ¬B Steal.nil) :
+  Steal.Force R B true Steal.nil Steal.nil
+'Steal.Chomp.literal12' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Chomp.literal12 (m n : Nat) : Steal.Chomp.Literal Steal.Order.full true ↔ 0 < m + n
+'Steal.Chomp.literalCounterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Chomp.literalCounterexample :
+  Steal.Chomp.Literal Steal.Order.full false ∧ ¬Steal.Chomp.Literal Steal.Order.full true
+'Steal.Compute.maker_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Compute.maker_space {I J : Type} [DecidableEq I] [DecidableEq J] (C D : Steal.Circuit I J) (xs : List I)
+  (h : Steal.Covers xs) (nd : xs.Nodup) (ne : xs ≠ []) :
+  (∃ i, Steal.Compute.answer C D xs = some i ∧ Steal.Compute.optimalMove C D i) ∧
+    (∀ (i : I),
+        Steal.Compute.runWithin C D xs.length (Steal.Compute.ownStart xs i) ∧
+          Steal.Compute.runWithin D C xs.length (Steal.Compute.oppStart xs i)) ∧
+      (∀ (A : List I),
+          A.length ≤ xs.length →
+            ∀ (E : Steal.Circuit I J),
+              E = C ∨ E = D →
+                Steal.DFS.Path (Steal.Compute.subsetRules E) (Steal.Compute.auxSlots A.length)
+                  (Steal.DFS.Cmd.visit ([], A), [])
+                  (Steal.DFS.Cmd.ret (Steal.DFS.solve (Steal.Compute.subsetRules E) A.length ([], A)), [])) ∧
+        Steal.Compute.slots xs.length (C.size + D.size) ≤
+          4 * (xs.length + (C.size + D.size) + 10) * (xs.length + (C.size + D.size) + 10)
+'Steal.Code.Tapes.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Tapes.equivalent (P : Steal.Code.Search) : Steal.Code.Tapes.BitHard P ↔ Steal.Code.SearchHard P
+'Steal.Code.Tapes.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Tapes.restricted :
+  ¬∃ p, ∀ (a : Steal.Code.Table), (Steal.Code.Tapes.machine p a.bits).fst = Steal.Code.Tapes.doubleHeader a.bits
+'Steal.Code.complete15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.complete15 (hex : Steal.Hex.HexTheorem) (reisch : Steal.Code.Reisch22) :
+  Steal.Code.Tapes.BitHard Steal.Code.SMMMove ∧ Steal.Code.SMMUpper
+'Steal.Code.complete18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.complete18 (grier : Steal.Code.Grier27) : Steal.Code.Tapes.BitHard Steal.Code.MPMove ∧ Steal.Code.MPUpper
+'Steal.Storage.upper15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Storage.upper18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Storage.main15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Steal.Storage.main18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Storage.main15 (hex : Steal.Hex.HexTheorem) (reisch : Steal.Code.Reisch22) :
+  Steal.Code.Tapes.BitHard Steal.Code.SMMMove ∧ Steal.Storage.smmBits
+Steal.Storage.main18 (grier : Steal.Code.Grier27) : Steal.Code.Tapes.BitHard Steal.Code.MPMove ∧ Steal.Storage.mpBits
+Steal.Storage.polynomialBits (B : Nat) : Nat
+'Steal.Family.Iso.forward' depends on axioms: [propext, Quot.sound]
+Steal.Family.Iso.forward {X : Type} {E F : Steal.Goal X} (e : Steal.Family.Iso E F) (A : Steal.Hand X) :
+  Steal.Family.wins E A ↔ Steal.Family.wins F (e.image A)
+'Steal.Family.Iso.square_iff' depends on axioms: [propext, Quot.sound]
+Steal.Family.Iso.square_iff {X : Type} {E F : Steal.Goal X} (e : Steal.Family.Iso E F) :
+  e.reverseWins ↔ ∀ (A : Steal.Hand X), Steal.Family.wins E A ↔ Steal.Family.wins E (e.image (e.image A))
+'Steal.Family.Iso.involution' depends on axioms: [propext, Quot.sound]
+Steal.Family.Iso.involution {X : Type} {E F : Steal.Goal X} (e : Steal.Family.Iso E F)
+  (h : ∀ (i : X), e.p (e.p i) = i) : e.reverseWins
+'Steal.Family.Iso.repaired' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Family.Iso.repaired {X : Type} {E F : Steal.Goal X} (e : Steal.Family.Iso E F) (h : e.reverseWins) :
+  ¬Steal.Force (Steal.Family.wins F) (Steal.Family.wins E) false Steal.nil Steal.nil
+'Steal.Family.Iso.opening' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Family.Iso.opening {X : Type} {E F : Steal.Goal X} (e : Steal.Family.Iso E F) (h : e.reverseWins) (xs : List X)
+  (c : Steal.Covers xs) (d : Steal.DrawFree (Steal.Family.wins E) (Steal.Family.wins F))
+  (start : ¬Steal.Family.wins E Steal.nil) :
+  ∃ i, Steal.Force (Steal.Family.wins E) (Steal.Family.wins F) false (Steal.put Steal.nil i) Steal.nil
+'Steal.Six.sameSyntax' depends on axioms: [propext]
+Steal.Six.sameSyntax : Steal.Relabel.rename Steal.Six.p Steal.Six.A = Steal.Six.B
+'Steal.Six.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Six.missing : ¬Steal.Six.printed.reverseWins
+'Steal.Six.failedAt' depends on axioms: [propext, Quot.sound]
+Steal.Six.failedAt :
+  Steal.Six.B.wins (Steal.put (Steal.put Steal.nil 0) 3) ∧
+    ¬Steal.Six.A.wins (Steal.Six.printed.image (Steal.put (Steal.put Steal.nil 0) 3))
+'Steal.Six.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Six.sharp :
+  (∀ {X : Type} {E F : Steal.Goal X} (a : Steal.Family.Iso E F) (xs : List X),
+      Steal.Covers xs →
+        Steal.Force (Steal.Family.wins F) (Steal.Family.wins E) false Steal.nil Steal.nil → 6 ≤ xs.length) ∧
+    (List.finRange 6).length = 6 ∧
+      Steal.Covers (List.finRange 6) ∧
+        Nonempty (Steal.Family.Iso Steal.Six.A.accept Steal.Six.B.accept) ∧
+          Steal.DrawFree Steal.Six.A.wins Steal.Six.B.wins ∧
+            Steal.Force Steal.Six.B.wins Steal.Six.A.wins false Steal.nil Steal.nil
+'Steal.Code.Readback.roundTrip' depends on axioms: [propext, Quot.sound]
+Steal.Code.Readback.roundTrip (q : Steal.Code.General.Query) :
+  Steal.Code.Readback.decode (Steal.Code.General.problem.render q) = some (Steal.Code.Readback.raw q)
+'Steal.Code.Readback.generalFaithful' depends on axioms: [propext, Quot.sound]
+Steal.Code.Readback.generalFaithful : Steal.Code.Readback.Faithful Steal.Code.General.problem
+'Steal.Code.Readback.smmFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Readback.smmFaithful : Steal.Code.Readback.Faithful Steal.Code.SMMMove
+'Steal.Code.Readback.mpFaithful' depends on axioms: [propext, Quot.sound]
+Steal.Code.Readback.mpFaithful : Steal.Code.Readback.Faithful Steal.Code.MPMove
+'Steal.Code.General.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.General.upper : Steal.Code.General.Upper
+'Steal.Code.hardness15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.hardness15 (hex : Steal.Hex.HexTheorem) (reisch : Steal.Code.Reisch22) :
+  (Steal.Code.Readback.Faithful Steal.Code.SMMMove ∧
+      Steal.Code.Tapes.BitHard Steal.Code.SMMMove ∧ Steal.Storage.smmBits) ∧
+    Steal.Code.Readback.Faithful Steal.Code.General.problem ∧
+      Steal.Code.Tapes.BitHard Steal.Code.General.problem ∧ Steal.Code.General.Upper
+'Steal.Code.hardness18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.hardness18 (grier : Steal.Code.Grier27) :
+  Steal.Code.Readback.Faithful Steal.Code.MPMove ∧ Steal.Code.Tapes.BitHard Steal.Code.MPMove ∧ Steal.Storage.mpBits
+'Steal.blueReply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.blueReply {X : Type} {R B : Steal.Goal X} (xs : List X) (c : Steal.Covers xs) (u : Steal.Up R) (v : Steal.Up B)
+  (d : Steal.Dual R B) (blue : Steal.Force B R false Steal.nil Steal.nil) (x : Steal.Tile X) (ne : x ≠ Steal.Tile.b) :
+  Steal.Reply (Steal.pair R B) x Steal.Tile.b
+'Steal.redReply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.redReply {X : Type} {R B : Steal.Goal X} (xs : List X) (c : Steal.Covers xs) (u : Steal.Up R) (v : Steal.Up B)
+  (d : Steal.Dual R B) (red : Steal.Force R B true Steal.nil Steal.nil) :
+  Steal.Reply (Steal.pair R B) Steal.Tile.b Steal.Tile.r
+'Steal.Order.allMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Order.allMoves {X : Type} (P : Steal.Order.Order X) (xs : List X) (c : Steal.Covers xs) :
+  (Steal.Order.Move (Steal.Order.bottom P) none ↔ Steal.Order.Result P Steal.Order.full false) ∧
+    ∀ (i : X), Steal.Order.Move (Steal.Order.bottom P) (some i) ↔ Steal.Order.Move P i
+'Steal.redCellReply' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.redCellReply {X : Type} {R B : Steal.Goal X} (xs : List X) (c : Steal.Covers xs) (u : Steal.Up R) (v : Steal.Up B)
+  (d : Steal.Dual R B) (red : Steal.Force R B true Steal.nil Steal.nil) (k : Bool) (x : X) :
+  Steal.Reply (Steal.pair R B) (Steal.Tile.cell k x) Steal.Tile.r
+'Steal.redUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.redUnique {X : Type} {R B : Steal.Goal X} (xs : List X) (c : Steal.Covers xs) (u : Steal.Up R) (v : Steal.Up B)
+  (d : Steal.Dual R B) (red : Steal.Force R B true Steal.nil Steal.nil) (x : Steal.Tile X) :
+  Steal.Winning (Steal.pair R B) x ↔ x = Steal.Tile.r
+'Steal.Hex.uniqueToken' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.uniqueToken (hex : Steal.Hex.HexTheorem) {n : Nat} (pos : 0 < n) (Q : Steal.Hex.Board n)
+  (x : Steal.Tile (Steal.Hex.Blank Q)) :
+  Steal.Best (Steal.Hex.build Q).wins x ↔
+    Steal.Hex.decision Q ∧ x = Steal.Tile.r ∨ ¬Steal.Hex.decision Q ∧ x = Steal.Tile.b
+'Steal.Code.Stream.front' depends on axioms: [propext, Quot.sound]
+Steal.Code.Stream.front {M : Steal.Code.TM} {x : Steal.Code.Bits} {a : Steal.Code.Table} {t : Steal.Code.Poly}
+  (h : M.outputs t x a) :
+  Steal.Code.Stream.readTable (M.run x (Steal.Code.Poly.atN (List.length x) t)).snd.right = a.bits
+'Steal.Code.Stream.rightBudget' depends on axioms: [propext, Quot.sound]
+Steal.Code.Stream.rightBudget (M : Steal.Code.TM) (x : Steal.Code.Bits) (k : Nat) :
+  (M.run x k).snd.right.length ≤ List.length x + 2 * k
+'Steal.Code.Stream.scanBound' depends on axioms: [propext, Quot.sound]
+Steal.Code.Stream.scanBound (M : Steal.Code.TM) (t : Steal.Code.Poly) (x : Steal.Code.Bits) :
+  Steal.Code.Stream.readCharge (M.run x (Steal.Code.Poly.atN (List.length x) t)).snd.right.length ≤
+    Steal.Code.Poly.atN (List.length x) (Steal.Code.Stream.scanPoly t)
+'Steal.Code.Stream.agrees' depends on axioms: [propext]
+Steal.Code.Stream.agrees {P : Steal.Code.Search} (h : Steal.Code.Readback.Faithful P) (q : P.Query) (y : List Nat) :
+  Steal.Code.Stream.accepts P (Steal.Code.Tapes.stream (P.render q)) (Steal.Code.Tapes.stream y) ↔ P.answers q y
+'Steal.Code.Stream.bitsOnly' depends on axioms: [propext, Quot.sound]
+Steal.Code.Stream.bitsOnly {P : Steal.Code.Search} (f : Steal.Code.Readback.Faithful P)
+  (h : Steal.Code.Tapes.BitHard P) : Steal.Code.Stream.Hard P
+'Steal.Code.Stream.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Stream.theorem15 (hex : Steal.Hex.HexTheorem) (reisch : Steal.Code.Reisch22) :
+  (Steal.Code.Stream.Hard Steal.Code.SMMMove ∧ Steal.Storage.smmBits) ∧
+    Steal.Code.Stream.Hard Steal.Code.General.problem ∧ Steal.Code.General.Upper
+'Steal.Code.Stream.theorem18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Stream.theorem18 (grier : Steal.Code.Grier27) :
+  Steal.Code.Stream.Hard Steal.Code.MPMove ∧ Steal.Storage.mpBits
+'Steal.Hex.Parity.impossible' depends on axioms: [propext, Quot.sound]
+Steal.Hex.Parity.impossible (n : Nat) (f : Nat → Nat → Steal.Hex.Parity.Label)
+  (h : ∀ (i j : Nat), i ≤ n → j < n → Steal.Hex.Parity.ok (f i j) (f i (j + 1)) = true)
+  (v : ∀ (i j : Nat), i < n → j ≤ n → Steal.Hex.Parity.ok (f i j) (f (i + 1) j) = true)
+  (d : ∀ (i j : Nat), i < n → j < n → Steal.Hex.Parity.ok (f i (j + 1)) (f (i + 1) j) = true)
+  (north : ∀ (j : Nat), j ≤ n → f 0 j ≠ Steal.Hex.Parity.Label.bot)
+  (west : ∀ (i : Nat), i ≤ n → f i 0 ≠ Steal.Hex.Parity.Label.right)
+  (south : ∀ (j : Nat), j ≤ n → Steal.Hex.Parity.R (f n j) = false)
+  (east : ∀ (i : Nat), i ≤ n → Steal.Hex.Parity.B (f i n) = false) : False
+'Steal.Hex.Parity.existsCross' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.Parity.existsCross (n : Nat) :
+  0 < n → ∀ (S : Steal.Hand (Steal.Hex.Cell n)), Steal.Hex.Cross true S ∨ Steal.Hex.Cross false fun i => ¬S i
+'Steal.Hex.Parity.potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.Parity.potential {n : Nat} {A : Steal.Hand (Steal.Hex.Cell n)} {x : Steal.Hex.Cell n}
+  (p : Steal.Hex.Reach true A x) :
+  ∃ m,
+    (∀ (i : Steal.Hex.Cell n), ¬A i → Steal.Hex.start false i = true → m i = false) ∧
+      (∀ (i : Steal.Hex.Cell n), ¬A i → Steal.Hex.finish false i = true → m i = Steal.Hex.Parity.side x i) ∧
+        ∀ (i j : Steal.Hex.Cell n), ¬A i → ¬A j → Steal.Hex.edge i j = true → (m i ^^ m j) = Steal.Hex.Parity.cap x i j
+'Steal.Hex.Parity.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.Parity.disjoint {n : Nat} (A : Steal.Hand (Steal.Hex.Cell n)) (r : Steal.Hex.Cross true A) :
+  ¬Steal.Hex.Cross false fun i => ¬A i
+'Steal.Hex.Parity.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.Parity.crossing : Steal.Hex.HexTheorem
+'Steal.Hex.emptyBoard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.emptyBoard {n : Nat} (positive : 0 < n) :
+  Steal.Force (Steal.Hex.Cross true) (Steal.Hex.Cross false) true Steal.nil Steal.nil
+'Steal.Hex.exactOpening' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Hex.exactOpening {n : Nat} (positive : 0 < n) (Q : Steal.Hex.Board n) (x : Steal.Tile (Steal.Hex.Blank Q)) :
+  Steal.Best (Steal.Hex.build Q).wins x ↔
+    Steal.Hex.decision Q ∧ x = Steal.Tile.r ∨ ¬Steal.Hex.decision Q ∧ x = Steal.Tile.b
+'Steal.Code.Stream.main15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Stream.main15 (reisch : Steal.Code.Reisch22) :
+  (Steal.Code.Stream.Hard Steal.Code.SMMMove ∧ Steal.Storage.smmBits) ∧
+    Steal.Code.Stream.Hard Steal.Code.General.problem ∧ Steal.Code.General.Upper
+'Steal.Code.Stream.main18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Code.Stream.main18 (grier : Steal.Code.Grier27) : Steal.Code.Stream.Hard Steal.Code.MPMove ∧ Steal.Storage.mpBits
+'Steal.Single.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.compile {A : Type} {m : Steal.Single.Machine A} {i j : Nat} {pc : Nat → m.Q} {a : Steal.Single.Block A}
+  {x y : Steal.Single.Head A} {n : Nat} (e : Steal.Single.Exec a x y n)
+  (h : Steal.Single.Linked m pc i (Steal.Single.assembly a i j)) : Steal.Single.Walk m (pc i, x) (pc j, y) n
+'Steal.Single.Run.lowered' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.Run.lowered {b : Steal.Single.Base} {a : Steal.Single.Op} {s t : Steal.Single.Store}
+  {p o : Steal.Code.Bits} {u n B L : Nat} (r : Steal.Single.Run b a s t p u) (h : Steal.Single.Small s o B)
+  (l : B + u ≤ L) (w : a.width ≤ n) : Steal.Single.Real n b s t o (o ++ p) (u * (4 * L + 10)) a
+'Steal.Single.Prefix.pair' depends on axioms: [propext, Quot.sound]
+Steal.Single.Prefix.pair {a : Steal.Code.Table} {b : Steal.Single.Base} (h : Steal.Single.Prefix b a) (i j : Fin a.n) :
+  b.read (Steal.Single.addr a.n ↑i ↑j) = some (a.data i j == 1) ∧
+    b.read (Steal.Single.addr a.n ↑i ↑j + 1) = some (a.data i j == 2)
+'Steal.Single.exprOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.exprOK {a : Steal.Code.Table} {b : Steal.Single.Base} {s : Steal.Single.Store} {k : Nat} {ρ r : List Nat}
+  (h : Steal.Single.Prefix b a) (c : Steal.Single.Ctx a ρ r s k) (e : Steal.Code.Term) :
+  Steal.Single.Run b (Steal.Single.expr ρ k e) s (Steal.Single.putR s k (Steal.Code.Term.val a r e)) []
+    (Steal.Code.Poly.atN a.n (Steal.Single.charge e))
+'Steal.Single.buildOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.buildOK {a : Steal.Code.Table} {b : Steal.Single.Base} {s : Steal.Single.Store} {k : Nat} {ρ r : List Nat}
+  (h : Steal.Single.Prefix b a) (p : Steal.Code.Prog) (c : Steal.Single.Ctx a ρ r s k) :
+  Steal.Single.Run b (Steal.Single.build ρ k p) s s (Steal.Code.Tapes.stream (Steal.Code.Prog.run a r p))
+    (Steal.Code.Poly.atN a.n (Steal.Single.cost p))
+'Steal.Single.finiteAlphabet' depends on axioms: [propext, Quot.sound]
+Steal.Single.finiteAlphabet (n : Nat) : Steal.Covers (Steal.Single.alphabet n)
+'Steal.Single.chart_ok' depends on axioms: [propext, Quot.sound]
+Steal.Single.chart_ok {n : Nat} (m : Steal.Single.Machine (Steal.Single.Cell n)) (q : m.Q) (a : Steal.Single.Cell n)
+  (z : Option (m.Q × Steal.Single.Cell n × Steal.Single.Dir)) : (q, a, z) ∈ Steal.Single.chart m ↔ z = m.delta q a
+'Steal.Single.front' depends on axioms: [propext, Quot.sound]
+Steal.Single.front {n : Nat} (M : Steal.Code.TM) (c : Steal.Single.Listing n) (x : Steal.Code.Bits) (k : Nat) :
+  ∃ u,
+    Steal.Single.Matches u (M.run x k).snd ∧
+      Steal.Single.Walk (Steal.Single.link M c) (Steal.Single.fromInput M c x) (Sum.inl (M.run x k).fst, u) k
+'Steal.Single.simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.simulation {M : Steal.Code.TM} {a : Steal.Code.Table} {x : Steal.Code.Bits} {t : Steal.Code.Poly}
+  (p : Steal.Code.Prog) (h : M.outputs t x a) :
+  Steal.Single.Writes (Steal.Single.compiler M p) x (Steal.Code.Tapes.stream (Steal.Code.Prog.run a [] p))
+    (Steal.Code.Poly.atN (List.length x) (Steal.Single.budget t p))
+'Steal.Single.uniqueOutput' depends on axioms: [propext]
+Steal.Single.uniqueOutput {n : Nat} {x : Steal.Code.Bits} {i j : Nat} {m : Steal.Single.Machine (Steal.Single.Cell n)}
+  {y z : Steal.Code.Bits} (h : Steal.Single.Writes m x y i) (g : Steal.Single.Writes m x z j) : y = z
+'Steal.Single.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.transfer {P : Steal.Code.Search} (f : Steal.Code.Readback.Faithful P) (h : Steal.Code.SearchHard P) :
+  Steal.Single.Hard P
+'Steal.Single.theorem15' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.theorem15 (reisch : Steal.Code.Reisch22) :
+  (Steal.Single.Hard Steal.Code.SMMMove ∧ Steal.Storage.smmBits) ∧
+    Steal.Single.Hard Steal.Code.General.problem ∧ Steal.Code.General.Upper
+'Steal.Single.theorem18' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Single.theorem18 (grier : Steal.Code.Grier27) : Steal.Single.Hard Steal.Code.MPMove ∧ Steal.Storage.mpBits
+elapsed 3.135 s
+leanchecker -v Game
+replaying Game
+elapsed 0.840 s
+leanchecker -v Boards
+replaying Boards
+elapsed 0.669 s
+leanchecker -v Moves
+replaying Moves
+elapsed 0.510 s
+leanchecker -v Hex
+replaying Hex
+elapsed 0.604 s
+leanchecker -v Poset
+replaying Poset
+elapsed 0.561 s
+leanchecker -v Examples
+replaying Examples
+elapsed 0.606 s
+leanchecker -v Circuit
+replaying Circuit
+elapsed 0.597 s
+leanchecker -v Program
+replaying Program
+elapsed 0.814 s
+leanchecker -v Serialize
+replaying Serialize
+elapsed 0.815 s
+leanchecker -v Generate
+replaying Generate
+elapsed 0.994 s
+leanchecker -v Machine
+replaying Machine
+elapsed 0.673 s
+leanchecker -v Width
+replaying Width
+elapsed 0.592 s
+leanchecker -v Promise
+replaying Promise
+elapsed 0.453 s
+leanchecker -v StrategyStealing
+replaying StrategyStealing
+elapsed 0.667 s
+leanchecker -v DFS
+replaying DFS
+elapsed 0.688 s
+leanchecker -v PosetSpace
+replaying PosetSpace
+elapsed 0.544 s
+leanchecker -v Evaluate
+replaying Evaluate
+elapsed 0.551 s
+leanchecker -v Subsets
+replaying Subsets
+elapsed 0.463 s
+leanchecker -v MakerSpace
+replaying MakerSpace
+elapsed 0.534 s
+leanchecker -v Upper
+replaying Upper
+elapsed 0.676 s
+leanchecker -v BitTape
+replaying BitTape
+elapsed 0.529 s
+leanchecker -v BitEval
+replaying BitEval
+elapsed 0.729 s
+leanchecker -v BitProgram
+replaying BitProgram
+elapsed 0.637 s
+leanchecker -v BitHard
+replaying BitHard
+elapsed 0.452 s
+leanchecker -v Nested
+replaying Nested
+elapsed 0.536 s
+leanchecker -v Poison
+replaying Poison
+elapsed 0.499 s
+leanchecker -v Completeness
+replaying Completeness
+elapsed 0.629 s
+leanchecker -v Six
+replaying Six
+elapsed 19.206 s
+leanchecker -v Counterexample
+replaying Counterexample
+elapsed 0.606 s
+leanchecker -v Storage
+replaying Storage
+elapsed 0.780 s
+leanchecker -v Banks
+replaying Banks
+elapsed 0.925 s
+leanchecker -v Packed
+replaying Packed
+elapsed 0.735 s
+leanchecker -v Repair
+replaying Repair
+elapsed 0.693 s
+leanchecker -v Minimal
+replaying Minimal
+elapsed 0.612 s
+leanchecker -v Domain
+replaying Domain
+elapsed 0.522 s
+leanchecker -v Readback
+replaying Readback
+elapsed 0.725 s
+leanchecker -v Fidelity
+replaying Fidelity
+elapsed 0.479 s
+leanchecker -v Results
+replaying Results
+elapsed 0.629 s
+leanchecker -v Unique
+replaying Unique
+elapsed 0.731 s
+leanchecker -v Stream
+replaying Stream
+elapsed 0.759 s
+leanchecker -v Crossing
+replaying Crossing
+elapsed 0.847 s
+leanchecker -v Separate
+replaying Separate
+elapsed 2.255 s
+leanchecker -v CompleteHex
+replaying CompleteHex
+elapsed 0.742 s
+leanchecker -v Control
+replaying Control
+elapsed 0.636 s
+leanchecker -v Sheet
+replaying Sheet
+elapsed 0.600 s
+leanchecker -v Sweep
+replaying Sweep
+elapsed 0.628 s
+leanchecker -v Probe
+replaying Probe
+elapsed 0.720 s
+leanchecker -v Lower
+replaying Lower
+elapsed 1.030 s
+leanchecker -v Count
+replaying Count
+elapsed 0.585 s
+leanchecker -v Lookup
+replaying Lookup
+elapsed 0.672 s
+leanchecker -v Fetch
+replaying Fetch
+elapsed 0.878 s
+leanchecker -v BinaryOps
+replaying BinaryOps
+elapsed 0.671 s
+leanchecker -v Expr
+replaying Expr
+elapsed 0.537 s
+leanchecker -v Translate
+replaying Translate
+elapsed 0.607 s
+leanchecker -v LinkTape
+replaying LinkTape
+elapsed 0.533 s
+leanchecker -v FrontTape
+replaying FrontTape
+elapsed 0.763 s
+leanchecker -v SingleTape
+replaying SingleTape
+elapsed 0.579 s
+leanchecker -v TapeResults
+replaying TapeResults
+elapsed 0.582 s
+lean --run Fixtures.lean
+Six-cell witness, winning replies to 0 through 5 [[1], [0], [3], [2], [0, 3], [0, 3]]
+Independent finite checks passed {'hands': 5208, 'redReply': 209, 'hex': 84, 'hexMoves': 386, 'hexWinningMoves': 84, 'blueReply': 93, 'matrix': 531, 'orders': 24, 'orderMoves': 88, 'opt0': 40, 'opt-1': 20, 'opt1': 516, 'sixPartitions': 64, 'finalWins': 12, 'pairWins': 18}
+Passed 66066 full-coloring Hex checks
+leanchecker -v --fresh TapeResults
+replaying TapeResults with --fresh
+elapsed 131.052 s
+PASS   wall 284.741 s   user 291.193 s   system 32.232 s   max child RSS 2254888 KiB

@@ -1,0 +1,92 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+
+58 base sources match the sealed archive. Using existing imports.
+lean -DautoImplicit=false -DwarningAsError=true -t0 -o RoleChoice.olean RoleChoice.lean
+lean -DautoImplicit=false -DwarningAsError=true -t0 -o OneCopy.olean OneCopy.lean
+lean -DautoImplicit=false -DwarningAsError=true -t0 -o Branches.olean Branches.lean
+lean -DautoImplicit=false -DwarningAsError=true -t0 -o ShortWitness.olean ShortWitness.lean
+lean -DautoImplicit=false -DwarningAsError=true -t0 SupplementAudit.lean
+RoleChoice 79
+Branches 3
+OneCopy 27
+ShortWitness 45
+All 154 project declarations passed. Recursive axioms [propext, Quot.sound, Classical.choice]
+Steal.Role.exact_answer (g : Steal.Role.Tree) (role : Bool) : Steal.Role.Opening g role ↔ Steal.Role.Wins role true g
+'Steal.Role.exact_answer' depends on axioms: [propext, Quot.sound]
+Steal.Role.sharp (g : Steal.Role.Tree) : Steal.Role.Wins true true (Steal.Role.choose g) ↔ Steal.Role.Decisive g
+'Steal.Role.sharp' depends on axioms: [propext, Quot.sound]
+Steal.Role.decode (g : Steal.Role.Tree) (d : Steal.Role.Decisive g) (r : Bool) :
+  Steal.Role.Opening g r ↔ (r = true ↔ Steal.Role.Wins true true g)
+'Steal.Role.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Role.no_second (g : Steal.Role.Tree) : ¬Steal.Role.Wins false true (Steal.Role.choose g)
+'Steal.Role.no_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Role.repair (g : Steal.Role.Tree) (h : Steal.Role.DrawFree g) :
+  Steal.Role.Wins true true (Steal.Role.choose g) ∧
+    ∀ (r : Bool), Steal.Role.Opening g r ↔ (r = true ↔ Steal.Role.Wins true true g)
+'Steal.Role.repair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Role.obstruction :
+  ¬Steal.Role.Decisive Steal.Role.exampleDraw ∧
+    (∀ (r : Bool), ¬Steal.Role.Opening Steal.Role.exampleDraw r) ∧
+      ¬Steal.Role.Wins true true (Steal.Role.choose Steal.Role.exampleDraw) ∧
+        ¬Steal.Role.Wins false true (Steal.Role.choose Steal.Role.exampleDraw)
+'Steal.Role.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Role.nodes_choice (g : Steal.Role.Tree) : Steal.Role.nodes (Steal.Role.choose g) = 2 * Steal.Role.nodes g + 2
+'Steal.Role.nodes_choice' depends on axioms: [propext, Quot.sound]
+Steal.OneCopy.dual {X : Type} {F : Bool → Steal.Goal X} (d : Steal.Dual (F true) (F false)) :
+  Steal.Dual (Steal.OneCopy.objective F) (Steal.OneCopy.objective F)
+'Steal.OneCopy.dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.OneCopy.tokenHex {n : Nat} (pos : 0 < n) (Q : Steal.Hex.Board n) (z : Bool) :
+  Steal.Winning (Steal.OneCopy.objective (Steal.Hex.win Q)) (Sum.inl z) ↔
+    Steal.Force (Steal.Hex.win Q z) (Steal.Hex.win Q !z) true Steal.nil Steal.nil
+'Steal.OneCopy.tokenHex' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.OneCopy.both {n : Nat} (pos : 0 < n) (Q : Steal.Hex.Board n)
+  (turn : ∀ (z : Bool), Steal.Force (Steal.Hex.win Q z) (Steal.Hex.win Q !z) true Steal.nil Steal.nil) (z : Bool) :
+  Steal.Best (Steal.OneCopy.objective (Steal.Hex.win Q)) (Sum.inl z)
+'Steal.OneCopy.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.OneCopy.ambiguity :
+  Steal.Hex.decision (Steal.OneCopy.one none) ∧
+    (∀ (z : Bool), Steal.Best (Steal.OneCopy.objective (Steal.Hex.win (Steal.OneCopy.one none))) (Sum.inl z)) ∧
+      ¬Steal.Hex.decision (Steal.OneCopy.one (some false)) ∧
+        Steal.Best (Steal.OneCopy.objective (Steal.Hex.win (Steal.OneCopy.one (some false)))) (Sum.inl false)
+'Steal.OneCopy.ambiguity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Order.branches {X : Type} (P : Steal.Order.Order X) (m : X) (least : ∀ (x : X), P.le m x = true) (xs : List X)
+  (c : Steal.Covers xs) :
+  have Xval := Steal.Order.Result P (Steal.Order.cut P Steal.Order.full m) true;
+  (Steal.Order.Move P m ↔ ¬Xval) ∧
+    ((∃ x, x ≠ m ∧ Steal.Order.Move P x) ↔ Xval) ∧ (Steal.Order.Result P Steal.Order.full true ↔ Xval ∨ ¬Xval)
+'Steal.Order.branches' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Chomp.figure4 (m n : Nat) (h : 0 < m + n) :
+  ∃ b,
+    b.val = (0, 0) ∧
+      have Xval := Steal.Chomp.Literal (Steal.Chomp.eat Steal.Order.full b.val) true;
+      (Steal.Order.Move (Steal.Chomp.bar m n) b ↔ ¬Xval) ∧
+        ((∃ x, x ≠ b ∧ Steal.Order.Move (Steal.Chomp.bar m n) x) ↔ Xval) ∧
+          (Steal.Chomp.Literal Steal.Order.full true ↔ Xval ∨ ¬Xval)
+'Steal.Chomp.figure4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Short.output_length {n k : Nat} {m : Steal.Single.Machine (Steal.Single.Cell n)} {x y : Steal.Code.Bits}
+  (w : Steal.Single.Writes m x y k) : List.length y ≤ 2 * k
+'Steal.Short.output_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Short.consequence {P : Steal.Code.Search} (hard : Steal.Single.Hard P) (c : Steal.Short.Checker P)
+  (L : Steal.Code.Lang) (space : Steal.Code.PSPACE L) : Steal.Short.BothSides L c.machine
+'Steal.Short.consequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Short.maker (r : Steal.Code.Reisch22) (c : Steal.Short.Checker Steal.Code.SMMMove) (L : Steal.Code.Lang) :
+  Steal.Code.PSPACE L → Steal.Short.BothSides L c.machine
+'Steal.Short.maker' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Short.order (g : Steal.Code.Grier27) (c : Steal.Short.Checker Steal.Code.MPMove) (L : Steal.Code.Lang) :
+  Steal.Code.PSPACE L → Steal.Short.BothSides L c.machine
+'Steal.Short.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+Steal.Short.obstruction {P : Steal.Code.Search} (h : Steal.Single.Hard P) {L : Steal.Code.Lang}
+  (l : Steal.Code.PSPACE L) (gap : ∀ (v : Steal.Code.TM), ¬Steal.Short.BothSides L v) :
+  ¬Nonempty (Steal.Short.Checker P)
+'Steal.Short.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker -v RoleChoice
+replaying RoleChoice
+leanchecker -v OneCopy
+replaying OneCopy
+leanchecker -v Branches
+replaying Branches
+leanchecker -v ShortWitness
+replaying ShortWitness
+leanchecker -v --fresh RoleChoice
+replaying RoleChoice with --fresh
+PASS supplement wall 105.282 s, maximum child RSS 805804 KiB

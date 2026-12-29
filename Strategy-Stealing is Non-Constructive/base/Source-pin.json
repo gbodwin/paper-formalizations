@@ -1,0 +1,19 @@
+{
+  "source": "https://arxiv.org/pdf/1911.06907v1",
+  "pdf_pages": 11,
+  "arxiv_date": "2019-11-15",
+  "pdf_binary_sha256": null,
+  "format": "PDF text from web search open, L0@P0 through L421@P10 inclusive, line labels retained, UTF-8, LF terminators including last line, no response header",
+  "bytes": 37625,
+  "sha256": "a655e21141d74a70fa9423de0d3777db93fa5e7f5a3e299500e50a83b058787c",
+  "range_sha256": {
+    "0–86": "740c3d7b669ca5461ca6c4ee0124ca8bf1e8def98b61862692f1f8cac8d1bc17",
+    "87–127": "c60f34768da2c799a3ee04edccffd1e905222315145a3c0be42099015e1db40c",
+    "128–190": "f2eb5d8a80e3f097f85d8fb0d212d33e2ea82d1ffd66cf8ddffb28264c7a5a05",
+    "191–219": "a96a5c857ec5c1d8df1568ac11f953e425d7a2e1b336cf2adab49dbf1403e7c7",
+    "220–261": "a096cf058fe2694a4bcf956c8e321d034a3836957e31c6541a349a08db4f8822",
+    "262–289": "ba093889fdc0873f96d0b13290809906deeab0c1b778c0c4ab2b4f980a9ceda3",
+    "290–330": "ee7771679b2f4da5ee8cc3dcf5b3507da4073d0a6aa5cd9a82c957d46193e3eb",
+    "331–421": "62e667d64cf91496e71be70a373c2fdf25de3b832452465f7b4d2ad322d7b643"
+  }
+}

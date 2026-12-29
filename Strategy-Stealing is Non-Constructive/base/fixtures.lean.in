@@ -1,0 +1,43 @@
+import Counterexample
+open Steal.Code
+
+def makeTable (n b k : Nat) (h : b = 2 ∨ b = 3) : Table :=
+  ⟨n, fun i j => k / b^(i.val*n+j.val) % b, by
+    intro i j
+    have := Nat.mod_lt (k / b^(i.val*n+j.val)) (show 0 < b by omega)
+    omega⟩
+def line (n b k : Nat) (h : b = 2 ∨ b = 3) (p : Prog) : IO Unit := do
+  let a := makeTable n b k h
+  let t := Tapes.machine p a.bits
+  if t.1 != Tapes.stream (p.run a []) then throw (IO.userError "wrong stream")
+  if t.2 > (Tapes.clock p).atN n then throw (IO.userError "bit clock")
+  IO.println (toString ([n,b,k,p.time a [],p.bound.atN n] ++ p.run a []))
+
+open Steal
+def exactHand (n mask : Nat) : Expr (Fin n) Unit :=
+  (List.finRange n).foldr (fun i x =>
+    Expr.both (if mask.testBit i.val then .inp i else .neg (.inp i)) x) (.lit true)
+def truth (n table : Nat) : Circuit (Fin n) Unit :=
+  let e := Expr.anyOf ((List.range (2^n)).filter (fun i => table.testBit i)) (exactHand n)
+  ⟨[[((),e)]],.reg ()⟩
+
+def testGame (n a b : Nat) : IO Unit := do
+  let i := Compute.answer (truth n a) (truth n b) (List.finRange n)
+  IO.println (toString [n,4,a,b,i.elim n (fun x => x.val)])
+
+def main : IO Unit := do
+  for n in [1,2] do
+    for k in [:3^(n*n)] do
+      line n 3 k (.inr rfl) hexProg
+  for n in [0,1,2,3] do
+    for k in [:2^(n*n)] do
+      line n 2 k (.inl rfl) posetProg
+
+  for a in [:8] do
+    for b in [:8] do
+      testGame 2 (2*a) (2*b)
+  for a in [:128] do
+    for b in [0,a,127,(33*a+17)%128] do
+      testGame 3 (2*a) (2*b)
+  let z := DFS.solve (Compute.mm Six.B Six.A) 6 Six.init
+  IO.println (toString [6,5,bit z.1])

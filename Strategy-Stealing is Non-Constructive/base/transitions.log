@@ -1,0 +1,10 @@
+empty poset steps 137 limit 2160 bits 4 states 551
+singleton poset steps 617 limit 53128 bits 10 states 551
+two-chain steps 2758 limit 843640 bits 19 states 551
+cell 2 steps 244 limit 13108 bits 3 states 271
+cell 0 steps 164 limit 13108 bits 1 states 271
+invalid coordinates steps 203 limit 57838 bits 3 states 604
+branches steps 611 limit 160398 bits 6 states 570
+empty output steps 8 limit 18 bits 0 states 11
+Hex blank header steps 8532 limit 847318 bits 52 states 1591
+Hex occupied header steps 2594 limit 847318 bits 21 states 1591

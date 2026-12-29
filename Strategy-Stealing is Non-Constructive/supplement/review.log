@@ -1,0 +1,4 @@
+Pinned v1 and eight ranges agree. Role, verifier, token and tree-value passages located.
+243 trees independently scored by minimax including 101 draws
+31 monotone dual goal pairs checked for both one-copy token openings
+Chomp 1–8 on both axes. Both branches verified on 63 rectangles plus the poison-only exception.
