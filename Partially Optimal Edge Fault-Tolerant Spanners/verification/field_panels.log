@@ -1,0 +1,4 @@
+PASS q 2 root dimension 1 collision-free transported levels [1, 5, 10, 40, 80, 320, 640, 2560]
+PASS q 2 root dimension 2 collision-free transported levels [1, 3, 12, 24, 96, 192, 768, 1536]
+PASS q 8 root dimension 1 collision-free transported levels [1, 65, 520, 33280]
+PASS q 8 root dimension 2 collision-free transported levels [1, 9, 576, 4608]

@@ -1,0 +1,48 @@
+PASS aebe83d515303e970c8eef6defdfca1af8fbdd16dfcb1d2349ac2f3700181362 62581 bytes, 1074 reader lines, 28 numbered headings indexed
+L0–57 front matter, motivation and introduction
+L58–184 definition, comparison table and cited prior bounds
+   58 Definition 1
+   82 Theorem 1.1
+   156 Theorem 1.2
+   163 Theorem 1.3
+L185–256 main results, gap comparisons, conjecture and algorithms
+   187 Theorem 1.4
+   221 Conjecture 1.5
+   243 Theorem 1.6
+L257–327 background, extremum and greedy overview
+   310 Definition 2
+L328–402 strong blocking, structural reductions and Theorem 2.1
+   338 Definition 3
+   397 Theorem 2.1
+L403–454 algorithms, cuts and Section 3 lemmas
+   410 Algorithm 1
+   420 Lemma 3.1
+   442 Algorithm 2
+   452 Lemma 3.2
+L455–509 density bound, definitions and reductions
+   457 Theorem 4.1
+   476 Definition 4
+   481 Definition 5
+L510–613 alternating trail counts and exact sampling
+   515 Lemma 4.2
+   531 Lemma 4.3
+   542 Lemma 4.4
+L614–748 possible maxima and dispersion
+   617 Lemma 4.5
+   638 Lemma 4.6
+L749–827 combination and both exponents
+L828–885 bibliography and Appendix A heading
+L886–903 Appendix B lower bound and polygon convention
+   888 Theorem B.1
+L904–923 Appendix A figure in reader order
+L924–947 octagon and incidence graph
+   924 Theorem B.2
+   935 Corollary B.3
+L948–1027 copy counts and change of parameters
+L1028–1041 edge forcing
+   1028 Lemma B.4
+L1042–1073 Appendix C, final page marker
+   1043 Lemma C.1
+   1057 Lemma C.2
+Theorems 1.1–1.3 are attributed results. The linear observation preceding 1.3 is proved here. Conjecture 1.5 is open.
+Coverage of labels and line ranges is a consistency check. See Author.md, Ledger.md and Review.md for mathematical interpretation.

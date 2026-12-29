@@ -1,0 +1,3 @@
+PASS q=2 diagonal orbit regenerates 8775 flags from one flag
+PASS 5 lines, 11 points, 55 chart relations and both closure conditions
+PASS rooted distance labels on 4680 vertices at the distinguished generator

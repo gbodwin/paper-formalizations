@@ -1,0 +1,3 @@
+PASS 73728 paired scans, 331776 prefix decisions and a non-prefix control
+PASS gamma at orders 1 through 6, k=1,2,3,7 and quotient-one control
+PASS 600 integer scale and cancellation cases

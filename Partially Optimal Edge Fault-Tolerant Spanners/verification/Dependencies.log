@@ -1,0 +1,17 @@
+PASS 1932 declarations in the previous 67 modules
+PASS PartialEFT.Incidence.theoremB2, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Incidence.lower21, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Incidence.budget21, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Suzuki.Return.exact_lower, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Incidence.sharpB1, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Incidence.sharp21, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Structural.seven, certificate and both factors required = true, optional route absent
+PASS PartialEFT.Graph.same_scan, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Graph.triangle_survives, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Structural.vertex_implication, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Structural.implication, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Graph.both_split uses splitting and exact rational sampling = true, shared execution and dispersion verified
+PASS PartialEFT.Graph.both_split, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Graph.both uses splitting and exact rational sampling = false, shared execution and dispersion verified
+PASS PartialEFT.Graph.both, certificate and both factors required = false, optional route absent
+PASS PartialEFT.Incidence.quartic, certificate and both factors required = false, optional route absent

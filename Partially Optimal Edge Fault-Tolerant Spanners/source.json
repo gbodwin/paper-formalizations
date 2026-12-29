@@ -1,0 +1,54 @@
+{
+  "url": "https://arxiv.org/pdf/2102.11360v1",
+  "title": "Partially Optimal Edge Fault-Tolerant Spanners",
+  "version": "2102.11360v1",
+  "representation": "Complete web PDF reader open() output, numbered L0 through L1073 including page labels, original UTF-8, LF after every line. Excludes response header. No raw PDF hash available.",
+  "size": 62581,
+  "sha256": "aebe83d515303e970c8eef6defdfca1af8fbdd16dfcb1d2349ac2f3700181362",
+  "lineChunks": [
+    {
+      "start": 0,
+      "sha256": "a3514b40b4d35f91a4015997ff09b6470c136cc12ffa3ebc14c50b4765b4d6cf"
+    },
+    {
+      "start": 100,
+      "sha256": "caa05b81e937eed651ee94fc3d1e2dbe9b8ed9f967d0716f0e8f02b2a2ce346d"
+    },
+    {
+      "start": 200,
+      "sha256": "5996d5099fdca29e184dea059906151f7df0ac94b2bcc12a4b68fe128fa8d1b1"
+    },
+    {
+      "start": 300,
+      "sha256": "351100f3c695a4d4d785b5a1377bdba37eec42789b8e2dbbc42c9952913df1d5"
+    },
+    {
+      "start": 400,
+      "sha256": "b0d50e4b027d4d95fe5e3d9c9b4cc8d7f28e1f71406917e1aa8f6024416238cc"
+    },
+    {
+      "start": 500,
+      "sha256": "a3c903907ac40f15d89f8dfe1f12e63f57158bfa325f1c8c4664b907a695ffe3"
+    },
+    {
+      "start": 600,
+      "sha256": "ac5cdb9ce65feb4fe2581696931a4df7a2496e8129ab3ecfa3e4d72f9706f639"
+    },
+    {
+      "start": 700,
+      "sha256": "ab4f5dc6d02279c074a38683dfc021eaf59dc0e0a5adc2b7230d41edab52edc7"
+    },
+    {
+      "start": 800,
+      "sha256": "26f2e52fc30595f22cd0e4de5ebea19242c63423f9013f7ad01b3751a720e7f7"
+    },
+    {
+      "start": 900,
+      "sha256": "b76663ed5d085a045540b7c29cc547b4d5746f210684b91fd6950852f1453d19"
+    },
+    {
+      "start": 1000,
+      "sha256": "97e733fa26c5621c081197606945175c2847be38d1298b904c0427ab3c39f216"
+    }
+  ]
+}

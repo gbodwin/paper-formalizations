@@ -1,0 +1,6 @@
+PASS q 2 flag levels by quotient rank [3, 12, 24, 96, 192, 768, 1536, 6144]
+PASS q 2 flags 8775 layers by generator length [1, 2, 4, 7, 13, 25, 48, 95, 187, 363, 712, 1303, 2183, 2670, 1127, 35]
+PASS q 2 distinct directions on return 5 negative control rejected
+PASS q 8 flag levels by quotient rank [9, 576, 4608, 280648, 805548, 1843910, 1035868, 759924]
+PASS q 8 flags 4731091 layers by generator length [1, 2, 4, 11, 34, 95, 276, 810, 2520, 8023, 27036, 91179, 299026, 997681, 3304393]
+PASS q 8 distinct directions on return 65 negative control rejected

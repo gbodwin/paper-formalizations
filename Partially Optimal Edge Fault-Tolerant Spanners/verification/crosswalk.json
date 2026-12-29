@@ -1,0 +1,2644 @@
+{
+  "reader_sha256": "aebe83d515303e970c8eef6defdfca1af8fbdd16dfcb1d2349ac2f3700181362",
+  "entries": [
+    {
+      "claim": "Definition 1",
+      "reader_ranges": [
+        [
+          58,
+          63
+        ]
+      ],
+      "scope": "EFT",
+      "locations": [
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 12,
+          "name": "cost"
+        },
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 14,
+          "name": "InGraph"
+        },
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 17,
+          "name": "dist"
+        },
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 64,
+          "name": "EFT"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem 1.1",
+      "reader_ranges": [
+        [
+          82,
+          85
+        ]
+      ],
+      "scope": "citation only",
+      "locations": []
+    },
+    {
+      "claim": "Theorem 1.2",
+      "reader_ranges": [
+        [
+          156,
+          158
+        ]
+      ],
+      "scope": "citation only",
+      "locations": []
+    },
+    {
+      "claim": "Theorem 1.3",
+      "reader_ranges": [
+        [
+          163,
+          178
+        ]
+      ],
+      "scope": "cited dense bound, linear part checked",
+      "locations": [
+        {
+          "file": "PartialEFT/Regular.lean",
+          "line": 10,
+          "name": "isolate"
+        },
+        {
+          "file": "PartialEFT/Regular.lean",
+          "line": 47,
+          "name": "linear_term"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem 1.4",
+      "reader_ranges": [
+        [
+          187,
+          200
+        ]
+      ],
+      "scope": "integer powers",
+      "locations": [
+        {
+          "file": "PartialEFT/Density.lean",
+          "line": 104,
+          "name": "theorem14"
+        },
+        {
+          "file": "PartialEFT/Main.lean",
+          "line": 21,
+          "name": "main"
+        },
+        {
+          "file": "PartialEFT/Exponents.lean",
+          "line": 34,
+          "name": "printed₁"
+        },
+        {
+          "file": "PartialEFT/Exponents.lean",
+          "line": 48,
+          "name": "both"
+        }
+      ]
+    },
+    {
+      "claim": "Conjecture 1.5",
+      "reader_ranges": [
+        [
+          221,
+          226
+        ]
+      ],
+      "scope": "open",
+      "locations": []
+    },
+    {
+      "claim": "Theorem 1.6",
+      "reader_ranges": [
+        [
+          243,
+          256
+        ]
+      ],
+      "scope": "comparison model",
+      "locations": [
+        {
+          "file": "PartialEFT/Run.lean",
+          "line": 140,
+          "name": "theorem16"
+        },
+        {
+          "file": "PartialEFT/Driver.lean",
+          "line": 136,
+          "name": "execute_cost"
+        },
+        {
+          "file": "PartialEFT/Costed.lean",
+          "line": 66,
+          "name": "costed_nat"
+        },
+        {
+          "file": "PartialEFT/Costed.lean",
+          "line": 43,
+          "name": "costed_all"
+        },
+        {
+          "file": "PartialEFT/Exponents.lean",
+          "line": 48,
+          "name": "both"
+        }
+      ]
+    },
+    {
+      "claim": "Definitions 2 and 3",
+      "reader_ranges": [
+        [
+          310,
+          316
+        ],
+        [
+          338,
+          346
+        ]
+      ],
+      "scope": "heavier member first",
+      "locations": [
+        {
+          "file": "PartialEFT/Checks.lean",
+          "line": 12,
+          "name": "Blocking"
+        },
+        {
+          "file": "PartialEFT/Checks.lean",
+          "line": 17,
+          "name": "blocking"
+        },
+        {
+          "file": "PartialEFT/Basic.lean",
+          "line": 99,
+          "name": "Strong"
+        },
+        {
+          "file": "PartialEFT/Basic.lean",
+          "line": 104,
+          "name": "Strong.detour"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem B.1",
+      "reader_ranges": [
+        [
+          888,
+          895
+        ]
+      ],
+      "scope": "first term exactly through O(N²) in the growth regime",
+      "locations": [
+        {
+          "file": "PartialEFT/Lower.lean",
+          "line": 91,
+          "name": "theoremB1"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 133,
+          "name": "sharpB1"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem 2.1",
+      "reader_ranges": [
+        [
+          163,
+          177
+        ],
+        [
+          397,
+          399
+        ]
+      ],
+      "scope": "both terms exactly through O(N) in the growth regime",
+      "locations": [
+        {
+          "file": "PartialEFT/Lower.lean",
+          "line": 103,
+          "name": "theorem21"
+        },
+        {
+          "file": "PartialEFT/Joint.lean",
+          "line": 77,
+          "name": "joint21"
+        },
+        {
+          "file": "PartialEFT/Budget.lean",
+          "line": 58,
+          "name": "prescribed"
+        },
+        {
+          "file": "PartialEFT/Unconditional.lean",
+          "line": 41,
+          "name": "lower21"
+        },
+        {
+          "file": "PartialEFT/Unconditional.lean",
+          "line": 47,
+          "name": "budget21"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 41,
+          "name": "all_orders"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 144,
+          "name": "sharp21"
+        }
+      ]
+    },
+    {
+      "claim": "Algorithm 1, Lemmas 3.1 and C.1",
+      "reader_ranges": [
+        [
+          410,
+          425
+        ],
+        [
+          1043,
+          1056
+        ]
+      ],
+      "scope": "pseudocode comparison",
+      "locations": [
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 74,
+          "name": "greedy"
+        },
+        {
+          "file": "PartialEFT/Greedy.lean",
+          "line": 127,
+          "name": "correctness"
+        },
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 24,
+          "name": "test₁"
+        },
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 33,
+          "name": "exact_spec"
+        },
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 119,
+          "name": "lemma31"
+        }
+      ]
+    },
+    {
+      "claim": "Algorithm 2, Lemmas 3.2 and C.2",
+      "reader_ranges": [
+        [
+          429,
+          454
+        ],
+        [
+          1057,
+          1072
+        ]
+      ],
+      "scope": "two valid cut implementations",
+      "locations": [
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 110,
+          "name": "test₂"
+        },
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 59,
+          "name": "cutTest_spec"
+        },
+        {
+          "file": "PartialEFT/Algorithms.lean",
+          "line": 125,
+          "name": "lemma32"
+        },
+        {
+          "file": "PartialEFT/Hop.lean",
+          "line": 112,
+          "name": "search_yes"
+        },
+        {
+          "file": "PartialEFT/Hop.lean",
+          "line": 125,
+          "name": "search_no"
+        },
+        {
+          "file": "PartialEFT/Run.lean",
+          "line": 18,
+          "name": "decideCut_spec"
+        },
+        {
+          "file": "PartialEFT/Run.lean",
+          "line": 140,
+          "name": "theorem16"
+        },
+        {
+          "file": "PartialEFT/Driver.lean",
+          "line": 28,
+          "name": "execute"
+        },
+        {
+          "file": "PartialEFT/Driver.lean",
+          "line": 129,
+          "name": "execute_value"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem 4.1",
+      "reader_ranges": [
+        [
+          457,
+          473
+        ],
+        [
+          749,
+          827
+        ]
+      ],
+      "scope": "integer powers",
+      "locations": [
+        {
+          "file": "PartialEFT/Full.lean",
+          "line": 61,
+          "name": "combine"
+        },
+        {
+          "file": "PartialEFT/Density.lean",
+          "line": 49,
+          "name": "arithmetic"
+        },
+        {
+          "file": "PartialEFT/Density.lean",
+          "line": 72,
+          "name": "theorem41"
+        }
+      ]
+    },
+    {
+      "claim": "Definitions 4 and 5",
+      "reader_ranges": [
+        [
+          476,
+          483
+        ]
+      ],
+      "scope": "paths",
+      "locations": [
+        {
+          "file": "PartialEFT/Basic.lean",
+          "line": 113,
+          "name": "Alt"
+        },
+        {
+          "file": "PartialEFT/Basic.lean",
+          "line": 94,
+          "name": "Free"
+        },
+        {
+          "file": "PartialEFT/Basic.lean",
+          "line": 117,
+          "name": "Good"
+        }
+      ]
+    },
+    {
+      "claim": "Alternative reductions",
+      "reader_ranges": [
+        [
+          487,
+          509
+        ]
+      ],
+      "scope": "one-sided pruning, no splitting",
+      "locations": [
+        {
+          "file": "PartialEFT/Density.lean",
+          "line": 10,
+          "name": "prune"
+        },
+        {
+          "file": "PartialEFT/Main.lean",
+          "line": 11,
+          "name": "weightOrder"
+        },
+        {
+          "file": "PartialEFT/Main.lean",
+          "line": 15,
+          "name": "sorted"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.2",
+      "reader_ranges": [
+        [
+          515,
+          529
+        ]
+      ],
+      "scope": "positive vertex count",
+      "locations": [
+        {
+          "file": "PartialEFT/Weak.lean",
+          "line": 26,
+          "name": "trim"
+        },
+        {
+          "file": "PartialEFT/Weak.lean",
+          "line": 50,
+          "name": "lemma42"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.3",
+      "reader_ranges": [
+        [
+          531,
+          538
+        ]
+      ],
+      "scope": "cover count",
+      "locations": [
+        {
+          "file": "PartialEFT/Weak.lean",
+          "line": 85,
+          "name": "lemma43_bound"
+        },
+        {
+          "file": "PartialEFT/Weak.lean",
+          "line": 102,
+          "name": "lemma43"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.4 alternative",
+      "reader_ranges": [
+        [
+          542,
+          613
+        ]
+      ],
+      "scope": "averaging repair",
+      "locations": [
+        {
+          "file": "PartialEFT/Sampling.lean",
+          "line": 21,
+          "name": "fibers"
+        },
+        {
+          "file": "PartialEFT/Sampling.lean",
+          "line": 43,
+          "name": "mass"
+        },
+        {
+          "file": "PartialEFT/Sampling.lean",
+          "line": 63,
+          "name": "sample_bound"
+        },
+        {
+          "file": "PartialEFT/Sampling.lean",
+          "line": 89,
+          "name": "expectation"
+        },
+        {
+          "file": "PartialEFT/Full.lean",
+          "line": 8,
+          "name": "Good.simple"
+        },
+        {
+          "file": "PartialEFT/Full.lean",
+          "line": 46,
+          "name": "lemma44"
+        },
+        {
+          "file": "PartialEFT/Checks.lean",
+          "line": 39,
+          "name": "dependent"
+        },
+        {
+          "file": "PartialEFT/Checks.lean",
+          "line": 32,
+          "name": "repeated_deletion"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.5",
+      "reader_ranges": [
+        [
+          617,
+          637
+        ]
+      ],
+      "scope": "nonempty paths",
+      "locations": [
+        {
+          "file": "PartialEFT/Peaks.lean",
+          "line": 60,
+          "name": "Candidate"
+        },
+        {
+          "file": "PartialEFT/Peaks.lean",
+          "line": 70,
+          "name": "lemma45"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.6",
+      "reader_ranges": [
+        [
+          638,
+          748
+        ]
+      ],
+      "scope": "floor exponent",
+      "locations": [
+        {
+          "file": "PartialEFT/Peaks.lean",
+          "line": 24,
+          "name": "Peak.odd"
+        },
+        {
+          "file": "PartialEFT/Peaks.lean",
+          "line": 37,
+          "name": "Good.parts"
+        },
+        {
+          "file": "PartialEFT/Dispersion.lean",
+          "line": 65,
+          "name": "lemma46"
+        },
+        {
+          "file": "PartialEFT/Dispersion.lean",
+          "line": 106,
+          "name": "global"
+        }
+      ]
+    },
+    {
+      "claim": "Theorem B.2",
+      "reader_ranges": [
+        [
+          900,
+          902
+        ],
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "constructed family at unbounded point counts, distinct line witnesses",
+      "locations": [
+        {
+          "file": "PartialEFT/Normalize.lean",
+          "line": 8,
+          "name": "Window"
+        },
+        {
+          "file": "PartialEFT/Normalize.lean",
+          "line": 11,
+          "name": "Octagon"
+        },
+        {
+          "file": "PartialEFT/Normalize.lean",
+          "line": 19,
+          "name": "B2"
+        },
+        {
+          "file": "PartialEFT/Normalize.lean",
+          "line": 67,
+          "name": "normalize"
+        },
+        {
+          "file": "PartialEFT/Normalize.lean",
+          "line": 91,
+          "name": "fromB2"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 40,
+          "name": "Polygon"
+        },
+        {
+          "file": "PartialEFT/Checks.lean",
+          "line": 27,
+          "name": "literal_fails"
+        },
+        {
+          "file": "PartialEFT/Unconditional.lean",
+          "line": 23,
+          "name": "theoremB2"
+        }
+      ]
+    },
+    {
+      "claim": "Corollary B.3",
+      "reader_ranges": [
+        [
+          935,
+          946
+        ]
+      ],
+      "scope": "apply to order_data from family",
+      "locations": [
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 30,
+          "name": "parity"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 47,
+          "name": "corollaryB3_girth"
+        },
+        {
+          "file": "PartialEFT/Lower.lean",
+          "line": 18,
+          "name": "corollaryB3"
+        },
+        {
+          "file": "PartialEFT/Joint.lean",
+          "line": 15,
+          "name": "fullB3"
+        }
+      ]
+    },
+    {
+      "claim": "Copying and rounding",
+      "reader_ranges": [
+        [
+          947,
+          1027
+        ]
+      ],
+      "scope": "integer multiplicities",
+      "locations": [
+        {
+          "file": "PartialEFT/Lower.lean",
+          "line": 33,
+          "name": "rounded"
+        },
+        {
+          "file": "PartialEFT/Lower.lean",
+          "line": 51,
+          "name": "fixedCopies"
+        },
+        {
+          "file": "PartialEFT/Budget.lean",
+          "line": 8,
+          "name": "crossing"
+        },
+        {
+          "file": "PartialEFT/Budget.lean",
+          "line": 34,
+          "name": "smaller"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma B.4",
+      "reader_ranges": [
+        [
+          1028,
+          1041
+        ]
+      ],
+      "scope": "stretch at most 14",
+      "locations": [
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 67,
+          "name": "lift"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 77,
+          "name": "project"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 89,
+          "name": "siblings"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 92,
+          "name": "sibling_size"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 98,
+          "name": "lemmaB4"
+        },
+        {
+          "file": "PartialEFT/Octagon.lean",
+          "line": 111,
+          "name": "forced"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 local geometry refinement",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "family supplies local geometry, exact counts and girth derived",
+      "locations": [
+        {
+          "file": "PartialEFT/Rooted.lean",
+          "line": 67,
+          "name": "Layers"
+        },
+        {
+          "file": "PartialEFT/Rooted.lean",
+          "line": 98,
+          "name": "rooted_girth"
+        },
+        {
+          "file": "PartialEFT/Levels.lean",
+          "line": 41,
+          "name": "next_level"
+        },
+        {
+          "file": "PartialEFT/Levels.lean",
+          "line": 73,
+          "name": "Layers.lines"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 10,
+          "name": "LocalOrder"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 18,
+          "name": "order_counts"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 31,
+          "name": "order_data"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 67,
+          "name": "fieldSize"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 69,
+          "name": "Geometry"
+        },
+        {
+          "file": "PartialEFT/Order.lean",
+          "line": 84,
+          "name": "Geometry.ree"
+        }
+      ]
+    },
+    {
+      "claim": "B.1 and 2.1 exact-order refinement",
+      "reader_ranges": [
+        [
+          397,
+          399
+        ],
+        [
+          888,
+          895
+        ]
+      ],
+      "scope": "both unconditional, exact_lower uses proved field spacing beyond B.2",
+      "locations": [
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 7,
+          "name": "pad"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 29,
+          "name": "pad_dist"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 39,
+          "name": "pad_eft"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 51,
+          "name": "Witness"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 58,
+          "name": "quartic"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 75,
+          "name": "pickScale"
+        },
+        {
+          "file": "PartialEFT/Padding.lean",
+          "line": 97,
+          "name": "size_bracket"
+        },
+        {
+          "file": "PartialEFT/ExactOrder.lean",
+          "line": 9,
+          "name": "atScale"
+        },
+        {
+          "file": "PartialEFT/ExactOrder.lean",
+          "line": 52,
+          "name": "exact_order"
+        },
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 81,
+          "name": "exact_lower"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary field",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "all odd binary extension degrees, including one",
+      "locations": [
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 9,
+          "name": "Binary"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 11,
+          "name": "binary_card"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 16,
+          "name": "Twist"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 22,
+          "name": "full_power"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 29,
+          "name": "frob"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 35,
+          "name": "twist"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 41,
+          "name": "twist_apply"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 43,
+          "name": "twist_inv"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 52,
+          "name": "fixed"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 61,
+          "name": "no_shift"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 69,
+          "name": "norm"
+        },
+        {
+          "file": "PartialEFT/Twist.lean",
+          "line": 78,
+          "name": "norm_zero"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary directions",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "local equations and projective ovoid, including exceptional direction",
+      "locations": [
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 10,
+          "name": "difference"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 21,
+          "name": "reverse_norm"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 41,
+          "name": "secant"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 56,
+          "name": "ray"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 65,
+          "name": "unique_ray"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 73,
+          "name": "skew"
+        },
+        {
+          "file": "PartialEFT/Ovoid.lean",
+          "line": 82,
+          "name": "no_third"
+        },
+        {
+          "file": "PartialEFT/Coordinates.lean",
+          "line": 10,
+          "name": "Equations"
+        },
+        {
+          "file": "PartialEFT/Coordinates.lean",
+          "line": 15,
+          "name": "parameter"
+        },
+        {
+          "file": "PartialEFT/Coordinates.lean",
+          "line": 38,
+          "name": "decode"
+        },
+        {
+          "file": "PartialEFT/Coordinates.lean",
+          "line": 58,
+          "name": "pair_unique"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary generator orbit",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "exact orbit on four coordinates, independent of global incidence",
+      "locations": [
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 16,
+          "name": "Reach"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 9,
+          "name": "flip"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 10,
+          "name": "short"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 12,
+          "name": "torus"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 23,
+          "name": "shift_norm"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 28,
+          "name": "scale_norm"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 43,
+          "name": "torus_ray"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 50,
+          "name": "flip_ray"
+        },
+        {
+          "file": "PartialEFT/Panel.lean",
+          "line": 60,
+          "name": "sound"
+        },
+        {
+          "file": "PartialEFT/Transitive.lean",
+          "line": 7,
+          "name": "dilation"
+        },
+        {
+          "file": "PartialEFT/Transitive.lean",
+          "line": 17,
+          "name": "translate"
+        },
+        {
+          "file": "PartialEFT/Transitive.lean",
+          "line": 33,
+          "name": "every_ray"
+        },
+        {
+          "file": "PartialEFT/Transitive.lean",
+          "line": 47,
+          "name": "orbit_eq"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary cone",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "local incidence and degrees at the apex and its generators",
+      "locations": [
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 6,
+          "name": "Direction"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 7,
+          "name": "ConePoint"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 15,
+          "name": "vec"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 24,
+          "name": "unique_vec"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 36,
+          "name": "On"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 50,
+          "name": "complete_line"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 67,
+          "name": "cone"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 88,
+          "name": "Twist.incident"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 100,
+          "name": "direction_count"
+        },
+        {
+          "file": "PartialEFT/Cone.lean",
+          "line": 105,
+          "name": "cone_count"
+        },
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 10,
+          "name": "Chart"
+        },
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 18,
+          "name": "standard"
+        },
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 51,
+          "name": "Chart.apex_degree"
+        },
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 59,
+          "name": "Chart.generator_degree"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary orbit reduction",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "conditional on embedding with closure and one global grading per field",
+      "locations": [
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 81,
+          "name": "Move.transport"
+        },
+        {
+          "file": "PartialEFT/Chamber.lean",
+          "line": 119,
+          "name": "extend"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 10,
+          "name": "flags"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 19,
+          "name": "act"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 26,
+          "name": "flags_order"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 44,
+          "name": "axes"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 47,
+          "name": "Candidate"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 49,
+          "name": "model"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 53,
+          "name": "Compatible"
+        },
+        {
+          "file": "PartialEFT/Orbit.lean",
+          "line": 56,
+          "name": "from_orbits"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary orbit coverage",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "nine representative vertices and two stabilizer identities imply global Layers",
+      "locations": [
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 7,
+          "name": "oddSide"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 14,
+          "name": "ProductOf"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 22,
+          "name": "Apartment"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 47,
+          "name": "Covered"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 57,
+          "name": "neighbors"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 82,
+          "name": "next"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 121,
+          "name": "cover"
+        },
+        {
+          "file": "PartialEFT/Apartment.lean",
+          "line": 141,
+          "name": "descend"
+        },
+        {
+          "file": "PartialEFT/Galleries.lean",
+          "line": 22,
+          "name": "grading"
+        },
+        {
+          "file": "PartialEFT/Galleries.lean",
+          "line": 59,
+          "name": "gradingAt"
+        },
+        {
+          "file": "PartialEFT/Galleries.lean",
+          "line": 66,
+          "name": "girth"
+        },
+        {
+          "file": "PartialEFT/Galleries.lean",
+          "line": 68,
+          "name": "certified"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary matrix filtration",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "explicit Wilson support tables and conditional transport of the coordinate levels",
+      "locations": [
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 7,
+          "name": "mirror"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 15,
+          "name": "entries"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 22,
+          "name": "row"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 34,
+          "name": "wt"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 39,
+          "name": "root_table"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 42,
+          "name": "mirror_table"
+        },
+        {
+          "file": "PartialEFT/Bands.lean",
+          "line": 53,
+          "name": "path_table"
+        },
+        {
+          "file": "PartialEFT/Transport.lean",
+          "line": 8,
+          "name": "Tracks"
+        },
+        {
+          "file": "PartialEFT/Transport.lean",
+          "line": 29,
+          "name": "Sparse"
+        },
+        {
+          "file": "PartialEFT/Transport.lean",
+          "line": 45,
+          "name": "reflTrack"
+        },
+        {
+          "file": "PartialEFT/Transport.lean",
+          "line": 69,
+          "name": "Positive"
+        },
+        {
+          "file": "PartialEFT/Transport.lean",
+          "line": 74,
+          "name": "positiveTrack"
+        },
+        {
+          "file": "PartialEFT/Height.lean",
+          "line": 40,
+          "name": "height"
+        },
+        {
+          "file": "PartialEFT/Height.lean",
+          "line": 45,
+          "name": "height_move"
+        },
+        {
+          "file": "PartialEFT/Height.lean",
+          "line": 98,
+          "name": "base_height"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary global grading",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "no labeling hypothesis, requires the two stabilizer factorizations and action data",
+      "locations": [
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 8,
+          "name": "Data"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 22,
+          "name": "word"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 45,
+          "name": "track"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 60,
+          "name": "rank"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 66,
+          "name": "apartment"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 92,
+          "name": "girth"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 97,
+          "name": "compatible"
+        },
+        {
+          "file": "PartialEFT/Filtration.lean",
+          "line": 101,
+          "name": "geometry"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary lifts",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "closed chart with specified generator lifts gives geometry, optional route",
+      "locations": [
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 17,
+          "name": "Lifts"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 41,
+          "name": "progress"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 50,
+          "name": "point"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 65,
+          "name": "translate"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 80,
+          "name": "pencil"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 91,
+          "name": "factor"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 115,
+          "name": "data"
+        },
+        {
+          "file": "PartialEFT/Lifts.lean",
+          "line": 120,
+          "name": "from_lifts"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary symbolic substitutions",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "four actual matrices, formal twisted cubics, 1001 equations checked with kernel reduction",
+      "locations": [
+        {
+          "file": "PartialEFT/Parity.lean",
+          "line": 7,
+          "name": "mask"
+        },
+        {
+          "file": "PartialEFT/Parity.lean",
+          "line": 30,
+          "name": "readBits"
+        },
+        {
+          "file": "PartialEFT/Parity.lean",
+          "line": 35,
+          "name": "expand"
+        },
+        {
+          "file": "PartialEFT/Parity.lean",
+          "line": 52,
+          "name": "same"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 9,
+          "name": "pack"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 20,
+          "name": "pull"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 28,
+          "name": "move"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 29,
+          "name": "term"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 40,
+          "name": "pull_term"
+        },
+        {
+          "file": "PartialEFT/Cubic.lean",
+          "line": 53,
+          "name": "pull_row"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 16,
+          "name": "weights"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 71,
+          "name": "degree"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 74,
+          "name": "rho"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 102,
+          "name": "sigma"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 130,
+          "name": "long"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 158,
+          "name": "short"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 187,
+          "name": "Packet"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 199,
+          "name": "agrees"
+        },
+        {
+          "file": "PartialEFT/WilsonOps.lean",
+          "line": 202,
+          "name": "test"
+        },
+        {
+          "file": "PartialEFT/Relations.lean",
+          "line": 1091,
+          "name": "book"
+        },
+        {
+          "file": "PartialEFT/Seal.lean",
+          "line": 4,
+          "name": "Verified"
+        },
+        {
+          "file": "PartialEFT/Seal.lean",
+          "line": 83,
+          "name": "verified"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary invariant",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "diagonal characters and word induction over characteristic two",
+      "locations": [
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 7,
+          "name": "diagonal"
+        },
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 15,
+          "name": "char_twist"
+        },
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 29,
+          "name": "diag_row"
+        },
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 38,
+          "name": "Relations"
+        },
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 50,
+          "name": "Relations.torus"
+        },
+        {
+          "file": "PartialEFT/Torus.lean",
+          "line": 58,
+          "name": "Relations.applyOp"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 5,
+          "name": "Generator"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 9,
+          "name": "act"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 17,
+          "name": "word"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 28,
+          "name": "inverse_table"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 47,
+          "name": "act_injective"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 81,
+          "name": "separate"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 96,
+          "name": "seed"
+        },
+        {
+          "file": "PartialEFT/Words.lean",
+          "line": 106,
+          "name": "preserve"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary apex return",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "arbitrary finite words, all elements of the generated finite-field subgroup",
+      "locations": [
+        {
+          "file": "PartialEFT/Extract.lean",
+          "line": 8,
+          "name": "bounded"
+        },
+        {
+          "file": "PartialEFT/Extract.lean",
+          "line": 19,
+          "name": "elimination"
+        },
+        {
+          "file": "PartialEFT/Extract.lean",
+          "line": 22,
+          "name": "residual"
+        },
+        {
+          "file": "PartialEFT/Extract.lean",
+          "line": 43,
+          "name": "six_support"
+        },
+        {
+          "file": "PartialEFT/Extract.lean",
+          "line": 76,
+          "name": "five_support"
+        },
+        {
+          "file": "PartialEFT/Direction.lean",
+          "line": 6,
+          "name": "coordinates"
+        },
+        {
+          "file": "PartialEFT/Direction.lean",
+          "line": 8,
+          "name": "nontrivial_block"
+        },
+        {
+          "file": "PartialEFT/Direction.lean",
+          "line": 29,
+          "name": "equations"
+        },
+        {
+          "file": "PartialEFT/Direction.lean",
+          "line": 56,
+          "name": "Returns"
+        },
+        {
+          "file": "PartialEFT/Direction.lean",
+          "line": 59,
+          "name": "conclude"
+        },
+        {
+          "file": "PartialEFT/Stabilizer.lean",
+          "line": 14,
+          "name": "return_word"
+        },
+        {
+          "file": "PartialEFT/Stabilizer.lean",
+          "line": 24,
+          "name": "ambient"
+        },
+        {
+          "file": "PartialEFT/Stabilizer.lean",
+          "line": 34,
+          "name": "realization"
+        },
+        {
+          "file": "PartialEFT/Stabilizer.lean",
+          "line": 75,
+          "name": "apex"
+        },
+        {
+          "file": "PartialEFT/Stabilizer.lean",
+          "line": 90,
+          "name": "stabilizer"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary closed pencil",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "exact neighborhood in full flag orbit and degree q²+1",
+      "locations": [
+        {
+          "file": "PartialEFT/Pencil.lean",
+          "line": 25,
+          "name": "pencil"
+        },
+        {
+          "file": "PartialEFT/Pencil.lean",
+          "line": 68,
+          "name": "plane_eq"
+        },
+        {
+          "file": "PartialEFT/Pencil.lean",
+          "line": 96,
+          "name": "no_extra"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 28,
+          "name": "rotate"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 32,
+          "name": "shear"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 37,
+          "name": "dilate"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 85,
+          "name": "lift"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 106,
+          "name": "all_planes"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 112,
+          "name": "closed"
+        },
+        {
+          "file": "PartialEFT/Apex.lean",
+          "line": 125,
+          "name": "binary_closed"
+        },
+        {
+          "file": "PartialEFT/Star.lean",
+          "line": 7,
+          "name": "distinct"
+        },
+        {
+          "file": "PartialEFT/Star.lean",
+          "line": 16,
+          "name": "graph"
+        },
+        {
+          "file": "PartialEFT/Star.lean",
+          "line": 37,
+          "name": "right_regular"
+        },
+        {
+          "file": "PartialEFT/Star.lean",
+          "line": 52,
+          "name": "binary_regular"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary factorization",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "both image factorizations and sparse matrix hypotheses",
+      "locations": [
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 11,
+          "name": "support_table"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 29,
+          "name": "short_sparse"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 32,
+          "name": "long_sparse"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 35,
+          "name": "diag_sparse"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 41,
+          "name": "mirror_sparse"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 46,
+          "name": "square"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 60,
+          "name": "fixed"
+        },
+        {
+          "file": "PartialEFT/Actions.lean",
+          "line": 79,
+          "name": "generators"
+        },
+        {
+          "file": "PartialEFT/RightPanel.lean",
+          "line": 52,
+          "name": "translate_plane"
+        },
+        {
+          "file": "PartialEFT/RightPanel.lean",
+          "line": 63,
+          "name": "every_plane"
+        },
+        {
+          "file": "PartialEFT/RightPanel.lean",
+          "line": 74,
+          "name": "right_factor"
+        },
+        {
+          "file": "PartialEFT/LeftPanel.lean",
+          "line": 15,
+          "name": "point_inj"
+        },
+        {
+          "file": "PartialEFT/LeftPanel.lean",
+          "line": 31,
+          "name": "normalized"
+        },
+        {
+          "file": "PartialEFT/LeftPanel.lean",
+          "line": 102,
+          "name": "classify"
+        },
+        {
+          "file": "PartialEFT/LeftPanel.lean",
+          "line": 114,
+          "name": "produce"
+        },
+        {
+          "file": "PartialEFT/LeftPanel.lean",
+          "line": 133,
+          "name": "left_factor"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 auxiliary uniform family",
+      "reader_ranges": [
+        [
+          924,
+          931
+        ]
+      ],
+      "scope": "all odd binary extension degrees, corrected point-count theorem without a geometry premise",
+      "locations": [
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 8,
+          "name": "actionData"
+        },
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 36,
+          "name": "left_regular"
+        },
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 57,
+          "name": "octagon"
+        },
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 64,
+          "name": "family"
+        },
+        {
+          "file": "PartialEFT/OctagonFamily.lean",
+          "line": 79,
+          "name": "ree_tits"
+        },
+        {
+          "file": "PartialEFT/Unconditional.lean",
+          "line": 7,
+          "name": "to_window"
+        }
+      ]
+    },
+    {
+      "claim": "B.1 and 2.1 budget limits",
+      "reader_ranges": [
+        [
+          397,
+          399
+        ],
+        [
+          888,
+          895
+        ]
+      ],
+      "scope": "uniform exact orders N≥2, f≥1, N≤(Cf)^11, independent caps and converses",
+      "locations": [
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 11,
+          "name": "Achieves"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 16,
+          "name": "sizeFactor"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 20,
+          "name": "small_order"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 41,
+          "name": "all_orders"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 53,
+          "name": "saturated"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 77,
+          "name": "capacity"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 86,
+          "name": "compare_min"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 93,
+          "name": "transfer"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 98,
+          "name": "uncapped_dense"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 108,
+          "name": "dense_limit"
+        },
+        {
+          "file": "PartialEFT/Sharp.lean",
+          "line": 121,
+          "name": "linear_limit"
+        }
+      ]
+    },
+    {
+      "claim": "Technical overview greedy decision",
+      "reader_ranges": [
+        [
+          279,
+          285
+        ],
+        [
+          410,
+          425
+        ]
+      ],
+      "scope": "same scan for a common order refining weights, including ties and faults at the candidate",
+      "locations": [
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 12,
+          "name": "overviewTest"
+        },
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 18,
+          "name": "prefix_bound"
+        },
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 39,
+          "name": "overview_iff"
+        },
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 75,
+          "name": "same_scan"
+        },
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 107,
+          "name": "threeCycle"
+        },
+        {
+          "file": "PartialEFT/Overview.lean",
+          "line": 113,
+          "name": "triangle_survives"
+        }
+      ]
+    },
+    {
+      "claim": "Structural extremum",
+      "reader_ranges": [
+        [
+          329,
+          333
+        ],
+        [
+          369,
+          383
+        ]
+      ],
+      "scope": "attained maximum over actual finite simple graphs of girth greater than 2k",
+      "locations": [
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 9,
+          "name": "High"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 12,
+          "name": "Realized"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 16,
+          "name": "gamma"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 20,
+          "name": "attained"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 27,
+          "name": "maximal"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 174,
+          "name": "high_iff"
+        }
+      ]
+    },
+    {
+      "claim": "Structural EFT implication",
+      "reader_ranges": [
+        [
+          329,
+          333
+        ],
+        [
+          384,
+          402
+        ]
+      ],
+      "scope": "odd k conditional on uniform upper and hard inputs on a square-budget slice, k=7 needs only the hypothetical upper",
+      "locations": [
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 37,
+          "name": "Hypothesis"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 46,
+          "name": "Hard"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 53,
+          "name": "hard_seven"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 66,
+          "name": "choose"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 93,
+          "name": "cancel_scale"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 107,
+          "name": "absorb"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 123,
+          "name": "Extremal"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 127,
+          "name": "implication"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 138,
+          "name": "seven"
+        }
+      ]
+    },
+    {
+      "claim": "Structural Moore substitution",
+      "reader_ranges": [
+        [
+          384,
+          396
+        ]
+      ],
+      "scope": "conditional arithmetic with the Moore estimate and structural estimate supplied",
+      "locations": [
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 184,
+          "name": "rounded"
+        },
+        {
+          "file": "PartialEFT/Structural.lean",
+          "line": 143,
+          "name": "via_moore"
+        }
+      ]
+    },
+    {
+      "claim": "Structural VFT aside",
+      "reader_ranges": [
+        [
+          58,
+          63
+        ],
+        [
+          380,
+          383
+        ]
+      ],
+      "scope": "conditional on the cited upper estimate and a hypothetical lower with adequate coverage at integral quotients ≥2",
+      "locations": [
+        {
+          "file": "PartialEFT/VertexAside.lean",
+          "line": 9,
+          "name": "surviving"
+        },
+        {
+          "file": "PartialEFT/VertexAside.lean",
+          "line": 13,
+          "name": "VFT"
+        },
+        {
+          "file": "PartialEFT/VertexAside.lean",
+          "line": 19,
+          "name": "VertexUpper"
+        },
+        {
+          "file": "PartialEFT/VertexAside.lean",
+          "line": 27,
+          "name": "VertexHard"
+        },
+        {
+          "file": "PartialEFT/VertexAside.lean",
+          "line": 33,
+          "name": "vertex_implication"
+        }
+      ]
+    },
+    {
+      "claim": "Section 4.1 two-role pruning",
+      "reader_ranges": [
+        [
+          487,
+          498
+        ]
+      ],
+      "scope": "remove all initially heavy edges, retain at least half",
+      "locations": [
+        {
+          "file": "PartialEFT/AuthorPrune.lean",
+          "line": 7,
+          "name": "load"
+        },
+        {
+          "file": "PartialEFT/AuthorPrune.lean",
+          "line": 12,
+          "name": "prune_both"
+        }
+      ]
+    },
+    {
+      "claim": "Section 4.1 projected cycles",
+      "reader_ranges": [
+        [
+          499,
+          506
+        ]
+      ],
+      "scope": "the same maximum has a witness on a simple subcycle of the projected trail",
+      "locations": [
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 8,
+          "name": "Projects"
+        },
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 14,
+          "name": "Projects.link"
+        },
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 19,
+          "name": "Projects.walk"
+        },
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 26,
+          "name": "Simple.trail"
+        },
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 48,
+          "name": "Projects.subcycle"
+        },
+        {
+          "file": "PartialEFT/SplitCycle.lean",
+          "line": 60,
+          "name": "Projects.strong"
+        }
+      ]
+    },
+    {
+      "claim": "Section 4.1 equitable splits",
+      "reader_ranges": [
+        [
+          499,
+          506
+        ]
+      ],
+      "scope": "fixed initial average d at least one, n to 2n vertices and maximum below eight times the final average",
+      "locations": [
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 8,
+          "name": "starAt"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 10,
+          "name": "deg"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 13,
+          "name": "handshake"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 26,
+          "name": "halfEnd"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 29,
+          "name": "back"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 34,
+          "name": "bisect"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 50,
+          "name": "bisect_project"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 54,
+          "name": "new_stars"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 77,
+          "name": "Splits"
+        },
+        {
+          "file": "PartialEFT/Bisect.lean",
+          "line": 85,
+          "name": "Splits.projects"
+        },
+        {
+          "file": "PartialEFT/NormalizeDegree.lean",
+          "line": 8,
+          "name": "largeStars"
+        },
+        {
+          "file": "PartialEFT/NormalizeDegree.lean",
+          "line": 11,
+          "name": "large_limit"
+        },
+        {
+          "file": "PartialEFT/NormalizeDegree.lean",
+          "line": 20,
+          "name": "increases"
+        },
+        {
+          "file": "PartialEFT/NormalizeDegree.lean",
+          "line": 53,
+          "name": "terminate"
+        },
+        {
+          "file": "PartialEFT/NormalizeDegree.lean",
+          "line": 80,
+          "name": "degree_normalization"
+        }
+      ]
+    },
+    {
+      "claim": "Lemma 4.4 direct expectation",
+      "reader_ranges": [
+        [
+          542,
+          613
+        ]
+      ],
+      "scope": "exact p=8k/d, cleaned edge and path means at least 3nk and 2nk",
+      "locations": [
+        {
+          "file": "PartialEFT/Rate.lean",
+          "line": 8,
+          "name": "drawn"
+        },
+        {
+          "file": "PartialEFT/Rate.lean",
+          "line": 13,
+          "name": "color_fibers"
+        },
+        {
+          "file": "PartialEFT/Rate.lean",
+          "line": 36,
+          "name": "total_drawn"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 8,
+          "name": "sampled"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 9,
+          "name": "pairsKept"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 10,
+          "name": "cleaned"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 12,
+          "name": "delete_charge"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 18,
+          "name": "remaining"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 21,
+          "name": "remaining_iff"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 31,
+          "name": "census_le"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 43,
+          "name": "alpha_bound"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 63,
+          "name": "three_mean"
+        },
+        {
+          "file": "PartialEFT/DirectMean.lean",
+          "line": 93,
+          "name": "two_mean"
+        },
+        {
+          "file": "PartialEFT/AuthorCount.lean",
+          "line": 10,
+          "name": "lemma44_direct"
+        },
+        {
+          "file": "PartialEFT/AuthorCount.lean",
+          "line": 48,
+          "name": "direct_combine"
+        },
+        {
+          "file": "PartialEFT/AuthorSides.lean",
+          "line": 12,
+          "name": "sampled_strong"
+        }
+      ]
+    },
+    {
+      "claim": "Theorems 4.1, 1.4, 1.6 via splitting",
+      "reader_ranges": [
+        [
+          187,
+          200
+        ],
+        [
+          243,
+          256
+        ],
+        [
+          457,
+          473
+        ],
+        [
+          749,
+          827
+        ]
+      ],
+      "scope": "both scans, unchanged stretch and faults, direct expectation and the polynomial list implementation",
+      "locations": [
+        {
+          "file": "PartialEFT/AuthorRoute.lean",
+          "line": 11,
+          "name": "split_arithmetic"
+        },
+        {
+          "file": "PartialEFT/AuthorRoute.lean",
+          "line": 39,
+          "name": "theorem41_split"
+        },
+        {
+          "file": "PartialEFT/AuthorRoute.lean",
+          "line": 63,
+          "name": "both_split"
+        },
+        {
+          "file": "PartialEFT/Exponents.lean",
+          "line": 8,
+          "name": "Printed"
+        }
+      ]
+    },
+    {
+      "claim": "B.2 and B.3 equivalence",
+      "reader_ranges": [
+        [
+          900,
+          903
+        ],
+        [
+          924,
+          946
+        ]
+      ],
+      "scope": "exclusion of corrected polygons of sizes 2 to 7 iff incidence girth at least 16",
+      "locations": [
+        {
+          "file": "PartialEFT/AuthorSides.lean",
+          "line": 33,
+          "name": "polygon_iff"
+        }
+      ]
+    },
+    {
+      "claim": "B.1 two-sided raw size estimates",
+      "reader_ranges": [
+        [
+          948,
+          1010
+        ]
+      ],
+      "scope": "both copied sides and edge counts in both original and final parameters",
+      "locations": [
+        {
+          "file": "PartialEFT/AuthorSides.lean",
+          "line": 41,
+          "name": "copied_side"
+        },
+        {
+          "file": "PartialEFT/AuthorSides.lean",
+          "line": 61,
+          "name": "copied_counts"
+        }
+      ]
+    }
+  ]
+}

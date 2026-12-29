@@ -1,0 +1,4 @@
+PASS equitable split of degree-20 hub creates a simple 6-cycle
+PASS 66064 incidence structures, 15790 acyclic structures with a literal 2-gon
+PASS 35400 coloring cases with three separate survival counts
+PASS 5307 normalization cases and 33540 prescribed budget cases

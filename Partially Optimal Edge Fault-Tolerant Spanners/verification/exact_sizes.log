@@ -1,0 +1,2 @@
+PASS 12002 exact-size trials including both scale limits and their overlap
+PASS 4914 geometry-free quartic overlaps

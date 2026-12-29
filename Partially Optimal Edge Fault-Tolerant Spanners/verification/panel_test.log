@@ -1,0 +1,5 @@
+PASS q 2 orbit 5 homogeneous tests 16 interior secant points 10
+PASS q 8 orbit 65 homogeneous tests 4096 interior secant points 14560
+PASS q 32 orbit 1025 homogeneous tests 1048576 interior secant points 23250
+PASS q 128 orbit 16385 homogeneous tests 66385 interior secant points 95250
+PASS even-degree and zero-chart negative controls

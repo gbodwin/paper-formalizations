@@ -29,3 +29,7 @@ srcDir = "Unconditional Lower Bounds for Degree Fault Tolerant Spanners"
 [[lean_lib]]
 name = "SlackSparsification"
 srcDir = "A Note on Distance-Preserving Graph Sparsification"
+
+[[lean_lib]]
+name = "PartialEFT"
+srcDir = "Partially Optimal Edge Fault-Tolerant Spanners"

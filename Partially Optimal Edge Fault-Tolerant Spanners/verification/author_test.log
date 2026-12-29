@@ -1,0 +1,5 @@
+PASS 184756 ordered equitable divisions and 514800 six-cycle projections
+PASS repeated dense splits, 640 to 791 vertices, 10935 edges, 12 orders
+PASS repeated-deletion mean 2113505/4096 at probability 1/16
+PASS pointwise path inequality for 200 ordered incidence samples
+PASS 72 two-sided raw counts

@@ -1,0 +1,26 @@
+{
+  "source": "arXiv:2102.11360v1",
+  "base_commit": "dc376e8efac8c1bc236abbe68d296060d7ba4142",
+  "archive_sha256": "6440b2707a6b4c0dc72e2d72fcec40fd375d93b2284947c0dc45c8d7d2fa7d52",
+  "archive_description": "SHA-256 of the complete verified package before the proof-only export. The HTML companion, workspace survey and historical progress logs are excluded. The archived verification manifest describes that original package.",
+  "scope": "Original internal results under the corrections, conventions and parameter scopes in Author.md, Repairs.md and Ledger.md. Conjecture 1.5 remains open. Attributed prior results are context.",
+  "proof_export": "All Lean sources, verifier, root configuration, source pin, author crosswalk, theorem ledger, signatures, dependency and strict replay receipts are unchanged.",
+  "edited_documents": [
+    "README.md",
+    "Algebra.md",
+    "Filtration.md",
+    "Repairs.md"
+  ],
+  "checksums": "SHA256SUMS lists the published package relative to the repository root, including the four root build and license files. It excludes itself.",
+  "review": "Independent Codex mathematical review and follow-up of both directions of the copied graph estimates, preservation of strong blocking and polygon equivalence. No human sign-off claimed.",
+  "lean_modules": 76,
+  "audited_declarations": 2040,
+  "reader_sha256": "aebe83d515303e970c8eef6defdfca1af8fbdd16dfcb1d2349ac2f3700181362",
+  "ci_scope": "Inherited GitHub workflow covers other default targets. verification/final.log records strict verification of the explicit PartialEFT target.",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "kernel": "leanchecker --fresh -v PartialEFT"
+}

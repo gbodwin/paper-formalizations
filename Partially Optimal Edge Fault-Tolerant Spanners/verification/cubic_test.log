@@ -1,0 +1,5 @@
+PASS four matrices match the earlier Wilson columns and all 26 diagonal weights match after scalar shift
+PASS 1001 independent formal equations, 8996 terms, both seed exclusions, all symbolic degrees
+PASS 4004 substitutions, 140110 expanded monomials, 4004 single-deletion errors detected
+PASS 20 anchor eliminations, sixth coordinate removed, exceptional branch and two chart identities
+PASS spurious apex-fixing shear rejected by rows [10]

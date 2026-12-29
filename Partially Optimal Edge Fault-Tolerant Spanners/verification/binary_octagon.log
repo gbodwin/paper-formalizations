@@ -1,0 +1,3 @@
+PASS q=2, point count 2925, line count 1755, edges 8775
+PASS all 4680 roots, diameter 8, unique predecessor below level 8
+dual edge-list SHA256 275549d269bd952e8cf18282cc9a202b8265f0d149f00be47b4cb9282b27a59c

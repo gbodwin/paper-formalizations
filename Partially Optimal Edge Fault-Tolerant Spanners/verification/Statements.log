@@ -1,0 +1,1163 @@
+structure PartialEFT.Graph (V E : Type) : Type
+number of parameters: 2
+fields:
+  PartialEFT.Graph.left : E → V
+  PartialEFT.Graph.right : E → V
+  PartialEFT.Graph.loopless : ∀ (e : E), self.left e ≠ self.right e
+  PartialEFT.Graph.simple : ∀ (e d : E),
+      self.left e = self.left d ∧ self.right e = self.right d ∨
+          self.left e = self.right d ∧ self.right e = self.left d →
+        e = d
+constructor:
+  PartialEFT.Graph.mk {V E : Type} (left right : E → V) (loopless : ∀ (e : E), left e ≠ right e)
+    (simple : ∀ (e d : E), left e = left d ∧ right e = right d ∨ left e = right d ∧ right e = left d → e = d) :
+    Graph V E
+def PartialEFT.Graph.Link : {V E : Type} → Graph V E → E → V → V → Prop :=
+fun {V E} G e s t => G.left e = s ∧ G.right e = t ∨ G.left e = t ∧ G.right e = s
+inductive PartialEFT.Graph.Walk : {V E : Type} → Graph V E → V → V → List E → Prop
+number of parameters: 3
+constructors:
+PartialEFT.Graph.Walk.nil : ∀ {V E : Type} {G : Graph V E} (s : V), G.Walk s s []
+PartialEFT.Graph.Walk.cons : ∀ {V E : Type} {G : Graph V E} {s u t : V} {e : E} {p : List E},
+  G.Link e s u → G.Walk u t p → G.Walk s t (e :: p)
+def PartialEFT.Graph.Simple : {V E : Type} → Graph V E → V → V → List E → Prop :=
+fun {V E} G s t p => ∀ (a b c : List E) (x : V), p = a ++ b ++ c → G.Walk s x a → G.Walk x x b → G.Walk x t c → b = []
+def PartialEFT.Graph.EFT : {V E : Type} →
+  [LinearOrder E] → Graph V E → (E → ENNReal) → Finset E → Finset E → ℕ → ℕ → Prop :=
+fun {V E} [LinearOrder E] G w D H f r =>
+  H ⊆ D ∧ ∀ F ⊆ D, F.card ≤ f → ∀ (s t : V), G.dist w (H \ F) s t ≤ ↑r * G.dist w (D \ F) s t
+def PartialEFT.Graph.dist : {V E : Type} → Graph V E → (E → ENNReal) → Finset E → V → V → ENNReal :=
+fun {V E} G w H s t => ⨅ p, cost w ↑p
+def PartialEFT.Graph.Strong : {V E : Type} → [LinearOrder E] → Graph V E → Finset E → Finset (E × E) → ℕ → Prop :=
+fun {V E} [LinearOrder E] G H B r =>
+  (∀ z ∈ B, z.1 ∈ H ∧ z.2 ∈ H ∧ z.2 < z.1) ∧
+    ∀ e ∈ H,
+      ∀ (s t : V),
+        G.Link e s t →
+          ∀ (p : List E), G.Walk s t p → G.Simple s t p → p.length < r → (∀ d ∈ p, d ∈ H ∧ d < e) → ∃ d ∈ p, (e, d) ∈ B
+def PartialEFT.Graph.Free : {E : Type} → Finset (E × E) → List E → Prop :=
+fun {E} B p => ∀ e ∈ p, ∀ d ∈ p, (e, d) ∉ B
+def PartialEFT.Graph.Alt : {E : Type} → [LinearOrder E] → List E → Prop :=
+fun {E} [LinearOrder E] p =>
+  ∀ (a : List E) (e d : E) (b : List E), p = a ++ e :: d :: b → (a.length % 2 = 0 → e < d) ∧ (a.length % 2 = 1 → d < e)
+structure PartialEFT.Graph.Good {V E : Type} [LinearOrder E] (G : Graph V E) (H : Finset E) (B : Finset (E × E))
+  (s t : V) (p : List E) : Prop
+number of parameters: 9
+fields:
+  PartialEFT.Graph.Good.walk : G.Walk s t p
+  PartialEFT.Graph.Good.edges : ∀ e ∈ p, e ∈ H
+  PartialEFT.Graph.Good.trail : p.Nodup
+  PartialEFT.Graph.Good.free : Free B p
+  PartialEFT.Graph.Good.alt : Alt p
+constructor:
+  PartialEFT.Graph.Good.mk {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {s t : V}
+    {p : List E} (walk : G.Walk s t p) (edges : ∀ e ∈ p, e ∈ H) (trail : p.Nodup) (free : Free B p) (alt : Alt p) :
+    G.Good H B s t p
+def PartialEFT.Graph.Size : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n m k f => m ≤ 32 * k * n * f ∨ m ^ k ≤ (48 * k ^ 2) ^ k * n ^ (k + 1) * f ^ (k / 2)
+def PartialEFT.Graph.test₁ : {V E : Type} → [LinearOrder E] → Graph V E → (E → ENNReal) → ℕ → ℕ → Finset E → E → Prop :=
+fun {V E} [LinearOrder E] G w f r H e => ∃ F ⊆ H, F.card ≤ f ∧ ↑r * w e < G.dist w (H \ F) (G.left e) (G.right e)
+def PartialEFT.Graph.test₂ : {V E : Type} → [LinearOrder E] → Graph V E → ℕ → ℕ → Finset E → E → Prop :=
+fun {V E} [LinearOrder E] G f r H e => G.cutTest e r H f
+def PartialEFT.Incidence.Lower : (V E : Type) →
+  [Fintype V] → [Fintype E] → [LinearOrder E] → Graph V E → ℕ → ℕ → ℕ → Prop :=
+fun V E [Fintype V] [Fintype E] [LinearOrder E] G c f t =>
+  t ≤ Fintype.card V ∧
+    Fintype.card V ≤ 2 * c * f ^ 11 ∧
+      ∀ (H : Finset E),
+        G.EFT (fun x => 1) Finset.univ H f 13 →
+          H = Finset.univ ∧ f ^ 3 * Fintype.card V ^ 8 ≤ 4 ^ 3 * (2 * c) ^ 8 * H.card ^ 7
+def PartialEFT.Incidence.ReeTits : ℕ → Prop :=
+fun c => ∀ (t : ℕ), ∃ q, t ≤ q ∧ 0 < q ∧ ∃ L R E x x_1 x_2 I, I.Data q c
+structure PartialEFT.Incidence.Data {L R E : Type} [Fintype L] [Fintype R] (I : Incidence L R E) (q c : ℕ) : Prop
+number of parameters: 8
+fields:
+  PartialEFT.Incidence.Data.points : q ^ 11 ≤ Fintype.card L
+  PartialEFT.Incidence.Data.points' : Fintype.card L ≤ c * q ^ 11
+  PartialEFT.Incidence.Data.lines : Fintype.card R ≤ c * q ^ 10
+  PartialEFT.Incidence.Data.degree : ∀ (x : L), ∃ S, q ≤ S.card ∧ ∀ e ∈ S, I.point e = x
+  PartialEFT.Incidence.Data.polygons : ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j
+constructor:
+  PartialEFT.Incidence.Data.mk {L R E : Type} [Fintype L] [Fintype R] {I : Incidence L R E} {q c : ℕ}
+    (points : q ^ 11 ≤ Fintype.card L) (points' : Fintype.card L ≤ c * q ^ 11) (lines : Fintype.card R ≤ c * q ^ 10)
+    (degree : ∀ (x : L), ∃ S, q ≤ S.card ∧ ∀ e ∈ S, I.point e = x)
+    (polygons : ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j) : I.Data q c
+PartialEFT.Graph.main {V E : Type} [Fintype E] [Fintype V] {k f : ℕ} (G : Graph V E) (w : E → ENNReal) (D : Finset E)
+  (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) :
+  have H := greedy (G.test₁ w f (2 * k - 1)) D;
+  have J := greedy (G.test₂ f (2 * k - 1)) D;
+  (G.EFT w D H f (2 * k - 1) ∧ Size (Fintype.card V) H.card k f) ∧
+    G.EFT w D J f (2 * k - 1) ∧ Size (Fintype.card V) J.card k ((2 * k - 1) * f)
+PartialEFT.Graph.theorem14 {V E : Type} [LinearOrder E] {k f : ℕ} [Fintype V] [Fintype E] {w : E → ENNReal}
+  (G : Graph V E) (hw : Monotone w) (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (D : Finset E) :
+  have H := greedy (G.test₁ w f (2 * k - 1)) D;
+  G.EFT w D H f (2 * k - 1) ∧ Size (Fintype.card V) H.card k f
+PartialEFT.algorithm {V E : Type} [Fintype E] [Fintype V] [LinearOrder V] {k f : ℕ} (G : Graph V E) (w : E → ENNReal)
+  (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (D : Finset E) :
+  have z := G.run (2 * k - 1) f D;
+  G.EFT w D z.1 f (2 * k - 1) ∧
+    Size (Fintype.card V) z.1.card k ((2 * k - 1) * f) ∧
+      z.2 ≤ D.card ^ 2 ∧ G.visits (2 * k - 1) f D ≤ D.card ^ 2 * layerBound (Fintype.card V) D.card
+PartialEFT.Graph.theorem16 {V E : Type} [LinearOrder E] [LinearOrder V] [Fintype V] [Fintype E] {w : E → ENNReal}
+  {k f : ℕ} (G : Graph V E) (hw : Monotone w) (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (D : Finset E) :
+  have z := G.run (2 * k - 1) f D;
+  G.EFT w D z.1 f (2 * k - 1) ∧ Size (Fintype.card V) z.1.card k ((2 * k - 1) * f) ∧ z.2 ≤ D.card ^ 2
+PartialEFT.Graph.polynomial {V E : Type} [LinearOrder E] [LinearOrder V] [Fintype V] (G : Graph V E) (r f : ℕ)
+  (D : Finset E) : G.visits r f D ≤ D.card ^ 2 * layerBound (Fintype.card V) D.card
+PartialEFT.Graph.lemma31 {V E : Type} {w : E → ENNReal} {k : ℕ} [LinearOrder E] (G : Graph V E) (hw : Monotone w)
+  (f : ℕ) (hk : 0 < k) (D : Finset E) :
+  have H := greedy (G.test₁ w f (2 * k - 1)) D;
+  G.EFT w D H f (2 * k - 1) ∧ ∃ B, G.Strong H B (2 * k) ∧ B.card ≤ H.card * f
+PartialEFT.Graph.lemma32 {V E : Type} {w : E → ENNReal} {k : ℕ} [LinearOrder E] (G : Graph V E) (hw : Monotone w)
+  (f : ℕ) (hk : 0 < k) (D : Finset E) :
+  have H := greedy (G.test₂ f (2 * k - 1)) D;
+  G.EFT w D H f (2 * k - 1) ∧ ∃ B, G.Strong H B (2 * k) ∧ B.card ≤ H.card * ((2 * k - 1) * f)
+PartialEFT.Graph.theorem41 {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {k f : ℕ}
+  [Fintype V] [Fintype E] (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (strong : G.Strong H B (2 * k))
+  (budget : B.card ≤ H.card * f) : Size (Fintype.card V) H.card k f
+PartialEFT.Graph.lemma42 {V E : Type} [LinearOrder E] {H : Finset E} {k : ℕ} [Fintype V] (G : Graph V E)
+  (hn : 0 < Fintype.card V) (hk : 0 < k) (large : k * Fintype.card V ≤ H.card) : ∃ p, G.Trail H k p
+PartialEFT.Graph.lemma43 {V E : Type} [LinearOrder E] {H : Finset E} {k : ℕ} [Fintype V] (G : Graph V E)
+  (hn : 0 < Fintype.card V) (hk : 0 < k) (large : 2 * k * Fintype.card V ≤ H.card) (C : Finset (List E))
+  (cover : ∀ (p : List E), G.Trail H k p → p ∈ C) : k * Fintype.card V ≤ C.card
+PartialEFT.Graph.lemma44 {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {k f q : ℕ}
+  [Fintype V] [Fintype E] (hn : 0 < Fintype.card V) (hk : 0 < k) (strong : G.Strong H B (2 * k))
+  (block : B.card ≤ H.card * f) (hq : 0 < q) (a : 2 * f ≤ q) (d : 4 * (k * Fintype.card V) * q ≤ H.card)
+  (C : Finset (List E)) (cover : ∀ (p : List E), (∃ s t, G.Paths H B s t k p ∧ G.Simple s t p) → p ∈ C) :
+  k * Fintype.card V * q ^ k ≤ C.card
+PartialEFT.Graph.lemma45 {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {k f : ℕ}
+  (strong : G.Strong H B (2 * k)) (loc : Local H B f) (s t : V) :
+  ∃ M, M.card ≤ k * f + 1 ∧ ∀ (e : E), G.Candidate H B s t k e → e ∈ M
+PartialEFT.Graph.lemma46 {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {k f j : ℕ}
+  (strong : G.Strong H B (2 * k)) (loc : Local H B f) (s t : V) (le : j ≤ k) :
+  Covered (G.Paths H B s t j) (P k f ^ (j / 2))
+PartialEFT.Incidence.corollaryB3 {L R E : Type} [Fintype L] [Fintype R] [Fintype E] {q c : ℕ} {I : Incidence L R E}
+  (h : I.Data q c) : I.Girth16 ∧ q ^ 12 ≤ Fintype.card E
+PartialEFT.Incidence.theoremB1 {L R E : Type} [Fintype L] [Fintype R] [Fintype E] {q c f : ℕ} {I : Incidence L R E}
+  (h : I.Data q c) (hq : 0 < q) (hf : q ≤ f) :
+  ∃ a, 0 < a ∧ a * (q * a) ≤ f ∧ Lower (L × Fin a ⊕ R × Fin (q * a)) (Copy E a (q * a)) (I.lift a (q * a)).graph c f q
+PartialEFT.Incidence.theorem21 {c : ℕ} (rt : ReeTits c) (t : ℕ) :
+  ∃ q, t ≤ q ∧ 0 < q ∧ ∀ (f : ℕ), q ≤ f → ∃ V E x x_1 x_2 G, Lower V E G c f t
+PartialEFT.Incidence.lemmaB4 {L R E : Type} (I : Incidence L R E) {a b : ℕ} [LinearOrder (Copy E a b)]
+  (girth : I.Girth16) (z : Copy E a b) {p : List (Copy E a b)}
+  (w : (I.lift a b).graph.Walk ((I.lift a b).graph.left z) ((I.lift a b).graph.right z) p) (nz : z ∉ p)
+  (nf : ∀ d ∈ p, d ∉ siblings z) : 14 < p.length
+PartialEFT.Incidence.forced {L R E : Type} (I : Incidence L R E) {a b : ℕ} [LinearOrder (Copy E a b)] [Fintype E]
+  (girth : I.Girth16) {f r : ℕ} (budget : a * b - 1 ≤ f) (stretch : r ≤ 14) (H : Finset (Copy E a b))
+  (eft : (I.lift a b).graph.EFT (fun x => 1) Finset.univ H f r) : H = Finset.univ
+PartialEFT.linear_term {N f : ℕ} (hn : 2 ≤ N) (hf : f ≤ N) :
+  ∃ V E x x_1 x_2 J,
+    Fintype.card V = N ∧
+      ∀ (r : ℕ) (H : Finset E), J.EFT (fun x => 1) Finset.univ H f r → H = Finset.univ ∧ f * N ≤ 6 * H.card
+structure PartialEFT.Incidence.FullData {L R E : Type} [Fintype L] [Fintype R] (I : Incidence L R E) (q c : ℕ) : Prop
+number of parameters: 8
+parents:
+  PartialEFT.Incidence.FullData.toData : I.Data q c
+fields:
+  PartialEFT.Incidence.Data.points : q ^ 11 ≤ Fintype.card L
+  PartialEFT.Incidence.Data.points' : Fintype.card L ≤ c * q ^ 11
+  PartialEFT.Incidence.Data.lines : Fintype.card R ≤ c * q ^ 10
+  PartialEFT.Incidence.Data.degree : ∀ (x : L), ∃ S, q ≤ S.card ∧ ∀ e ∈ S, I.point e = x
+  PartialEFT.Incidence.Data.polygons : ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j
+  PartialEFT.Incidence.FullData.linesLower : q ^ 10 ≤ Fintype.card R
+  PartialEFT.Incidence.FullData.degreeUpper : ∀ (x : L) (S : Finset E), (∀ e ∈ S, I.point e = x) → S.card ≤ c * q
+  PartialEFT.Incidence.FullData.lineSize : ∀ (y : R),
+      ∃ S, (∀ (e : E), e ∈ S ↔ I.line e = y) ∧ q ^ 2 ≤ S.card ∧ S.card ≤ c * q ^ 2
+constructor:
+  PartialEFT.Incidence.FullData.mk {L R E : Type} [Fintype L] [Fintype R] {I : Incidence L R E} {q c : ℕ}
+    (toData : I.Data q c) (linesLower : q ^ 10 ≤ Fintype.card R)
+    (degreeUpper : ∀ (x : L) (S : Finset E), (∀ e ∈ S, I.point e = x) → S.card ≤ c * q)
+    (lineSize : ∀ (y : R), ∃ S, (∀ (e : E), e ∈ S ↔ I.line e = y) ∧ q ^ 2 ≤ S.card ∧ S.card ≤ c * q ^ 2) :
+    I.FullData q c
+field notation resolution order:
+  PartialEFT.Incidence.FullData, PartialEFT.Incidence.Data
+def PartialEFT.Incidence.Joint : (V E : Type) →
+  [Fintype V] → [Fintype E] → [LinearOrder E] → Graph V E → ℕ → ℕ → ℕ → Prop :=
+fun V E [Fintype V] [Fintype E] [LinearOrder E] G c f t =>
+  t ≤ Fintype.card V ∧
+    Fintype.card V ≤ 2 * c * f ^ 11 ∧
+      ∀ (H : Finset E),
+        G.EFT (fun x => 1) Finset.univ H f 13 →
+          H = Finset.univ ∧
+            f ^ 3 * Fintype.card V ^ 8 ≤ 4 ^ 3 * (2 * c) ^ 8 * H.card ^ 7 ∧
+              (f ≤ Fintype.card V → f * Fintype.card V ≤ 6 * H.card)
+PartialEFT.Incidence.fullB3 {L R E : Type} [Fintype L] [Fintype R] [Fintype E] {q c : ℕ} {I : Incidence L R E}
+  (h : I.FullData q c) :
+  I.Girth16 ∧
+    (q ^ 11 ≤ Fintype.card L ∧ Fintype.card L ≤ c * q ^ 11) ∧
+      (q ^ 10 ≤ Fintype.card R ∧ Fintype.card R ≤ c * q ^ 10) ∧
+        q ^ 12 ≤ Fintype.card E ∧ Fintype.card E ≤ c ^ 2 * q ^ 12
+PartialEFT.Incidence.joint21 {c : ℕ} (rt : ReeTits c) (t : ℕ) :
+  ∃ q, t ≤ q ∧ 0 < q ∧ ∀ (f : ℕ), q ≤ f → ∃ V E x x_1 x_2 G, Joint V E G c f t
+PartialEFT.Meter.execute_value {V E : Type} [LinearOrder V] [LinearOrder E] [Fintype V] (G : Graph V E) (A : List V)
+  (L : List E) (k f : ℕ) (all : A.toFinset = Finset.univ) :
+  (execute G A L k f).1 = (G.run (2 * k - 1) f L.toFinset).1.sort fun x1 x2 => x1 ≤ x2
+PartialEFT.Meter.execute_cost {V E : Type} [LinearOrder V] [LinearOrder E] [Fintype V] (G : Graph V E) (A : List V)
+  (L : List E) (k f : ℕ) (all : A.toFinset = Finset.univ) : (execute G A L k f).2 ≤ bound A.length L.length
+PartialEFT.Meter.degree_six (n m : ℕ) : bound n m ≤ 64 * (n + m + 1) ^ 6
+PartialEFT.Meter.costed {V E : Type} [LinearOrder V] [Fintype V] [Fintype E] {k f : ℕ} [LinearOrder E] (G : Graph V E)
+  {w : E → ENNReal} (hw : Monotone w) (A : List V) (L : List E) (all : A.toFinset = Finset.univ)
+  (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) :
+  have z := execute G A L k f;
+  G.EFT w L.toFinset z.1.toFinset f (2 * k - 1) ∧
+    Size (Fintype.card V) z.1.length k ((2 * k - 1) * f) ∧ z.1.Nodup ∧ z.2 ≤ 64 * (A.length + L.length + 1) ^ 6
+PartialEFT.Meter.costed_all {V E : Type} [LinearOrder V] [Fintype V] [Fintype E] {k f : ℕ} (G : Graph V E)
+  (w : E → ENNReal) (A : List V) (L : List E) (all : A.toFinset = Finset.univ) (hn : 0 < Fintype.card V) (hk : 0 < k)
+  (hf : 0 < f) :
+  have z := execute G A L k f;
+  G.EFT w L.toFinset z.1.toFinset f (2 * k - 1) ∧
+    Size (Fintype.card V) z.1.length k ((2 * k - 1) * f) ∧ z.1.Nodup ∧ z.2 ≤ 64 * (A.length + L.length + 1) ^ 6
+PartialEFT.Meter.costed_nat {V E : Type} [LinearOrder V] [Fintype V] [Fintype E] {k f : ℕ} [LinearOrder E]
+  (G : Graph V E) (w : E → ℕ) (A : List V) (L : List E) (all : A.toFinset = Finset.univ) (hn : 0 < Fintype.card V)
+  (hk : 0 < k) (hf : 0 < f) :
+  have z := weighted G w A L k f;
+  G.EFT (fun e => ↑(w e)) L.toFinset z.1.toFinset f (2 * k - 1) ∧
+    Size (Fintype.card V) z.1.length k ((2 * k - 1) * f) ∧ z.1.Nodup ∧ z.2 ≤ 64 * (A.length + L.length + 1) ^ 6
+PartialEFT.Graph.printed₁ {n m k f : ℕ} (h : Size n m k f) :
+  m ≤ 32 * k * n * f ∨ m ^ (2 * k) ≤ (2304 * k ^ 4) ^ k * n ^ (2 * k + 2) * f ^ (k - k % 2)
+PartialEFT.Graph.printed₂ {n m k f : ℕ} (hk : 0 < k) (h : Size n m k ((2 * k - 1) * f)) :
+  m ≤ 64 * k ^ 2 * n * f ∨ m ^ (2 * k) ≤ (4608 * k ^ 5) ^ k * n ^ (2 * k + 2) * f ^ (k - k % 2)
+PartialEFT.Graph.both {k f : ℕ} {V E : Type} [Fintype V] [Fintype E] [LinearOrder V] (G : Graph V E) (w : E → ENNReal)
+  (A : List V) (L : List E) (all : A.toFinset = Finset.univ) (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) :
+  have n := Fintype.card V;
+  have H := greedy (G.test₁ w f (2 * k - 1)) L.toFinset;
+  have z := execute G A L k f;
+  G.EFT w L.toFinset H f (2 * k - 1) ∧
+    (H.card ≤ 32 * k * n * f ∨ H.card ^ (2 * k) ≤ (2304 * k ^ 4) ^ k * n ^ (2 * k + 2) * f ^ (k - k % 2)) ∧
+      G.EFT w L.toFinset z.1.toFinset f (2 * k - 1) ∧
+        (z.1.length ≤ 64 * k ^ 2 * n * f ∨
+            z.1.length ^ (2 * k) ≤ (4608 * k ^ 5) ^ k * n ^ (2 * k + 2) * f ^ (k - k % 2)) ∧
+          z.1.Nodup ∧ z.2 ≤ 64 * (A.length + L.length + 1) ^ 6
+PartialEFT.Incidence.fixedCopies {L R E : Type} [Fintype L] [Fintype R] [Fintype E] {q c f a : ℕ} {I : Incidence L R E}
+  (h : I.Data q c) (hq : 0 < q) (ha : 0 < a) (ab : a * (q * a) ≤ f) (fl : f ≤ 4 * q * a ^ 2) :
+  Lower (L × Fin a ⊕ R × Fin (q * a)) (Copy E a (q * a)) (I.lift a (q * a)).graph c f q
+PartialEFT.Incidence.selectExact {c f : ℕ} {V E : Type} [Fintype V] [Fintype E] [LinearOrder E] {G : Graph V E} {t : ℕ}
+  (ht : 2 ≤ t) (h : Lower V E G c f t) : ∃ V' E' x x_1 x_2 J, Fintype.card V' = Fintype.card V ∧ Joint V' E' J c f t
+PartialEFT.Incidence.crossing {F : ℕ → ℕ} (mono : Monotone F) {n q : ℕ} (hq : 0 < q) (start : q ≤ F n)
+  (cap : ∀ (a : ℕ), 1 ≤ a → F (n * a) ≤ n * a) : ∃ a, 0 < a ∧ a * (q * a) ≤ F (n * a) ∧ F (n * a) ≤ 4 * q * a ^ 2
+PartialEFT.Incidence.smaller {L R E : Type} [Fintype L] [Fintype R] {q c C : ℕ} {I : Incidence L R E} (h : I.Data q c)
+  (hc : 0 < C) (le : C ≤ q) : I.Data (q / C) (c * (2 * C) ^ 11)
+PartialEFT.Incidence.prescribed {c C : ℕ} (rt : ReeTits c) (F : ℕ → ℕ) (mono : Monotone F) (hc : 0 < C) (N₀ : ℕ)
+  (growth : ∀ (N : ℕ), N₀ ≤ N → N ≤ (C * F N) ^ 11 ∧ F N ≤ N) (t : ℕ) :
+  ∃ V E x x_1 x_2 G,
+    t ≤ Fintype.card V ∧
+      ∀ (H : Finset E),
+        G.EFT (fun x => 1) Finset.univ H (F (Fintype.card V)) 13 →
+          H = Finset.univ ∧
+            F (Fintype.card V) ^ 3 * Fintype.card V ^ 8 ≤ 4 ^ 3 * (2 * (c * (2 * C) ^ 11)) ^ 8 * H.card ^ 7 ∧
+              F (Fintype.card V) * Fintype.card V ≤ 6 * H.card
+def PartialEFT.Incidence.B2 : ℕ → Prop :=
+fun C => ∀ (t : ℕ), ∃ L R E x x_1 x_2 I, t ≤ Fintype.card L ∧ I.Octagon C
+structure PartialEFT.Incidence.Octagon {L R E : Type} [Fintype L] [Fintype R] (I : Incidence L R E) (C : ℕ) : Prop
+number of parameters: 7
+fields:
+  PartialEFT.Incidence.Octagon.lines : Window C (Fintype.card L) 10 (Fintype.card R)
+  PartialEFT.Incidence.Octagon.pointDegree : ∀ (x : L),
+      ∃ S, (∀ (e : E), e ∈ S ↔ I.point e = x) ∧ Window C (Fintype.card L) 1 S.card
+  PartialEFT.Incidence.Octagon.lineDegree : ∀ (y : R),
+      ∃ S, (∀ (e : E), e ∈ S ↔ I.line e = y) ∧ Window C (Fintype.card L) 2 S.card
+  PartialEFT.Incidence.Octagon.polygons : ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j
+constructor:
+  PartialEFT.Incidence.Octagon.mk {L R E : Type} [Fintype L] [Fintype R] {I : Incidence L R E} {C : ℕ}
+    (lines : Window C (Fintype.card L) 10 (Fintype.card R))
+    (pointDegree : ∀ (x : L), ∃ S, (∀ (e : E), e ∈ S ↔ I.point e = x) ∧ Window C (Fintype.card L) 1 S.card)
+    (lineDegree : ∀ (y : R), ∃ S, (∀ (e : E), e ∈ S ↔ I.line e = y) ∧ Window C (Fintype.card L) 2 S.card)
+    (polygons : ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j) : I.Octagon C
+def PartialEFT.Incidence.Window : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun C n r x => n ^ r ≤ (C * x) ^ 11 ∧ x ^ 11 ≤ C ^ 11 * n ^ r
+PartialEFT.Incidence.normalize {L R E : Type} [Fintype L] [Fintype R] {C q : ℕ} {I : Incidence L R E} (h : I.Octagon C)
+  (pos : 0 < C) (lo : (C * q) ^ 11 ≤ Fintype.card L) (hi : Fintype.card L ≤ (2 * C * q) ^ 11) : I.FullData q (factor C)
+PartialEFT.Incidence.fromB2 {C : ℕ} (pos : 0 < C) (h : B2 C) : ReeTits (factor C)
+structure PartialEFT.Incidence.Layers {L R E : Type} (I : Incidence L R E) (o : L) : Type
+number of parameters: 5
+fields:
+  PartialEFT.Incidence.Layers.p : L → ℕ
+  PartialEFT.Incidence.Layers.r : R → ℕ
+  PartialEFT.Incidence.Layers.root : ∀ (x : L), self.p x = 0 ↔ x = o
+  PartialEFT.Incidence.Layers.even : ∀ (x : L), self.p x % 2 = 0
+  PartialEFT.Incidence.Layers.odd : ∀ (y : R), self.r y % 2 = 1
+  PartialEFT.Incidence.Layers.pointBound : ∀ (x : L), self.p x ≤ 8
+  PartialEFT.Incidence.Layers.lineBound : ∀ (y : R), self.r y < 8
+  PartialEFT.Incidence.Layers.step : ∀ (e : E),
+      self.p (I.point e) + 1 = self.r (I.line e) ∨ self.r (I.line e) + 1 = self.p (I.point e)
+  PartialEFT.Incidence.Layers.parentP : ∀ (x : L),
+      0 < self.p x → self.p x < 8 → ∃! e, I.point e = x ∧ self.r (I.line e) + 1 = self.p x
+  PartialEFT.Incidence.Layers.parentR : ∀ (y : R), ∃! e, I.line e = y ∧ self.p (I.point e) + 1 = self.r y
+constructor:
+  PartialEFT.Incidence.Layers.mk {L R E : Type} {I : Incidence L R E} {o : L} (p : L → ℕ) (r : R → ℕ)
+    (root : ∀ (x : L), p x = 0 ↔ x = o) (even : ∀ (x : L), p x % 2 = 0) (odd : ∀ (y : R), r y % 2 = 1)
+    (pointBound : ∀ (x : L), p x ≤ 8) (lineBound : ∀ (y : R), r y < 8)
+    (step : ∀ (e : E), p (I.point e) + 1 = r (I.line e) ∨ r (I.line e) + 1 = p (I.point e))
+    (parentP : ∀ (x : L), 0 < p x → p x < 8 → ∃! e, I.point e = x ∧ r (I.line e) + 1 = p x)
+    (parentR : ∀ (y : R), ∃! e, I.line e = y ∧ p (I.point e) + 1 = r y) : I.Layers o
+structure PartialEFT.Incidence.LocalOrder {L R E : Type} [Fintype E] [DecidableEq L] [DecidableEq R]
+  (I : Incidence L R E) (q : ℕ) : Prop
+number of parameters: 8
+fields:
+  PartialEFT.Incidence.LocalOrder.point : Nonempty L
+  PartialEFT.Incidence.LocalOrder.atPoint : Regular I.point (q + 1)
+  PartialEFT.Incidence.LocalOrder.atLine : Regular I.line (q ^ 2 + 1)
+  PartialEFT.Incidence.LocalOrder.layers : ∀ (o : L), Nonempty (I.Layers o)
+constructor:
+  PartialEFT.Incidence.LocalOrder.mk {L R E : Type} [Fintype E] [DecidableEq L] [DecidableEq R] {I : Incidence L R E}
+    {q : ℕ} (point : Nonempty L) (atPoint : Regular I.point (q + 1)) (atLine : Regular I.line (q ^ 2 + 1))
+    (layers : ∀ (o : L), Nonempty (I.Layers o)) : I.LocalOrder q
+def PartialEFT.Incidence.Geometry : Prop :=
+∀ (i : ℕ), ∃ L R E x x x x_1 x_2 I, I.LocalOrder (fieldSize i)
+def PartialEFT.Incidence.fieldSize : ℕ → ℕ :=
+fun i => 2 * 4 ^ i
+def PartialEFT.Incidence.series : ℕ → ℕ :=
+fun q => 1 + q ^ 3 + q ^ 6 + q ^ 9
+def PartialEFT.Incidence.Regular : {L E : Type} → [Fintype E] → [DecidableEq L] → (E → L) → ℕ → Prop :=
+fun {L E} [Fintype E] [DecidableEq L] f n => ∀ (x : L), {e | f e = x}.card = n
+def PartialEFT.Incidence.Witness : ℕ → ℕ → ℕ → Prop :=
+fun N f A =>
+  ∃ V E x x_1 x_2 G,
+    Fintype.card V = N ∧
+      ∀ (H : Finset E),
+        G.EFT (fun x => 1) Finset.univ H f 13 → H = Finset.univ ∧ f ^ 3 * N ^ 8 ≤ A * H.card ^ 7 ∧ f * N ≤ 6 * H.card
+def PartialEFT.Incidence.loss : ℕ → ℕ :=
+fun C => (4 * C) ^ 11 + 2 ^ 26
+def PartialEFT.Incidence.fits : ℕ → ℕ → ℕ → Prop :=
+fun N f q => q ≤ f ∧ 16 ^ 2 * q ^ 21 * f ≤ N ^ 2
+PartialEFT.Incidence.rooted_girth {L R E : Type} {I : Incidence L R E} (rooted : ∀ (o : L), Nonempty (I.Layers o)) :
+  I.Girth16
+PartialEFT.Incidence.Layers.lines {L R E : Type} [Fintype L] [Fintype R] [Fintype E] [DecidableEq L] [DecidableEq R]
+  {q : ℕ} {I : Incidence L R E} {o : L} (D : I.Layers o) (pt : Regular I.point (q + 1))
+  (ln : Regular I.line (q ^ 2 + 1)) : Fintype.card R = (q + 1) * (1 + q ^ 3 + q ^ 6 + q ^ 9)
+PartialEFT.Incidence.order_counts {L R E : Type} [Fintype L] [Fintype R] [Fintype E] [DecidableEq L] [DecidableEq R]
+  {I : Incidence L R E} {q : ℕ} (h : I.LocalOrder q) :
+  Fintype.card L = (q ^ 2 + 1) * series q ∧
+    Fintype.card R = (q + 1) * series q ∧ Fintype.card E = (q ^ 2 + 1) * (q + 1) * series q ∧ I.Girth16
+PartialEFT.Incidence.order_data {L R E : Type} [Fintype L] [Fintype R] [Fintype E] [DecidableEq L] [DecidableEq R]
+  {I : Incidence L R E} {q : ℕ} (h : I.LocalOrder q) (pos : 0 < q) : I.FullData q 8
+PartialEFT.Incidence.Geometry.ree (geo : Geometry) : ReeTits 8
+PartialEFT.Graph.pad_dist {V E : Type} (G : Graph V E) (n : ℕ) (w : E → ENNReal) (H : Finset E) (s t : V) :
+  (G.pad n).dist w H (Sum.inl s) (Sum.inl t) = G.dist w H s t
+PartialEFT.Incidence.quartic {N f : ℕ} (n : 2 ≤ N) (cap : f ≤ N) (big : N ≤ f ^ 4) : Witness N f (6 ^ 7)
+PartialEFT.Incidence.pickScale {N f : ℕ} (n : 2 ^ 29 ≤ N) (cap : f ≤ N) (hf : 2 ≤ f) :
+  ∃ i, fits N f (fieldSize i) ∧ ¬fits N f (4 * fieldSize i)
+PartialEFT.Incidence.size_bracket {N f C q a : ℕ} (growth : N ≤ (C * f) ^ 11) (ok : fits N f q)
+  (fail : ¬fits N f (4 * q)) (pos : 0 < a) (ab : a * (q * a) ≤ f) (fl : f ≤ 4 * q * a ^ 2) :
+  16 * q ^ 11 * a ≤ N ∧ N ≤ loss C * (q ^ 11 * a)
+PartialEFT.Incidence.atScale {N f C q : ℕ} {L R E : Type} [Fintype L] [Fintype R] [Fintype E] {I : Incidence L R E}
+  (n : 2 ≤ N) (growth : N ≤ (C * f) ^ 11) (cap : f ≤ N) (hq : 0 < q) (ok : fits N f q) (fail : ¬fits N f (4 * q))
+  (h : I.Data q 8) : Witness N f (4 ^ 3 * (16 * loss C) ^ 8)
+PartialEFT.Incidence.exact_order {N f C : ℕ} (geo : Geometry) (n : 2 ^ 29 ≤ N) (hf : 2 ≤ f) (growth : N ≤ (C * f) ^ 11)
+  (cap : f ≤ N) : Witness N f (4 ^ 3 * (16 * loss C) ^ 8)
+@[reducible] def PartialEFT.Suzuki.Binary : ℕ → Type :=
+fun i => GaloisField 2 (2 * i + 1)
+structure PartialEFT.Suzuki.Twist (K : Type) [Field K] : Type
+number of parameters: 2
+fields:
+  PartialEFT.Suzuki.Twist.aut : K ≃+* K
+  PartialEFT.Suzuki.Twist.twice : ∀ (x : K), self.aut (self.aut x) = x ^ 2
+constructor:
+  PartialEFT.Suzuki.Twist.mk {K : Type} [Field K] (aut : K ≃+* K) (twice : ∀ (x : K), aut (aut x) = x ^ 2) :
+    Suzuki.Twist K
+def PartialEFT.Suzuki.twist : (i : ℕ) → Suzuki.Twist (Suzuki.Binary i) :=
+fun i => { aut := Suzuki.frob i (i + 1), twice := ⋯ }
+def PartialEFT.Suzuki.Twist.norm : {K : Type} → [inst : Field K] → Suzuki.Twist K → K → K → K :=
+fun {K} [Field K] T x y => T.aut x * x ^ 2 + x * y + T.aut y
+def PartialEFT.Suzuki.Twist.ray : {K : Type} → [inst : Field K] → Suzuki.Twist K → Option (K × K) → K × K × K × K :=
+fun {K} [Field K] T x =>
+  match x with
+  | none => (0, 0, 0, 1)
+  | some (x, y) => (1, x, y, T.norm x y)
+def PartialEFT.Suzuki.Twist.Equations : {K : Type} → [inst : Field K] → Suzuki.Twist K → K → K → K → K → Prop :=
+fun {K} [Field K] T w x y z =>
+  if w = 0 then x = 0 ∧ y = 0 ∧ z ≠ 0
+  else
+    T.aut z * w ^ 2 + T.aut x * w * z + T.aut x * y * x + T.aut w * y ^ 2 = 0 ∧
+      T.aut y * w ^ 2 + T.aut x * x ^ 2 + T.aut w * w * z + T.aut w * y * x = 0
+def PartialEFT.Suzuki.Twist.vec : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → Suzuki.ConePoint K → K × K × K × K × K :=
+fun {K} [Field K] T x =>
+  match x with
+  | none => (1, 0)
+  | some (d, x) => (x, T.ray d)
+def PartialEFT.Suzuki.Twist.On : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → Suzuki.Direction K → Suzuki.ConePoint K → Prop :=
+fun {K} [Field K] T d p => ∃ a b, T.vec p = (a, b • T.ray d)
+def PartialEFT.Suzuki.cone : (K : Type) → Incidence (Suzuki.Direction K) (Suzuki.ConePoint K) (Suzuki.Flag K) :=
+fun K => { point := Prod.fst, line := fun f => Suzuki.leaf f.1 f.2, unique := ⋯ }
+structure PartialEFT.Suzuki.Chart {L R E K : Type} [Field K] (I : Incidence L R E) (T : Suzuki.Twist K) : Type
+number of parameters: 7
+fields:
+  PartialEFT.Suzuki.Chart.left : Suzuki.Direction K ↪ L
+  PartialEFT.Suzuki.Chart.right : Suzuki.ConePoint K ↪ R
+  PartialEFT.Suzuki.Chart.span : ∀ (d : Suzuki.Direction K) (p : Suzuki.ConePoint K),
+      T.On d p ↔ ∃ e, I.point e = self.left d ∧ I.line e = self.right p
+  PartialEFT.Suzuki.Chart.atApex : ∀ (e : E), I.line e = self.right none → ∃ d, I.point e = self.left d
+  PartialEFT.Suzuki.Chart.onGenerator : ∀ (d : Suzuki.Direction K) (e : E),
+      I.point e = self.left d → ∃ p, I.line e = self.right p
+constructor:
+  PartialEFT.Suzuki.Chart.mk {L R E K : Type} [Field K] {I : Incidence L R E} {T : Suzuki.Twist K}
+    (left : Suzuki.Direction K ↪ L) (right : Suzuki.ConePoint K ↪ R)
+    (span :
+      ∀ (d : Suzuki.Direction K) (p : Suzuki.ConePoint K), T.On d p ↔ ∃ e, I.point e = left d ∧ I.line e = right p)
+    (atApex : ∀ (e : E), I.line e = right none → ∃ d, I.point e = left d)
+    (onGenerator : ∀ (d : Suzuki.Direction K) (e : E), I.point e = left d → ∃ p, I.line e = right p) : Suzuki.Chart I T
+def PartialEFT.Suzuki.standard : {K : Type} →
+  [inst : Field K] → (T : Suzuki.Twist K) → Suzuki.Chart (Suzuki.cone K) T :=
+fun {K} [Field K] T =>
+  { left := Function.Embedding.refl (Suzuki.Direction K), right := Function.Embedding.refl (Suzuki.ConePoint K),
+    span := ⋯, atApex := ⋯, onGenerator := ⋯ }
+structure PartialEFT.Suzuki.Move {L R E : Type} (I : Incidence L R E) : Type
+number of parameters: 4
+fields:
+  PartialEFT.Suzuki.Move.left : L ≃ L
+  PartialEFT.Suzuki.Move.right : R ≃ R
+  PartialEFT.Suzuki.Move.edge : E ≃ E
+  PartialEFT.Suzuki.Move.pt : ∀ (e : E), I.point (self.edge e) = self.left (I.point e)
+  PartialEFT.Suzuki.Move.ln : ∀ (e : E), I.line (self.edge e) = self.right (I.line e)
+constructor:
+  PartialEFT.Suzuki.Move.mk {L R E : Type} {I : Incidence L R E} (left : L ≃ L) (right : R ≃ R) (edge : E ≃ E)
+    (pt : ∀ (e : E), I.point (edge e) = left (I.point e)) (ln : ∀ (e : E), I.line (edge e) = right (I.line e)) :
+    Suzuki.Move I
+def PartialEFT.Suzuki.flags : (G : Type) →
+  {X Y : Type} →
+    [inst : Group G] →
+      [inst_1 : MulAction G X] →
+        [inst_2 : MulAction G Y] →
+          (x : X) → (y : Y) → Incidence ↑(MulAction.orbit G x) ↑(MulAction.orbit G y) ↑(MulAction.orbit G (x, y)) :=
+fun G {X Y} [Group G] [MulAction G X] [MulAction G Y] x y =>
+  { point := fun e => ⟨(↑e).1, ⋯⟩, line := fun e => ⟨(↑e).2, ⋯⟩, unique := ⋯ }
+def PartialEFT.Suzuki.model : (i : ℕ) →
+  (H : Suzuki.Candidate i) →
+    Incidence ↑(MulAction.orbit (↥H) (Suzuki.axes (Suzuki.Binary i) 2))
+      ↑(MulAction.orbit (↥H) (Suzuki.axes (Suzuki.Binary i) 1))
+      ↑(MulAction.orbit ↥H (Suzuki.axes (Suzuki.Binary i) 2, Suzuki.axes (Suzuki.Binary i) 1)) :=
+fun i H => Suzuki.flags (↥H) (Suzuki.axes (Suzuki.Binary i) 2) (Suzuki.axes (Suzuki.Binary i) 1)
+def PartialEFT.Suzuki.Compatible : (i : ℕ) → Suzuki.Candidate i → Prop :=
+fun i H => ∃ c, Nonempty ((Suzuki.model i H).Layers (c.left none))
+PartialEFT.Suzuki.binary_card (i : ℕ) : Nat.card (Suzuki.Binary i) = fieldSize i
+PartialEFT.Suzuki.full_power (i : ℕ) (x : Suzuki.Binary i) : x ^ 2 ^ (2 * i + 1) = x
+PartialEFT.Suzuki.twist_apply (i : ℕ) (x : Suzuki.Binary i) : (Suzuki.twist i).aut x = x ^ 2 ^ (i + 1)
+PartialEFT.Suzuki.twist_inv (i : ℕ) (x : Suzuki.Binary i) : (Suzuki.twist i).aut.symm x = x ^ 2 ^ i
+PartialEFT.Suzuki.Twist.fixed {K : Type} [Field K] (T : Suzuki.Twist K) (x : K) : T.aut x = x ↔ x = 0 ∨ x = 1
+PartialEFT.Suzuki.Twist.no_shift {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (x : K) : T.aut x ≠ x + 1
+PartialEFT.Suzuki.Twist.norm_zero {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (x y : K) :
+  T.norm x y = 0 ↔ x = 0 ∧ y = 0
+PartialEFT.Suzuki.Twist.difference {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (a b x y : K) :
+  T.norm (x + a) (y + b + T.aut a * (x + a)) = T.norm x y + T.norm a b + a * y + b * x
+PartialEFT.Suzuki.Twist.reverse_norm {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (a b : K)
+  (h : T.norm a b ≠ 0) : T.norm (b / T.norm a b) (a / T.norm a b) = (T.norm a b)⁻¹
+PartialEFT.Suzuki.Twist.secant {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) {a b x y u v t : K}
+  (ne : (a, b) ≠ (x, y)) (s : u = a + t * (x + a)) (r : v = b + t * (y + b))
+  (norms : T.norm u v = T.norm a b + t * (T.norm x y + T.norm a b)) : t = 0 ∨ t = 1
+PartialEFT.Suzuki.Twist.skew {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) {p q : Option (K × K)} (ne : p ≠ q) :
+  Suzuki.Twist.pairing (T.ray p) (T.ray q) ≠ 0
+PartialEFT.Suzuki.Twist.no_third {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) {p q r : Option (K × K)}
+  (ne : p ≠ q) (s t : K) (h : T.ray r = s • T.ray p + t • T.ray q) : r = p ∨ r = q
+PartialEFT.Suzuki.Twist.unique_ray {K : Type} [Field K] (T : Suzuki.Twist K) {u v : Option (K × K)} {t : K}
+  (h : T.ray u = t • T.ray v) : u = v ∧ t = 1
+PartialEFT.Suzuki.Twist.parameter {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (w x y z : K) (hw : w ≠ 0) :
+  T.Equations w x y z ↔ z = w * T.norm (x / w) (y / w)
+PartialEFT.Suzuki.Twist.decode {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (w x y z : K) :
+  T.Equations w x y z ↔ ∃ d t, t ≠ 0 ∧ (w, x, y, z) = t • T.ray d
+PartialEFT.Suzuki.Twist.pair_unique {K : Type} [Field K] (T : Suzuki.Twist K) {u v : Suzuki.Direction K} {a b : K}
+  (ha : a ≠ 0) (eq : a • T.ray u = b • T.ray v) : u = v ∧ a = b
+PartialEFT.Suzuki.Twist.unique_vec {K : Type} [Field K] (T : Suzuki.Twist K) {p q : Suzuki.ConePoint K} {t : K}
+  (eq : T.vec p = t • T.vec q) : p = q ∧ t = 1
+PartialEFT.Suzuki.Twist.complete_line {K : Type} [Field K] (T : Suzuki.Twist K) (d : Suzuki.Direction K) (a b : K)
+  (ne : a ≠ 0 ∨ b ≠ 0) : ∃ p, T.On d p ∧ ∃ t, t ≠ 0 ∧ (a, b • T.ray d) = t • T.vec p
+PartialEFT.Suzuki.Twist.incident {K : Type} [Field K] (T : Suzuki.Twist K) (d : Suzuki.Direction K)
+  (p : Suzuki.ConePoint K) : T.On d p ↔ ∃ e, (Suzuki.cone K).point e = d ∧ (Suzuki.cone K).line e = p
+PartialEFT.Suzuki.direction_count (K : Type) [Fintype K] : Fintype.card (Suzuki.Direction K) = Fintype.card K ^ 2 + 1
+PartialEFT.Suzuki.cone_count (K : Type) [Fintype K] :
+  Fintype.card (Suzuki.ConePoint K) = (Fintype.card K ^ 2 + 1) * Fintype.card K + 1
+PartialEFT.Suzuki.Chart.apex_degree {L R E K : Type} [Field K] {T : Suzuki.Twist K} {I : Incidence L R E} [Fintype E]
+  [Fintype K] [DecidableEq L] [DecidableEq R] (c : Suzuki.Chart I T) :
+  {e | I.line e = c.right none}.card = Fintype.card K ^ 2 + 1
+PartialEFT.Suzuki.Chart.generator_degree {L R E K : Type} [Field K] {T : Suzuki.Twist K} {I : Incidence L R E}
+  [Fintype E] [Fintype K] [DecidableEq L] [DecidableEq R] (c : Suzuki.Chart I T) (d : Suzuki.Direction K) :
+  {e | I.point e = c.left d}.card = Fintype.card K + 1
+PartialEFT.Suzuki.extend {L R E K : Type} [Field K] {T : Suzuki.Twist K} {I : Incidence L R E} [Fintype K] [Fintype E]
+  [DecidableEq L] [DecidableEq R] (c : Suzuki.Chart I T) (D : I.Layers (c.left none))
+  (left : ∀ (x : L), ∃ m, m.left (c.left none) = x) (right : ∀ (y : R), ∃ m, m.right (c.right none) = y) :
+  I.LocalOrder (Fintype.card K)
+PartialEFT.Suzuki.flags_order (G : Type) {X Y : Type} [Group G] [MulAction G X] [MulAction G Y] (x : X) (y : Y)
+  {K : Type} [Field K] [Fintype K] {T : Suzuki.Twist K} [Fintype ↑(MulAction.orbit G (x, y))]
+  [DecidableEq ↑(MulAction.orbit G x)] [DecidableEq ↑(MulAction.orbit G y)] (c : Suzuki.Chart (Suzuki.flags G x y) T)
+  (D : (Suzuki.flags G x y).Layers (c.left none)) : (Suzuki.flags G x y).LocalOrder (Fintype.card K)
+PartialEFT.Suzuki.from_orbits (h : ∀ (i : ℕ), ∃ H, Suzuki.Compatible i H) : Geometry
+PartialEFT.Suzuki.Twist.shift_norm {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (x y : K) :
+  T.norm (x + 1) (y + x) = T.norm x y + y + x + 1
+PartialEFT.Suzuki.Twist.scale_norm {K : Type} [Field K] (T : Suzuki.Twist K) (a x y : K) :
+  T.norm (a * x) (a * T.aut a * y) = a ^ 2 * T.aut a * T.norm x y
+PartialEFT.Suzuki.Twist.dial {K : Type} [Field K] (T : Suzuki.Twist K) (u : K) (hu : u ≠ 0) :
+  have a := T.aut u / u;
+  a * T.aut a = u ∧ a ^ 2 * T.aut a = T.aut u
+PartialEFT.Suzuki.Twist.torus_ray {K : Type} [Field K] (T : Suzuki.Twist K) (u x y : K) (hu : u ≠ 0) :
+  T.torus u (T.ray (some (x, y))) = T.ray (some (T.aut u / u * x, u * y))
+PartialEFT.Suzuki.Twist.flip_ray {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (p : Suzuki.Direction K) :
+  ∃ q t, t ≠ 0 ∧ Suzuki.Twist.flip (T.ray p) = t • T.ray q
+PartialEFT.Suzuki.Twist.sound {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) {v : Suzuki.Twist.Four K}
+  (h : T.Reach v) : ∃ p t, t ≠ 0 ∧ v = t • T.ray p
+PartialEFT.Suzuki.Twist.dilation {K : Type} [Field K] (T : Suzuki.Twist K) (a : K) (ha : a ≠ 0) {x y : K}
+  (h : T.Reach (T.ray (some (x, y)))) : T.Reach (T.ray (some (a * x, a * T.aut a * y)))
+PartialEFT.Suzuki.Twist.translate {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (a : K) {x y : K}
+  (h : T.Reach (T.ray (some (x, y)))) : T.Reach (T.ray (some (x + a, y + T.aut a * x)))
+PartialEFT.Suzuki.Twist.every_ray {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (d : Suzuki.Direction K) :
+  T.Reach (T.ray d)
+PartialEFT.Suzuki.Twist.orbit_eq {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) (w x y z : K) :
+  T.Reach (w, x, y, z) ↔ T.Equations w x y z
+def PartialEFT.Suzuki.Twist.flip : {K : Type} → Suzuki.Twist.Four K → Suzuki.Twist.Four K :=
+fun {K} v => (v.2.2.2, v.2.2.1, v.2.1, v.1)
+def PartialEFT.Suzuki.Twist.short : {K : Type} → [Field K] → Suzuki.Twist.Four K → Suzuki.Twist.Four K :=
+fun {K} [Field K] v => (v.1, v.2.1 + v.1, v.2.2.1 + v.2.1, v.2.2.2 + v.2.2.1 + v.2.1 + v.1)
+def PartialEFT.Suzuki.Twist.torus : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → K → Suzuki.Twist.Four K → Suzuki.Twist.Four K :=
+fun {K} [Field K] T u v => (v.1, T.aut u / u * v.2.1, u * v.2.2.1, T.aut u * v.2.2.2)
+inductive PartialEFT.Suzuki.Twist.Reach : {K : Type} → [inst : Field K] → Suzuki.Twist K → Suzuki.Twist.Four K → Prop
+number of parameters: 3
+constructors:
+PartialEFT.Suzuki.Twist.Reach.base : ∀ {K : Type} [inst : Field K] {T : Suzuki.Twist K}, T.Reach (0, 0, 0, 1)
+PartialEFT.Suzuki.Twist.Reach.turn : ∀ {K : Type} [inst : Field K] {T : Suzuki.Twist K} {v : Suzuki.Twist.Four K},
+  T.Reach v → T.Reach (Suzuki.Twist.flip v)
+PartialEFT.Suzuki.Twist.Reach.move : ∀ {K : Type} [inst : Field K] {T : Suzuki.Twist K} {v : Suzuki.Twist.Four K},
+  T.Reach v → T.Reach (Suzuki.Twist.short v)
+PartialEFT.Suzuki.Twist.Reach.diag : ∀ {K : Type} [inst : Field K] {T : Suzuki.Twist K} {v : Suzuki.Twist.Four K}
+  (u : K), u ≠ 0 → T.Reach v → T.Reach (T.torus u v)
+PartialEFT.Suzuki.Twist.Reach.scale : ∀ {K : Type} [inst : Field K] {T : Suzuki.Twist K} {v : Suzuki.Twist.Four K}
+  (u : K), u ≠ 0 → T.Reach v → T.Reach (u • v)
+structure PartialEFT.Suzuki.Apartment (G X : Type) [Group G] [MulAction G X] : Type
+number of parameters: 4
+fields:
+  PartialEFT.Suzuki.Apartment.o : Bool → X
+  PartialEFT.Suzuki.Apartment.s : Bool → G
+  PartialEFT.Suzuki.Apartment.U : Bool → Set G
+  PartialEFT.Suzuki.Apartment.P : Subgroup G
+  PartialEFT.Suzuki.Apartment.h : Bool → X → ℕ
+  PartialEFT.Suzuki.Apartment.v : ℕ → X
+  PartialEFT.Suzuki.Apartment.w : ℕ → G
+  PartialEFT.Suzuki.Apartment.gen : ∀ (g : G), Suzuki.ProductOf self.o g
+  PartialEFT.Suzuki.Apartment.split : ∀ (b : Bool) (g : G),
+      g • self.o b = self.o b → (g • self.o !b) = self.o !b ∨ ∃ u ∈ self.U b, (g • self.o !b) = u • self.s b • self.o !b
+  PartialEFT.Suzuki.Apartment.fix : ∀ (b : Bool), self.s b • self.o b = self.o b
+  PartialEFT.Suzuki.Apartment.start : self.v 0 = self.o false
+  PartialEFT.Suzuki.Apartment.middle : ∀ i ≤ 8, self.w i • self.o (Suzuki.oddSide i) = self.v i
+  PartialEFT.Suzuki.Apartment.back : ∀ i ≤ 8,
+      (self.w i • self.o !Suzuki.oddSide i) = self.v (if i = 0 then 1 else i - 1)
+  PartialEFT.Suzuki.Apartment.forward : ∀ (i : ℕ),
+      0 < i → i < 8 → (self.w i • self.s (Suzuki.oddSide i) • self.o !Suzuki.oddSide i) = self.v (i + 1)
+  PartialEFT.Suzuki.Apartment.rank : ∀ i ≤ 8, self.h (Suzuki.oddSide i) (self.v i) = i
+  PartialEFT.Suzuki.Apartment.stable : ∀ p ∈ self.P, ∀ (b : Bool) (z : X), self.h b (p • z) = self.h b z
+  PartialEFT.Suzuki.Apartment.root : ∀ p ∈ self.P, p • self.o false = self.o false
+  PartialEFT.Suzuki.Apartment.triangular : ∀ i ≤ 8,
+      ∀ u ∈ self.U (Suzuki.oddSide i), self.w i * u * (self.w i)⁻¹ ∈ self.P
+  PartialEFT.Suzuki.Apartment.ends : ∀ (i : ℕ),
+      i = 0 ∨ i = 8 → self.w i * self.s (Suzuki.oddSide i) * (self.w i)⁻¹ ∈ self.P
+constructor:
+  PartialEFT.Suzuki.Apartment.mk {G X : Type} [Group G] [MulAction G X] (o : Bool → X) (s : Bool → G) (U : Bool → Set G)
+    (P : Subgroup G) (h : Bool → X → ℕ) (v : ℕ → X) (w : ℕ → G) (gen : ∀ (g : G), Suzuki.ProductOf o g)
+    (split : ∀ (b : Bool) (g : G), g • o b = o b → (g • o !b) = o !b ∨ ∃ u ∈ U b, (g • o !b) = u • s b • o !b)
+    (fix : ∀ (b : Bool), s b • o b = o b) (start : v 0 = o false) (middle : ∀ i ≤ 8, w i • o (Suzuki.oddSide i) = v i)
+    (back : ∀ i ≤ 8, (w i • o !Suzuki.oddSide i) = v (if i = 0 then 1 else i - 1))
+    (forward : ∀ (i : ℕ), 0 < i → i < 8 → (w i • s (Suzuki.oddSide i) • o !Suzuki.oddSide i) = v (i + 1))
+    (rank : ∀ i ≤ 8, h (Suzuki.oddSide i) (v i) = i) (stable : ∀ p ∈ P, ∀ (b : Bool) (z : X), h b (p • z) = h b z)
+    (root : ∀ p ∈ P, p • o false = o false) (triangular : ∀ i ≤ 8, ∀ u ∈ U (Suzuki.oddSide i), w i * u * (w i)⁻¹ ∈ P)
+    (ends : ∀ (i : ℕ), i = 0 ∨ i = 8 → w i * s (Suzuki.oddSide i) * (w i)⁻¹ ∈ P) : Suzuki.Apartment G X
+inductive PartialEFT.Suzuki.ProductOf : {G X : Type} → [inst : Group G] → [MulAction G X] → (Bool → X) → G → Prop
+number of parameters: 5
+constructors:
+PartialEFT.Suzuki.ProductOf.one : ∀ {G X : Type} [inst : Group G] [inst_1 : MulAction G X] {o : Bool → X},
+  Suzuki.ProductOf o 1
+PartialEFT.Suzuki.ProductOf.append : ∀ {G X : Type} [inst : Group G] [inst_1 : MulAction G X] {o : Bool → X} {a b : G}
+  (i : Bool), Suzuki.ProductOf o a → b • o i = o i → Suzuki.ProductOf o (a * b)
+def PartialEFT.Suzuki.Wilson.entries : Bool → List (Suzuki.Wilson.Index × Suzuki.Wilson.Index) :=
+fun b =>
+  if b = true then
+    [(4, 3), (6, 3), (6, 4), (6, 5), (7, 3), (7, 5), (7, 6), (10, 1), (11, 1), (11, 10), (13, 12), (13, 22), (14, 4),
+      (16, 15), (16, 23), (17, 24), (18, 17), (18, 24), (19, 1), (19, 11), (20, 12), (21, 15), (22, 12), (22, 20),
+      (23, 15), (23, 21), (25, 18), (25, 24)]
+  else
+    [(1, 0), (2, 19), (3, 2), (3, 19), (3, 20), (4, 22), (5, 13), (8, 7), (9, 25), (12, 11), (15, 13), (15, 14),
+      (17, 16), (20, 19), (21, 6), (23, 7), (24, 7), (24, 8), (24, 23)]
+def PartialEFT.Suzuki.Wilson.mirror : Bool → Suzuki.Wilson.Index → Suzuki.Wilson.Index :=
+fun b j =>
+  have a :=
+    if b = true then [0, 19, 2, 7, 6, 5, 4, 3, 8, 9, 11, 10, 13, 12, 14, 16, 15, 18, 17, 1, 22, 23, 20, 21, 25, 24]
+    else [1, 0, 20, 19, 22, 5, 21, 24, 23, 25, 10, 12, 11, 15, 14, 13, 17, 16, 18, 3, 2, 6, 4, 8, 7, 9];
+  a.getD (↑j) 0
+def PartialEFT.Suzuki.Wilson.row : ℕ → List ℕ :=
+fun x =>
+  match x with
+  | 0 => [1, 1, 3, 3, 5, 5, 5, 5, 5, 7, 3, 3, 3, 5, 5, 5, 7, 7, 7, 3, 3, 5, 5, 5, 5, 7]
+  | 1 => [1, 1, 3, 3, 5, 5, 5, 5, 5, 7, 3, 3, 3, 5, 5, 5, 7, 7, 7, 3, 3, 5, 5, 5, 5, 7]
+  | 2 => [1, 3, 3, 5, 5, 5, 5, 3, 5, 7, 3, 3, 5, 3, 5, 7, 5, 7, 7, 1, 5, 5, 3, 5, 7, 5]
+  | 3 => [3, 1, 5, 1, 3, 5, 5, 7, 5, 5, 3, 5, 3, 7, 5, 3, 7, 5, 7, 5, 3, 5, 5, 5, 3, 7]
+  | 4 => [3, 5, 5, 7, 5, 5, 3, 1, 5, 5, 5, 3, 7, 3, 5, 7, 3, 7, 5, 1, 5, 5, 3, 5, 7, 3]
+  | 5 => [5, 3, 5, 1, 3, 5, 5, 7, 5, 3, 5, 7, 3, 7, 5, 3, 7, 3, 5, 7, 5, 3, 5, 5, 1, 5]
+  | 6 => [5, 7, 5, 7, 5, 5, 3, 1, 5, 3, 7, 5, 7, 3, 5, 7, 3, 5, 3, 3, 5, 5, 5, 3, 5, 1]
+  | 7 => [7, 5, 5, 3, 5, 5, 5, 5, 3, 1, 7, 7, 5, 7, 5, 3, 5, 3, 3, 7, 5, 3, 5, 5, 1, 3]
+  | 8 => [7, 7, 5, 5, 5, 5, 5, 3, 3, 1, 7, 7, 7, 5, 5, 5, 3, 3, 3, 5, 5, 5, 5, 3, 3, 1]
+  | x => []
+def PartialEFT.Suzuki.Wilson.height : {K : Type} → [Field K] → ℕ → Bool → Set (Suzuki.Space K) → ℕ :=
+fun {K} [Field K] i b x =>
+  if b = true then
+    if Suzuki.Wilson.hits i 1 x then 1
+    else if Suzuki.Wilson.hits i 3 x then 3 else if Suzuki.Wilson.hits i 5 x then 5 else 7
+  else
+    if Suzuki.Wilson.inside i x then 0
+    else
+      if Suzuki.Wilson.hits i 1 x then 2
+      else if Suzuki.Wilson.hits i 3 x then 4 else if Suzuki.Wilson.hits i 5 x then 6 else 8
+def PartialEFT.Suzuki.Wilson.Sparse : (K : Type) →
+  [Field K] →
+    {G : Type} →
+      [inst : Group G] →
+        [MulAction G (Suzuki.Space K)] → G → (Suzuki.Wilson.Index → Suzuki.Wilson.Index → Prop) → Prop :=
+fun K [Field K] {G} [Group G] [MulAction G (Suzuki.Space K)] g r =>
+  ∀ (z : Suzuki.Space K) (y : Suzuki.Wilson.Index), (g • z) y ≠ 0 → ∃ x, z x ≠ 0 ∧ r x y
+inductive PartialEFT.Suzuki.Wilson.Positive : (K : Type) →
+  [Field K] → {G : Type} → [inst : Group G] → [MulAction G (Suzuki.Space K)] → Bool → G → Prop
+number of parameters: 6
+constructors:
+PartialEFT.Suzuki.Wilson.Positive.one : ∀ {K : Type} [inst : Field K] {G : Type} [inst_1 : Group G]
+  [inst_2 : MulAction G (Suzuki.Space K)] {b : Bool}, Suzuki.Wilson.Positive K b 1
+PartialEFT.Suzuki.Wilson.Positive.append : ∀ {K : Type} [inst : Field K] {G : Type} [inst_1 : Group G]
+  [inst_2 : MulAction G (Suzuki.Space K)] {b : Bool} {g u : G},
+  Suzuki.Wilson.Positive K b g →
+    Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry b) → Suzuki.Wilson.Positive K b (g * u)
+structure PartialEFT.Suzuki.Wilson.Data (K G : Type) [Field K] [Group G] [MulAction G (Suzuki.Space K)] : Type
+number of parameters: 5
+fields:
+  PartialEFT.Suzuki.Wilson.Data.s : Bool → G
+  PartialEFT.Suzuki.Wilson.Data.sq : ∀ (b : Bool), self.s b * self.s b = 1
+  PartialEFT.Suzuki.Wilson.Data.mirror_support : ∀ (b : Bool),
+      Suzuki.Wilson.Sparse K (self.s b) (Suzuki.Wilson.reflEntry b)
+  PartialEFT.Suzuki.Wilson.Data.fixed : ∀ (b : Bool), self.s b • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b
+  PartialEFT.Suzuki.Wilson.Data.generate : ∀ (g : G), Suzuki.ProductOf (Suzuki.Wilson.origin K) g
+  PartialEFT.Suzuki.Wilson.Data.factor : ∀ (b : Bool) (g : G),
+      g • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b →
+        (g • Suzuki.Wilson.origin K !b) = Suzuki.Wilson.origin K !b ∨
+          ∃ u, Suzuki.Wilson.Positive K b u ∧ (g • Suzuki.Wilson.origin K !b) = u • self.s b • Suzuki.Wilson.origin K !b
+constructor:
+  PartialEFT.Suzuki.Wilson.Data.mk {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] (s : Bool → G)
+    (sq : ∀ (b : Bool), s b * s b = 1)
+    (mirror_support : ∀ (b : Bool), Suzuki.Wilson.Sparse K (s b) (Suzuki.Wilson.reflEntry b))
+    (fixed : ∀ (b : Bool), s b • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b)
+    (generate : ∀ (g : G), Suzuki.ProductOf (Suzuki.Wilson.origin K) g)
+    (factor :
+      ∀ (b : Bool) (g : G),
+        g • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b →
+          (g • Suzuki.Wilson.origin K !b) = Suzuki.Wilson.origin K !b ∨
+            ∃ u, Suzuki.Wilson.Positive K b u ∧ (g • Suzuki.Wilson.origin K !b) = u • s b • Suzuki.Wilson.origin K !b) :
+    Suzuki.Wilson.Data K G
+structure PartialEFT.Suzuki.Wilson.Lifts {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  {T : Suzuki.Twist K} (c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T) : Type
+number of parameters: 7
+fields:
+  PartialEFT.Suzuki.Wilson.Lifts.s : Bool → G
+  PartialEFT.Suzuki.Wilson.Lifts.sq : ∀ (b : Bool), self.s b * self.s b = 1
+  PartialEFT.Suzuki.Wilson.Lifts.mirror_support : ∀ (b : Bool),
+      Suzuki.Wilson.Sparse K (self.s b) (Suzuki.Wilson.reflEntry b)
+  PartialEFT.Suzuki.Wilson.Lifts.fixed : ∀ (b : Bool), self.s b • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b
+  PartialEFT.Suzuki.Wilson.Lifts.generate : ∀ (g : G), Suzuki.ProductOf (Suzuki.Wilson.origin K) g
+  PartialEFT.Suzuki.Wilson.Lifts.apex : ↑(c.right none) = Suzuki.Wilson.origin K true
+  PartialEFT.Suzuki.Wilson.Lifts.line : ↑(c.left none) = Suzuki.Wilson.origin K false
+  PartialEFT.Suzuki.Wilson.Lifts.turn : self.s true • Suzuki.Wilson.origin K false = Suzuki.Wilson.plane c 0 0
+  PartialEFT.Suzuki.Wilson.Lifts.swap : self.s false • Suzuki.Wilson.origin K true = Suzuki.Wilson.dotPoint c 0
+  PartialEFT.Suzuki.Wilson.Lifts.short : ∃ u,
+      Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry true) ∧
+        ∀ (x y : K), u • Suzuki.Wilson.plane c x y = Suzuki.Wilson.plane c (x + 1) (y + x)
+  PartialEFT.Suzuki.Wilson.Lifts.long : ∃ u,
+      Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry false) ∧
+        u • Suzuki.Wilson.dotPoint c 0 = Suzuki.Wilson.dotPoint c 1
+  PartialEFT.Suzuki.Wilson.Lifts.scalePlane : ∀ (a : K),
+      a ≠ 0 →
+        ∃ u,
+          Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry true) ∧
+            ∀ (x y : K), u • Suzuki.Wilson.plane c x y = Suzuki.Wilson.plane c (a * x) (a * T.aut a * y)
+  PartialEFT.Suzuki.Wilson.Lifts.scalePoint : ∀ (a : K),
+      a ≠ 0 →
+        ∃ u,
+          Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry false) ∧
+            u • Suzuki.Wilson.dotPoint c 1 = Suzuki.Wilson.dotPoint c a
+constructor:
+  PartialEFT.Suzuki.Wilson.Lifts.mk {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] {T : Suzuki.Twist K}
+    {c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T} (s : Bool → G) (sq : ∀ (b : Bool), s b * s b = 1)
+    (mirror_support : ∀ (b : Bool), Suzuki.Wilson.Sparse K (s b) (Suzuki.Wilson.reflEntry b))
+    (fixed : ∀ (b : Bool), s b • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b)
+    (generate : ∀ (g : G), Suzuki.ProductOf (Suzuki.Wilson.origin K) g)
+    (apex : ↑(c.right none) = Suzuki.Wilson.origin K true) (line : ↑(c.left none) = Suzuki.Wilson.origin K false)
+    (turn : s true • Suzuki.Wilson.origin K false = Suzuki.Wilson.plane c 0 0)
+    (swap : s false • Suzuki.Wilson.origin K true = Suzuki.Wilson.dotPoint c 0)
+    (short :
+      ∃ u,
+        Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry true) ∧
+          ∀ (x y : K), u • Suzuki.Wilson.plane c x y = Suzuki.Wilson.plane c (x + 1) (y + x))
+    (long :
+      ∃ u,
+        Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry false) ∧
+          u • Suzuki.Wilson.dotPoint c 0 = Suzuki.Wilson.dotPoint c 1)
+    (scalePlane :
+      ∀ (a : K),
+        a ≠ 0 →
+          ∃ u,
+            Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry true) ∧
+              ∀ (x y : K), u • Suzuki.Wilson.plane c x y = Suzuki.Wilson.plane c (a * x) (a * T.aut a * y))
+    (scalePoint :
+      ∀ (a : K),
+        a ≠ 0 →
+          ∃ u,
+            Suzuki.Wilson.Sparse K u (Suzuki.Wilson.rootEntry false) ∧
+              u • Suzuki.Wilson.dotPoint c 1 = Suzuki.Wilson.dotPoint c a) :
+    Suzuki.Wilson.Lifts c
+PartialEFT.Suzuki.Apartment.neighbors {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) {i : ℕ}
+  {p g : G} (hi : i ≤ 8) (hp : p ∈ A.P) (eq : g • A.o (Suzuki.oddSide i) = p • A.v i) :
+  (g • A.o !Suzuki.oddSide i) = p • A.v (if i = 0 then 1 else i - 1) ∨
+    ∃ t ∈ A.P, (g • A.o !Suzuki.oddSide i) = t • A.v (if i = 8 then 7 else i + 1)
+PartialEFT.Suzuki.Apartment.cover {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) (g : G) (b : Bool) :
+  A.Covered b (g • A.o b)
+PartialEFT.Suzuki.Apartment.descend {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) {b : Bool} {z : X}
+  (c : A.Covered b z) (pos : 0 < A.h b z) (lt : A.h b z < 8) :
+  ∃ g,
+    g • A.o b = z ∧
+      A.h (!b) (g • A.o !b) + 1 = A.h b z ∧
+        ∀ (a : G), a • A.o b = z → A.h (!b) (a • A.o !b) + 1 = A.h b z → (a • A.o !b) = g • A.o !b
+PartialEFT.Suzuki.Apartment.grading {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) :
+  A.system.Layers A.initial
+PartialEFT.Suzuki.Apartment.gradingAt {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X)
+  (x : ↑(MulAction.orbit G (A.o false))) : A.system.Layers x
+PartialEFT.Suzuki.Apartment.girth {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) : A.system.Girth16
+PartialEFT.Suzuki.Apartment.certified {G X : Type} [Group G] [MulAction G X] (A : Suzuki.Apartment G X) {K : Type}
+  [Field K] [Fintype K] {T : Suzuki.Twist K} [Fintype ↑(MulAction.orbit G (A.o false, A.o true))]
+  [DecidableEq ↑(MulAction.orbit G (A.o false))] [DecidableEq ↑(MulAction.orbit G (A.o true))]
+  (c : Suzuki.Chart A.system T) : A.system.LocalOrder (Fintype.card K)
+PartialEFT.Suzuki.Wilson.root_table (i : Fin 9) (e : Suzuki.Wilson.Index × Suzuki.Wilson.Index) :
+  e ∈ Suzuki.Wilson.entries (Suzuki.oddSide ↑i) → Suzuki.Wilson.wt (↑i) e.2 ≤ Suzuki.Wilson.wt (↑i) e.1
+PartialEFT.Suzuki.Wilson.mirror_table (i : Fin 9) (j : Suzuki.Wilson.Index) :
+  Suzuki.Wilson.wt (↑i) (Suzuki.Wilson.mirror (Suzuki.oddSide ↑i) j) = Suzuki.Wilson.wt (Suzuki.Wilson.after ↑i) j ∧
+    Suzuki.Wilson.wt (Suzuki.Wilson.after ↑i) (Suzuki.Wilson.mirror (Suzuki.oddSide ↑i) j) = Suzuki.Wilson.wt (↑i) j
+PartialEFT.Suzuki.Wilson.path_table (i : Fin 9) :
+  Suzuki.Wilson.indexHeight (Suzuki.oddSide ↑i) (Suzuki.Wilson.wt (↑i) 0) (Suzuki.Wilson.wt (↑i) 1) = ↑i
+PartialEFT.Suzuki.Wilson.reflTrack {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] {i : ℕ} {g : G}
+  (hi : i ≤ 8) (sq : g * g = 1) (h : Suzuki.Wilson.Sparse K g (Suzuki.Wilson.reflEntry (Suzuki.oddSide i))) :
+  Suzuki.Wilson.Tracks K g i (Suzuki.Wilson.after i)
+PartialEFT.Suzuki.Wilson.positiveTrack {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] {i : ℕ} {g : G}
+  [Finite K] (hi : i ≤ 8) (h : Suzuki.Wilson.Positive K (Suzuki.oddSide i) g) : Suzuki.Wilson.Tracks K g i i
+PartialEFT.Suzuki.Wilson.height_move {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] {i : ℕ} {g : G}
+  (a : Suzuki.Wilson.Tracks K g 0 i) (b : Bool) (x : Set (Suzuki.Space K)) :
+  Suzuki.Wilson.height 0 b (g • x) = Suzuki.Wilson.height i b x
+PartialEFT.Suzuki.Wilson.base_height (K : Type) [Field K] (i : ℕ) (b : Bool) :
+  Suzuki.Wilson.height i b (Suzuki.Wilson.origin K b) =
+    Suzuki.Wilson.indexHeight b (Suzuki.Wilson.wt i 0) (Suzuki.Wilson.wt i 1)
+PartialEFT.Suzuki.Wilson.Data.track {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  (D : Suzuki.Wilson.Data K G) (i : ℕ) (hi : i ≤ 8) : Suzuki.Wilson.Tracks K (D.word i) 0 i
+PartialEFT.Suzuki.Wilson.Data.rank {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  (D : Suzuki.Wilson.Data K G) (i : ℕ) (hi : i ≤ 8) :
+  Suzuki.Wilson.height 0 (Suzuki.oddSide i) (D.word i • Suzuki.Wilson.origin K (Suzuki.oddSide i)) = i
+PartialEFT.Suzuki.Wilson.Data.apartment {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  (D : Suzuki.Wilson.Data K G) [Finite K] : Suzuki.Apartment G (Set (Suzuki.Space K))
+PartialEFT.Suzuki.Wilson.Data.girth {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  (D : Suzuki.Wilson.Data K G) [Finite K] : (Suzuki.flags G (Suzuki.axes K 2) (Suzuki.axes K 1)).Girth16
+PartialEFT.Suzuki.Wilson.compatible {i : ℕ} {H : Suzuki.Candidate i} (D : Suzuki.Wilson.Data (Suzuki.Binary i) ↥H)
+  (c : Suzuki.Chart (Suzuki.model i H) (Suzuki.twist i)) : Suzuki.Compatible i H
+PartialEFT.Suzuki.Wilson.geometry
+  (h :
+    ∀ (i : ℕ),
+      ∃ H,
+        Nonempty (Suzuki.Wilson.Data (Suzuki.Binary i) ↥H) ∧
+          Nonempty (Suzuki.Chart (Suzuki.model i H) (Suzuki.twist i))) :
+  Geometry
+PartialEFT.Suzuki.Wilson.Lifts.point {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  {T : Suzuki.Twist K} {c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T} (L : Suzuki.Wilson.Lifts c) (a : K) :
+  L.reached false (Suzuki.Wilson.dotPoint c a)
+PartialEFT.Suzuki.Wilson.Lifts.pencil {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  {T : Suzuki.Twist K} {c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T} (L : Suzuki.Wilson.Lifts c) [CharP K 2]
+  (x y : K) : L.reached true (Suzuki.Wilson.plane c x y)
+PartialEFT.Suzuki.Wilson.Lifts.factor {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)]
+  {T : Suzuki.Twist K} {c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T} (L : Suzuki.Wilson.Lifts c) [CharP K 2]
+  (b : Bool) (g : G) (hg : g • Suzuki.Wilson.origin K b = Suzuki.Wilson.origin K b) :
+  (g • Suzuki.Wilson.origin K !b) = Suzuki.Wilson.origin K !b ∨ L.reached b (g • Suzuki.Wilson.origin K !b)
+PartialEFT.Suzuki.Wilson.Lifts.data {K G : Type} [Field K] [Group G] [MulAction G (Suzuki.Space K)] {T : Suzuki.Twist K}
+  {c : Suzuki.Chart (Suzuki.Wilson.BaseGraph K G) T} (L : Suzuki.Wilson.Lifts c) [CharP K 2] : Suzuki.Wilson.Data K G
+PartialEFT.Suzuki.Wilson.from_lifts (h : ∀ (i : ℕ), ∃ H c, Nonempty (Suzuki.Wilson.Lifts c)) : Geometry
+def PartialEFT.Suzuki.Return.Returns : {K : Type} → [inst : Field K] → Suzuki.Twist K → Suzuki.Space K → Prop :=
+fun {K} [Field K] T y =>
+  Suzuki.Return.Supported Suzuki.Return.five y ∧ ∃ d s, s ≠ 0 ∧ Suzuki.Return.coordinates y = s • T.ray d
+inductive PartialEFT.Suzuki.Return.Generator : (K : Type) → [Field K] → Type
+number of parameters: 2
+constructors:
+PartialEFT.Suzuki.Return.Generator.R : {K : Type} → [inst : Field K] → Suzuki.Return.Generator K
+PartialEFT.Suzuki.Return.Generator.S : {K : Type} → [inst : Field K] → Suzuki.Return.Generator K
+PartialEFT.Suzuki.Return.Generator.L : {K : Type} → [inst : Field K] → Suzuki.Return.Generator K
+PartialEFT.Suzuki.Return.Generator.X : {K : Type} → [inst : Field K] → Suzuki.Return.Generator K
+PartialEFT.Suzuki.Return.Generator.D : {K : Type} →
+  [inst : Field K] → (a b s : K) → a ≠ 0 → b ≠ 0 → s ≠ 0 → Suzuki.Return.Generator K
+def PartialEFT.Suzuki.Return.ambient : {K : Type} →
+  [inst : Field K] → [CharP K 2] → Suzuki.Twist K → [Finite K] → Subgroup (Equiv.Perm (Suzuki.Space K)) :=
+fun {K} [Field K] [CharP K 2] T [Finite K] => Subgroup.closure (Set.range (Suzuki.Return.perm T))
+def PartialEFT.Suzuki.Return.pencil : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → Suzuki.Direction K → Set (Suzuki.Space K) :=
+fun {K} [Field K] T d =>
+  {z | Suzuki.Return.Supported Suzuki.Return.five z ∧ ∃ s, Suzuki.Return.coordinates z = s • T.ray d}
+def PartialEFT.Suzuki.Return.term : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → Suzuki.Space K → Suzuki.Space K → ℕ → K :=
+fun {K} [Field K] T v w t =>
+  Suzuki.Return.atSlot v (Suzuki.Return.first t) * Suzuki.Return.atSlot v (Suzuki.Return.second t) *
+    T.aut (Suzuki.Return.atSlot w (Suzuki.Return.third t))
+def PartialEFT.Suzuki.Return.test : Suzuki.Return.Book → ℕ → Bool :=
+fun B i =>
+  have p := B i;
+  (List.all p.row fun j => decide (Suzuki.Return.degree j = p.deg) && j != 1 && j != 703) &&
+          Suzuki.Return.agrees B p.row Suzuki.Return.rho p.r &&
+        Suzuki.Return.agrees B p.row Suzuki.Return.sigma p.s &&
+      Suzuki.Return.agrees B p.row Suzuki.Return.long p.l &&
+    Suzuki.Return.agrees B p.row Suzuki.Return.short p.t
+def PartialEFT.Suzuki.Return.Relations : {K : Type} →
+  [inst : Field K] → Suzuki.Twist K → Suzuki.Return.Book → Suzuki.Space K → Suzuki.Space K → Prop :=
+fun {K} [Field K] T B v w => ∀ j < 1024, Suzuki.Return.total (Suzuki.Return.term T v w) (B j).row = 0
+PartialEFT.Suzuki.Return.same {K : Type} [Field K] [CharP K 2] (f : ℕ → K) {r s : Suzuki.Return.Row}
+  (e : Suzuki.Return.mask r = Suzuki.Return.mask s) : Suzuki.Return.total f r = Suzuki.Return.total f s
+PartialEFT.Suzuki.Return.pull_row {K : Type} [Field K] (T : Suzuki.Twist K) (M : Suzuki.Return.Op)
+  (v w : Suzuki.Space K) (r : Suzuki.Return.Row) :
+  Suzuki.Return.total (Suzuki.Return.term T v w) (List.flatMap (Suzuki.Return.pull M) r) =
+    Suzuki.Return.total (Suzuki.Return.term T (Suzuki.Return.move M v) (Suzuki.Return.move M w)) r
+PartialEFT.Suzuki.Return.verified : Suzuki.Return.Verified 0 1024
+PartialEFT.Suzuki.Return.preserve {K : Type} [Field K] {T : Suzuki.Twist K} [CharP K 2] {B : Suzuki.Return.Book}
+  (cert : ∀ j < 1024, Suzuki.Return.test B j = true) (r : List (Suzuki.Return.Generator K)) {x y : Suzuki.Space K}
+  (H : Suzuki.Return.Relations T B x y) :
+  Suzuki.Return.Relations T B (Suzuki.Return.word T r x) (Suzuki.Return.word T r y)
+PartialEFT.Suzuki.Return.equations {K : Type} [Field K] {T : Suzuki.Twist K} {y : Suzuki.Space K}
+  (h : Suzuki.Return.Supported Suzuki.Return.five y) (q : Suzuki.Return.Relations T Suzuki.Return.book y y)
+  (ne : Suzuki.Return.coordinates y ≠ 0) : T.Equations (y 19) (y 11) (y 10) (y 1)
+PartialEFT.Suzuki.Return.return_word {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K)
+  (r : List (Suzuki.Return.Generator K)) {a : K} (na : a ≠ 0)
+  (h : Suzuki.Return.word T r (Suzuki.Return.unit K 0) = a • Suzuki.Return.unit K 0) :
+  Suzuki.Return.Returns T (Suzuki.Return.word T r (Suzuki.Return.unit K 1))
+PartialEFT.Suzuki.Return.stabilizer {K : Type} [Field K] [CharP K 2] (T : Suzuki.Twist K) [Finite K]
+  (g : ↥(Suzuki.Return.ambient T)) (hg : g • Suzuki.axes K 1 = Suzuki.axes K 1) :
+  Suzuki.Return.Returns T (g • Suzuki.Return.unit K 1)
+PartialEFT.Suzuki.Return.no_extra {K : Type} [Field K] (T : Suzuki.Twist K) [CharP K 2] [Finite K]
+  (g : ↥(Suzuki.Return.ambient T)) (hg : g • Suzuki.axes K 1 = Suzuki.axes K 1) :
+  ∃ d, g • Suzuki.axes K 2 = Suzuki.Return.pencil T d
+PartialEFT.Suzuki.Return.all_planes {K : Type} [Field K] (T : Suzuki.Twist K) [CharP K 2] [Finite K]
+  (d : Suzuki.Direction K) : ∃ g, g • Suzuki.axes K 1 = Suzuki.axes K 1 ∧ g • Suzuki.axes K 2 = Suzuki.Return.pencil T d
+PartialEFT.Suzuki.Return.closed {K : Type} [Field K] (T : Suzuki.Twist K) [CharP K 2] [Finite K]
+  (L : Set (Suzuki.Space K)) :
+  (L, Suzuki.axes K 1) ∈ MulAction.orbit ↥(Suzuki.Return.ambient T) (Suzuki.axes K 2, Suzuki.axes K 1) ↔
+    ∃ d, L = Suzuki.Return.pencil T d
+PartialEFT.Suzuki.Return.binary_closed (i : ℕ) (L : Set (Suzuki.Space (Suzuki.Binary i))) :
+  (L, Suzuki.axes (Suzuki.Binary i) 1) ∈
+      MulAction.orbit ↥(Suzuki.Return.ambient (Suzuki.twist i))
+        (Suzuki.axes (Suzuki.Binary i) 2, Suzuki.axes (Suzuki.Binary i) 1) ↔
+    ∃ d, L = Suzuki.Return.pencil (Suzuki.twist i) d
+PartialEFT.Suzuki.Return.binary_regular (i : ℕ)
+  [Fintype
+      ↑(MulAction.orbit ↥(Suzuki.Return.ambient (Suzuki.twist i))
+          (Suzuki.axes (Suzuki.Binary i) 2, Suzuki.axes (Suzuki.Binary i) 1))]
+  [DecidableEq ↑(MulAction.orbit (↥(Suzuki.Return.ambient (Suzuki.twist i))) (Suzuki.axes (Suzuki.Binary i) 1))] :
+  Regular (Suzuki.model i (Suzuki.Return.ambient (Suzuki.twist i))).line (fieldSize i ^ 2 + 1)
+PartialEFT.Suzuki.Return.generators {K : Type} [Field K] [CharP K 2] [Finite K] (T : Suzuki.Twist K)
+  (g : ↥(Suzuki.Return.ambient T)) : Suzuki.ProductOf (Suzuki.Wilson.origin K) g
+PartialEFT.Suzuki.Return.right_factor {K : Type} [Field K] [CharP K 2] [Finite K] (T : Suzuki.Twist K)
+  (g : ↥(Suzuki.Return.ambient T)) (hg : g • Suzuki.axes K 1 = Suzuki.axes K 1) :
+  g • Suzuki.axes K 2 = Suzuki.axes K 2 ∨
+    ∃ u, Suzuki.Wilson.Positive K true u ∧ g • Suzuki.axes K 2 = u • Suzuki.Return.reflect T true • Suzuki.axes K 2
+PartialEFT.Suzuki.Return.left_factor {K : Type} [Field K] (T : Suzuki.Twist K) [CharP K 2] [Finite K]
+  (g : ↥(Suzuki.Return.ambient T)) (hg : g • Suzuki.axes K 2 = Suzuki.axes K 2) :
+  g • Suzuki.axes K 1 = Suzuki.axes K 1 ∨
+    ∃ u, Suzuki.Wilson.Positive K false u ∧ g • Suzuki.axes K 1 = u • Suzuki.Return.reflect T false • Suzuki.axes K 1
+PartialEFT.Suzuki.Return.actionData {K : Type} [Field K] [CharP K 2] [Finite K] (T : Suzuki.Twist K) :
+  Suzuki.Wilson.Data K ↥(Suzuki.Return.ambient T)
+PartialEFT.Suzuki.Return.octagon {K : Type} [Field K] [CharP K 2] [Finite K] (T : Suzuki.Twist K)
+  [Fintype ↑(MulAction.orbit ↥(Suzuki.Return.ambient T) (Suzuki.axes K 2, Suzuki.axes K 1))]
+  [DecidableEq ↑(MulAction.orbit (↥(Suzuki.Return.ambient T)) (Suzuki.axes K 2))]
+  [DecidableEq ↑(MulAction.orbit (↥(Suzuki.Return.ambient T)) (Suzuki.axes K 1))] :
+  (Suzuki.Return.graph T).LocalOrder (Nat.card K)
+PartialEFT.Suzuki.Return.family : Geometry
+PartialEFT.Suzuki.Return.ree_tits : ReeTits 8
+PartialEFT.Suzuki.Return.exact_lower {C N f : ℕ} (n : 2 ^ 29 ≤ N) (hf : 2 ≤ f) (growth : N ≤ (C * f) ^ 11)
+  (cap : f ≤ N) : Witness N f (4 ^ 3 * (16 * loss C) ^ 8)
+PartialEFT.Incidence.theoremB2 : B2 8
+PartialEFT.Incidence.lower21 (t : ℕ) : ∃ q, t ≤ q ∧ 0 < q ∧ ∀ (f : ℕ), q ≤ f → ∃ V E x x_1 x_2 G, Joint V E G 8 f t
+PartialEFT.Incidence.budget21 {C : ℕ} (F : ℕ → ℕ) (mono : Monotone F) (hc : 0 < C) (N₀ : ℕ)
+  (growth : ∀ (N : ℕ), N₀ ≤ N → N ≤ (C * F N) ^ 11 ∧ F N ≤ N) (t : ℕ) :
+  ∃ V E x x_1 x_2 G,
+    t ≤ Fintype.card V ∧
+      ∀ (H : Finset E),
+        G.EFT (fun x => 1) Finset.univ H (F (Fintype.card V)) 13 →
+          H = Finset.univ ∧
+            F (Fintype.card V) ^ 3 * Fintype.card V ^ 8 ≤ 4 ^ 3 * (2 * (8 * (2 * C) ^ 11)) ^ 8 * H.card ^ 7 ∧
+              F (Fintype.card V) * Fintype.card V ≤ 6 * H.card
+def PartialEFT.Incidence.Achieves : ℕ → ℕ → (ℕ → Prop) → Prop :=
+fun N f P => ∃ V E x x_1 x_2 G, Fintype.card V = N ∧ ∀ (H : Finset E), G.EFT (fun x => 1) Finset.univ H f 13 → P H.card
+def PartialEFT.Incidence.sizeFactor : ℕ → ℕ :=
+fun C => 4 ^ 3 * (16 * loss C) ^ 8 + 6 ^ 7 * (2 ^ 29 + C ^ 11 + 1)
+PartialEFT.Incidence.small_order {N f C : ℕ} (n : 2 ≤ N) (hf : 1 ≤ f) (cap : f ≤ N) (growth : N ≤ (C * f) ^ 11)
+  (small : N < 2 ^ 29 ∨ f = 1) : Witness N f (sizeFactor C)
+PartialEFT.Incidence.all_orders {N f C : ℕ} (n : 2 ≤ N) (hf : 1 ≤ f) (growth : N ≤ (C * f) ^ 11) (cap : f ≤ N) :
+  Witness N f (sizeFactor C)
+PartialEFT.Incidence.saturated {N f C : ℕ} (n : 2 ≤ N) (hf : 1 ≤ f) (growth : N ≤ (C * f) ^ 11) :
+  Achieves N f fun m => min f (N ^ 2) ^ 3 * N ^ 8 ≤ sizeFactor C * m ^ 7 ∧ min f N * N ≤ 6 * m
+PartialEFT.Incidence.capacity {N f : ℕ} {P : ℕ → Prop} (h : Achieves N f P) : ∃ m ≤ N ^ 2, P m
+PartialEFT.Incidence.dense_limit {N f A : ℕ} (n : 2 ≤ N) (h : Achieves N f fun m => f ^ 3 * N ^ 8 ≤ A * m ^ 7) :
+  f ≤ (A + 1) * N ^ 2
+PartialEFT.Incidence.linear_limit {N f A : ℕ} (n : 2 ≤ N) (h : Achieves N f fun m => f * N ≤ A * m) : f ≤ A * N
+PartialEFT.Incidence.sharpB1 {C : ℕ} (R : ℕ → ℕ → Prop)
+  (domain : ∀ (N f : ℕ), R N f → 2 ≤ N ∧ 1 ≤ f ∧ N ≤ (C * f) ^ 11) :
+  (∃ A, ∀ (N f : ℕ), R N f → Achieves N f fun m => f ^ 3 * N ^ 8 ≤ A * m ^ 7) ↔ ∃ B, ∀ (N f : ℕ), R N f → f ≤ B * N ^ 2
+PartialEFT.Incidence.sharp21 {C : ℕ} (R : ℕ → ℕ → Prop)
+  (domain : ∀ (N f : ℕ), R N f → 2 ≤ N ∧ 1 ≤ f ∧ N ≤ (C * f) ^ 11) :
+  (∃ A D, ∀ (N f : ℕ), R N f → Achieves N f fun m => f ^ 3 * N ^ 8 ≤ A * m ^ 7 ∧ f * N ≤ D * m) ↔
+    ∃ B, ∀ (N f : ℕ), R N f → f ≤ B * N
+def PartialEFT.Graph.overviewTest : {V E : Type} →
+  [LinearOrder E] → Graph V E → (E → ENNReal) → Finset E → ℕ → ℕ → Finset E → E → Prop :=
+fun {V E} [LinearOrder E] G w D f r H e =>
+  ∃ F ⊆ D, F.card ≤ f ∧ ↑r * G.dist w (D \ F) (G.left e) (G.right e) < G.dist w (H \ F) (G.left e) (G.right e)
+def PartialEFT.Structural.High : {V E : Type} → Graph V E → ℕ → Prop :=
+fun {V E} G k => ∀ (e : E) (p : List E), G.Walk (G.left e) (G.right e) p → e ∉ p → 2 * k ≤ p.length
+def PartialEFT.Structural.Realized : ℕ → ℕ → ℕ → Prop :=
+fun n k m => ∃ V E x x_1 G, Fintype.card V = n ∧ Fintype.card E = m ∧ Structural.High G k
+def PartialEFT.Structural.gamma : ℕ → ℕ → ℕ :=
+fun n k => Nat.findGreatest (Structural.Realized n k) (n ^ 2)
+def PartialEFT.Structural.Hypothesis : ℕ → ℕ → ℕ → Prop :=
+fun k b threshold =>
+  ∀ (n t : ℕ),
+    0 < t →
+      t ≤ n →
+        threshold ≤ n * t →
+          ∀ (V E : Type) [inst : Fintype V] [inst_1 : Fintype E] [inst_2 : LinearOrder E] (G : Graph V E),
+            Fintype.card V = n * t →
+              ∃ H,
+                G.EFT (fun x => 1) Finset.univ H (t ^ 2) (2 * k - 1) ∧
+                  H.card ≤ b * (t ^ 2 * Structural.gamma n k + n * t * t ^ 2)
+def PartialEFT.Structural.Hard : ℕ → ℕ → ℕ → Prop :=
+fun k a threshold =>
+  ∀ (n t : ℕ),
+    0 < t →
+      t ≤ n →
+        threshold ≤ n * t →
+          n ≤ t ^ (2 * k) →
+            ∃ V E x x_1 x_2 G,
+              Fintype.card V = n * t ∧
+                ∀ (H : Finset E),
+                  G.EFT (fun x => 1) Finset.univ H (t ^ 2) (2 * k - 1) →
+                    (t ^ 2) ^ (k / 2) * (n * t) ^ (k + 1) ≤ a * H.card ^ k
+def PartialEFT.Structural.Extremal : ℕ → Prop :=
+fun k => ∃ K n₀, ∀ (n : ℕ), n₀ ≤ n → ∃ edges, Structural.Realized n k edges ∧ n ^ (k + 1) ≤ K * edges ^ k
+def PartialEFT.Structural.surviving : {V E : Type} → [DecidableEq V] → Graph V E → Finset E → Finset V → Finset E :=
+fun {V E} [DecidableEq V] G D S => {e ∈ D | G.left e ∉ S ∧ G.right e ∉ S}
+def PartialEFT.Structural.VFT : {V E : Type} →
+  [DecidableEq V] → Graph V E → (E → ENNReal) → Finset E → Finset E → ℕ → ℕ → Prop :=
+fun {V E} [DecidableEq V] G w D H f stretch =>
+  H ⊆ D ∧
+    ∀ (S : Finset V),
+      S.card ≤ f →
+        ∀ (x y : V),
+          x ∉ S →
+            y ∉ S → G.dist w (Structural.surviving G H S) x y ≤ ↑stretch * G.dist w (Structural.surviving G D S) x y
+def PartialEFT.Structural.VertexUpper : ℕ → ℕ → ℕ → Prop :=
+fun k b s =>
+  ∀ (n f : ℕ),
+    2 ≤ n →
+      0 < f →
+        s ≤ n * f →
+          ∀ (X Y : Type) [inst : Fintype X] [inst_1 : Fintype Y] [inst_2 : DecidableEq X] (G : Graph X Y),
+            Fintype.card X = n * f →
+              ∀ (w : Y → ENNReal),
+                (∀ (e : Y), w e ≠ ⊤) →
+                  ∃ H, Structural.VFT G w Finset.univ H f (2 * k - 1) ∧ H.card ≤ b * (f ^ 2 * Structural.gamma n k)
+def PartialEFT.Structural.VertexHard : ℕ → ℕ → ℕ → Prop :=
+fun k a r =>
+  ∀ (n : ℕ),
+    r ≤ n →
+      ∃ f,
+        0 < f ∧
+          ∃ X Y x x_1 x_2 G,
+            Fintype.card X = n * f ∧
+              ∃ w,
+                (∀ (e : Y), w e ≠ ⊤) ∧
+                  ∀ (H : Finset Y),
+                    Structural.VFT G w Finset.univ H f (2 * k - 1) → f ^ (k - 1) * (n * f) ^ (k + 1) ≤ a * H.card ^ k
+PartialEFT.Graph.prefix_bound {V E : Type} [LinearOrder E] {G : Graph V E} {w : E → ENNReal} {D : Finset E} {r f : ℕ}
+  (hw : Monotone w) (hr : 0 < r) (F : Finset E) (hf : F.card ≤ f) (e : E) (x y : V) :
+  G.dist w (early (greedy (G.test₁ w f r) D) e \ F) x y ≤ ↑r * G.dist w (early D e \ F) x y
+PartialEFT.Graph.overview_iff {V E : Type} [LinearOrder E] {G : Graph V E} {w : E → ENNReal} {D : Finset E} {e : E}
+  {r f : ℕ} (hw : Monotone w) (hr : 0 < r) (he : e ∈ D) :
+  e ∈ greedy (G.test₁ w f r) D ↔ G.overviewTest w D f r (early (greedy (G.test₁ w f r) D) e) e
+PartialEFT.Graph.same_scan {V E : Type} [LinearOrder E] {w : E → ENNReal} {r : ℕ} (G : Graph V E) (hw : Monotone w)
+  (hr : 0 < r) (D : Finset E) (f : ℕ) : greedy (G.overviewTest w D f r) D = greedy (G.test₁ w f r) D
+PartialEFT.Graph.triangle_survives {k : ℕ} (hk : 0 < k) :
+  greedy (threeCycle.test₁ (fun x => 1) 1 (2 * k - 1)) Finset.univ = Finset.univ
+PartialEFT.Structural.attained (n k : ℕ) : Structural.Realized n k (Structural.gamma n k)
+PartialEFT.Structural.maximal {n m k : ℕ} (p : Structural.Realized n k m) : m ≤ Structural.gamma n k
+PartialEFT.Structural.high_iff {k : ℕ} {V E : Type} (G : Graph V E) :
+  Structural.High G k ↔
+    ∀ (e : E) (p : List E),
+      G.Walk (G.left e) (G.right e) p → G.Simple (G.left e) (G.right e) p → e ∉ p → 2 * k ≤ p.length
+PartialEFT.Structural.hard_seven : Structural.Hard 7 (sizeFactor 1) 2
+PartialEFT.Structural.choose {n k u : ℕ} (hk : 0 < k) (large : u ^ 2 * 2 ^ (2 * k) < n) :
+  ∃ t, 0 < t ∧ t ≤ n ∧ n ≤ t ^ (2 * k) ∧ u * t ^ k < n
+PartialEFT.Structural.cancel_scale {n t m k a b g : ℕ} (odd : k % 2 = 1) (pos : 0 < t)
+  (lo : (t ^ 2) ^ (k / 2) * (n * t) ^ (k + 1) ≤ a * m ^ k) (hi : m ≤ b * (t ^ 2 * g + n * t * t ^ 2)) :
+  n ^ (k + 1) ≤ a * (b * (g + n * t)) ^ k
+PartialEFT.Structural.absorb {n t k a b g : ℕ} (small : a * (2 * b) ^ k * t ^ k < n)
+  (bound : n ^ (k + 1) ≤ a * (b * (g + n * t)) ^ k) : n ^ (k + 1) ≤ a * (2 * b) ^ k * g ^ k
+PartialEFT.Structural.implication {k a b s r : ℕ} (odd : k % 2 = 1) (up : Structural.Hypothesis k b s)
+  (low : Structural.Hard k a r) : Structural.Extremal k
+PartialEFT.Structural.seven {b s : ℕ} (up : Structural.Hypothesis 7 b s) : Structural.Extremal 7
+PartialEFT.Structural.rounded {N f y : ℕ} (n : 1 ≤ N) (cap : f ≤ N) (before : (y - 1) ^ 2 * f ≤ N ^ 2) :
+  y ^ 2 * f ≤ 4 * N ^ 2
+PartialEFT.Structural.via_moore {m k b u N f g y : ℕ} (odd : k % 2 = 1) (ord : y ^ 2 * f ≤ 4 * N ^ 2)
+  (moore : g ^ k ≤ u * y ^ (k + 1)) (hi : m ≤ b * (f * g + N * f)) :
+  m ≤ 2 * b * N * f ∨ m ^ k ≤ (2 * b) ^ k * u * 4 ^ (k / 2 + 1) * f ^ (k / 2) * N ^ (k + 1)
+PartialEFT.Structural.vertex_implication {k a b s r : ℕ} (hk : 0 < k) (up : Structural.VertexUpper k b s)
+  (low : Structural.VertexHard k a r) : Structural.Extremal k
+structure PartialEFT.Graph.Projects {V W E : Type} (J : Graph W E) (G : Graph V E) (π : W → V) : Prop
+number of parameters: 6
+fields:
+  PartialEFT.Graph.Projects.left : ∀ (d : E), π (J.left d) = G.left d
+  PartialEFT.Graph.Projects.right : ∀ (d : E), π (J.right d) = G.right d
+constructor:
+  PartialEFT.Graph.Projects.mk {V W E : Type} {J : Graph W E} {G : Graph V E} {π : W → V}
+    (left : ∀ (d : E), π (J.left d) = G.left d) (right : ∀ (d : E), π (J.right d) = G.right d) : J.Projects G π
+def PartialEFT.Graph.starAt : {E V : Type} → [DecidableEq V] → Graph V E → Finset E → V → Finset E :=
+fun {E V} [DecidableEq V] G H v => {e ∈ H | G.left e = v ∨ G.right e = v}
+def PartialEFT.Graph.deg : {E V : Type} → [DecidableEq V] → Graph V E → Finset E → V → ℕ :=
+fun {E V} [DecidableEq V] G H v => (G.starAt H v).card
+def PartialEFT.Graph.bisect : {E V : Type} →
+  [LinearOrder E] → [DecidableEq V] → Graph V E → V → Finset E → Graph (Option V) E :=
+fun {E V} [LinearOrder E] [DecidableEq V] G v A =>
+  { left := fun e => halfEnd v A e (G.left e), right := fun e => halfEnd v A e (G.right e), loopless := ⋯, simple := ⋯ }
+inductive PartialEFT.Graph.Splits : {E : Type} →
+  [LinearOrder E] → Finset E → ℕ → {X : Type} → Graph X E → {Y : Type} → Graph Y E → Prop
+number of parameters: 4
+constructors:
+PartialEFT.Graph.Splits.refl : ∀ {E : Type} [inst : LinearOrder E] {H : Finset E} {n : ℕ} {X : Type} (I : Graph X E),
+  Splits H n I I
+PartialEFT.Graph.Splits.step : ∀ {E : Type} [inst : LinearOrder E] {H : Finset E} {n : ℕ} {X Y : Type}
+  [inst_1 : DecidableEq X] {I : Graph X E} {J : Graph Y E} (v : X) (A : Finset E),
+  8 * H.card ≤ n * I.deg H v → A ⊆ I.starAt H v → A.card = I.deg H v / 2 → Splits H n (I.bisect v A) J → Splits H n I J
+def PartialEFT.Graph.largeStars : {E V : Type} → [DecidableEq V] → [Fintype V] → Graph V E → Finset E → ℕ → Finset V :=
+fun {E V} [DecidableEq V] [Fintype V] G H n => {v | 2 * H.card ≤ n * G.deg H v}
+def PartialEFT.Graph.drawn : {E X : Type} →
+  {m : ℕ} → Finset (Fin m) → (E → Fin m) → Finset X → (X → Finset E) → Finset X :=
+fun {E X} {m} A c S T => {x ∈ S | ∀ e ∈ T x, c e ∈ A}
+def PartialEFT.Graph.sampled : {E : Type} → {m : ℕ} → Finset E → Finset (Fin m) → (E → Fin m) → Finset E :=
+fun {E} {m} H A c => drawn A c H fun e => {e}
+def PartialEFT.Graph.pairsKept : {E : Type} →
+  [LinearOrder E] → {m : ℕ} → Finset (E × E) → Finset (Fin m) → (E → Fin m) → Finset (E × E) :=
+fun {E} [LinearOrder E] {m} B A c => drawn A c B fun z => {z.1, z.2}
+def PartialEFT.Graph.cleaned : {E : Type} →
+  [LinearOrder E] → {m : ℕ} → Finset E → Finset (E × E) → Finset (Fin m) → (E → Fin m) → Finset E :=
+fun {E} [LinearOrder E] {m} H B A c => sampled H A c \ Finset.image Prod.fst (pairsKept B A c)
+def PartialEFT.Graph.remaining : {E : Type} → [LinearOrder E] → Finset (List E) → Finset E → Finset (List E) :=
+fun {E} [LinearOrder E] C D => {p ∈ C | ∀ d ∈ p, d ∈ D}
+def PartialEFT.Graph.load : {E : Type} → [LinearOrder E] → Finset (E × E) → E → ℕ :=
+fun {E} [LinearOrder E] B e => {z ∈ B | z.1 = e}.card + {z ∈ B | z.2 = e}.card
+PartialEFT.Graph.Simple.trail {W E : Type} {J : Graph W E} {s t : W} {p : List E} (hs : J.Simple s t p)
+  (w : J.Walk s t p) : p.Nodup
+PartialEFT.Graph.Projects.subcycle {V W E : Type} {G : Graph V E} {J : Graph W E} {s t : W} {p : List E} {e : E}
+  {π : W → V} [LinearOrder E] {H : Finset E} {r : ℕ} (h : J.Projects G π) (l : J.Link e s t) (w : J.Walk s t p)
+  (hs : J.Simple s t p) (len : p.length < r) (earlier : ∀ d ∈ p, d ∈ H ∧ d < e) :
+  G.Walk (π t) (π t) (e :: p) ∧
+    (e :: p).Nodup ∧
+      G.Link e (π s) (π t) ∧
+        ∃ q, q.Sublist p ∧ G.Walk (π s) (π t) q ∧ G.Simple (π s) (π t) q ∧ q.length < r ∧ ∀ d ∈ q, d ∈ H ∧ d < e
+PartialEFT.Graph.Projects.strong {V W E : Type} {G : Graph V E} {J : Graph W E} {π : W → V} [LinearOrder E]
+  {H : Finset E} {B : Finset (E × E)} {r : ℕ} (h : J.Projects G π) (a : G.Strong H B r) : J.Strong H B r
+PartialEFT.Graph.handshake {E V : Type} [DecidableEq V] (G : Graph V E) (H : Finset E) [Fintype V] :
+  ∑ v, G.deg H v = 2 * H.card
+PartialEFT.Graph.new_stars {E V : Type} [LinearOrder E] [DecidableEq V] (G : Graph V E) (H : Finset E) (v : V)
+  (A : Finset E) (ha : A ⊆ G.starAt H v) :
+  (G.bisect v A).starAt H none = A ∧
+    (G.bisect v A).starAt H (some v) = G.starAt H v \ A ∧
+      ∀ (u : V), u ≠ v → (G.bisect v A).starAt H (some u) = G.starAt H u
+PartialEFT.Graph.Splits.projects {E : Type} [LinearOrder E] (H : Finset E) {X Y : Type} {I : Graph X E} {J : Graph Y E}
+  {n : ℕ} (h : Splits H n I J) : ∃ π, J.Projects I π
+PartialEFT.Graph.large_limit {E V : Type} [DecidableEq V] [Fintype V] (G : Graph V E) (H : Finset E) (pos : 0 < H.card)
+  (n : ℕ) : (G.largeStars H n).card ≤ n
+PartialEFT.Graph.increases {E V : Type} [LinearOrder E] [DecidableEq V] [Fintype V] (G : Graph V E) (H : Finset E)
+  {n : ℕ} (dense : n ≤ 2 * H.card) (v : V) (big : 8 * H.card ≤ n * G.deg H v) (A : Finset E) (part : A ⊆ G.starAt H v)
+  (half : A.card = G.deg H v / 2) : (G.largeStars H n).card + 1 ≤ ((G.bisect v A).largeStars H n).card
+PartialEFT.Graph.terminate {E V : Type} [LinearOrder E] [DecidableEq V] [Fintype V] (G : Graph V E) (H : Finset E)
+  {n : ℕ} (pos : 0 < H.card) (dense : n ≤ 2 * H.card) (fuel : ℕ) (room : n ≤ (G.largeStars H n).card + fuel) :
+  ∃ W x x_1 J,
+    Splits H n G J ∧
+      Fintype.card V ≤ Fintype.card W ∧ Fintype.card W ≤ Fintype.card V + fuel ∧ ∀ (v : W), n * J.deg H v < 8 * H.card
+PartialEFT.Graph.degree_normalization {E V : Type} [LinearOrder E] [DecidableEq V] [Fintype V] (G : Graph V E)
+  (H : Finset E) {B : Finset (E × E)} {r : ℕ} (hn : 0 < Fintype.card V) (dense : Fintype.card V ≤ 2 * H.card)
+  (strong : G.Strong H B r) :
+  ∃ W x x_1 J,
+    Splits H (Fintype.card V) G J ∧
+      Fintype.card V ≤ Fintype.card W ∧
+        Fintype.card W ≤ 2 * Fintype.card V ∧ J.Strong H B r ∧ ∀ (v : W), Fintype.card W * J.deg H v < 16 * H.card
+PartialEFT.Graph.color_fibers {E : Type} [LinearOrder E] {m : ℕ} [Fintype E] (A : Finset (Fin m)) (T : Finset E) :
+  {c | ∀ e ∈ T, c e ∈ A}.card * m ^ T.card = A.card ^ T.card * m ^ Fintype.card E
+PartialEFT.Graph.total_drawn {E X : Type} [LinearOrder E] {m : ℕ} [Fintype E] (A : Finset (Fin m)) (S : Finset X)
+  (T : X → Finset E) (j : ℕ) (size : ∀ x ∈ S, (T x).card = j) :
+  (∑ c, (drawn A c S T).card) * m ^ j = S.card * A.card ^ j * m ^ Fintype.card E
+PartialEFT.Graph.delete_charge {E : Type} [LinearOrder E] {m : ℕ} (H : Finset E) (B : Finset (E × E))
+  (A : Finset (Fin m)) (c : E → Fin m) : (sampled H A c).card ≤ (cleaned H B A c).card + (pairsKept B A c).card
+PartialEFT.Graph.remaining_iff {V E : Type} [LinearOrder E] {k : ℕ} (H : Finset E) (B : Finset (E × E)) {G : Graph V E}
+  (C : Finset (List E)) (census : ∀ (p : List E), p ∈ C ↔ ∃ s t, G.Paths H B s t k p) {D : Finset E} (sub : D ⊆ H)
+  (p : List E) : p ∈ remaining C D ↔ ∃ s t, G.Paths D B s t k p
+PartialEFT.Graph.census_le {E : Type} [LinearOrder E] {m : ℕ} (H : Finset E) (B : Finset (E × E)) (A : Finset (Fin m))
+  (C : Finset (List E)) (c : E → Fin m) : (remaining C (cleaned H B A c)).card ≤ (drawn A c C List.toFinset).card
+PartialEFT.Graph.alpha_bound {V E : Type} [LinearOrder E] {m k : ℕ} (H : Finset E) (B : Finset (E × E))
+  (A : Finset (Fin m)) {G : Graph V E} (C : Finset (List E)) [Fintype V] (hn : 0 < Fintype.card V) (hk : 0 < k)
+  (census : ∀ (p : List E), p ∈ C ↔ ∃ s t, G.Paths H B s t k p) (c : E → Fin m) :
+  (cleaned H B A c).card ≤ k * Fintype.card V + (remaining C (cleaned H B A c)).card
+PartialEFT.Graph.three_mean {E : Type} [LinearOrder E] {m f : ℕ} (H : Finset E) (B : Finset (E × E))
+  (A : Finset (Fin m)) [Fintype E] {K : ℕ} (hm : H.card = m) (pos : 0 < m) (rate : A.card = 4 * K)
+  (dense : 16 * K * f ≤ m) (budget : B.card ≤ H.card * f) (distinct : ∀ z ∈ B, z.1 ≠ z.2) :
+  ∑ c, (sampled H A c).card = 4 * K * m ^ Fintype.card E ∧
+    ∑ c, (pairsKept B A c).card ≤ K * m ^ Fintype.card E ∧ 3 * K * m ^ Fintype.card E ≤ ∑ c, (cleaned H B A c).card
+PartialEFT.Graph.two_mean {V E : Type} [LinearOrder E] {m k : ℕ} (H : Finset E) (B : Finset (E × E))
+  (A : Finset (Fin m)) {G : Graph V E} (C : Finset (List E)) [Fintype V] [Fintype E] (hn : 0 < Fintype.card V)
+  (hk : 0 < k) (census : ∀ (p : List E), p ∈ C ↔ ∃ s t, G.Paths H B s t k p)
+  (lower : 3 * (k * Fintype.card V) * m ^ Fintype.card E ≤ ∑ c, (cleaned H B A c).card) :
+  2 * (k * Fintype.card V) * m ^ Fintype.card E ≤ ∑ c, (remaining C (cleaned H B A c)).card
+PartialEFT.Graph.lemma44_direct {V E : Type} [LinearOrder E] [Fintype V] [Fintype E] {G : Graph V E} {H : Finset E}
+  {B : Finset (E × E)} {k f : ℕ} (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (strong : G.Strong H B (2 * k))
+  (budget : B.card ≤ H.card * f) (dense : 16 * (k * Fintype.card V) * f ≤ H.card) (S : Finset (List E))
+  (cover : ∀ (p : List E), (∃ s t, G.Paths H B s t k p ∧ G.Simple s t p) → p ∈ S) :
+  2 * (k * Fintype.card V) * H.card ^ k ≤ S.card * (4 * (k * Fintype.card V)) ^ k
+PartialEFT.Graph.direct_combine {V E : Type} [LinearOrder E] [Fintype V] [Fintype E] {G : Graph V E} {H : Finset E}
+  {B : Finset (E × E)} {k f : ℕ} (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f) (strong : G.Strong H B (2 * k))
+  (budget : B.card ≤ H.card * f) (loc : Local H B f) (dense : 16 * (k * Fintype.card V) * f ≤ H.card) :
+  2 * H.card ^ k ≤ Fintype.card V * P k f ^ (k / 2) * (4 * k * Fintype.card V) ^ k
+PartialEFT.Graph.prune_both {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)} {r f : ℕ}
+  (strong : G.Strong H B r) (hf : 0 < f) (budget : B.card ≤ H.card * f) :
+  ∃ D C,
+    H.card ≤ 2 * D.card ∧ G.Strong D C r ∧ C.card ≤ D.card * (4 * f) ∧ (∀ d ∈ D, load C d < 4 * f) ∧ Local D C (4 * f)
+PartialEFT.Graph.split_arithmetic {n w m x k f : ℕ} (hk : 0 < k) (hf : 0 < f) (half : m ≤ 2 * x) (twice : w ≤ 2 * n)
+  (b : 2 * x ^ k ≤ w * P k (4 * f) ^ (k / 2) * (4 * k * w) ^ k) :
+  m ^ k ≤ (48 * k ^ 2) ^ k * n ^ (k + 1) * (8 * f) ^ (k / 2)
+PartialEFT.Graph.theorem41_split {k f : ℕ} {V E : Type} [Fintype V] [Fintype E] [LinearOrder E] {G : Graph V E}
+  {H : Finset E} {B : Finset (E × E)} (hn : 0 < Fintype.card V) (hk : 0 < k) (hf : 0 < f)
+  (strong : G.Strong H B (2 * k)) (budget : B.card ≤ H.card * f) : Size (Fintype.card V) H.card k (8 * f)
+PartialEFT.Graph.both_split {k f : ℕ} {V E : Type} [Fintype V] [Fintype E] [LinearOrder V] (G : Graph V E)
+  (weight : E → ENNReal) (A : List V) (L : List E) (all : A.toFinset = Finset.univ) (hn : 0 < Fintype.card V)
+  (hk : 0 < k) (hf : 0 < f) :
+  have n := Fintype.card V;
+  have H := greedy (G.test₁ weight f (2 * k - 1)) L.toFinset;
+  have z := execute G A L k f;
+  G.EFT weight L.toFinset H f (2 * k - 1) ∧
+    Printed n H.card k f 8 ∧
+      G.EFT weight L.toFinset z.1.toFinset f (2 * k - 1) ∧
+        Printed n z.1.length k f (16 * k) ∧ z.1.Nodup ∧ z.2 ≤ 64 * (A.length + L.length + 1) ^ 6
+PartialEFT.Graph.sampled_strong {V E : Type} [LinearOrder E] {G : Graph V E} {H : Finset E} {B : Finset (E × E)}
+  {r m : ℕ} (strong : G.Strong H B r) (A : Finset (Fin m)) (c : E → Fin m) :
+  G.Strong (sampled H A c) (pairsKept B A c) r
+PartialEFT.Incidence.polygon_iff {L R E : Type} (I : Incidence L R E) :
+  I.Girth16 ↔ ∀ (j : ℕ), 2 ≤ j → j ≤ 7 → ¬I.Polygon j
+PartialEFT.Incidence.copied_side {n q c f a x : ℕ} (nl : q ^ 11 ≤ n) (nu : n ≤ c * q ^ 11) (fl : q * a ^ 2 ≤ f)
+  (fu : f ≤ 4 * q * a ^ 2) (xl : q ^ 11 * a ≤ x) (xu : x ≤ c * q ^ 11 * a) :
+  n ^ 21 * f ^ 11 ≤ c ^ 21 * 4 ^ 11 * x ^ 22 ∧ x ^ 22 ≤ c ^ 22 * n ^ 21 * f ^ 11
+PartialEFT.Incidence.copied_counts {L R E : Type} {I : Incidence L R E} {q c f a : ℕ} [Fintype L] [Fintype R]
+  [Fintype E] (h : I.FullData q c) (ab : a * (q * a) ≤ f) (fu : f ≤ 4 * q * a ^ 2) :
+  have n := Fintype.card L;
+  have X := Fintype.card (L × Fin a);
+  have Y := Fintype.card (R × Fin (q * a));
+  have N := Fintype.card (L × Fin a ⊕ R × Fin (q * a));
+  have M := Fintype.card (Copy E a (q * a));
+  (n ^ 21 * f ^ 11 ≤ c ^ 21 * 4 ^ 11 * X ^ 22 ∧ X ^ 22 ≤ c ^ 22 * n ^ 21 * f ^ 11) ∧
+    (n ^ 21 * f ^ 11 ≤ c ^ 21 * 4 ^ 11 * Y ^ 22 ∧ Y ^ 22 ≤ c ^ 22 * n ^ 21 * f ^ 11) ∧
+      (n ^ 12 * f ^ 11 ≤ c ^ 12 * 4 ^ 11 * M ^ 11 ∧ M ^ 11 ≤ c ^ 22 * n ^ 12 * f ^ 11) ∧
+        f ^ 3 * N ^ 8 ≤ 4 ^ 3 * (2 * c) ^ 8 * M ^ 7 ∧ M ^ 7 ≤ c ^ 14 * f ^ 3 * N ^ 8
