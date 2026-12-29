@@ -1,0 +1,42 @@
+PDF,Claim,Lean,Reading
+2:47-50,Logical alternatives,Selection.complement,Complement holds with subsystem wording
+3:17-18,Figure 1,Figure.figure1,Exact matrix using undirected edges in the figure
+3:20-23,APSP transfer,Models.chooseAPSP,Return paths and sum their original weights for distances
+3:25-34,Pointwise equivalence,Systems.subsystem Systems.full Systems.singleton Systems.pointwise Powers.pointwisePolynomial,Author-approved subsystem equivalence. Full realization is strictly stronger
+3:48-51,Footnote 1,Compare.footnote1 Clarifications.tiedDiamond Models.fromAll Models.fromOne,Shared optimum weaker than Definition 1.2
+3:53-54,Footnote 2,Systems.Includes Paths.Walk.ext,Sequence equality with endpoints fixed
+4:6-12,Chain lower bound for both footnote models,Models.commonChain Models.fromAll Chain.figure2,Weak inequality suffices
+4:24-25,DAG preserver for both footnote models,Models.commonDAG DAG.theorem13_all,Exact quotient on nonempty supports
+4:29-32,Choice of at most n squared paths,Selection.tieSelection Models.chooseAPSP Models.reachableCount,One per reachable ordered pair suffices
+4:33-41,Exact bounds under the two footnote models,Models.commonDirected Models.commonUndirected Models.fromAll,Set stretch to one
+4:47-51,Footnote 3,Ties.pair_bound Perturb.corrected3 Perturb.reduction,Historical correction retained
+5:1-7,Exact model and stretch,AllSizes.exact_model AllSizes.stretch_model Models.mono Compare.incomparable,One-sided stretch follows from exact at stretch at least one
+5:12-19,Shared-minimizer extension,Models.commonDirected Models.commonUndirected,Even a single H optimum with permitted G stretch suffices
+5:35-39,Monotonicity and transferred lower bounds,Models.mono Models.lowerMono Models.both17 Models.both18,Same exponents
+5:39-51,Incomparability and footnote 4,Compare.incomparable Compare.footnote1,Keep implication from H to G. Reverse language fails
+6:1-2,DAG dichotomy,AllSizes.all110 DAG.theorem13 Powers.dominates,For fixed stretch base greater than one
+6:23-28,Proper subclass,Systems.completeSupport Systems.differentSupports Powers.systemClasses,Even for other supports on the same labelled set
+7:6-9,Integer weights,Models.integerBound Models.commonDirected Models.commonUndirected Powers.dominates,Aspect bounded by largest integer. Apply with degree fixed
+7:38-42,Figure 2 prose,Chain.line Chain.matching,Path weight n minus one
+8:1-4,Average argument,Prose.averageStep,Positive shorter length
+8:11-20,Halving heuristic and doubling,Prose.halving Prose.fixedGrowth Cycles.doubles Cycles.multiply,Fixed factor growth and at most n squared edges
+8:58-60,Uniform charges,Prose.uniform Prose.footnote6 Directed.lemma23,Any positive exact charge. A sufficient positive approximate charge
+9:24-37,Blue versus red,Prose.strictPath Prose.strictDoubles Directed.lemma21,Under actual preservation
+10:1-16,Strict cycle totals,Prose.strictDoubles Cycles.doubles,Only weak under bare Lemma 2.2
+10:26-32,Unique optimality in H,Prose.transferUnique AllSizes.stretch_model,Use H threshold one
+11:3-18,Counts and average doubling,Cycles.blue Cycles.red Prose.strictDoubles,Blue has three edges and red two
+11:22-32,Zero crossing discussion,Details.noFree Details.detour,Zero cannot connect all pairs. A deeper excursion suffices
+12:33-44,Figure 6,Undirected.lemma31 Prose.strictPath,Same labels modulo five
+13:12-32,Strict cycle totals,Prose.strictDoubles Cycles.doubles,Only weak under bare Lemma 3.2
+13:41-58,Crossing tradeoff,Details.large Clarifications.extraCharge Clarifications.largeApprox Details.detour,Sufficiently large uniform crossing cost makes the nonoptimal red path approximate for every stretch above one
+14:1-6,Unique optimality in H,Prose.transferUnique Models.mono Undirected.lemma33,Weaken target to 13 over 12
+14:18-41,Excursions,Undirected.through Undirected.competitor Undirected.twoSteps,Alternative proof avoids ordering and local path enumeration
+14:49-56,Topological prices,Shapes.topo DAG.ranks DAG.reduced DAG.telescope,Bounded increasing rank suffices
+16:6-11,Approximate uniqueness in H,Prose.transferUnique Grid.canonical,All reachable pairs
+16:16-58,Strip comparisons,Shapes.stripsShape Grid.fastCost Grid.margin Grid.late Grid.both,Uniform proof covering both shapes
+17:1-14,Vertical count,Grid.fastCost,Corrected sign
+17:20-23,Minimum normalization,Prose.normalize Growth.rim_lower,Nonempty support
+17:24-41,Ambient induction,Growth.corner Growth.rim_lower,No inheritance of exact minimum required
+18:45-58,Corner and induction step,Growth.corner Growth.grow,Weak induction with strict growth
+19:1-5,Rim averaging,Details.heavy Asymptotic.absorb,Stronger denominator counts twice side minus two
+13:6-9,Two routes within a pentagon,Shapes.paths Shapes.existsBoth Undirected.local_adj,Exactly the two and three step routes on the cycle

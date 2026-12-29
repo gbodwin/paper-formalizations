@@ -1,0 +1,149 @@
+PDF,Claim,File,Line,Declaration,SHA256
+2:23,Definition 1.1,Weights.lean,25,Aspect,de520f609bd022da51f7b2f79e20fc7d3a93eb70eda3548245fb8f57dd0fc99f
+3:1,Definition 1.2,Weights.lean,51,Preserves,de520f609bd022da51f7b2f79e20fc7d3a93eb70eda3548245fb8f57dd0fc99f
+5:1,Definition 1.6,Weights.lean,58,OneSided,de520f609bd022da51f7b2f79e20fc7d3a93eb70eda3548245fb8f57dd0fc99f
+5:31,Definition 1.9,Weights.lean,61,TwoSided,de520f609bd022da51f7b2f79e20fc7d3a93eb70eda3548245fb8f57dd0fc99f
+4:24 14:47,Theorem 1.3,DAG.lean,69,theorem13,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+4:24 14:47,Theorem 1.3,DAG.lean,83,theorem13_all,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+4:33 7:35,Theorem 1.4,AllSizes.lean,54,all14,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+4:33 7:35,Theorem 1.4,Directed.lean,93,theorem14,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+4:40 10:68,Theorem 1.5,AllSizes.lean,67,all15,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+4:40 10:68,Theorem 1.5,Undirected.lean,183,theorem15,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+5:12 10:21,Theorem 1.7,AllSizes.lean,41,all17,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+5:12 10:21,Theorem 1.7,Directed.lean,84,theorem17,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+5:17 13:37,Theorem 1.8,AllSizes.lean,57,all18,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+5:17 13:37,Theorem 1.8,Undirected.lean,194,theorem18,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+5:43 15:18,Theorem 1.10,AllSizes.lean,70,all110,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+5:43 15:18,Theorem 1.10,Asymptotic.lean,35,theorem110,9d7ea9795035d7f58e87a0bb1fb02d12139edfb0f397b7aa7954550e8f24cca7
+5:43 15:18,Theorem 1.10,Growth.lean,110,finite_grid,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+4:21,Figure 2,Chain.lean,89,matching,ff7056f5284673b0e269444f7c11a959c9a6cdb05fda69048948e4d2f5886a3d
+4:21,Figure 2,Chain.lean,64,figure2,ff7056f5284673b0e269444f7c11a959c9a6cdb05fda69048948e4d2f5886a3d
+9:56,Lemma 2.1,Printed.lean,70,printed21,01c98e4cfd3cf9f750db6be4c07fa7af02d97fbac4399e0ba4d82e04bb1f69d8
+9:56,Lemma 2.1,Directed.lean,81,lemma21,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+9:77,Lemma 2.2,Cycles.lean,135,lemma22,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+10:34,Lemma 2.3,Printed.lean,66,printed23,01c98e4cfd3cf9f750db6be4c07fa7af02d97fbac4399e0ba4d82e04bb1f69d8
+10:34,Lemma 2.3,Directed.lean,77,lemma23,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+12:54,Lemma 3.1,Printed.lean,83,printed31,01c98e4cfd3cf9f750db6be4c07fa7af02d97fbac4399e0ba4d82e04bb1f69d8
+12:54,Lemma 3.1,Undirected.lean,168,lemma31,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+13:10,Lemma 3.2,Cycles.lean,139,lemma32,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+14:7,Lemma 3.3,Printed.lean,86,printed33,01c98e4cfd3cf9f750db6be4c07fa7af02d97fbac4399e0ba4d82e04bb1f69d8
+14:7,Lemma 3.3,Undirected.lean,175,lemma33,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+14:57,Lemma 4.1,DAG.lean,38,lemma41,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+15:8,Lemma 4.2,DAG.lean,58,lemma42,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+16:12,Lemma 5.1,Grid.lean,186,lemma51,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+16:41,Lemma 5.2,Grid.lean,190,lemma52,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+17:22,Lemma 5.3,Growth.lean,90,lemma53,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+17:55,Equation 1,Growth.lean,19,strips,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+18:35,Equation 2,Growth.lean,19,strips,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+18:44,Equation 3,Growth.lean,38,equation3,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+18:44,Equation 3,Growth.lean,46,grow,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+21:1,Appendix A,DAG.lean,32,telescope,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+2:47-50,Logical alternatives,Selection.lean,35,complement,7478f4e1ec3bf828fbf87e5a6739295d277bf649ac426238bdb0295755ff17ce
+3:17-18,Figure 1,Figure.lean,38,figure1,fbf801ff1b9d8a597897fab94ff1cbe055c95b9fc56bf7b1ee7e4b25508063a0
+3:20-23,APSP transfer,Models.lean,31,chooseAPSP,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+3:25-34,Pointwise equivalence,Systems.lean,16,subsystem,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+3:25-34,Pointwise equivalence,Systems.lean,24,full,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+3:25-34,Pointwise equivalence,Systems.lean,27,singleton,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+3:25-34,Pointwise equivalence,Systems.lean,120,pointwise,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+3:25-34,Pointwise equivalence,Powers.lean,56,pointwisePolynomial,5419ed09eef26e4b2c1fa437c81b215ffef9e9caa79b015f19871994c4403875
+3:48-51,Footnote 1,Compare.lean,78,footnote1,674279e59a3d616bfb3cae531040220552690df4c15dfb17471ae0ca71f7fda4
+3:48-51,Footnote 1,Clarifications.lean,16,tiedDiamond,90967dcb0e5a905b80054062ef724892b21ef4fdd7a7313ac7a180623efd80e6
+3:48-51,Footnote 1,Models.lean,14,fromAll,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+3:48-51,Footnote 1,Models.lean,19,fromOne,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+3:53-54,Footnote 2,Systems.lean,12,Includes,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+3:53-54,Footnote 2,Paths.lean,38,Walk.ext,66a1678636636f2111f3c4018125d2f7865a01896e99c015698a4bcd4accb1e7
+4:6-12,Chain lower bound for both footnote models,Models.lean,80,commonChain,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:6-12,Chain lower bound for both footnote models,Models.lean,14,fromAll,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:6-12,Chain lower bound for both footnote models,Chain.lean,64,figure2,ff7056f5284673b0e269444f7c11a959c9a6cdb05fda69048948e4d2f5886a3d
+4:24-25,DAG preserver for both footnote models,Models.lean,24,commonDAG,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:24-25,DAG preserver for both footnote models,DAG.lean,83,theorem13_all,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+4:29-32,Choice of at most n squared paths,Selection.lean,11,tieSelection,7478f4e1ec3bf828fbf87e5a6739295d277bf649ac426238bdb0295755ff17ce
+4:29-32,Choice of at most n squared paths,Models.lean,31,chooseAPSP,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:29-32,Choice of at most n squared paths,Models.lean,39,reachableCount,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:33-41,Exact bounds under the two footnote models,Models.lean,159,commonDirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:33-41,Exact bounds under the two footnote models,Models.lean,170,commonUndirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:33-41,Exact bounds under the two footnote models,Models.lean,14,fromAll,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+4:47-51,Footnote 3,Ties.lean,18,pair_bound,92f400a5f84825c1aebcfa5d39f72a6bcd4483ff574c41ec7138f4f33b3e8029
+4:47-51,Footnote 3,Perturb.lean,207,corrected3,37a4eedac137905d7399c691633855360985573ad428b25bbcce0fa88ff88690
+4:47-51,Footnote 3,Perturb.lean,188,reduction,37a4eedac137905d7399c691633855360985573ad428b25bbcce0fa88ff88690
+5:1-7,Exact model and stretch,AllSizes.lean,33,exact_model,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+5:1-7,Exact model and stretch,AllSizes.lean,37,stretch_model,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+5:1-7,Exact model and stretch,Models.lean,48,mono,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:1-7,Exact model and stretch,Compare.lean,86,incomparable,674279e59a3d616bfb3cae531040220552690df4c15dfb17471ae0ca71f7fda4
+5:12-19,Shared-minimizer extension,Models.lean,159,commonDirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:12-19,Shared-minimizer extension,Models.lean,170,commonUndirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:35-39,Monotonicity and transferred lower bounds,Models.lean,48,mono,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:35-39,Monotonicity and transferred lower bounds,Models.lean,52,lowerMono,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:35-39,Monotonicity and transferred lower bounds,Models.lean,57,both17,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:35-39,Monotonicity and transferred lower bounds,Models.lean,59,both18,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+5:39-51,Incomparability and footnote 4,Compare.lean,86,incomparable,674279e59a3d616bfb3cae531040220552690df4c15dfb17471ae0ca71f7fda4
+5:39-51,Incomparability and footnote 4,Compare.lean,78,footnote1,674279e59a3d616bfb3cae531040220552690df4c15dfb17471ae0ca71f7fda4
+6:1-2,DAG dichotomy,AllSizes.lean,70,all110,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+6:1-2,DAG dichotomy,DAG.lean,69,theorem13,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+6:1-2,DAG dichotomy,Powers.lean,10,dominates,5419ed09eef26e4b2c1fa437c81b215ffef9e9caa79b015f19871994c4403875
+6:23-28,Proper subclass,Systems.lean,74,completeSupport,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+6:23-28,Proper subclass,Systems.lean,108,differentSupports,715b07f1759bd16dec38b93abacaf3142c7402cee7941d6119455f18220c4d2e
+6:23-28,Proper subclass,Powers.lean,35,systemClasses,5419ed09eef26e4b2c1fa437c81b215ffef9e9caa79b015f19871994c4403875
+7:6-9,Integer weights,Models.lean,62,integerBound,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+7:6-9,Integer weights,Models.lean,159,commonDirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+7:6-9,Integer weights,Models.lean,170,commonUndirected,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+7:6-9,Integer weights,Powers.lean,10,dominates,5419ed09eef26e4b2c1fa437c81b215ffef9e9caa79b015f19871994c4403875
+7:38-42,Figure 2 prose,Chain.lean,30,line,ff7056f5284673b0e269444f7c11a959c9a6cdb05fda69048948e4d2f5886a3d
+7:38-42,Figure 2 prose,Chain.lean,89,matching,ff7056f5284673b0e269444f7c11a959c9a6cdb05fda69048948e4d2f5886a3d
+8:1-4,Average argument,Prose.lean,61,averageStep,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+8:11-20,Halving heuristic and doubling,Prose.lean,67,halving,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+8:11-20,Halving heuristic and doubling,Prose.lean,72,fixedGrowth,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+8:11-20,Halving heuristic and doubling,Cycles.lean,59,doubles,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+8:11-20,Halving heuristic and doubling,Cycles.lean,77,multiply,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+8:58-60,Uniform charges,Prose.lean,81,uniform,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+8:58-60,Uniform charges,Prose.lean,95,footnote6,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+8:58-60,Uniform charges,Directed.lean,77,lemma23,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+9:24-37,Blue versus red,Prose.lean,15,strictPath,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+9:24-37,Blue versus red,Prose.lean,38,strictDoubles,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+9:24-37,Blue versus red,Directed.lean,81,lemma21,e0eac8f825c9c5787b244c9fdfefcacd4699946dd6c9d3fbe4a7c3ee632edd7c
+10:1-16,Strict cycle totals,Prose.lean,38,strictDoubles,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+10:1-16,Strict cycle totals,Cycles.lean,59,doubles,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+10:26-32,Unique optimality in H,Prose.lean,8,transferUnique,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+10:26-32,Unique optimality in H,AllSizes.lean,37,stretch_model,6089a2aefb2d690bfc54abee7223d635c22210b5106911447a0424b6e9d5461f
+11:3-18,Counts and average doubling,Cycles.lean,39,blue,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+11:3-18,Counts and average doubling,Cycles.lean,46,red,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+11:3-18,Counts and average doubling,Prose.lean,38,strictDoubles,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+11:22-32,Zero crossing discussion,Details.lean,8,noFree,15679477302d0c60db77b30b01967092d0eac43d5af67d4d336c4368df4c9adc
+11:22-32,Zero crossing discussion,Details.lean,28,detour,15679477302d0c60db77b30b01967092d0eac43d5af67d4d336c4368df4c9adc
+12:33-44,Figure 6,Undirected.lean,168,lemma31,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+12:33-44,Figure 6,Prose.lean,15,strictPath,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+13:12-32,Strict cycle totals,Prose.lean,38,strictDoubles,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+13:12-32,Strict cycle totals,Cycles.lean,59,doubles,e66c5bc35ba92992750a2e453eb12a7e8ea919fac25d3a0731df6856eafbcb9e
+13:41-58,Crossing tradeoff,Details.lean,44,large,15679477302d0c60db77b30b01967092d0eac43d5af67d4d336c4368df4c9adc
+13:41-58,Crossing tradeoff,Clarifications.lean,58,extraCharge,90967dcb0e5a905b80054062ef724892b21ef4fdd7a7313ac7a180623efd80e6
+13:41-58,Crossing tradeoff,Clarifications.lean,79,largeApprox,90967dcb0e5a905b80054062ef724892b21ef4fdd7a7313ac7a180623efd80e6
+13:41-58,Crossing tradeoff,Details.lean,28,detour,15679477302d0c60db77b30b01967092d0eac43d5af67d4d336c4368df4c9adc
+14:1-6,Unique optimality in H,Prose.lean,8,transferUnique,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+14:1-6,Unique optimality in H,Models.lean,48,mono,ff9fd85c5a3b30b2462283e3e37663ef3a112b231a1f375823b5429bc05fc488
+14:1-6,Unique optimality in H,Undirected.lean,175,lemma33,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+14:18-41,Excursions,Undirected.lean,52,through,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+14:18-41,Excursions,Undirected.lean,132,competitor,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+14:18-41,Excursions,Undirected.lean,108,twoSteps,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211
+14:49-56,Topological prices,Shapes.lean,5,topo,ab2ef1a0ba250b96bc73841345bd8706eba19387389db8541232ac045e4a08e1
+14:49-56,Topological prices,DAG.lean,10,ranks,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+14:49-56,Topological prices,DAG.lean,28,reduced,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+14:49-56,Topological prices,DAG.lean,32,telescope,480e8ae24f64cceffa1bc54dcab4301b1a0bf7af46ee671df32d019ce83ace34
+16:6-11,Approximate uniqueness in H,Prose.lean,8,transferUnique,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+16:6-11,Approximate uniqueness in H,Grid.lean,174,canonical,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+16:16-58,Strip comparisons,Shapes.lean,146,stripsShape,ab2ef1a0ba250b96bc73841345bd8706eba19387389db8541232ac045e4a08e1
+16:16-58,Strip comparisons,Grid.lean,134,fastCost,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+16:16-58,Strip comparisons,Grid.lean,147,margin,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+16:16-58,Strip comparisons,Grid.lean,110,late,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+16:16-58,Strip comparisons,Grid.lean,181,both,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+17:1-14,Vertical count,Grid.lean,134,fastCost,b9fa0a06a3a78a73104fbf6c11c975ef2da18bdcab31e73f556f0b832972bd82
+17:20-23,Minimum normalization,Prose.lean,20,normalize,f9ecaf1344a45d478e4c93b48276e94b80e43fca6242a3449b3fd279002a4056
+17:20-23,Minimum normalization,Growth.lean,59,rim_lower,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+17:24-41,Ambient induction,Growth.lean,10,corner,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+17:24-41,Ambient induction,Growth.lean,59,rim_lower,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+18:45-58,Corner and induction step,Growth.lean,10,corner,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+18:45-58,Corner and induction step,Growth.lean,46,grow,07e4a83878eecaef07f77c9639d5a6ca6c3ac72e4cebfddd2be20fe586cfb137
+19:1-5,Rim averaging,Details.lean,54,heavy,15679477302d0c60db77b30b01967092d0eac43d5af67d4d336c4368df4c9adc
+19:1-5,Rim averaging,Asymptotic.lean,9,absorb,9d7ea9795035d7f58e87a0bb1fb02d12139edfb0f397b7aa7954550e8f24cca7
+13:6-9,Two routes within a pentagon,Shapes.lean,56,paths,ab2ef1a0ba250b96bc73841345bd8706eba19387389db8541232ac045e4a08e1
+13:6-9,Two routes within a pentagon,Shapes.lean,89,existsBoth,ab2ef1a0ba250b96bc73841345bd8706eba19387389db8541232ac045e4a08e1
+13:6-9,Two routes within a pentagon,Undirected.lean,76,local_adj,f64b2a3785bc63a74c0add8054a108554e1c0fc95ccc856c40ef7e58bcfcd211

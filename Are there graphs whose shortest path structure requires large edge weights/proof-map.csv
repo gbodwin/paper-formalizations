@@ -1,0 +1,40 @@
+label,PDF,file,line,declaration
+Definition 1.1,2:23,Weights.lean,25,Aspect
+Definition 1.2,3:1,Weights.lean,51,Preserves
+Definition 1.6,5:1,Weights.lean,58,OneSided
+Definition 1.9,5:31,Weights.lean,61,TwoSided
+Theorem 1.3,4:24 14:47,DAG.lean,69,theorem13
+Theorem 1.3,4:24 14:47,DAG.lean,83,theorem13_all
+Theorem 1.4,4:33 7:35,AllSizes.lean,54,all14
+Theorem 1.4,4:33 7:35,Directed.lean,93,theorem14
+Theorem 1.5,4:40 10:68,AllSizes.lean,67,all15
+Theorem 1.5,4:40 10:68,Undirected.lean,183,theorem15
+Theorem 1.7,5:12 10:21,AllSizes.lean,41,all17
+Theorem 1.7,5:12 10:21,Directed.lean,84,theorem17
+Theorem 1.8,5:17 13:37,AllSizes.lean,57,all18
+Theorem 1.8,5:17 13:37,Undirected.lean,194,theorem18
+Theorem 1.10,5:43 15:18,AllSizes.lean,70,all110
+Theorem 1.10,5:43 15:18,Asymptotic.lean,35,theorem110
+Theorem 1.10,5:43 15:18,Growth.lean,110,finite_grid
+Figure 2,4:21,Chain.lean,89,matching
+Figure 2,4:21,Chain.lean,64,figure2
+Lemma 2.1,9:56,Printed.lean,70,printed21
+Lemma 2.1,9:56,Directed.lean,81,lemma21
+Lemma 2.2,9:77,Cycles.lean,135,lemma22
+Lemma 2.3,10:34,Printed.lean,66,printed23
+Lemma 2.3,10:34,Directed.lean,77,lemma23
+Lemma 3.1,12:54,Printed.lean,83,printed31
+Lemma 3.1,12:54,Undirected.lean,168,lemma31
+Lemma 3.2,13:10,Cycles.lean,139,lemma32
+Lemma 3.3,14:7,Printed.lean,86,printed33
+Lemma 3.3,14:7,Undirected.lean,175,lemma33
+Lemma 4.1,14:57,DAG.lean,38,lemma41
+Lemma 4.2,15:8,DAG.lean,58,lemma42
+Lemma 5.1,16:12,Grid.lean,186,lemma51
+Lemma 5.2,16:41,Grid.lean,190,lemma52
+Lemma 5.3,17:22,Growth.lean,90,lemma53
+Equation 1,17:55,Growth.lean,19,strips
+Equation 2,18:35,Growth.lean,19,strips
+Equation 3,18:44,Growth.lean,38,equation3
+Equation 3,18:44,Growth.lean,46,grow
+Appendix A,21:1,DAG.lean,32,telescope
