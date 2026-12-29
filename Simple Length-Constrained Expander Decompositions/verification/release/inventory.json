@@ -1,12 +1,14 @@
 {
   "source": "arXiv:2510.10227v1",
-  "proof_commit": "2e8a36c24f82debd7321edf597e84b5444798090",
+  "proof_commit": "f2e1b17ef74eb1e5522061a21d02c7f40a3c3b6d",
   "approved_exponent_replacements": [
     "Theorem 1.3",
     "Theorem 4.1",
     "Theorem 5.1"
   ],
-  "pending_decision": "Definition 2.13 minimal zero-output exception on impossible inputs",
+  "approved_definition": "Definition 2.13",
+  "zero_exception": "E is empty or (N = 0 and every edge has strictly positive capacity)",
+  "literal_source_certification": false,
   "items": [
     {
       "id": "Definition 1.1",
@@ -27,17 +29,17 @@
       "id": "Theorem 1.2",
       "printed_page": 2,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=3",
-      "status": "Nonzero except on edgeless input",
-      "scope": "Original asymptotic cost with nonzero output for m > 0 by specialization of the general proof. Earlier direct bounds 256s n^(8/s) φm for real s and 64s n^(4/s) φm for integers allow zero. At m = 0 the literal nonzero clause is impossible.",
+      "status": "Verified with approved Definition 2.13",
+      "scope": "Unit capacities and original degrees. Cost ≤ 36t n^(4/t) φm with nonzero output for every m > 0. This implies the retained 256s n^(8/s) and integer 64s n^(4/s) losses. At m = 0 cost is zero.",
       "declaring_modules": {
+        "approved_degree_decomposition": [
+          "ApprovedDecomposition"
+        ],
         "exists_real_degree_decomposition": [
           "RealDegreeTheorems"
         ],
         "exists_degree_decomposition": [
           "DegreeDecomposition"
-        ],
-        "rounded_nonzero_iff": [
-          "NonzeroOutput"
         ]
       }
     },
@@ -255,14 +257,20 @@
       "id": "Definition 2.13",
       "printed_page": 7,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=8",
-      "status": "Minimal exception pending",
-      "scope": "Cost ≤ κφN and expansion after adding hsC. For φ > 0 a nonzero result with the stated asymptotic guarantee exists iff some edge exists and either N > 0 or some edge has capacity zero.",
+      "status": "Approved corrected definition",
+      "scope": "The cut vanishes on E iff E is empty or N = 0 and every capacity is positive. Expansion at ℓ + hsC and cost ≤ κφN are unchanged. The broader internal IsDecomposition predicate is used only as a proof ingredient here.",
       "declaring_modules": {
-        "IsDecomposition": [
-          "Cuts"
+        "ZeroException": [
+          "ApprovedDecomposition"
         ],
-        "CanIncrease": [
-          "NonzeroOutput"
+        "ApprovedDecomposition": [
+          "ApprovedDecomposition"
+        ],
+        "zeroException_iff": [
+          "ApprovedDecomposition"
+        ],
+        "approved_zero_iff": [
+          "ApprovedDecomposition"
         ],
         "rounded_nonzero_iff": [
           "NonzeroOutput"
@@ -408,20 +416,23 @@
       "id": "Theorem 5.1",
       "printed_page": 11,
       "source": "https://arxiv.org/pdf/2510.10227v1#page=12",
-      "status": "Approved exponent with a definition exception pending",
-      "scope": "Slack κ₀ = 8t (2N)^(2/t) at the original hs scale when zero is allowed. For any δ > 0, a nonzero solution with slack κ₀+δ exists exactly on the feasible inputs. At N = 0 either slack gives the same zero cost bound.",
+      "status": "Verified with both approved corrections",
+      "scope": "Every fixed b > 8 gives slack b t (2N)^(2/t) at the original scale hs with the exact zero exception. Radius rounding preserves integer strengths. The auxiliary bound with b = 8 alone allows a zero cut more broadly.",
       "declaring_modules": {
+        "approved_decomposition": [
+          "ApprovedDecomposition"
+        ],
         "rounded_decomposition": [
           "RoundedCutBounds"
+        ],
+        "rounded_nonzero_iff": [
+          "NonzeroOutput"
         ],
         "exists_direct_decomposition": [
           "DirectDecomposition"
         ],
         "sharp_cut_counterexamples": [
           "SharpCutCounterexamples"
-        ],
-        "rounded_nonzero_iff": [
-          "NonzeroOutput"
         ]
       }
     },

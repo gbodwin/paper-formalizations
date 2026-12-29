@@ -8,11 +8,11 @@ Unit-hop distances above real s exclude exactly walks up to floor(s). No explici
 
 [`IsRealParallelGreedy`](../../LengthExpander/RealParameterArboricity.lean) · [`real_parallelGreedy_iff_floor`](../../LengthExpander/RealParameterArboricity.lean)
 
-### [Theorem 1.2](https://arxiv.org/pdf/2510.10227v1#page=3) · Nonzero except on edgeless input
+### [Theorem 1.2](https://arxiv.org/pdf/2510.10227v1#page=3) · Verified with approved Definition 2.13
 
-Original asymptotic cost with nonzero output for m > 0 by specialization of the general proof. Earlier direct bounds 256s n^(8/s) φm for real s and 64s n^(4/s) φm for integers allow zero. At m = 0 the literal nonzero clause is impossible.
+Unit capacities and original degrees. Cost ≤ 36t n^(4/t) φm with nonzero output for every m > 0. This implies the retained 256s n^(8/s) and integer 64s n^(4/s) losses. At m = 0 cost is zero.
 
-[`exists_real_degree_decomposition`](../../LengthExpander/RealDegreeTheorems.lean) · [`exists_degree_decomposition`](../../LengthExpander/DegreeDecomposition.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
+[`approved_degree_decomposition`](../../LengthExpander/ApprovedDecomposition.lean) · [`exists_real_degree_decomposition`](../../LengthExpander/RealDegreeTheorems.lean) · [`exists_degree_decomposition`](../../LengthExpander/DegreeDecomposition.lean)
 
 ### [Theorem 1.3](https://arxiv.org/pdf/2510.10227v1#page=4) · Approved corrected theorem
 
@@ -98,11 +98,11 @@ Absence of sparse cuts under the positive-volume convention.
 
 [`IsExpander`](../../LengthExpander/Cuts.lean)
 
-### [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8) · Minimal exception pending
+### [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8) · Approved corrected definition
 
-Cost ≤ κφN and expansion after adding hsC. For φ > 0 a nonzero result with the stated asymptotic guarantee exists iff some edge exists and either N > 0 or some edge has capacity zero.
+The cut vanishes on E iff E is empty or N = 0 and every capacity is positive. Expansion at ℓ + hsC and cost ≤ κφN are unchanged. The broader internal IsDecomposition predicate is used only as a proof ingredient here.
 
-[`IsDecomposition`](../../LengthExpander/Cuts.lean) · [`CanIncrease`](../../LengthExpander/NonzeroOutput.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
+[`ZeroException`](../../LengthExpander/ApprovedDecomposition.lean) · [`ApprovedDecomposition`](../../LengthExpander/ApprovedDecomposition.lean) · [`zeroException_iff`](../../LengthExpander/ApprovedDecomposition.lean) · [`approved_zero_iff`](../../LengthExpander/ApprovedDecomposition.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
 
 ### [Definition 3.1](https://arxiv.org/pdf/2510.10227v1#page=9) · Implemented
 
@@ -152,11 +152,11 @@ Finite cuts with M > 0. A general nonnegative arboricity bound α on N-node real
 
 [`lemma_4_2`](../../LengthExpander/GenericUnion.lean) · [`cap_order`](../../LengthExpander/GenericUnion.lean) · [`roles_card`](../../LengthExpander/RoleSelection.lean) · [`support_injection`](../../LengthExpander/SupportDispersion.lean) · [`generic_volume`](../../LengthExpander/GenericUnion.lean) · [`union_nonzero_on_edges`](../../LengthExpander/NonzeroOutput.lean)
 
-### [Theorem 5.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Approved exponent with a definition exception pending
+### [Theorem 5.1](https://arxiv.org/pdf/2510.10227v1#page=12) · Verified with both approved corrections
 
-Slack κ₀ = 8t (2N)^(2/t) at the original hs scale when zero is allowed. For any δ > 0, a nonzero solution with slack κ₀+δ exists exactly on the feasible inputs. At N = 0 either slack gives the same zero cost bound.
+Every fixed b > 8 gives slack b t (2N)^(2/t) at the original scale hs with the exact zero exception. Radius rounding preserves integer strengths. The auxiliary bound with b = 8 alone allows a zero cut more broadly.
 
-[`rounded_decomposition`](../../LengthExpander/RoundedCutBounds.lean) · [`exists_direct_decomposition`](../../LengthExpander/DirectDecomposition.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean)
+[`approved_decomposition`](../../LengthExpander/ApprovedDecomposition.lean) · [`rounded_decomposition`](../../LengthExpander/RoundedCutBounds.lean) · [`rounded_nonzero_iff`](../../LengthExpander/NonzeroOutput.lean) · [`exists_direct_decomposition`](../../LengthExpander/DirectDecomposition.lean) · [`sharp_cut_counterexamples`](../../LengthExpander/SharpCutCounterexamples.lean)
 
 ### [Lemma 5.2](https://arxiv.org/pdf/2510.10227v1#page=13) · Verified
 

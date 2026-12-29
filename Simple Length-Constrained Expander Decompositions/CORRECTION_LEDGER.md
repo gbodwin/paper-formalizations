@@ -2,9 +2,9 @@
 
 [Simple Length-Constrained Expander Decompositions, arXiv 2510.10227v1](https://arxiv.org/html/2510.10227v1) · [Statement inventory](verification/release/INVENTORY.md) · [Detailed examples](verification/release/SOURCE_REVIEW.md)
 
-## One remaining decision for the main statements
+## Approved correction to Definition 2.13
 
-**Proposed exception to Definition 2.13, pending Greg's approval.** Keep the nonzero requirement in [Definition 2.5](https://arxiv.org/pdf/2510.10227v1#page=7). Add one sentence to [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8).
+**Approved for decomposition outputs only.** Keep the nonzero requirement in [Definition 2.5](https://arxiv.org/pdf/2510.10227v1#page=7). Add one sentence to [Definition 2.13](https://arxiv.org/pdf/2510.10227v1#page=8).
 
 > For a decomposition only, permit the identically zero function if the graph has no edges, or if |A| = 0 and every edge has positive capacity.
 
@@ -14,7 +14,11 @@ For Theorem 1.2 use the cost inequality directly when m = 0. For Theorem 5.1 use
 
 **Sufficiency everywhere else.** Write N = |A|, r = floor((s+1)/2), t = 2r and κ₀ = 8t(2N)^(1/r). For any δ > 0 and N > 0 pick an edge e and start with a singleton D(e) = δφN/(1+Uₑ). For N = 0 pick a free edge and set D(e) = 1. Apply the verified decomposition at lengths ℓ + hsD and return D+C. Its final lengths are exactly those of the second solution. The cost is at most (κ₀+δ)φN. With δ = 1 this retains the same asymptotics for N ≥ 1. At N = 0 the cost is zero, so κ = 0 also works. At unit capacities and original degree weights N = 2m ≤ n², yielding the simplified claim for every m > 0. The proof does not require expansion to be monotone.
 
-[NonzeroOutput.lean](LengthExpander/NonzeroOutput.lean) proves necessity for any budget multiple, sufficiency with arbitrary δ > 0, and the equivalence in `rounded_nonzero_iff`. The earlier κ₀ estimate still holds if zero is allowed. No claim is made that the additional δ can be set to zero in the nonzero proof. When the obstruction occurs the earlier budget forces every admissible output to vanish on E. The formalization represents edge functions by total functions on unordered pairs and ignores values off E.
+[NonzeroOutput.lean](LengthExpander/NonzeroOutput.lean) proves necessity for every budget multiple and sufficiency at κ₀+δ for every δ > 0. The auxiliary estimate with coefficient 8 allows an unrestricted zero output. The [final theorem](LengthExpander/ApprovedDecomposition.lean) imposes the approved restriction and supplies the following bounds.
+
+* `ApprovedDecomposition` combines the unchanged cost and expansion predicate with a nonzero increase on E or one of the two stated exceptions. `approved_zero_iff` proves that every approved solution vanishes on all actual edges **if and only if** one of those exceptions holds. Values off E are irrelevant.
+* `approved_decomposition` proves 5.1 with κ = b t (2N)^(1/r) for **every fixed b > 8**. For N > 0 take δ = (b−8)t(2N)^(1/r). For N = 0 both sides of the cost bound are zero, even when a free edge requires a nonzero increase. This preserves the big-O estimate. The endpoint b = 8 is not claimed under the stricter definition.
+* `approved_degree_decomposition` proves 1.2 with cost ≤ 36t n^(4/t) φm, using b = 9, N = 2m ≤ n² and 2^(2/t) ≤ 2. If m > 0 the result is nonzero. Since t ≤ 3s/2 and 2/t ≤ 3/s, this is at most 54s n^(6/s) φm for n ≥ 1. For integer s ≥ 2 we have t ≥ s, giving at most 54s n^(4/s) φm. These imply the previously recorded 256 and 64 bounds, respectively. For n = 0 the cost is zero directly.
 
 ## Approved changes in the three theorems
 
@@ -24,7 +28,7 @@ Here T = Σᵢ |Cᵢ|, Mᵢ is the maximum size of an A-respecting integral orde
 |---|---|---|
 | [1.3 and its restatement in §3](https://arxiv.org/pdf/2510.10227v1#page=4) | Arboricity O(s n^(2/s)) | O(s n^(1/r)) for every real s ≥ 2. [Actual partition](LengthExpander/RadiusPartition.lean) into at most ceil(8r n^(1/r)) forests. |
 | [4.1](https://arxiv.org/pdf/2510.10227v1#page=12) | Sparsity O(s N^(2/s) T/M) | O(s N^(1/r) T/M). [Explicit bound](LengthExpander/RoundedCutBounds.lean) 512t N^(1/r) T/M. |
-| [5.1](https://arxiv.org/pdf/2510.10227v1#page=12) | Slack O(s N^(2/s)) | O(s N^(1/r)). The [base proof](LengthExpander/RoundedCutBounds.lean) and [nonzero refinement](LengthExpander/NonzeroOutput.lean) above separate the exponent from the remaining definition issue. |
+| [5.1](https://arxiv.org/pdf/2510.10227v1#page=12) | Slack O(s N^(2/s)) | O(s N^(1/r)). The [final proof](LengthExpander/ApprovedDecomposition.lean) uses the exact approved zero exception above. |
 
 Keep the union (1+1/(s−1)) Σᵢ Cᵢ, h′ = 2h, s′ = (s−1)/2. For even integers the exponent is 2/s, and for odd integers it is 2/(s+1). Since 1/r ≤ 3/s, 1.2 and 1.4 keep s n^O(1/s). Update the corresponding exponents throughout the proofs, including §3.3 and §5. Lemma 4.2 keeps **8α(N,s) T/M**.
 
@@ -50,7 +54,7 @@ All three original all-real claims have counterexamples. At s = 5/2, singleton i
 
 ## Appendix A and the proof of Lemma 4.2
 
-The following are **substantive defects in internal claims**. The package records the literal failures. It uses an alternative proof for Lemma 4.2 and makes no assertion that the printed A.1–A.7 chain is certified. No amendment to a false internal claim is presumed approved.
+The following are **substantive defects in internal claims**. The package records the literal failures. It uses an alternative proof for Lemma 4.2 and makes no assertion that the printed A.1–A.7 chain is certified. The approved edits concern the three exponents and Definition 2.13. The failed Appendix formulas are reported as such and are not assumptions of the replacement proof.
 
 1. **A.1–A.2.** A.1 asks an undirected matching to realize each ordered matrix on N copies. An asymmetric directed demand is impossible. A.2 presumes the matching exists. For actual near stage witnesses the reverse-order argument works conditional on a valid representation. The replacement uses separate incoming and outgoing representatives and selects one role per copy, keeping at least M/4 distinct edges on exactly N copies. The selected graph is s-parallel-greedy.
 2. **A.3–A.4.** Count one canonical direction per matched edge. Every nonroot vertex occurs in an augmented child set, so twice the mass is at least n−1. [Lean](LengthExpander/SourceDetails.lean) accepts arbitrary supplied matching data. Root selection is not implemented.
@@ -60,6 +64,6 @@ The following are **substantive defects in internal claims**. The package record
 
 ## Local text and index fixes
 
-Cite Definition 2.11 for sparse sequences. In 3.2 use the union of Mⱼ for j < i. In A.7 and twice in the final proof use Cⱼ inside the prefix sum over j < i. In A.2 a detour has q ≤ s hops, giving distance ≤ qh ≤ sh, enough to contradict strict separation. In the discussion of 2.5 a zero-length edge cut at value one reaches exactly the threshold and remains usable. For singleton insertion the girth is ≥ floor(s)+2. At small output slack, apply the volume bound directly rather than invoking 5.2 outside its printed domain. These details do not alter the main numerical estimates.
+Cite Definition 2.11 for sparse sequences. In 3.2 use the union of Mⱼ for j < i. Use Σⱼ<ᵢ Cⱼ in A.7 and in both prefix sums in the final proof. In A.2 a detour has q ≤ s hops, giving distance ≤ qh ≤ sh, enough to contradict strict separation. In the discussion of 2.5 a zero-length edge cut at value one reaches exactly the threshold and remains usable. For singleton insertion the girth is ≥ floor(s)+2. At small output slack, apply the volume bound directly rather than invoking 5.2 outside its printed domain. These details do not alter the main numerical estimates.
 
 Prior algorithms, external flow equivalences and executable runtime bounds are outside this verification. The existence proof uses classical choices and at most n² sparse steps.
