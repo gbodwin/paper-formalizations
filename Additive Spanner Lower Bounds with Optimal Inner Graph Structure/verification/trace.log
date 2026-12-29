@@ -1,0 +1,17 @@
+All 45 strict module compilations and 45 per-module replays succeeded. Audit covers 1740 declarations.
+RAW|1740|45|14163|274650|[Quot.sound, Classical.choice, propext]
+1740 vertices and 10563 project-to-project dependency edges
+spanner closure includes 910 project declarations counting the theorem itself
+Confirmed reachable theorem_1_3 Obstacle.fixed_budget Obstacle.growth Obstacle.choose_scale Obstacle.transfer Obstacle.rigidity Obstacle.private_product Product.private_budget Obstacle.many_missing Move.charge_bound Attach.claim_A_9
+Confirmed independent of Geometry.lemma_4_3 Clique.real_threshold Obstacle.density Obstacle.lemma_7_19 Attach.private_bounds Clique.lemma_5_4
+emulator closure includes 468 project declarations counting the theorem itself
+Confirmed reachable theorem_1_5 Clique.fixed_budget Clique.lemma_5_4 Expansion.Routes.budget Clique.claim_5_1 Clique.claim_5_2 Clique.contraction_budget Clique.contraction_detour Outer.theorem_4_1
+Confirmed independent of Geometry.lemma_4_3 Clique.real_threshold Obstacle.density Obstacle.lemma_7_19 Attach.private_bounds Obstacle.rigidity
+Shared project declarations 250
+Other project declarations outside both closures 612
+product closure includes 748 project declarations counting the theorem itself
+Confirmed reachable Obstacle.theorem_6_9_2 Obstacle.full_count Obstacle.full_cover Obstacle.density Obstacle.lift_run Obstacle.lift_injective Obstacle.witness_exclusive Attach.claim_A_10 Product.visit_inj
+comparison closure includes 733 project declarations counting the theorem itself
+Confirmed reachable Pipe.marked_reduction Obstacle.lemma_7_19 Obstacle.price_unchanged
+table5 closure includes 28 project declarations counting the theorem itself
+Confirmed reachable Table5.lower Table5.upper Table5.generator_count Table5.column

@@ -1,0 +1,178 @@
+Checked declarations from OptimalInner.FiniteMetrics
+Checked declarations from OptimalInner.RealBudget
+Checked declarations from OptimalInner.Stripes
+Checked declarations from OptimalInner.InnerBounds
+Checked declarations from OptimalInner.Attachment
+Checked declarations from OptimalInner.Factors
+Checked declarations from OptimalInner.ArcCount
+Checked declarations from OptimalInner.Product
+Checked declarations from OptimalInner.Consequences
+Checked declarations from OptimalInner.Expansion
+Checked declarations from OptimalInner.Core
+Checked declarations from OptimalInner.Clique
+Checked declarations from OptimalInner.Grid
+Checked declarations from OptimalInner.Original
+Checked declarations from OptimalInner.CoreWalk
+Checked declarations from OptimalInner.StripedBounds
+Checked declarations from OptimalInner.FullProduct
+Checked declarations from OptimalInner.Emulator
+Checked declarations from OptimalInner.Sharing
+Checked declarations from OptimalInner.OuterBounds
+Checked declarations from OptimalInner.Graph
+Checked declarations from OptimalInner.Rigidity
+Checked declarations from OptimalInner.Convexity
+Checked declarations from OptimalInner.Reduced
+Checked declarations from OptimalInner.FixedBudget
+Checked declarations from OptimalInner.Marked
+Checked declarations from OptimalInner.Obstacle
+Checked declarations from OptimalInner.EveryVisit
+Checked declarations from OptimalInner.Pipe
+Checked declarations from OptimalInner.Bands
+Checked declarations from OptimalInner.Biclique
+Checked declarations from OptimalInner.Outer
+Checked declarations from OptimalInner.Spanner
+Checked declarations from OptimalInner.InnerGraph
+Checked declarations from OptimalInner.Moves
+Checked declarations from OptimalInner.Charge
+Checked declarations from OptimalInner.Overlap
+Checked declarations from OptimalInner.Collapse
+Checked declarations from OptimalInner.Trees
+Checked declarations from OptimalInner.PrivateProduct
+Checked declarations from OptimalInner.MoveEstimate
+Checked declarations from OptimalInner.Transfer
+Checked declarations from OptimalInner.Density
+Checked declarations from OptimalInner.Family
+Checked declarations from OptimalInner.Table5
+Recursive axiom check passed for 1740 declarations in 45 modules
+'OptimalInner.Geometry.lemma_4_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Band.matched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Band.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Expansion.Routes.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.exit_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.shortest_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.matched_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.factor_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.private_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.unique_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.claim_4_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.retained_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.count_undirected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Outer.theorem_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Stripe.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Stripe.theorem_6_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.far_sink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.same_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.charge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Product.assignment_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Product.claim_6_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Product.private_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Product.private_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Product.twice_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.boxEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Core.grid_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Tree.node_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Tree.root_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Tree.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Tree.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.claim_5_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.claim_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.excursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.claim_A_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.realization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.claim_A_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.all_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.claim_A_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.pair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.no_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.edge_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.edge_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.tree_not_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.port_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.block_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.complete_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.matched_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.core_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.claim_A_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.depth_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.cardinalities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.distance_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Bundle.traverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Bundle.contract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Bundle.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Bundle.loopless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Log.of_travel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Log.discount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Log.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.pack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.internal_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.single_of_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Over.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Over.discounted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.Over.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.lift_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.contraction_detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.contraction_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Weighted.edge_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.expansions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.expand_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.lemma_5_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.graph_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.true_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.fixed_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.lemma_5_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.over' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.pruned_info' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.order_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.order_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.inner_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.private_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.localize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.price_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.exact_crossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.same_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.theorem_1_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.many_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.entries_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.choose_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.fixed_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.count_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.count_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Attach.private_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.theorem_1_3_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.theorem_1_5_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Stripe.claim_6_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.claim_7_13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Move.claim_7_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.claim_7_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.claim_7_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.lemma_7_19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Weighted.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Clique.real_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Table5.table5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.theorem_6_9_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.theorem_6_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.full_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Pipe.marked_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Cuts.claim_7_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.claim_7_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.original_7_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.original_7_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OptimalInner.Obstacle.original_7_19' depends on axioms: [propext, Classical.choice, Quot.sound]
