@@ -1,0 +1,198 @@
+def Notes.Geometry.values.{u_1} : {E : Type u_1} →
+  [inst : AddCommGroup E] → [inst_1 : Module ℝ E] → Notes.Geometry E → Notes.Budget E → ℕ → E → Set ℝ :=
+fun {E} [AddCommGroup E] [Module ℝ E] g b k R => {v | ∃ Q, b.fits k Q ∧ g.dot R Q = g.dot Q Q ∧ g.size Q = v}
+def Notes.Geometry.restricted.{u_1} : {E : Type u_1} →
+  [inst : AddCommGroup E] → [inst_1 : Module ℝ E] → Notes.Geometry E → Notes.Budget E → ℕ → E → ℝ :=
+fun {E} [AddCommGroup E] [Module ℝ E] g b k R => sSup (g.values b k R)
+def Notes.rounds : ℝ → ℕ :=
+fun e => ⌊1 / e ^ 2⌋₊
+def Notes.steps : (ℕ → ℕ) → ℕ → ℕ :=
+fun f x => Nat.brecOn x (Notes.steps._f f)
+def Notes.tower : ℕ → ℕ :=
+fun x => Nat.brecOn x Notes.tower._f
+def Notes.equalRounds : ℝ → ℕ :=
+fun e => Notes.rounds (e ^ 2 / 4)
+inductive Notes.Cost.{u_1} : {E : Type u_1} → [inst : AddCommGroup E] → [Module ℝ E] → Set E → ℕ → E → Prop
+number of parameters: 4
+constructors:
+Notes.Cost.zero : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {C : Set E} (k : ℕ), Notes.Cost C k 0
+Notes.Cost.one : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {C : Set E} {a : E},
+  a ∈ C → ∀ (r : ℝ), Notes.Cost C 1 (r • a)
+Notes.Cost.add : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {C : Set E} {i j : ℕ} {a b : E},
+  Notes.Cost C i a → Notes.Cost C j b → Notes.Cost C (i + j) (a + b)
+Notes.Cost.mono : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {C : Set E} {i j : ℕ} {a : E},
+  i ≤ j → Notes.Cost C i a → Notes.Cost C j a
+def Notes.frob.{u_3, u_4} : (V : Type u_3) →
+  (W : Type u_4) → [Fintype V] → [Fintype W] → Notes.Geometry (Notes.Mat V W) :=
+fun V W [Fintype V] [Fintype W] =>
+  { dot := fun A B => ∑ i, ∑ j, A i j * B i j, comm := ⋯, add := ⋯, scale := ⋯, nn := ⋯, definite := ⋯ }
+@[reducible] def Notes.topCut.{u_1, u_2} : {V : Type u_1} →
+  {W : Type u_2} → [Fintype V] → [Fintype W] → ℕ → Notes.Mat V W → ℝ :=
+fun {V} {W} [Fintype V] [Fintype W] k A => (Notes.frob V W).restricted (Notes.atomic (Notes.boxes V W)) k A
+@[reducible] def Notes.topRank.{u_1, u_2} : {V : Type u_1} →
+  {W : Type u_2} → [Fintype V] → [Fintype W] → ℕ → Notes.Mat V W → ℝ :=
+fun {V} {W} [Fintype V] [Fintype W] k A => (Notes.frob V W).restricted (Notes.linear V W) k A
+def Spectral.top.{u_1, u_2} : {V : Type u_1} → {W : Type u_2} → [Fintype V] → [Fintype W] → ℕ → Notes.Mat V W → ℝ :=
+fun {V} {W} [Fintype V] [Fintype W] k R => √(∑ i ∈ Finset.range k, (Matrix.toEuclideanLin R).singularValues i ^ 2)
+def Notes.adj.{u_1} : {V : Type u_1} → SimpleGraph V → Notes.Mat V V :=
+fun {V} G => SimpleGraph.adjMatrix ℝ G
+def Notes.rect.{u_1} : {V : Type u_1} → Notes.Mat V V → Finset V → Finset V → ℝ :=
+fun {V} A S T => ∑ x ∈ S, ∑ y ∈ T, A x y
+def Notes.Partition.{u_1} : {V : Type u_1} → Notes.Parts V → Prop :=
+fun {V} P => Notes.Proper P ∧ ∀ (x : V), ∃ U ∈ P, x ∈ U
+def Notes.Proper.{u_1} : {V : Type u_1} → Notes.Parts V → Prop :=
+fun {V} P => Notes.Separated P ∧ ∀ U ∈ P, U.Nonempty
+def Notes.Separated.{u_1} : {V : Type u_1} → Notes.Parts V → Prop :=
+fun {V} P => (↑P).PairwiseDisjoint id
+def Notes.OnBlocks.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Parts V → (Notes.Pair V → ℝ) → Prop :=
+fun {V} B P c => ∀ U ∈ P, ∀ W ∈ P, ∀ x ∈ U, ∀ y ∈ W, B x y = c (U, W)
+def Notes.estimate.{u_1} : {V : Type u_1} → Notes.Parts V → (Notes.Pair V → ℝ) → Finset V → Finset V → ℝ :=
+fun {V} P c S T => ∑ p ∈ P ×ˢ P, c p * ↑(p.1 ∩ S).card * ↑(p.2 ∩ T).card
+def Notes.err.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Pair V → ℝ → ℝ :=
+fun {V} A q c => |Notes.rect A q.1 q.2 - c * ↑q.1.card * ↑q.2.card|
+def Notes.loss.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Pair V → ℝ → ℝ :=
+fun {V} A p => (p.1.powerset ×ˢ p.2.powerset).sup' ⋯ (Notes.err A)
+def Notes.disc.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Pair V → ℝ :=
+fun {V} A p => sInf (Set.range (Notes.loss A p))
+def Notes.area.{u_1} : {V : Type u_1} → Notes.Pair V → ℝ :=
+fun {V} p => ↑p.1.card * ↑p.2.card
+def Notes.total.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Parts V → ℝ :=
+fun {V} A P => ∑ p ∈ P ×ˢ P, Notes.disc A p
+def Notes.irregular.{u_1} : {V : Type u_1} → Notes.Mat V V → Notes.Parts V → ℝ → Finset (Notes.Pair V) :=
+fun {V} A P e => {p ∈ P ×ˢ P | e * Notes.area p < Notes.disc A p}
+def Notes.Uniform.{u_1} : {V : Type u_1} → Notes.Parts V → ℕ → Prop :=
+fun {V} Q d => ∀ U ∈ Q, U.card = d
+def Notes.leftover.{u_1} : {V : Type u_1} → [Fintype V] → Notes.Parts V → Finset V :=
+fun {V} [Fintype V] Q => (Finset.biUnion Q id)ᶜ
+def Notes.ContinuousCase.IsPartition : Finset Notes.ContinuousCase.Cell → Prop :=
+fun P => (∀ U ∈ P, (↑U).Nonempty) ∧ ∀ (x : ↑unitInterval), ∃! U, U ∈ P ∧ x ∈ ↑U
+def Notes.ContinuousCase.errors : (↑unitInterval × ↑unitInterval → ℝ) → Notes.ContinuousCase.Block → ℝ → Set ℝ :=
+fun W p c =>
+  {x |
+    ∃ q,
+      Notes.ContinuousCase.Sub q p ∧
+        x =
+          |(∫ (z : ↑unitInterval × ↑unitInterval) in Notes.ContinuousCase.region q, W z) -
+              c * (MeasureTheory.volume.real ↑q.1 * MeasureTheory.volume.real ↑q.2)|}
+def Notes.ContinuousCase.discrepancy : (↑unitInterval × ↑unitInterval → ℝ) → Notes.ContinuousCase.Block → ℝ :=
+fun W p => sInf (Set.range fun c => sSup (Notes.ContinuousCase.errors W p c))
+@Notes.theorem1 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e → ∃ B, ↑(Matrix.rank B) < 1 / e ^ 2 ∧ Notes.topRank 1 (A - B) ≤ e * Notes.F A
+@Notes.theorem2 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e → ∀ {k : ℕ}, 0 < k → ∃ B, ↑(Matrix.rank B) < ↑k / e ^ 2 ∧ Notes.topRank k (A - B) ≤ e * Notes.F A
+@Notes.theorem3 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e →
+    ∀ (f : ℕ → ℕ),
+      ∃ k ≤ Notes.steps f (Notes.rounds e), ∃ B, Matrix.rank B ≤ k ∧ Notes.topRank (f k) (A - B) ≤ e * Notes.F A
+@Spectral.theorem1 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W)
+  {e : ℝ}, 0 < e → ∃ B, ↑(Matrix.rank B) < 1 / e ^ 2 ∧ (Matrix.toEuclideanLin (A - B)).singularValues 0 ≤ e * Notes.F A
+@Spectral.theorem2 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W)
+  {e : ℝ}, 0 < e → ∀ {k : ℕ}, 0 < k → ∃ B, ↑(Matrix.rank B) < ↑k / e ^ 2 ∧ Spectral.top k (A - B) ≤ e * Notes.F A
+@Spectral.theorem3 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W)
+  {e : ℝ},
+  0 < e →
+    ∀ (f : ℕ → ℕ),
+      ∃ k ≤ Notes.steps f (Notes.rounds e), ∃ B, Matrix.rank B ≤ k ∧ Spectral.top (f k) (A - B) ≤ e * Notes.F A
+@Notes.theorem4 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e → ∃ j, ↑j < 1 / e ^ 2 ∧ ∃ B, Notes.Cut j B ∧ Notes.topCut 1 (A - B) ≤ e * Notes.F A
+@Notes.theorem5 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e → ∀ {k : ℕ}, 0 < k → ∃ j, ↑j < ↑k / e ^ 2 ∧ ∃ B, Notes.Cut j B ∧ Notes.topCut k (A - B) ≤ e * Notes.F A
+@Notes.theorem6 : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W) {e : ℝ},
+  0 < e →
+    ∀ (f : ℕ → ℕ), ∃ k ≤ Notes.steps f (Notes.rounds e), ∃ B, Notes.Cut k B ∧ Notes.topCut (f k) (A - B) ≤ e * Notes.F A
+@Notes.theorem7 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V) [Nonempty V] {e : ℝ},
+  0 < e →
+    ∃ P,
+      Notes.Partition P ∧
+        ↑(Finset.card P) ≤ 4 ^ (1 / e ^ 2) ∧
+          ∃ c, ∀ (S T : Finset V), |Notes.rect (Notes.adj G) S T - Notes.estimate P c S T| < e * ↑(Fintype.card V) ^ 2
+@Notes.lemma8 : ∀ {V : Type u_1} [inst : Fintype V] (A B : Notes.Mat V V) {P : Notes.Parts V},
+  Notes.Separated P →
+    ∀ {c : Notes.Pair V → ℝ},
+      Notes.OnBlocks B P c → ∑ p ∈ P ×ˢ P, Notes.disc A p ≤ ↑(Fintype.card V) * Notes.topCut (Finset.card P ^ 2) (A - B)
+@Notes.theorem9 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V) {e : ℝ},
+  0 < e →
+    ∃ P,
+      Notes.Partition P ∧
+        Finset.card P ≤ Notes.tower (4 * Notes.rounds e) ∧ Notes.total (Notes.adj G) P ≤ e * ↑(Fintype.card V) ^ 2
+@Notes.theorem10 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V) [Nonempty V] {e : ℝ},
+  0 < e →
+    ∃ P,
+      Notes.Partition P ∧
+        Finset.card P ≤ Notes.tower (4 * Notes.rounds (e ^ 2)) ∧
+          ∑ p ∈ Notes.irregular (Notes.adj G) P e, Notes.area p < e * ↑(Fintype.card V) ^ 2
+@Notes.theorem11 : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V) [Nonempty V] {e : ℝ},
+  0 < e →
+    ∃ Q d,
+      Notes.Proper Q ∧
+        Notes.Uniform Q d ∧
+          0 < d ∧
+            0 < Finset.card Q ∧
+              Finset.card Q ≤ Notes.tower (5 * Notes.equalRounds e + 1) ∧
+                ↑(Notes.leftover Q).card < e * ↑(Fintype.card V) ∧
+                  ↑(Notes.irregular (Notes.adj G) Q e).card ≤ e * ↑(Finset.card Q) ^ 2
+@Notes.theorem12 : ∀ {H : Type u_1} [inst : NormedAddCommGroup H] [inst_1 : InnerProductSpace ℝ H] (C : Set H) (A : H)
+  {e : ℝ},
+  0 < e →
+    ∀ (f : ℕ → ℕ),
+      ∃ k ≤ Notes.steps f (Notes.rounds e),
+        ∃ B, Notes.Cost C k B ∧ (Notes.hilbertGeom H).restricted (Notes.atomic C) (f k) (A - B) ≤ e * ‖A‖
+Notes.ContinuousCase.theorem13 : ∀ (W : ↑unitInterval × ↑unitInterval → ℝ),
+  Measurable W →
+    (∀ (z : ↑unitInterval × ↑unitInterval), W z ∈ Set.Icc 0 1) →
+      ∀ {e : ℝ},
+        0 < e →
+          ∃ P,
+            Notes.ContinuousCase.IsPartition P ∧
+              P.card ≤ Notes.tower (4 * Notes.rounds e) ∧ ∑ p ∈ P ×ˢ P, Notes.ContinuousCase.discrepancy W p ≤ e
+Notes.ContinuousCase.graphon_extrema : ∀ (W : ↑unitInterval × ↑unitInterval → ℝ),
+  Measurable W →
+    (∀ (z : ↑unitInterval × ↑unitInterval), W z ∈ Set.Icc 0 1) →
+      ∀ (p : Notes.ContinuousCase.Block),
+        (∀ (c : ℝ), IsGreatest (Notes.ContinuousCase.errors W p c) (Notes.ContinuousCase.objective W p c)) ∧
+          IsLeast (Set.range (Notes.ContinuousCase.objective W p)) (Notes.ContinuousCase.discrepancy W p)
+@FiniteMax.cut_max : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (k : ℕ)
+  (R : Notes.Mat V W), IsGreatest ((Notes.frob V W).values (Notes.atomic (Notes.boxes V W)) k R) (Notes.topCut k R)
+@FiniteMax.rank_max : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (k : ℕ)
+  (R : Notes.Mat V W), IsGreatest ((Notes.frob V W).values (Notes.linear V W) k R) (Notes.topRank k R)
+@Fidelity.rank_iff : ∀ {V : Type u_1} {W : Type u_2} [inst : Fintype V] [inst_1 : Fintype W] (A : Notes.Mat V W)
+  (k : ℕ), Fidelity.cutrank A ≤ k ↔ Notes.Cut k A
+@Fidelity.cost_iff : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] {C : Set E} {k : ℕ} {A : E},
+  Notes.Cost C k A ↔ ∃ l, l.length ≤ k ∧ Fidelity.combine l = A
+@Fidelity.all_directions : ∀ {E : Type u_1} [inst : AddCommGroup E] [inst_1 : Module ℝ E] (g : Notes.Geometry E)
+  (b : Notes.Budget E) (R : E) (k : ℕ) {t : ℝ},
+  0 ≤ t → (g.restricted b k R ≤ t ↔ ∀ (M : E), b.fits k M → |g.dot M R| ≤ t * g.size M)
+@Fidelity.graph_estimator : ∀ {V : Type u_1} [inst : Fintype V] (G : SimpleGraph V) [Nonempty V] {e : ℝ},
+  0 < e →
+    ∃ P,
+      Notes.Partition P ∧
+        ↑(Finset.card P) ≤ 4 ^ (1 / e ^ 2) ∧
+          ∃ c,
+            ∀ (S T : Finset V),
+              |↑{p ∈ S ×ˢ T | G.Adj p.1 p.2}.card - ∑ U ∈ P, ∑ D ∈ P, c (U, D) * ↑(U ∩ S).card * ↑(D ∩ T).card| <
+                e * ↑(Fintype.card V) ^ 2
+@Notes.minimum : ∀ {V : Type u_1} (A : Notes.Mat V V) (p : Notes.Pair V), ∃ c, Notes.loss A p c = Notes.disc A p
+@Notes.worst : ∀ {V : Type u_1} (A : Notes.Mat V V) (p : Notes.Pair V) (c : ℝ),
+  ∃ q, q.1 ⊆ p.1 ∧ q.2 ⊆ p.2 ∧ Notes.loss A p c = Notes.err A q c
+def Completion.tests : (↑unitInterval × ↑unitInterval → ℝ) → Notes.ContinuousCase.Block → ℝ → Set ℝ :=
+fun W p c =>
+  {x |
+    ∃ S T,
+      S ⊆ ↑p.1 ∧
+        T ⊆ ↑p.2 ∧
+          MeasureTheory.NullMeasurableSet S MeasureTheory.volume ∧
+            MeasureTheory.NullMeasurableSet T MeasureTheory.volume ∧
+              x =
+                |(∫ (z : ↑unitInterval × ↑unitInterval) in S ×ˢ T, W z) -
+                    c * (MeasureTheory.volume.real S * MeasureTheory.volume.real T)|}
+Completion.theorem13 : ∀ (W : ↑unitInterval × ↑unitInterval → ℝ),
+  AEMeasurable W MeasureTheory.volume →
+    (∀ᵐ (z : ↑unitInterval × ↑unitInterval), W z ∈ Set.Icc 0 1) →
+      ∀ {e : ℝ},
+        0 < e →
+          (∃ P,
+              Notes.ContinuousCase.IsPartition P ∧
+                P.card ≤ Notes.tower (4 * Notes.rounds e) ∧ ∑ p ∈ P ×ˢ P, Completion.defect W p ≤ e) ∧
+            ∀ (p : Notes.ContinuousCase.Block),
+              (∀ (c : ℝ), IsGreatest (Completion.tests W p c) (sSup (Completion.tests W p c))) ∧
+                IsLeast (Set.range fun c => sSup (Completion.tests W p c)) (Completion.defect W p)

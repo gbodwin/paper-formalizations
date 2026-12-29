@@ -1,0 +1,23 @@
+{
+  "url": "https://arxiv.org/pdf/2505.18740v2",
+  "stamp": "arXiv:2505.18740v2 [cs.DS] 29 Jun 2025",
+  "pages": 17,
+  "indexed_lines": 1490,
+  "indexed_text_sha256": "8baec6265b9fb4f3de7c1b2595ce8cdfb400de0500cb42dd55b84b13b40b5332",
+  "normalized_body_sha256": "415830c2338c2d899728d4bc555f44bfa03e20a6c30e3a4959488bcd7a181bac",
+  "indexed_statement_starts": {
+    "Theorem 1": "L109@P2",
+    "Theorem 2": "L170@P3",
+    "Theorem 3": "L230@P4",
+    "Theorem 4": "L358@P6",
+    "Theorem 5": "L364@P6",
+    "Theorem 6": "L369@P6",
+    "Theorem 7": "L471@P7-8",
+    "Lemma 8": "L623@P9",
+    "Theorem 9": "L866@P10",
+    "Theorem 10": "L947@P11",
+    "Theorem 11": "L994@P11-12",
+    "Theorem 12": "L1398@P14-15",
+    "Theorem 13": "L1440@P15"
+  }
+}
