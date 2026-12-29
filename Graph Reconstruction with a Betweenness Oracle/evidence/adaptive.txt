@@ -1,0 +1,132 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Rechecking all 33 reviewed Lean source files and dependency pins
+Oracle.lean: OK
+Oracle/Boost.lean: OK
+Oracle/Boundary.lean: OK
+Oracle/Bridges.lean: OK
+Oracle/CellLimit.lean: OK
+Oracle/Centers.lean: OK
+Oracle/Cluster.lean: OK
+Oracle/DistanceLower.lean: OK
+Oracle/Draws.lean: OK
+Oracle/Exceptions.lean: OK
+Oracle/General.lean: OK
+Oracle/Geodetic.lean: OK
+Oracle/LocalLimits.lean: OK
+Oracle/LocalRates.lean: OK
+Oracle/Lower.lean: OK
+Oracle/Main.lean: OK
+Oracle/Metric.lean: OK
+Oracle/Mixture.lean: OK
+Oracle/Phase.lean: OK
+Oracle/Probes.lean: OK
+Oracle/Query.lean: OK
+Oracle/Random.lean: OK
+Oracle/Rates.lean: OK
+Oracle/Reduction.lean: OK
+Oracle/RowOracle.lean: OK
+Oracle/Sampling.lean: OK
+Oracle/Sharp.lean: OK
+Oracle/Spanning.lean: OK
+Oracle/Split.lean: OK
+Oracle/Splitter.lean: OK
+Oracle/Witness.lean: OK
+scripts/Audit.lean: OK
+scripts/SupplementAudit.lean: OK
+lean-toolchain: OK
+lake-manifest.json: OK
+lakefile.toml: OK
+Strict check Oracle.Certificate
+Strict check Oracle.VerifyGraph
+Strict check Oracle.Meter
+Strict check Oracle.Schedule
+Strict check Oracle.Adaptive
+Oracle.Metric passed (31)
+Oracle.Query passed (49)
+Oracle.General passed (47)
+Oracle.Split passed (25)
+Oracle.Random passed (93)
+Oracle.Sampling passed (38)
+Oracle.Boost passed (26)
+Oracle.Splitter passed (13)
+Oracle.Boundary passed (33)
+Oracle.Geodetic passed (19)
+Oracle.Spanning passed (32)
+Oracle.Cluster passed (18)
+Oracle.Main passed (16)
+Oracle.Draws passed (20)
+Oracle.Phase passed (8)
+Oracle.Mixture passed (7)
+Oracle.Centers passed (27)
+Oracle.Rates passed (28)
+Oracle.Certificate passed (16)
+Oracle.VerifyGraph passed (5)
+Oracle.Meter passed (23)
+Oracle.Schedule passed (15)
+Oracle.Adaptive passed (8)
+Oracle.Probes passed (39)
+Oracle.Sharp passed (10)
+Oracle.Bridges passed (28)
+Oracle.Lower passed (22)
+Oracle.Exceptions passed (4)
+Oracle.DistanceLower passed (31)
+Oracle.LocalLimits passed (12)
+Oracle.Witness passed (4)
+Oracle.CellLimit passed (7)
+Oracle.Reduction passed (20)
+Oracle.LocalRates passed (7)
+Oracle.RowOracle passed (103)
+Oracle passed (0)
+884 project declarations passed. Allowed axioms [propext, Classical.choice, Quot.sound]
+'Oracle.theorem9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.distance_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.unique_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.counter30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.bounded {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (Oracle.Model D) (fun G H => H = G) (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n c ^ 6)
+    (1 / (↑n + 1) ^ c)
+Oracle.unique_paths {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (fun G => G.Connected ∧ Oracle.Bound G D ∧ Oracle.Geodetic G) (fun G f => f = G.Adj)
+    (301000 * n * D ^ 2 * Oracle.budget n c ^ 3) (1 / (↑n + 1) ^ c)
+'Oracle.tree_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.verify21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.verify28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.checked_attempt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adapt_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adaptive21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adaptive28' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Cert {V : Type} (G : SimpleGraph V) (P : SimpleGraph V → Prop) (k : ℕ) : Prop
+Oracle.verify21 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : Oracle.Model D G) (hd : 0 < D)
+  (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected) (fun H => H = G)
+    (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n (c + 1) ^ 6)
+Oracle.verify28 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : G.Connected ∧ Oracle.Geodetic G)
+  (bd : Oracle.Bound G D) (hd : 0 < D) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected ∧ Oracle.Geodetic H) (fun H => H = G) (301000 * n * D ^ 2 * Oracle.budget n c ^ 3)
+Oracle.Attempt {V : Type} (P : SimpleGraph V → Prop) (d k : ℕ) (ε : ℚ) : Prop
+Oracle.UnknownDegree {V : Type} (P : SimpleGraph V → Prop) (cost : ℕ → ℕ) (ε : ℚ) : Prop
+Oracle.adaptive21 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected)
+    (fun D => 4 * (2500000 * (n.sqrt + 1) ^ 3 * Oracle.budget n (c + 1) ^ 6 * (2 * D) ^ 4)) (1 / (↑n + 1) ^ (c + 1))
+Oracle.adaptive28 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected ∧ Oracle.Geodetic G)
+    (fun D => 4 * (301000 * n * Oracle.budget n c ^ 3 * (2 * D) ^ 2)) (1 / (↑n + 1) ^ c)
+replaying Oracle.Certificate
+replaying Oracle.VerifyGraph
+replaying Oracle.Meter
+replaying Oracle.Schedule
+replaying Oracle.Adaptive
+PASS strict compilation and fresh kernel replay for the five new modules, recursive axiom and placeholder audit across all modules

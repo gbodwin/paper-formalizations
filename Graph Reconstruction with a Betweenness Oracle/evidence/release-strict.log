@@ -1,0 +1,591 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+✔ [1120/1165] Built Oracle.Metric (5.3s)
+✔ [1121/1165] Built Oracle.Query (1.5s)
+✔ [1122/1165] Built Oracle.General (1.7s)
+✔ [1123/1165] Built Oracle.Split (1.7s)
+✔ [1124/1165] Built Oracle.Cluster (2.0s)
+✔ [1125/1165] Built Oracle.Boundary (2.6s)
+✔ [1126/1165] Built Oracle.Random (3.1s)
+✔ [1127/1165] Built Oracle.Geodetic (2.9s)
+✔ [1128/1165] Built Oracle.Sampling (5.4s)
+✔ [1129/1165] Built Oracle.Boost (2.0s)
+✔ [1130/1165] Built Oracle.Splitter (1.9s)
+✔ [1131/1165] Built Oracle.Spanning (3.2s)
+✔ [1132/1165] Built Oracle.Main (1.5s)
+✔ [1133/1165] Built Oracle.Draws (1.8s)
+✔ [1134/1165] Built Oracle.Phase (2.2s)
+✔ [1135/1165] Built Oracle.Mixture (1.7s)
+✔ [1136/1165] Built Oracle.Centers (2.4s)
+✔ [1137/1165] Built Oracle.Probes (3.4s)
+✔ [1138/1165] Built Oracle.Rates (4.0s)
+✔ [1139/1165] Built Oracle.Bridges (2.4s)
+✔ [1140/1165] Built Oracle.Sharp (3.3s)
+✔ [1141/1165] Built Oracle.WeightedMetric (2.8s)
+✔ [1142/1165] Built Oracle.Certificate (3.0s)
+✔ [1143/1165] Built Oracle.Lower (2.5s)
+✔ [1144/1165] Built Oracle.RowOracle (3.2s)
+✔ [1145/1165] Built Oracle.Reduction (4.7s)
+✔ [1146/1165] Built Oracle.WeightedProgram (3.4s)
+✔ [1147/1165] Built Oracle.WeightedSplit (2.7s)
+✔ [1148/1165] Built Oracle.VerifyGraph (2.6s)
+✔ [1149/1165] Built Oracle.Exceptions (1.8s)
+✔ [1150/1165] Built Oracle.DistanceLower (2.2s)
+✔ [1151/1165] Built Oracle.LocalRates (1.9s)
+✔ [1152/1165] Built Oracle.Meter (2.4s)
+✔ [1153/1165] Built Oracle.Witness (2.1s)
+✔ [1154/1165] Built Oracle.Observations (2.3s)
+✔ [1155/1165] Built Oracle.LocalLimits (1.7s)
+✔ [1156/1165] Built Oracle.Schedule (1.9s)
+✔ [1157/1165] Built Oracle.CellLimit (2.1s)
+✔ [1158/1165] Built Oracle.WeightedSample (6.6s)
+✔ [1159/1165] Built Oracle.DistanceSearch (2.8s)
+✔ [1160/1165] Built Oracle (1.8s)
+✔ [1162/1165] Built Oracle.Adaptive (2.7s)
+✔ [1163/1165] Built Oracle.WeightedTree (3.8s)
+✔ [1164/1165] Built Oracle.WeightedPaths (2.0s)
+✔ [1165/1165] Built Oracle.ZeroWeight (2.0s)
+Build completed successfully (1165 jobs).
+Oracle.Metric passed (31)
+Oracle.Query passed (49)
+Oracle.General passed (47)
+Oracle.Split passed (25)
+Oracle.Random passed (93)
+Oracle.Sampling passed (38)
+Oracle.Boost passed (26)
+Oracle.Splitter passed (13)
+Oracle.Boundary passed (33)
+Oracle.Geodetic passed (19)
+Oracle.Spanning passed (32)
+Oracle.Cluster passed (18)
+Oracle.Main passed (16)
+Oracle.Draws passed (20)
+Oracle.Phase passed (8)
+Oracle.Mixture passed (7)
+Oracle.Centers passed (27)
+Oracle.Rates passed (28)
+Oracle.WeightedMetric passed (77)
+Oracle.WeightedSplit passed (23)
+Oracle.WeightedProgram passed (134)
+Oracle.WeightedSample passed (61)
+Oracle.Bridges passed (28)
+Oracle.Reduction passed (20)
+Oracle.LocalRates passed (7)
+Oracle.WeightedTree passed (38)
+Oracle.WeightedPaths passed (11)
+Oracle.ZeroWeight passed (13)
+Oracle.Lower passed (22)
+Oracle.DistanceLower passed (31)
+Oracle.Observations passed (81)
+Oracle.DistanceSearch passed (31)
+Oracle.Certificate passed (16)
+Oracle.VerifyGraph passed (5)
+Oracle.Meter passed (23)
+Oracle.Schedule passed (15)
+Oracle.Adaptive passed (8)
+Oracle.Probes passed (39)
+Oracle.Sharp passed (10)
+Oracle.Exceptions passed (4)
+Oracle.LocalLimits passed (12)
+Oracle.Witness passed (4)
+Oracle.CellLimit passed (7)
+Oracle.RowOracle passed (103)
+Oracle passed (0)
+1353 project declarations passed. Allowed axioms [propext, Classical.choice, Quot.sound]
+'Oracle.theorem9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.distance_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.unique_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.counter30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.bounded {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (Oracle.Model D) (fun G H => H = G) (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n c ^ 6)
+    (1 / (↑n + 1) ^ c)
+Oracle.unique_paths {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (fun G => G.Connected ∧ Oracle.Bound G D ∧ Oracle.Geodetic G) (fun G f => f = G.Adj)
+    (301000 * n * D ^ 2 * Oracle.budget n c ^ 3) (1 / (↑n + 1) ^ c)
+'Oracle.tree_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.verify21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.verify28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.checked_attempt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adapt_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adaptive21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.adaptive28' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Cert {V : Type} (G : SimpleGraph V) (P : SimpleGraph V → Prop) (k : ℕ) : Prop
+Oracle.verify21 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : Oracle.Model D G) (hd : 0 < D)
+  (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected) (fun H => H = G)
+    (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n (c + 1) ^ 6)
+Oracle.verify28 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : G.Connected ∧ Oracle.Geodetic G)
+  (bd : Oracle.Bound G D) (hd : 0 < D) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected ∧ Oracle.Geodetic H) (fun H => H = G) (301000 * n * D ^ 2 * Oracle.budget n c ^ 3)
+Oracle.Attempt {V : Type} (P : SimpleGraph V → Prop) (d k : ℕ) (ε : ℚ) : Prop
+Oracle.UnknownDegree {V : Type} (P : SimpleGraph V → Prop) (cost : ℕ → ℕ) (ε : ℚ) : Prop
+Oracle.adaptive21 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected)
+    (fun D => 4 * (2500000 * (n.sqrt + 1) ^ 3 * Oracle.budget n (c + 1) ^ 6 * (2 * D) ^ 4)) (1 / (↑n + 1) ^ (c + 1))
+Oracle.adaptive28 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected ∧ Oracle.Geodetic G)
+    (fun D => 4 * (301000 * n * Oracle.budget n c ^ 3 * (2 * D) ^ 2)) (1 / (↑n + 1) ^ c)
+'Oracle.Weighted.bet_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.bet_path {V : Type} {r a v : V} {G : Oracle.Weighted.Net V} :
+  Oracle.Weighted.Bet G r a v ↔ ∃ p, p.IsPath ∧ G.cost p = G.dist r v ∧ a ∈ p.support
+'Oracle.Weighted.Parent.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.Parent.edge {V : Type} {r a v : V} {G : Oracle.Weighted.Net V} (p : Oracle.Weighted.Parent G r a v) :
+  G.Adj a v ∧ G.dist r a + G.w a v = G.dist r v
+'Oracle.Weighted.weighted16' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.weighted16 {V : Type} {D : ℕ} (r : V) (X : Finset V) (hd : 0 < D) (c : ℕ) :
+  have m := X.card;
+  Oracle.Weighted.Solves (fun G => Oracle.Weighted.Star G r X ∧ Oracle.Weighted.Bound G D)
+    (fun G => Oracle.Weighted.Spanning G r X) (300000 * m * D ^ 2 * Oracle.budget m c ^ 3) (1 / (↑m + 1) ^ c)
+'Oracle.Weighted.Spanning.path' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.Spanning.path {V : Type} {G : Oracle.Weighted.Net V} {X : Finset V} {r v : V} {T : V → V → Prop}
+  (t : Oracle.Weighted.Spanning G r X T) (hv : v ∈ X) : ∃ p, Oracle.Follows T p ∧ p.IsPath ∧ G.cost p = G.dist r v
+'Oracle.Weighted.Spanning.acyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.Spanning.acyclic {V : Type} {G : Oracle.Weighted.Net V} {X : Finset V} {r a b : V} {T : V → V → Prop}
+  (t : Oracle.Weighted.Spanning G r X T) (e : Relation.TransGen T a b) : G.dist r a < G.dist r b
+'Oracle.Weighted.Net.same_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.Net.same_bits {V : Type} (G : Oracle.Weighted.Net V) :
+  Oracle.Weighted.Bet G.twice = Oracle.Weighted.Bet G
+'Oracle.Weighted.unidentifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Weighted.unidentifiable {V : Type} {a b : V} (G : Oracle.Weighted.Net V) (edge : G.Adj a b) {k : ℕ}
+  (t : Oracle.Weighted.Program V G.W k) :
+  1 / 2 ≤ Oracle.Weighted.Program.E G (fun x => Oracle.bit (x ≠ G.w a b)) t ∨
+    1 / 2 ≤ Oracle.Weighted.Program.E G.twice (fun x => Oracle.bit (x ≠ G.w a b + G.w a b)) t
+'Oracle.ZeroWeight.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.ZeroWeight.obstruction :
+  (Oracle.ZeroWeight.cycle false).Connected ∧
+    (Oracle.ZeroWeight.cycle true).Connected ∧
+      Oracle.ZeroWeight.ans (Oracle.ZeroWeight.cycle false) = Oracle.ZeroWeight.ans (Oracle.ZeroWeight.cycle true) ∧
+        ¬∃ T, T.Connected ∧ T ≤ Oracle.ZeroWeight.cycle false ∧ T ≤ Oracle.ZeroWeight.cycle true
+'Oracle.geodetic_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.geodetic_tree {V : Type} {G : SimpleGraph V} {r : V} {X : Finset V} (s : Oracle.Star G r X)
+  (g : Oracle.Geodetic G) :
+  (∃! U, Oracle.Spanning G r X U) ∧
+    ∀ (U : V → V → Prop), Oracle.Spanning G r X U → ∀ (a b : V), Oracle.SPG G r X a b ↔ U a b ∨ U b a
+'Oracle.simulate_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.simulate_bit {V : Type} (G : SimpleGraph V) (a m b : V) :
+  Oracle.decode (Oracle.reply G a m) (Oracle.reply G m b) (Oracle.reply G a b) ↔ Oracle.Bet G a m b
+'Oracle.Program.simulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.Program.simulation {V A : Type} {k : ℕ} (t : Oracle.Program V A k) (G : SimpleGraph V) (u : A → ℚ) :
+  Oracle.DistanceProgram.E G u t.simulate = Oracle.Program.E G u t
+'Oracle.distance_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.distance_transfer {V A : Type} {P : SimpleGraph V → Prop} {R : SimpleGraph V → A → Prop} {k : ℕ} {ε : ℚ}
+  (q : Oracle.Solves P R k ε) :
+  ∃ t, ∀ (H : SimpleGraph V), P H → Oracle.DistanceProgram.E H (fun a => Oracle.bit ¬R H a) t ≤ ε
+'Oracle.DistanceProgram.single_edge_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.DistanceProgram.single_edge_lower {V : Type} {k : ℕ} [Fintype V] (t : Oracle.DistanceProgram V (SimpleGraph V) k)
+  (recovers : ∀ (u v : V), u ≠ v → Oracle.DistanceProgram.run (SimpleGraph.edge u v) t = SimpleGraph.edge u v) :
+  Fintype.card V * Fintype.card V - Fintype.card V ≤ 2 * k + 2
+structure Oracle.Weighted.Net (V : Type) : Type 1
+number of parameters: 1
+fields:
+  Oracle.Weighted.Net.graph : SimpleGraph V
+  Oracle.Weighted.Net.finite : Finite V
+  Oracle.Weighted.Net.W : Type
+  Oracle.Weighted.Net.group : AddCommGroup self.W
+  Oracle.Weighted.Net.order : LinearOrder self.W
+  Oracle.Weighted.Net.ordered : IsOrderedAddMonoid self.W
+  Oracle.Weighted.Net.w : V → V → self.W
+  Oracle.Weighted.Net.sym : ∀ (a b : V), self.w a b = self.w b a
+  Oracle.Weighted.Net.pos : ∀ {a b : V}, self.graph.Adj a b → 0 < self.w a b
+constructor:
+  Oracle.Weighted.Net.mk {V : Type} (graph : SimpleGraph V) (finite : Finite V) (W : Type) [group : AddCommGroup W]
+    [order : LinearOrder W] [ordered : IsOrderedAddMonoid W] (w : V → V → W) (sym : ∀ (a b : V), w a b = w b a)
+    (pos : ∀ {a b : V}, graph.Adj a b → 0 < w a b) : Oracle.Weighted.Net V
+structure Oracle.Weighted.Star {V : Type} (G : Oracle.Weighted.Net V) (r : V) (X : Finset V) : Prop
+number of parameters: 4
+fields:
+  Oracle.Weighted.Star.root : r ∈ X
+  Oracle.Weighted.Star.reach : ∀ {v : V}, v ∈ X → G.Reachable r v
+  Oracle.Weighted.Star.closed : ∀ {u v : V}, v ∈ X → Oracle.Weighted.Bet G r u v → u ∈ X
+constructor:
+  Oracle.Weighted.Star.mk {V : Type} {G : Oracle.Weighted.Net V} {r : V} {X : Finset V} (root : r ∈ X)
+    (reach : ∀ {v : V}, v ∈ X → G.Reachable r v) (closed : ∀ {u v : V}, v ∈ X → Oracle.Weighted.Bet G r u v → u ∈ X) :
+    Oracle.Weighted.Star G r X
+structure Oracle.Weighted.Spanning {V : Type} (G : Oracle.Weighted.Net V) (r : V) (X : Finset V) (T : V → V → Prop) :
+  Prop
+number of parameters: 5
+fields:
+  Oracle.Weighted.Spanning.root : r ∈ X
+  Oracle.Weighted.Spanning.arc : ∀ {a b : V}, T a b → a ∈ X ∧ b ∈ X ∧ Oracle.Weighted.Parent G r a b
+  Oracle.Weighted.Spanning.total : ∀ {b : V}, b ∈ X → b ≠ r → ∃! a, T a b
+constructor:
+  Oracle.Weighted.Spanning.mk {V : Type} {G : Oracle.Weighted.Net V} {r : V} {X : Finset V} {T : V → V → Prop}
+    (root : r ∈ X) (arc : ∀ {a b : V}, T a b → a ∈ X ∧ b ∈ X ∧ Oracle.Weighted.Parent G r a b)
+    (total : ∀ {b : V}, b ∈ X → b ≠ r → ∃! a, T a b) : Oracle.Weighted.Spanning G r X T
+def Oracle.Weighted.Solves : {V A : Type} →
+  (Oracle.Weighted.Net V → Prop) → (Oracle.Weighted.Net V → A → Prop) → ℕ → ℚ → Prop :=
+fun {V A} P R k e =>
+  ∃ t, ∀ (G : Oracle.Weighted.Net V), P G → Oracle.Weighted.Program.E G (fun a => Oracle.bit ¬R G a) t ≤ e
+Introduction  ·  5:2–4 L71–190
+Oracle.distance_lower {V : Type} {u v : V} {k : ℕ} [Fintype V] (uv : u ≠ v)
+  (q : Oracle.Learns (fun G => G.Reachable u v) (fun G => G.dist u v) k) : Fintype.card V ≤ 3 * k + 2
+1 Starshaped  ·  5:4 L199–201
+Oracle.Star {V : Type} (G : SimpleGraph V) (r : V) (X : Finset V) : Prop
+2 Layers  ·  5:4 L202–207
+Oracle.Star.depth_le {V : Type} {G : SimpleGraph V} {r : V} {X : Finset V} {v : V} {H : SimpleGraph V}
+  (S : Oracle.Star G r X) (T : Oracle.Star H r X) (h : ∀ u ∈ X, ∀ v ∈ X, Oracle.Bet G r u v → Oracle.Bet H r u v)
+  (hv : v ∈ X) : G.dist r v ≤ H.dist r v
+3 Spanning tree  ·  5:4 L208–210
+Oracle.Spanning {V : Type} (G : SimpleGraph V) (r : V) (X : Finset V) (T : V → V → Prop) : Prop
+4 Shortest path graph  ·  5:5 L221–226
+Oracle.SPG {V : Type} (G : SimpleGraph V) (r : V) (X : Finset V) (u v : V) : Prop
+5 Tree terms  ·  5:5 L227–240
+Oracle.Parent {V : Type} (G : SimpleGraph V) (r u v : V) : Prop
+6 Geodetic  ·  5:5 L241–244
+Oracle.Geodetic {V : Type} (G : SimpleGraph V) : Prop
+7 Betweenness  ·  5:5 L245–246
+Oracle.bet_path {V : Type} {G : SimpleGraph V} {r a v : V} :
+  Oracle.Bet G r a v ↔ ∃ p, p.IsPath ∧ p.length = G.dist r v ∧ a ∈ p.support
+8 Ancestry  ·  5:5 L247–249
+Oracle.Bet {V : Type} (G : SimpleGraph V) (r a v : V) : Prop
+9 Theorem  ·  5:5–6 L251–267
+Oracle.theorem9 (V : Type) [Fintype V] : Oracle.Learns (fun x => True) (fun G => G) (4 * Fintype.card V ^ 2)
+10 Components  ·  5:6 L268–274
+Oracle.claim10 {V : Type} [Fintype V] : Oracle.Learns (fun x => True) (fun G => G.Reachable) (Fintype.card V ^ 2)
+11 Pair test  ·  5:6 L278–290
+Oracle.claim11 {V : Type} {G : SimpleGraph V} {X : Finset V} {r u v : V} {P : SimpleGraph V → Prop} (hu : u ∈ X)
+  (hv : v ∈ X) (s : ∀ (H : SimpleGraph V), P H → Oracle.Same G H r X) (S : Oracle.Star G r X) :
+  Oracle.Learns P (fun H => H.Adj u v) 2
+12 Local recovery  ·  5:6–7 L291–326
+Oracle.claim12 {V : Type} (X : Finset V) (r : V) :
+  Oracle.Learns (fun G => Oracle.Star G r X) (fun G u v => G.Adj ↑u ↑v) (3 * X.card ^ 2)
+13 Balanced vertex  ·  5:7 L329–396
+Oracle.lemma13 {V : Type} {G : SimpleGraph V} {X : Finset V} {r : V} {D : ℕ} (S : Oracle.Star G r X)
+  (bd : Oracle.Bound G D) (pos : 0 < D) :
+  ∃ s ∈ X, X.card ≤ 3 * D * (Oracle.desc G r X s).card ∧ 3 * (Oracle.desc G r X s).card ≤ X.card + 2
+14 Split  ·  5:7 L397–406
+Oracle.Split {V : Type} (G : SimpleGraph V) (D : ℕ) (r : V) (X : Finset V) (s : V) : Prop
+15 Splitter  ·  5:8 L420–474
+Oracle.lemma15 {V : Type} {D : ℕ} [Nonempty V] (X : Finset V) (r : V) (hd : 0 < D) (i : ℕ) :
+  Oracle.Solves (fun G => Oracle.Star G r X ∧ Oracle.Bound G D) (fun G => Oracle.Split G D r X)
+    (X.card * Oracle.price i D) (↑X.card * Oracle.err i)
+16 Spanning algorithm  ·  5:9–10 L477–479,515–529
+Oracle.lemma16 {V : Type} {D : ℕ} (hd : 0 < D) (i : ℕ) (r : V) (X : Finset V) :
+  Oracle.Solves (fun G => Oracle.Star G r X ∧ Oracle.Bound G D) (fun G => Oracle.Spanning G r X)
+    (Oracle.work i D (Oracle.depth D X.card) (Oracle.mass X)) (Oracle.risk i (Oracle.depth D X.card) (Oracle.mass X))
+17 Descendants  ·  5:9 L480–494
+Oracle.claim17 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s : V} (S : Oracle.Star G r X) (hs : s ∈ X) :
+  Oracle.Star G s (Oracle.desc G r X s)
+18 Complement  ·  5:9 L495–496
+Oracle.claim18 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s : V} (S : Oracle.Star G r X) (n : s ≠ r) :
+  Oracle.Star G r (X \ Oracle.desc G r X s)
+19 Complement plus pivot  ·  5:9 L497–499
+Oracle.claim19 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s : V} (S : Oracle.Star G r X) (hs : s ∈ X) :
+  Oracle.Star G r (Oracle.rest G r X s)
+20 Union  ·  5:9 L500–514
+Oracle.claim20 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s : V} {T U : V → V → Prop} (S : Oracle.Star G r X)
+  (hs : s ∈ X) (t : Oracle.Spanning G r (Oracle.rest G r X s) T) (u : Oracle.Spanning G s (Oracle.desc G r X s) U) :
+  Oracle.Spanning G r X fun a b => T a b ∨ U a b
+21 Theorem  ·  5:10–11 L534–543,595–615
+Oracle.bounded {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (Oracle.Model D) (fun G H => H = G) (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n c ^ 6)
+    (1 / (↑n + 1) ^ c)
+22 Cluster  ·  5:10 L544–546
+Oracle.cluster {V : Type} [Fintype V] (G : SimpleGraph V) (A : Finset V) (w : V) : Finset V
+23 Center reduction  ·  5:10 L547–563
+Oracle.Generic.lemma23_generic {V Q R : Type} {f : ℕ} [Fintype V] {D : ℕ} {oracle : SimpleGraph V → Q → R}
+  {read : V → Oracle.Generic.Read V Q R f} (exactRows : Oracle.Generic.ExactRows oracle D read) (r : V) (s j : ℕ)
+  (pj : 0 < j) :
+  ∃ u,
+    ∀ (G : SimpleGraph V),
+      Oracle.Model D G →
+        Oracle.Generic.Plan.pay (oracle G) (Oracle.Generic.test G s (1 + j * (8 * s))) u ≤
+          (↑j + 1) * ↑(Fintype.card V) * Oracle.δ j
+24 Enlarged cell  ·  5:11 L564–566
+Oracle.cell {V : Type} [Fintype V] (G : SimpleGraph V) (A : Finset V) (a : V) : Finset V
+25 Edge cover  ·  5:11 L567–568
+Oracle.claim25 {V : Type} {G : SimpleGraph V} {A : Finset V} {u v : V} (h : A.Nonempty) (e : G.Adj u v) :
+  ∃ a ∈ A, Oracle.Near G A a u ∧ Oracle.Near G A a v
+26 Size  ·  5:11 L569
+Oracle.claim26 {V : Type} {G : SimpleGraph V} {A : Finset V} {D M : ℕ} [Fintype V] (c : G.Connected)
+  (bd : Oracle.Bound G D) (small : ∀ (w : V), (Oracle.cluster G A w).card ≤ M) (a : V) :
+  (Oracle.cell G A a).card ≤ 1 + D + D * (D * M)
+27 Closure  ·  5:11 L571–594
+Oracle.claim27 {V : Type} {G : SimpleGraph V} [Fintype V] (c : G.Connected) (A : Finset V) (a : V) :
+  Oracle.Star G a (Oracle.cell G A a)
+28 Theorem  ·  5:11–13 L616–627,717
+Oracle.unique_paths {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (fun G => G.Connected ∧ Oracle.Bound G D ∧ Oracle.Geodetic G) (fun G f => f = G.Adj)
+    (301000 * n * D ^ 2 * Oracle.budget n c ^ 3) (1 / (↑n + 1) ^ c)
+29 Reduction  ·  5:12 L628–644
+Oracle.lemma29 {V : Type} {D C : ℕ} {ε : ℚ} (pos : 0 < D) (i : ℕ) (r : V) (X : Finset V)
+  (solver : Oracle.BoundarySolver V D X.card C ε) (E : 0 ≤ ε) :
+  have k := 3 * D * (Nat.log 2 X.card + 2);
+  Oracle.Solves (fun G => (Oracle.Star G r X ∧ Oracle.Bound G D) ∧ Oracle.Geodetic G)
+    (fun G f => f = Oracle.induced X G) (X.card * C * k + Oracle.work i D (Oracle.depth D X.card) (Oracle.mass X))
+    (↑X.card * ε * ↑k + Oracle.risk i (Oracle.depth D X.card) (Oracle.mass X))
+30 Crossing layers  ·  5:12 L647–684
+Oracle.claim30 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s u v : V} (geo : Oracle.Geodetic G)
+  (S : Oracle.Star G r X) (hv : v ∈ X) (out : ¬Oracle.Bet G r s v) (su : Oracle.Bet G r s u) (e : G.Adj v u) :
+  G.dist r v = G.dist r u ∨ u = s ∧ Oracle.Parent G r v s
+31 Crossing distance  ·  5:12 L685–692
+Oracle.claim31 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s u v : V} (geo : Oracle.Geodetic G)
+  (S : Oracle.Star G r X) (hv : v ∈ X) (out : ¬Oracle.Bet G r s v) (su : Oracle.Bet G r s u) (e : G.Adj v u) :
+  G.dist s v = G.dist s u + 1
+32 Uniqueness  ·  5:12 L693–698
+Oracle.claim32 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s a b v : V} (geo : Oracle.Geodetic G)
+  (S : Oracle.Star G r X) (hv : v ∈ X) (out : ¬Oracle.Bet G r s v) (sa : Oracle.Bet G r s a) (sb : Oracle.Bet G r s b)
+  (ea : G.Adj v a) (eb : G.Adj v b) : a = b
+33 Boundary problem  ·  5:13 L700–717
+Oracle.lemma33 {V : Type} {G : SimpleGraph V} {X : Finset V} {r s v : V} {D : ℕ} (S : Oracle.Star G r X)
+  (bd : Oracle.Bound G D) (pos : 0 < D) (hv : v ∈ X) (hs : s ∈ X) :
+  Oracle.Learns (fun H => Oracle.Same G H r X ∧ Oracle.Geodetic H ∧ ¬Oracle.Bet H r s v)
+    (Oracle.boundary (Oracle.desc G r X s) v) (2 + 3 * D * (Nat.log 2 X.card + 2))
+Additional definitions, repairs, rates and unknown-degree proofs
+structure Oracle.Star {V : Type} (G : SimpleGraph V) (r : V) (X : Finset V) : Prop
+number of parameters: 4
+fields:
+  Oracle.Star.root : r ∈ X
+  Oracle.Star.reach : ∀ {v : V}, v ∈ X → G.Reachable r v
+  Oracle.Star.closed : ∀ {u v : V}, v ∈ X → Oracle.Bet G r u v → u ∈ X
+constructor:
+  Oracle.Star.mk {V : Type} {G : SimpleGraph V} {r : V} {X : Finset V} (root : r ∈ X)
+    (reach : ∀ {v : V}, v ∈ X → G.Reachable r v) (closed : ∀ {u v : V}, v ∈ X → Oracle.Bet G r u v → u ∈ X) :
+    Oracle.Star G r X
+structure Oracle.Spanning {V : Type} (G : SimpleGraph V) (r : V) (X : Finset V) (T : V → V → Prop) : Prop
+number of parameters: 5
+fields:
+  Oracle.Spanning.root : r ∈ X
+  Oracle.Spanning.arc : ∀ {a b : V}, T a b → a ∈ X ∧ b ∈ X ∧ Oracle.Parent G r a b
+  Oracle.Spanning.total : ∀ {b : V}, b ∈ X → b ≠ r → ∃! a, T a b
+constructor:
+  Oracle.Spanning.mk {V : Type} {G : SimpleGraph V} {r : V} {X : Finset V} {T : V → V → Prop} (root : r ∈ X)
+    (arc : ∀ {a b : V}, T a b → a ∈ X ∧ b ∈ X ∧ Oracle.Parent G r a b)
+    (total : ∀ {b : V}, b ∈ X → b ≠ r → ∃! a, T a b) : Oracle.Spanning G r X T
+def Oracle.Geodetic : {V : Type} → SimpleGraph V → Prop :=
+fun {V} G => ∀ {x y : V} (p q : G.Walk x y), p.length = G.dist x y → q.length = G.dist x y → p = q
+def Oracle.Bet : {V : Type} → SimpleGraph V → V → V → V → Prop :=
+fun {V} G r a v => G.Reachable r a ∧ G.Reachable a v ∧ G.dist r a + G.dist a v = G.dist r v
+def Oracle.Bound : {V : Type} → SimpleGraph V → ℕ → Prop :=
+fun {V} G D => ∀ (v : V) (Y : Finset V), (∀ y ∈ Y, G.Adj v y) → Y.card ≤ D
+def Oracle.Model : {V : Type} → ℕ → SimpleGraph V → Prop :=
+fun {V} D G => G.Connected ∧ Oracle.Bound G D
+def Oracle.Learns : {V A : Type} → (SimpleGraph V → Prop) → (SimpleGraph V → A) → ℕ → Prop :=
+fun {V A} P f k => ∃ t, ∀ (G : SimpleGraph V), P G → Oracle.Tree.run G t = f G
+def Oracle.Solves : {V A : Type} → (SimpleGraph V → Prop) → (SimpleGraph V → A → Prop) → ℕ → ℚ → Prop :=
+fun {V A} P R k e => ∃ t, ∀ (G : SimpleGraph V), P G → Oracle.Program.E G (fun a => Oracle.bit ¬R G a) t ≤ e
+def Oracle.UnknownDegree : {V : Type} → (SimpleGraph V → Prop) → (ℕ → ℕ) → ℚ → Prop :=
+fun {V} P cost ε =>
+  ∃ k t,
+    Oracle.Program.Meter Prod.snd 0 t ∧
+      ∀ (G : SimpleGraph V),
+        P G →
+          Oracle.Program.E G (fun a => Oracle.bit (a.1 ≠ G)) t ≤ 0 ∧
+            ∀ (D : ℕ), 0 < D → Oracle.Bound G D → Oracle.Program.E G (fun a => Oracle.bit (cost D < a.2)) t ≤ ε
+Oracle.lower {k : ℕ} (V : Type) [Fintype V] (q : Oracle.Learns (fun x => True) (fun G => G) k) :
+  Fintype.card V * Fintype.card V - Fintype.card V ≤ 2 * k
+Oracle.same_iff_spg {V : Type} {G H : SimpleGraph V} {X : Finset V} {r : V} (S : Oracle.Star G r X)
+  (R : Oracle.Star H r X) : Oracle.Same G H r X ↔ Oracle.SPG G r X = Oracle.SPG H r X
+Oracle.Spanning.path {V : Type} {G : SimpleGraph V} {X : Finset V} {r : V} {T : V → V → Prop} {v : V}
+  (t : Oracle.Spanning G r X T) (h : v ∈ X) : ∃ p, Oracle.Follows T p ∧ p.IsPath ∧ p.length = G.dist r v
+Oracle.Spanning.acyclic {V : Type} {G : SimpleGraph V} {X : Finset V} {r a b : V} {T : V → V → Prop}
+  (t : Oracle.Spanning G r X T) (h : Relation.TransGen T a b) : G.dist r a < G.dist r b
+Oracle.external_pair_lower {V : Type} [Fintype V] {u v : V} {k : ℕ} (uv : u ≠ v)
+  (query :
+    Oracle.Learns (fun H => Oracle.Star H u {u} ∧ Oracle.SPG H u {u} = fun x x_1 => False) (fun H => H.Adj u v) k) :
+  Fintype.card V ≤ 3 * k + 3
+Oracle.weak_star_lower {V : Type} [Fintype V] {u v r : V} {k : ℕ} (ru : r ≠ u) (rv : r ≠ v) (uv : u ≠ v)
+  (query : Oracle.Learns (fun H => Oracle.WeakStar H r {r, u, v}) (Oracle.induced {r, u, v}) k) :
+  Fintype.card V ≤ 3 * k + 3
+Oracle.root_removed {V : Type} {X : Finset V} {G : SimpleGraph V} {r : V} (S : Oracle.Star G r X) :
+  ¬Oracle.Star G r (X \ Oracle.desc G r X r)
+Oracle.counter30 :
+  have G := ⊤;
+  have X := Finset.univ;
+  G.Connected ∧
+    Oracle.Geodetic G ∧
+      Oracle.Star G false X ∧
+        true ∈ X ∧
+          false ∈ X \ Oracle.desc G false X true ∧
+            true ∈ Oracle.desc G false X true ∧ G.Adj false true ∧ G.dist false false ≠ G.dist false true
+Oracle.proper_examples :
+  have G := ⊤;
+  have X := {0, 1};
+  G.Connected ∧
+    Oracle.Geodetic G ∧
+      Oracle.Bound G 2 ∧
+        ¬Oracle.Bound G 1 ∧
+          X ⊂ Finset.univ ∧
+            Oracle.Star G 0 X ∧
+              0 ∈ X ∧
+                ¬Oracle.Star G 0 (X \ Oracle.desc G 0 X 0) ∧
+                  Oracle.Split G 2 0 X 1 ∧
+                    0 ∈ X \ Oracle.desc G 0 X 1 ∧
+                      1 ∈ Oracle.desc G 0 X 1 ∧
+                        G.Adj 0 1 ∧ G.dist 0 0 ≠ G.dist 0 1 ∧ Oracle.Parent G 0 0 1 ∧ G.dist 1 0 = G.dist 1 1 + 1
+Oracle.ranged26 {V : Type} [Fintype V] {D s : ℕ} {G : SimpleGraph V} (c : G.Connected) (bd : Oracle.Bound G D)
+  (p : 0 < D) (ps : 0 < s) (sn : s ≤ Fintype.card V) {A : Finset V} (ok : Oracle.Safe G s A ∅) (a : V) :
+  s * (Oracle.cell G A a).card ≤ 3 * Fintype.card V * D ^ 2
+Oracle.large_parameter (m : ℕ) (hm : 2 ≤ m) :
+  have n := m ^ 2;
+  have D := n - 1;
+  have s := m * D ^ 2;
+  have G := ⊤;
+  have A := Finset.univ;
+  G.Connected ∧
+    Oracle.Bound G D ∧
+      ¬Oracle.Bound G (D - 1) ∧
+        0 < n * D ^ 2 ∧ A.card ≤ s ∧ Oracle.Safe G s A ∅ ∧ ∃ a ∈ A, (Oracle.cell G A a).card * s = m * (n * D ^ 2)
+Oracle.local16 {V : Type} {D : ℕ} (r : V) (X : Finset V) (hd : 0 < D) (c : ℕ) :
+  have m := X.card;
+  Oracle.Solves (fun G => Oracle.Star G r X ∧ Oracle.Bound G D) (fun G => Oracle.Spanning G r X)
+    (300000 * m * D ^ 2 * Oracle.budget m c ^ 3) (1 / (↑m + 1) ^ c)
+Oracle.local29 {V : Type} {D : ℕ} (r : V) (X : Finset V) (hd : 0 < D) (c : ℕ) :
+  have m := X.card;
+  Oracle.Solves (fun G => (Oracle.Star G r X ∧ Oracle.Bound G D) ∧ Oracle.Geodetic G)
+    (fun G f => f = Oracle.induced X G) (301000 * m * D ^ 2 * Oracle.budget m c ^ 3) (1 / (↑m + 1) ^ c)
+Oracle.via_reduction {V : Type} {D : ℕ} (pos : 0 < D) (i : ℕ) (r : V) (X : Finset V) :
+  Oracle.Solves (fun G => (Oracle.Star G r X ∧ Oracle.Bound G D) ∧ Oracle.Geodetic G)
+    (fun G f => f = Oracle.induced X G)
+    (Oracle.completion D X.card + Oracle.work i D (Oracle.depth D X.card) (Oracle.mass X))
+    (Oracle.risk i (Oracle.depth D X.card) (Oracle.mass X))
+Oracle.lemma23 {V : Type} [Fintype V] {D : ℕ} (hd : 0 < D) (r : V) (s i j : ℕ) (pj : 0 < j) :
+  have L := 1 + j * (8 * s);
+  have Q := L + 4 * s * j;
+  Oracle.Solves (Oracle.Model D) (Oracle.target s L) (Oracle.overhead i D (Fintype.card V) Q j)
+    (↑j * Oracle.toll i D (Fintype.card V) j Q + Oracle.δ j * ↑(Fintype.card V))
+Oracle.tree_cert {V : Type} {G : SimpleGraph V} {X : Finset V} {r : V} {D : ℕ} (i : ℕ) (S : Oracle.Star G r X)
+  (bd : Oracle.Bound G D) (hd : 0 < D) :
+  ∃ T,
+    Oracle.Spanning G r X T ∧
+      Oracle.Cert G (fun H => Oracle.Star H r X → Oracle.Spanning H r X T) (Oracle.cost16 i D X.card)
+Oracle.verify21 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : Oracle.Model D G) (hd : 0 < D)
+  (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected) (fun H => H = G)
+    (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n (c + 1) ^ 6)
+Oracle.verify28 {V : Type} [Fintype V] {G : SimpleGraph V} {D : ℕ} (p : G.Connected ∧ Oracle.Geodetic G)
+  (bd : Oracle.Bound G D) (hd : 0 < D) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Learns (fun H => H.Connected ∧ Oracle.Geodetic H) (fun H => H = G) (301000 * n * D ^ 2 * Oracle.budget n c ^ 3)
+Oracle.checked_attempt {V : Type} {k : ℕ} {P : SimpleGraph V → Prop} {d : ℕ} {ε : ℚ}
+  (gen : Oracle.Solves (fun G => P G ∧ Oracle.Bound G d) (fun G H => H = G) k ε)
+  (check : ∀ (H : SimpleGraph V), P H → Oracle.Bound H d → Oracle.Learns P (fun G => G = H) k) :
+  Oracle.Attempt P d (2 * k) ε
+Oracle.schedule {V : Type} {P : SimpleGraph V → Prop} {F : ℕ → ℕ} {ε : ℚ} {j : ℕ} [Fintype V]
+  (attempt : ∀ (i : ℕ), 2 ^ i < Fintype.card V → Oracle.Attempt P (2 ^ i) (2 * F i) ε)
+  (double : ∀ (i : ℕ), 2 * F i ≤ F (i + 1)) (big : ∀ (i : ℕ), Fintype.card V ≤ 2 ^ i → 4 * Fintype.card V ^ 2 ≤ 2 * F i)
+  (pos : 0 ≤ ε) (m : ℕ) (stop : Fintype.card V ≤ 2 ^ (j + m)) : Oracle.Schedule P F ε j
+Oracle.adapt_degree {V : Type} {P : SimpleGraph V → Prop} {C p : ℕ} {ε : ℚ} [Fintype V] (hc : 2 * Fintype.card V ≤ C)
+  (hp : 0 < p) (pos : 0 ≤ ε)
+  (gen :
+    ∀ (d : ℕ),
+      0 < d → d ≤ Fintype.card V + 1 → Oracle.Solves (fun G => P G ∧ Oracle.Bound G d) (fun G H => H = G) (C * d ^ p) ε)
+  (check :
+    ∀ (d : ℕ),
+      0 < d →
+        d ≤ Fintype.card V + 1 →
+          ∀ (H : SimpleGraph V), P H → Oracle.Bound H d → Oracle.Learns P (fun G => G = H) (C * d ^ p)) :
+  Oracle.UnknownDegree P (fun D => 4 * (C * (2 * D) ^ p)) ε
+Oracle.adaptive21 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected)
+    (fun D => 4 * (2500000 * (n.sqrt + 1) ^ 3 * Oracle.budget n (c + 1) ^ 6 * (2 * D) ^ 4)) (1 / (↑n + 1) ^ (c + 1))
+Oracle.adaptive28 (V : Type) [Fintype V] (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.UnknownDegree (fun G => G.Connected ∧ Oracle.Geodetic G)
+    (fun D => 4 * (301000 * n * Oracle.budget n c ^ 3 * (2 * D) ^ 2)) (1 / (↑n + 1) ^ c)
+replaying Oracle.Adaptive
+replaying Oracle.Boost
+replaying Oracle.Boundary
+replaying Oracle.Bridges
+replaying Oracle.CellLimit
+replaying Oracle.Centers
+replaying Oracle.Certificate
+replaying Oracle.Cluster
+replaying Oracle.DistanceLower
+replaying Oracle.DistanceSearch
+replaying Oracle.Draws
+replaying Oracle.Exceptions
+replaying Oracle.General
+replaying Oracle.Geodetic
+replaying Oracle.LocalLimits
+replaying Oracle.LocalRates
+replaying Oracle.Lower
+replaying Oracle.Main
+replaying Oracle.Meter
+replaying Oracle.Metric
+replaying Oracle.Mixture
+replaying Oracle.Observations
+replaying Oracle.Phase
+replaying Oracle.Probes
+replaying Oracle.Query
+replaying Oracle.Random
+replaying Oracle.Rates
+replaying Oracle.Reduction
+replaying Oracle.RowOracle
+replaying Oracle.Sampling
+replaying Oracle.Schedule
+replaying Oracle.Sharp
+replaying Oracle.Spanning
+replaying Oracle.Split
+replaying Oracle.Splitter
+replaying Oracle.VerifyGraph
+replaying Oracle.WeightedMetric
+replaying Oracle.WeightedPaths
+replaying Oracle.WeightedProgram
+replaying Oracle.WeightedSample
+replaying Oracle.WeightedSplit
+replaying Oracle.WeightedTree
+replaying Oracle.Witness
+replaying Oracle.ZeroWeight
+replaying Oracle.Schedule
+replaying Oracle.Rates
+replaying Oracle.Boost
+replaying Oracle.Probes
+replaying Oracle.ZeroWeight
+replaying Oracle.Mixture
+replaying Oracle.Centers
+replaying Oracle.DistanceLower
+replaying Oracle.Phase
+replaying Oracle.WeightedMetric
+replaying Oracle.RowOracle
+replaying Oracle.Main
+replaying Oracle.DistanceSearch
+replaying Oracle.Observations
+replaying Oracle.WeightedPaths
+replaying Oracle.Random
+replaying Oracle.Adaptive
+replaying Oracle.Spanning
+replaying Oracle.Geodetic
+replaying Oracle.General
+replaying Oracle.Meter
+replaying Oracle.VerifyGraph
+replaying Oracle.Boundary
+replaying Oracle.Sampling
+replaying Oracle.Splitter
+replaying Oracle.Lower
+replaying Oracle.LocalRates
+replaying Oracle.Certificate
+replaying Oracle.Cluster
+replaying Oracle.Metric
+replaying Oracle.Query
+replaying Oracle.Witness
+replaying Oracle.Bridges
+replaying Oracle.Draws
+replaying Oracle.WeightedTree
+replaying Oracle.Reduction
+replaying Oracle.Exceptions
+replaying Oracle.WeightedSplit
+replaying Oracle.Sharp
+replaying Oracle.LocalLimits
+replaying Oracle.CellLimit
+replaying Oracle.WeightedProgram
+replaying Oracle.Split
+replaying Oracle.WeightedSample
+replaying Oracle
+PASS strict build, recursive axiom and placeholder audit, fresh process per project module

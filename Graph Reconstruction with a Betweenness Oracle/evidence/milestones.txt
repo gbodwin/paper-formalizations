@@ -1,0 +1,6 @@
+Private read-only milestone digests. These intermediate snapshots are retained separately from this release.
+b2320ad35123c872aa7d1b91b2581a49b1d3e32de7506ab75037754a1594edd2  centers.tgz
+48dbfa82c96bc6fe16e1eebdd9889f305bc73a49b31b76178e0af483afcdaa41  general.tgz
+7b8e2b2c2921107359e07158bb34a37a434ecd368f869b73c56f291162ba2170  proofs.tgz
+22d2879e20d1ee1c900702a4f2441534ae96166a70ec94445a71d988cf529a61  random.tgz
+a573678fb3a49bd9b66c881d3dff8862266ed944428352abc46b8f2d55dc09d2  structural.tgz

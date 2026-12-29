@@ -1,0 +1,3 @@
+All labeled graphs through five vertices 1100 connected 772 geodetic 358
+Recursive tests passed on paths, binary trees and cycles of sizes 49, 100, 151
+Sampled row test passed

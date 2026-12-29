@@ -1,0 +1,98 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+✔ [1143/1145] Built Oracle.DistanceLower (2.5s)
+✔ [1144/1145] Built Oracle (1.4s)
+Build completed successfully (1145 jobs).
+Oracle.Metric passed (31)
+Oracle.Query passed (49)
+Oracle.General passed (47)
+Oracle.Split passed (25)
+Oracle.Random passed (93)
+Oracle.Sampling passed (38)
+Oracle.Boost passed (26)
+Oracle.Splitter passed (13)
+Oracle.Boundary passed (33)
+Oracle.Geodetic passed (19)
+Oracle.Spanning passed (32)
+Oracle.Cluster passed (18)
+Oracle.Main passed (16)
+Oracle.Draws passed (20)
+Oracle.Phase passed (8)
+Oracle.Mixture passed (7)
+Oracle.Centers passed (27)
+Oracle.Probes passed (39)
+Oracle.Sharp passed (10)
+Oracle.Rates passed (28)
+Oracle.Bridges passed (28)
+Oracle.Lower passed (22)
+Oracle.Exceptions passed (4)
+Oracle.DistanceLower passed (31)
+Oracle passed (0)
+664 project declarations passed. Allowed axioms [propext, Classical.choice, Quot.sound]
+'Oracle.theorem9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.distance_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.unique_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.counter30' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma23' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.bounded {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (Oracle.Model D) (fun G H => H = G) (2500000 * (n.sqrt + 1) ^ 3 * D ^ 4 * Oracle.budget n c ^ 6)
+    (1 / (↑n + 1) ^ c)
+Oracle.unique_paths {D : ℕ} (V : Type) [Fintype V] (hd : 0 < D) (d : D ≤ Fintype.card V + 1) (c : ℕ) :
+  have n := Fintype.card V;
+  Oracle.Solves (fun G => G.Connected ∧ Oracle.Bound G D ∧ Oracle.Geodetic G) (fun G f => f = G.Adj)
+    (301000 * n * D ^ 2 * Oracle.budget n c ^ 3) (1 / (↑n + 1) ^ c)
+replaying Oracle.Boost
+replaying Oracle.Boundary
+replaying Oracle.Bridges
+replaying Oracle.Centers
+replaying Oracle.Cluster
+replaying Oracle.DistanceLower
+replaying Oracle.Draws
+replaying Oracle.Exceptions
+replaying Oracle.General
+replaying Oracle.Geodetic
+replaying Oracle.Lower
+replaying Oracle.Main
+replaying Oracle.Metric
+replaying Oracle.Mixture
+replaying Oracle.Phase
+replaying Oracle.Probes
+replaying Oracle.Query
+replaying Oracle.Random
+replaying Oracle.Rates
+replaying Oracle.Sampling
+replaying Oracle.Sharp
+replaying Oracle.Spanning
+replaying Oracle.Split
+replaying Oracle.Splitter
+replaying Oracle.Sampling
+replaying Oracle.Draws
+replaying Oracle.Random
+replaying Oracle.Main
+replaying Oracle.Cluster
+replaying Oracle.Spanning
+replaying Oracle.Probes
+replaying Oracle.Geodetic
+replaying Oracle.Exceptions
+replaying Oracle.Bridges
+replaying Oracle.Centers
+replaying Oracle.Sharp
+replaying Oracle.Splitter
+replaying Oracle.Query
+replaying Oracle.Boost
+replaying Oracle.Mixture
+replaying Oracle.Rates
+replaying Oracle.Metric
+replaying Oracle.Split
+replaying Oracle.General
+replaying Oracle.DistanceLower
+replaying Oracle.Lower
+replaying Oracle.Boundary
+replaying Oracle.Phase
+replaying Oracle
+PASS strict build, recursive axiom and placeholder audit, fresh process per project module

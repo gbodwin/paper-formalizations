@@ -1,0 +1,104 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Checking every original module, original audit and dependency pin. Only the import root changed.
+Oracle/Boost.lean: OK
+Oracle/Boundary.lean: OK
+Oracle/Bridges.lean: OK
+Oracle/Centers.lean: OK
+Oracle/Cluster.lean: OK
+Oracle/DistanceLower.lean: OK
+Oracle/Draws.lean: OK
+Oracle/Exceptions.lean: OK
+Oracle/General.lean: OK
+Oracle/Geodetic.lean: OK
+Oracle/Lower.lean: OK
+Oracle/Main.lean: OK
+Oracle/Metric.lean: OK
+Oracle/Mixture.lean: OK
+Oracle/Phase.lean: OK
+Oracle/Probes.lean: OK
+Oracle/Query.lean: OK
+Oracle/Random.lean: OK
+Oracle/Rates.lean: OK
+Oracle/Sampling.lean: OK
+Oracle/Sharp.lean: OK
+Oracle/Spanning.lean: OK
+Oracle/Split.lean: OK
+Oracle/Splitter.lean: OK
+scripts/Audit.lean: OK
+lean-toolchain: OK
+lake-manifest.json: OK
+lakefile.toml: OK
+Strict check Oracle.Witness
+Strict check Oracle.Reduction
+Strict check Oracle.RowOracle
+Strict check Oracle.LocalLimits
+Strict check Oracle.CellLimit
+Strict check Oracle.LocalRates
+Oracle.Witness passed (4)
+Oracle.Reduction passed (20)
+Oracle.RowOracle passed (103)
+Oracle.LocalLimits passed (12)
+Oracle.CellLimit passed (7)
+Oracle.LocalRates passed (7)
+Oracle passed (0)
+153 supplement declarations passed. Allowed axioms [propext, Classical.choice, Quot.sound]
+'Oracle.proper_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.lemma29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.via_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.Generic.lemma23_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.external_pair_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.weak_star_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.ranged26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.large_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.local16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Oracle.local29' depends on axioms: [propext, Classical.choice, Quot.sound]
+Oracle.proper_examples :
+  have G := ⊤;
+  have X := {0, 1};
+  G.Connected ∧
+    Oracle.Geodetic G ∧
+      Oracle.Bound G 2 ∧
+        ¬Oracle.Bound G 1 ∧
+          X ⊂ Finset.univ ∧
+            Oracle.Star G 0 X ∧
+              0 ∈ X ∧
+                ¬Oracle.Star G 0 (X \ Oracle.desc G 0 X 0) ∧
+                  Oracle.Split G 2 0 X 1 ∧
+                    0 ∈ X \ Oracle.desc G 0 X 1 ∧
+                      1 ∈ Oracle.desc G 0 X 1 ∧
+                        G.Adj 0 1 ∧ G.dist 0 0 ≠ G.dist 0 1 ∧ Oracle.Parent G 0 0 1 ∧ G.dist 1 0 = G.dist 1 1 + 1
+Oracle.lemma29 {V : Type} {D C : ℕ} {ε : ℚ} (pos : 0 < D) (i : ℕ) (r : V) (X : Finset V)
+  (solver : Oracle.BoundarySolver V D X.card C ε) (E : 0 ≤ ε) :
+  have k := 3 * D * (Nat.log 2 X.card + 2);
+  Oracle.Solves (fun G => (Oracle.Star G r X ∧ Oracle.Bound G D) ∧ Oracle.Geodetic G)
+    (fun G f => f = Oracle.induced X G) (X.card * C * k + Oracle.work i D (Oracle.depth D X.card) (Oracle.mass X))
+    (↑X.card * ε * ↑k + Oracle.risk i (Oracle.depth D X.card) (Oracle.mass X))
+Oracle.Generic.lemma23_generic {V Q R : Type} {f : ℕ} [Fintype V] {D : ℕ} {oracle : SimpleGraph V → Q → R}
+  {read : V → Oracle.Generic.Read V Q R f} (exactRows : Oracle.Generic.ExactRows oracle D read) (r : V) (s j : ℕ)
+  (pj : 0 < j) :
+  ∃ u,
+    ∀ (G : SimpleGraph V),
+      Oracle.Model D G →
+        Oracle.Generic.Plan.pay (oracle G) (Oracle.Generic.test G s (1 + j * (8 * s))) u ≤
+          (↑j + 1) * ↑(Fintype.card V) * Oracle.δ j
+Oracle.large_parameter (m : ℕ) (hm : 2 ≤ m) :
+  have n := m ^ 2;
+  have D := n - 1;
+  have s := m * D ^ 2;
+  have G := ⊤;
+  have A := Finset.univ;
+  G.Connected ∧
+    Oracle.Bound G D ∧
+      ¬Oracle.Bound G (D - 1) ∧
+        0 < n * D ^ 2 ∧ A.card ≤ s ∧ Oracle.Safe G s A ∅ ∧ ∃ a ∈ A, (Oracle.cell G A a).card * s = m * (n * D ^ 2)
+Oracle.local29 {V : Type} {D : ℕ} (r : V) (X : Finset V) (hd : 0 < D) (c : ℕ) :
+  have m := X.card;
+  Oracle.Solves (fun G => (Oracle.Star G r X ∧ Oracle.Bound G D) ∧ Oracle.Geodetic G)
+    (fun G f => f = Oracle.induced X G) (301000 * m * D ^ 2 * Oracle.budget m c ^ 3) (1 / (↑m + 1) ^ c)
+replaying Oracle.Witness
+replaying Oracle.Reduction
+replaying Oracle.RowOracle
+replaying Oracle.LocalLimits
+replaying Oracle.CellLimit
+replaying Oracle.LocalRates
+PASS incremental strict compilation, recursive axiom and placeholder audit, fresh replay of all six added modules
