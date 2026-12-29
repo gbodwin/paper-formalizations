@@ -1,0 +1,13 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Prohibited token scan PASS
+Strict build PASS Local18
+Recursive permitted-axiom audit PASS 46 addendum declarations
+'SubsetFT.Check18.partition' depends on axioms: [propext]
+'SubsetFT.Check18.badRule' depends on axioms: [propext]
+'SubsetFT.Check18.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubsetFT.Compare26.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubsetFT.Compare26.fixed' depends on axioms: [propext]
+Kernel replay PASS Local18
+f6a0aeb83e2bb290b185db36e3f779e5839c7a0ae100eb40e33f7db960633a60  Local18.lean
+0b23ad84f7fb3fe82b7e7d91b050f6d5c593134be4e1383f8c4bd3367d7b395b  Audit18.lean
+d161df74943bb57e4a13f3942db6b8c77267729656a58a5fef4f50db4fd5a70c  check.sh

@@ -1,0 +1,13 @@
+Candidate SHA-256 555cd8d83e1b6183c490efed533afd92624d1d6de496a98785f8dfe43ed22a5a
+Frozen v19 SHA-256 c07a6b14bd3763c316eb57249764bee4506b769a96a5a7024a6b9bd4df3c31fe
+Frozen validation SHA-256 c8b236213d71294a39714f1a036680368ebfe628269ca3fd453f85cda7ed6b18
+Source and 210 unchanged implementation files PASS
+Supplement body after import expansion PASS
+210 clean compiled and replayed baseline modules, identical checked artifacts in final pass PASS
+6 new modules plus aggregate strictly compiled and replayed against that fresh baseline PASS
+All 217 modules match final build-source digests PASS
+All 3603 declarations checked, 40 dependency checks PASS
+ZIP safe extraction, manifest and build script syntax PASS
+Map PASS 39 items, 497 references, 217 modules
+{'Defined': 3, 'Qualified': 9, 'Hypothesis': 4, 'Conditional': 4, 'Proved': 17, 'Rounded': 1, 'Corrected': 1}
+Source locations PASS 8304b7d9e59f3873d5f710e4e36a0681c19d65c8a8f26ff3c1913c849d7d1431

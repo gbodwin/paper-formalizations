@@ -1,0 +1,273 @@
+import SubsetFT
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let moduleNames := env.allImportedModuleNames
+  let allowed : Array Name := #[`propext, `Classical.choice, `Quot.sound]
+  let root : Name := `SubsetFT
+  let mut count : Nat := 0
+  for (name, _) in env.constants.toList do
+    let fromProject := match env.getModuleIdxFor? name with
+      | some idx => match moduleNames[idx.toNat]? with
+        | some moduleName => root.isPrefixOf moduleName
+        | none => false
+      | none => false
+    if fromProject then
+      count := count + 1
+      let axioms ← Lean.collectAxioms name
+      for ax in axioms do
+        unless allowed.contains ax do
+          throwError "Disallowed axiom {ax} in {name}"
+  if count < 3523 then
+    throwError "Unexpectedly few declarations audited"
+  logInfo m!"Axiom audit passed for {count} SubsetFT declarations."
+
+#print axioms SubsetFT.single_nonnegative
+#print axioms SubsetFT.two_terminals
+#print axioms SubsetFT.corollary20
+#print axioms SubsetFT.theorem32_dag
+#print axioms SubsetFT.Comb.theorem35
+#print axioms SubsetFT.Comb.subset_lower
+#print axioms SubsetFT.Comb.emit_spec
+#print axioms SubsetFT.Cutoff.cutoff_fails
+#print axioms SubsetFT.lemma24
+#print axioms SubsetFT.singleton_empty
+#print axioms SubsetFT.theorem33
+#print axioms SubsetFT.theorem3
+#print axioms SubsetFT.Rect.theorem23
+#print axioms SubsetFT.Rect.theorem34
+#print axioms SubsetFT.Rect.test_iff
+#print axioms SubsetFT.Windows.theorem14
+#print axioms SubsetFT.Review.check14
+#print axioms SubsetFT.Review.checkRectangle
+#print axioms SubsetFT.Directed.theorem26
+#print axioms SubsetFT.Directed.theorem10
+#print axioms SubsetFT.Directed.check26
+#print axioms SubsetFT.Directed.verify_spec
+#print axioms SubsetFT.Directed.computed10
+#print axioms SubsetFT.Outside.containment_fails
+#print axioms SubsetFT.Sharp.corollary30
+#print axioms SubsetFT.Sharp.theorem7_single
+#print axioms SubsetFT.Sharp.check30
+#print axioms SubsetFT.Sharp.computed7_single
+#print axioms SubsetFT.Sharp.longPairs
+#print axioms SubsetFT.Sharp.reduce
+#print axioms SubsetFT.Sharp.shortPairs
+#print axioms SubsetFT.Escape.lemma27_witness
+#print axioms SubsetFT.Multi.theorem7
+#print axioms SubsetFT.Multi.theorem31
+#print axioms SubsetFT.Multi.computed7
+#print axioms SubsetFT.Multi.buildMany
+#print axioms SubsetFT.Multi.classes
+#print axioms SubsetFT.Multi.sharing
+#print axioms SubsetFT.Multi.Frame.budget
+#print axioms SubsetFT.Multi.short_hard
+#print axioms SubsetFT.Directed.confined
+#print axioms SubsetFT.Sharp.farReduce
+#print axioms SubsetFT.Multi.sixth
+#print axioms SubsetFT.Path.Plan.proposition25
+#print axioms SubsetFT.Path.lemma28
+#print axioms SubsetFT.Path.Plan.proposition29
+#print axioms SubsetFT.Path.Plan.shorten
+#print axioms SubsetFT.Path.Plan.initialTrip
+#print axioms SubsetFT.Path.Plan.dichotomy
+#print axioms SubsetFT.Path.Plan.reentry
+#print axioms SubsetFT.Path.regional
+#print axioms SubsetFT.Transfer.Hard.theorem39
+#print axioms SubsetFT.Transfer.Hard.recover
+#print axioms SubsetFT.Transfer.Hard.theorem9
+#print axioms SubsetFT.Attach.Family.recover
+#print axioms SubsetFT.Attach.Family.transfer
+#print axioms SubsetFT.Attach.reduce
+#print axioms SubsetFT.Attach.theorem5
+#print axioms SubsetFT.Attach.theorem6_lower
+#print axioms SubsetFT.Attach.theorem37
+#print axioms SubsetFT.Attach.theorem39
+#print axioms SubsetFT.Attach.theorem9
+#print axioms SubsetFT.Attach.Box.symmetric_input
+#print axioms SubsetFT.Path.nonnegative25
+#print axioms SubsetFT.Path.exclusion27
+#print axioms SubsetFT.Slope.not_linear
+#print axioms SubsetFT.Slope.lower32
+#print axioms SubsetFT.LongEscape.obstruction
+#print axioms SubsetFT.Unlabelled.exactConnector
+#print axioms SubsetFT.Unlabelled.both
+#print axioms SubsetFT.Unlabelled.integer32
+#print axioms SubsetFT.Unlabelled.signed32
+#print axioms SubsetFT.Unlabelled.signedJoint
+#print axioms SubsetFT.Unlabelled.signed33
+#print axioms SubsetFT.Unlabelled.theorem34
+#print axioms SubsetFT.Unlabelled.signedTwo
+#print axioms SubsetFT.Unlabelled.equivalence
+#print axioms SubsetFT.Draw.corrected
+#print axioms SubsetFT.Draw.charge
+#print axioms SubsetFT.Draw.selected
+#print axioms SubsetFT.Draw.Lottery.conditioned
+#print axioms SubsetFT.Draw.Lottery.twoHits
+#print axioms SubsetFT.Draw.assemble15
+#print axioms SubsetFT.Draw.random16
+#print axioms SubsetFT.Draw.paper14
+#print axioms SubsetFT.Path.Plan.sampled29
+#print axioms SubsetFT.Uniform.uniform
+#print axioms SubsetFT.Uniform.distinct
+#print axioms SubsetFT.Uniform.decay
+#print axioms SubsetFT.Uniform.consecutive
+#print axioms SubsetFT.Uniform.suffix
+#print axioms SubsetFT.Uniform.simultaneous
+#print axioms SubsetFT.Uniform.logCost
+#print axioms SubsetFT.Uniform.random33
+#print axioms SubsetFT.Uniform.signedSample
+#print axioms SubsetFT.Uniform.randomRectangle
+#print axioms SubsetFT.Uniform.selectedRectangle
+#print axioms SubsetFT.Overlap.partition
+#print axioms SubsetFT.Overlap.notDisjoint
+#print axioms SubsetFT.Suffix.lastMark
+#print axioms SubsetFT.Suffix.nearWhenShort
+#print axioms SubsetFT.Suffix.farIntact
+#print axioms SubsetFT.Suffix.genuine
+#print axioms SubsetFT.Suffix.suffixCount
+#print axioms SubsetFT.Suffix.corePreserves
+#print axioms SubsetFT.Suffix.coreCount
+#print axioms SubsetFT.Suffix.inclusion
+#print axioms SubsetFT.Suffix.flipUsed
+#print axioms SubsetFT.Suffix.absorb
+#print axioms SubsetFT.Suffix.imbalance
+#print axioms SubsetFT.Suffix.orientedSample
+#print axioms SubsetFT.Suffix.paper23and34
+#print axioms SubsetFT.Suffix.quadratic
+#print axioms SubsetFT.Suffix.orientationGap
+#print axioms SubsetFT.Costs.price
+#print axioms SubsetFT.Costs.oneCut
+#print axioms SubsetFT.Costs.individual
+#print axioms SubsetFT.Costs.twoCases
+#print axioms SubsetFT.Costs.convexBand
+#print axioms SubsetFT.Costs.bandCase
+#print axioms SubsetFT.Costs.cauchy
+#print axioms SubsetFT.Costs.volume
+#print axioms SubsetFT.Costs.combine
+#print axioms SubsetFT.Costs.estimates
+#print axioms SubsetFT.Costs.optimize
+#print axioms SubsetFT.Costs.completeChain
+#print axioms SubsetFT.Costs.weighted25
+#print axioms SubsetFT.Costs.tags
+#print axioms SubsetFT.Costs.record
+#print axioms SubsetFT.Costs.listed
+#print axioms SubsetFT.Costs.recorded
+#print axioms SubsetFT.Costs.buildTable
+#print axioms SubsetFT.Costs.initialSize
+#print axioms SubsetFT.Costs.paper28
+#print axioms SubsetFT.Costs.sameTree
+#print axioms SubsetFT.Costs.instantiate
+#print axioms SubsetFT.Costs.order
+#print axioms SubsetFT.Costs.suffixCount
+#print axioms SubsetFT.Costs.lowest
+#print axioms SubsetFT.Costs.boundary
+#print axioms SubsetFT.Costs.exactGroups
+#print axioms SubsetFT.Costs.sortedCase
+#print axioms SubsetFT.Costs.printed
+#print axioms SubsetFT.Outgoing.treeEdge
+#print axioms SubsetFT.Outgoing.budget
+#print axioms SubsetFT.Outgoing.acyclic
+#print axioms SubsetFT.Outgoing.two
+#print axioms SubsetFT.Outgoing.shortFrom
+#print axioms SubsetFT.Outgoing.absent
+#print axioms SubsetFT.Outgoing.chain
+#print axioms SubsetFT.Outgoing.crossing
+#print axioms SubsetFT.Outgoing.required
+#print axioms SubsetFT.Outgoing.obstruction
+#print axioms SubsetFT.Outgoing.loss
+#print axioms SubsetFT.Outgoing.many
+#print axioms SubsetFT.Outgoing.failCount
+#print axioms SubsetFT.Outgoing.successBound
+#print axioms SubsetFT.Outgoing.unlikely
+#print axioms SubsetFT.Outgoing.outgoingFails
+#print axioms SubsetFT.Outgoing.splitLast
+#print axioms SubsetFT.Outgoing.outsideVia
+#print axioms SubsetFT.Outgoing.lastConnector
+#print axioms SubsetFT.ArmTie.hard
+#print axioms SubsetFT.ArmTie.finiteInput
+#print axioms SubsetFT.ArmTie.geometry
+#print axioms SubsetFT.ArmTie.tie
+#print axioms SubsetFT.ArmTie.allFaults
+#print axioms SubsetFT.ArmTie.noExtraction
+#print axioms SubsetFT.ArmTie.counterexample
+#print axioms SubsetFT.LeafCore.omitted
+#print axioms SubsetFT.LeafCore.valid
+#print axioms SubsetFT.LeafCore.emptySuffix
+#print axioms SubsetFT.LeafCore.relevant
+#print axioms SubsetFT.LeafCore.fails
+#print axioms SubsetFT.LeafCore.noBFS
+#print axioms SubsetFT.LeafCore.allWindows
+#print axioms SubsetFT.LeafCore.repaired
+#print axioms SubsetFT.LeafCore.separation
+#print axioms SubsetFT.LeafCore.parameters
+#print axioms SubsetFT.LeafCore.missingTrees
+#print axioms SubsetFT.ExactSpokes.structureOf
+#print axioms SubsetFT.ExactSpokes.formula
+#print axioms SubsetFT.ExactSpokes.failureAt
+#print axioms SubsetFT.ExactSpokes.intact
+#print axioms SubsetFT.ExactSpokes.rigid
+#print axioms SubsetFT.ExactSpokes.replacement
+#print axioms SubsetFT.ExactSpokes.forced
+#print axioms SubsetFT.ExactSpokes.parents
+#print axioms SubsetFT.ExactSpokes.optimum
+#print axioms SubsetFT.ExactSpokes.shortestTree
+#print axioms SubsetFT.ExactSpokes.distinct
+#print axioms SubsetFT.ExactSpokes.count
+#print axioms SubsetFT.ExactSpokes.ordinaryTree
+#print axioms SubsetFT.ExactSpokes.separation
+#print axioms SubsetFT.OnPath.exactUnion
+#print axioms SubsetFT.OnPath.rectangles
+#print axioms SubsetFT.OnPath.subsets
+#print axioms SubsetFT.OnPath.criterion
+#print axioms SubsetFT.OnPath.exactBypass
+#print axioms SubsetFT.OnPath.costs
+#print axioms SubsetFT.OnPath.intactFails
+#print axioms SubsetFT.OnPath.offPath
+#print axioms SubsetFT.OnPath.restore
+#print axioms SubsetFT.OnPath.size14
+#print axioms SubsetFT.OnPath.size23and34
+#print axioms SubsetFT.OnPath.omittedIntact
+#print axioms SubsetFT.Central.avoids
+#print axioms SubsetFT.Central.collision
+#print axioms SubsetFT.Central.shortCount
+#print axioms SubsetFT.Central.unassignedIff
+#print axioms SubsetFT.Central.charge
+#print axioms SubsetFT.Central.afterTwo
+#print axioms SubsetFT.Central.bareFailure
+#print axioms SubsetFT.Intersection.endpoints
+#print axioms SubsetFT.Intersection.inclusionIff
+#print axioms SubsetFT.Intersection.internal
+#print axioms SubsetFT.Intersection.oneTree
+#print axioms SubsetFT.Intersection.sumBound
+#print axioms SubsetFT.Intersection.faithful
+#print axioms SubsetFT.Intersection.regions
+#print axioms SubsetFT.Intersection.entries
+#print axioms SubsetFT.Intersection.exactGraph
+#print axioms SubsetFT.Intersection.forced
+#print axioms SubsetFT.Intersection.sharp
+#print axioms SubsetFT.Intersection.witness
+#print axioms SubsetFT.Intersection.counterexample
+#print axioms SubsetFT.Intersection.insideList
+#print axioms SubsetFT.Intersection.suffix
+#print axioms SubsetFT.Intersection.expansion
+#print axioms SubsetFT.Intersection.liftInside
+#print axioms SubsetFT.Intersection.compression
+#print axioms SubsetFT.Validation.singleton
+#print axioms SubsetFT.Validation.repaired27
+#print axioms SubsetFT.Validation.separated
+#print axioms SubsetFT.Validation.allCharged
+#print axioms SubsetFT.Validation.localCompletion
+#print axioms SubsetFT.Halving.partition
+#print axioms SubsetFT.Remarks.weak101
+#print axioms SubsetFT.Remarks.necessary
+#print axioms SubsetFT.Intro.sourcewise
+#print axioms SubsetFT.Layers.characterization
+#print axioms SubsetFT.Layers.obstruction
+#print axioms SubsetFT.Layers.shifted
+#print axioms SubsetFT.Transfer.Hard.intactLine
+#print axioms SubsetFT.Transfer.Hard.passes
+#print axioms SubsetFT.Remarks.spineScale

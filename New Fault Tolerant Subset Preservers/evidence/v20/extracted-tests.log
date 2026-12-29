@@ -1,0 +1,7 @@
+PASS 512 computed matrices, 5760 distance comparisons against Floyd-Warshall
+PASS 384 directed outputs, 48 cyclic including 16 zero-cost cycles, 32256 comparisons including 14736 unreachable
+PASS 768 singleton outputs, 16128 comparisons against BFS including 8336 unreachable
+PASS 768 multi-target outputs, 26880 comparisons against BFS including 13696 unreachable
+Grid PASS 577 faults, each checked with and without a required base arc
+Undirected PASS 560 faults with base distance and removal checks
+DAG PASS 560 faults with base distance and removal checks

@@ -1,0 +1,17 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Prohibited token scan PASS
+Strict build PASS Local18
+Strict build PASS Approved
+Allowed axiom audit PASS 3603 core + 46 Local18 + 5 Approved
+'SubsetFT.Check18.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubsetFT.Check18.badRule' depends on axioms: [propext]
+'SubsetFT.Compare26.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SubsetFT.Compare26.fixed' depends on axioms: [propext]
+'SubsetFT.Compare26.printedThreshold' depends on axioms: [propext, Quot.sound]
+'SubsetFT.Compare26.printedComparison' depends on axioms: [propext, Quot.sound]
+Replay PASS Local18
+Replay PASS Approved
+f6a0aeb83e2bb290b185db36e3f779e5839c7a0ae100eb40e33f7db960633a60  Local18.lean
+fa490907860227acb970c4ca4e34fbf1719eb5d3c19c40d99eb18c6ac9bab723  Approved.lean
+eb0f3ba665d94e166de7c06c15ebf4e65baa56edeca17d6342d02b8fe4f95023  verification/ApprovedAudit.lean
+e6459e150a25eeef9a418ca1edd62fa515d231fbea66d66d2988b1a98da459ca  verification/approved.sh

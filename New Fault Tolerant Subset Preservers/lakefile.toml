@@ -1,0 +1,16 @@
+name = "subsetft"
+version = "0.1.0"
+defaultTargets = ["SubsetFT", "Local18", "Approved"]
+
+[[lean_lib]]
+name = "SubsetFT"
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Local18"
+
+[[lean_lib]]
+name = "Approved"
