@@ -32,7 +32,8 @@ theorem admissibleFaultSets_card (U : Finset α) (f : ℕ) :
   split_ifs <;> simp_all
 
 /-- Exhaustive enumeration has at least `2^f` entries when `f ≤ |U|`. -/
-theorem admissibleFaultSets_exponential (U : Finset α) (f : ℕ) (hf : f ≤ U.card) :
+theorem admissibleFaultSets_exponential {α : Type*} [DecidableEq α]
+    (U : Finset α) (f : ℕ) (hf : f ≤ U.card) :
     2^f ≤ (admissibleFaultSets U f).card := by
   obtain ⟨S,hSU,hSf⟩ := exists_subset_card_eq hf
   have hsub : S.powerset ⊆ admissibleFaultSets U f := by
@@ -51,13 +52,15 @@ omit [DecidableEq α] [DecidableEq β] in
     (naiveQuerySchedule E U f).card = E.card*(admissibleFaultSets U f).card := by
   simp [naiveQuerySchedule]
 
-theorem naiveQuerySchedule_exponential (E : Finset β) (U : Finset α) (f : ℕ)
+theorem naiveQuerySchedule_exponential {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (E : Finset β) (U : Finset α) (f : ℕ)
     (hf : f ≤ U.card) : E.card*2^f ≤ (naiveQuerySchedule E U f).card := by
   rw [naiveQuerySchedule_card]
   exact Nat.mul_le_mul_left _ (admissibleFaultSets_exponential U f hf)
 
 /-- The power-set schedule never exceeds all subsets of the fault universe. -/
-theorem naiveQuerySchedule_le_powerset (E : Finset β) (U : Finset α) (f : ℕ) :
+theorem naiveQuerySchedule_le_powerset {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (E : Finset β) (U : Finset α) (f : ℕ) :
     (naiveQuerySchedule E U f).card ≤ E.card*2^U.card := by
   rw [naiveQuerySchedule_card]
   apply Nat.mul_le_mul_left

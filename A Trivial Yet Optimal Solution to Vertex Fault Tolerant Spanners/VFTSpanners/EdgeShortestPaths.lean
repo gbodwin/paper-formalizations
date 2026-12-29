@@ -71,7 +71,8 @@ theorem edgeCovered_iff_distance (G : SimpleGraph V) (w : Sym2 V → ℝ)
 /-- Before an input edge is processed it is absent from the current graph.
 Consequently allowing the fault set to contain the queried edge, as in the
 paper's pseudocode, gives exactly the same greedy test. -/
-theorem edgeCovered_iff_all_faults_of_absent (G : SimpleGraph V) (w : Sym2 V → ℝ)
+theorem edgeCovered_iff_all_faults_of_absent {V : Type*} [DecidableEq V] [Fintype V]
+    (G : SimpleGraph V) (w : Sym2 V → ℝ)
     (k f : ℕ) (e : Sym2 V) (he : e ∉ G.edgeSet) :
     EdgeCovered G w k f e ↔ ∀ u v, s(u,v) = e →
       ∀ F : Finset (Sym2 V), F.card ≤ f →

@@ -1,0 +1,2 @@
+146 old named theorem types, 170 in current library
+All prior named theorem types retained, ignoring generated binder and universe names.

@@ -1,9 +1,20 @@
 # A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners
 
-Greg Bodwin and Shyamal Patel · [arXiv:1812.05778](https://arxiv.org/abs/1812.05778)
+Greg Bodwin and Shyamal Patel · [arXiv 1812.05778v2](https://arxiv.org/abs/1812.05778v2)
 
-Lean 4 formalization of the paper's original mathematical results in both the
-VFT and EFT settings, with explicit finite constants.
+**Private verification checkpoint** · [Source review, obstructions and diagrams](SourceReview.md) · [Replay evidence](verification/Checkpoint.md)
+
+The finite VFT and EFT theorems retain the recovered rounding convention.
+Two literal readings of the paper fail. The diagrams and Lean counterexamples
+in the source review explain exactly which claims are verified.
+
+- [Every allowed tie order](VFTSpanners/TieOrders.lean) for Theorem 1 and Corollary 2.
+- [Lemma 4 with the paper's ceiling](VFTSpanners/Ceiling.lean).
+- [Every vertex count](VFTSpanners/ExactLimitation.lean) and [dense budgets](VFTSpanners/Rounding.lean).
+- [Cartesian product obstruction and exact blow-up pairs](VFTSpanners/Cartesian.lean).
+- [Executable exhaustive query enumeration](VFTSpanners/Exhaustive.lean).
+
+## Recovered results
 
 - [Main theorem](VFTSpanners/PaperTheorem.lean): `VFTSpanners.vft_greedy_theorem_one`.
 - [Corollary 2](VFTSpanners/Corollary.lean): `VFTSpanners.corollary_two`.
@@ -16,15 +27,18 @@ VFT and EFT settings, with explicit finite constants.
 - [Statement map and scope boundaries](../docs/statement-map.md).
 - [Verification record](../docs/verification.md).
 
-The shared Lake configuration and pinned dependencies are in the repository root.
-Run these commands there:
+## Reproduce from the repository root
+
+Use the pinned Lean toolchain and Lake manifest. The cache command below
+fetches only dependencies imported by this paper.
 
 ```sh
-lake exe cache get
-lake build
-bash scripts/CheckModuleIndex.sh
-lake env lean scripts/AxiomAudit.lean
-bash scripts/KernelCheck.sh
+D="A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners"
+lake exe cache get $(grep -h '^import Mathlib' "$D"/VFTSpanners/*.lean | cut -d' ' -f2 | sort -u)
+lake build VFTSpanners
+LEAN_NUM_THREADS=2 lake env python3 "$D"/verification/replay.py
+LEAN_NUM_THREADS=2 lake env leanchecker -v --fresh VFTSpanners
+python3 "$D"/verification/finite_review.py
 ```
 
-See the [repository README](../README.md) for the precise theorem statements and scope.
+The other papers in the shared repository are outside this replay.

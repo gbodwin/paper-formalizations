@@ -1,0 +1,46 @@
+✔ [2075/2084] Built VFTSpanners.EdgeFault (3.6s)
+✔ [2076/2084] Built VFTSpanners.EdgeLimitation (4.4s)
+⚠ [2077/2084] Built VFTSpanners.EdgeShortestPaths (2.5s)
+warning: A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/EdgeShortestPaths.lean:74:0: automatically included section variable(s) unused in theorem `VFTSpanners.edgeCovered_iff_all_faults_of_absent`:
+  [Fintype V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [2078/2084] Built VFTSpanners.EdgeGreedy (2.7s)
+⚠ [2079/2084] Built VFTSpanners.Runtime (1.7s)
+warning: A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Runtime.lean:35:0: automatically included section variable(s) unused in theorem `VFTSpanners.admissibleFaultSets_exponential`:
+  [DecidableEq α]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Runtime.lean:54:0: automatically included section variable(s) unused in theorem `VFTSpanners.naiveQuerySchedule_exponential`:
+  [DecidableEq β]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq β] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: A Trivial Yet Optimal Solution to Vertex Fault Tolerant Spanners/VFTSpanners/Runtime.lean:60:0: automatically included section variable(s) unused in theorem `VFTSpanners.naiveQuerySchedule_le_powerset`:
+  [DecidableEq α]
+  [DecidableEq β]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq α] [DecidableEq β] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [2080/2084] Built VFTSpanners.EdgeMain (2.3s)
+✔ [2081/2084] Built VFTSpanners.EdgeBlocking (2.4s)
+✔ [2082/2084] Built VFTSpanners.RealBounds (2.7s)
+✔ [2083/2084] Built VFTSpanners (1.6s)
+Build completed successfully (2084 jobs).
+Axiom audit passed: 308 declarations defined in VFTSpanners modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VFTSpanners.eft_greedy_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_all_faults_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.vft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edge_blocking_limitation_faults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.naiveQuerySchedule_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]

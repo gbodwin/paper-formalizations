@@ -1,0 +1,112 @@
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Fresh strict compile VFTSpanners.BlockingSet
+Fresh strict compile VFTSpanners.Weighted
+Fresh strict compile VFTSpanners.Sampling
+Fresh strict compile VFTSpanners.FiniteBound
+Fresh strict compile VFTSpanners.Greedy
+Fresh strict compile VFTSpanners.Extremal
+Fresh strict compile VFTSpanners.Ceiling
+Fresh strict compile VFTSpanners.Moore
+Fresh strict compile VFTSpanners.Padding
+Fresh strict compile VFTSpanners.Main
+Fresh strict compile VFTSpanners.EdgeLimitation
+Fresh strict compile VFTSpanners.Distance
+Fresh strict compile VFTSpanners.ExactLimitation
+Fresh strict compile VFTSpanners.Cartesian
+Fresh strict compile VFTSpanners.ShortestPaths
+Fresh strict compile VFTSpanners.PaperTheorem
+Fresh strict compile VFTSpanners.EdgeFault
+Fresh strict compile VFTSpanners.Corollary
+Fresh strict compile VFTSpanners.EdgeShortestPaths
+Fresh strict compile VFTSpanners.EdgeGreedy
+Fresh strict compile VFTSpanners.Runtime
+Fresh strict compile VFTSpanners.EdgeMain
+Fresh strict compile VFTSpanners.Exhaustive
+Fresh strict compile VFTSpanners.EdgeBlocking
+Fresh strict compile VFTSpanners.Rounding
+Fresh strict compile VFTSpanners.RealBounds
+Fresh strict compile VFTSpanners.TieOrders
+Fresh strict compile VFTSpanners
+Axiom audit passed: 368 declarations defined in VFTSpanners modules; allowed axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'VFTSpanners.eft_greedy_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_iff_all_faults_of_absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.vft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eft_corollary_two_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edge_blocking_limitation_faults' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.naiveQuerySchedule_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.vft_greedy_theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.corollary_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeGreedyOutput_edgeBlocking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.all_orders_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.lemma_four_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edge_blocking_limitation_all_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.limitation_rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.cartesian_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.blowup_pairs_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.literal_dense_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.eagerQueries_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.faultList_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.covered_faultList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VFTSpanners.edgeCovered_faultList' depends on axioms: [propext, Classical.choice, Quot.sound]
+[1, 9, 37, 93, 163, 219, 247, 255, 256]
+replaying VFTSpanners.BlockingSet
+replaying VFTSpanners.Weighted
+replaying VFTSpanners.Sampling
+replaying VFTSpanners.FiniteBound
+replaying VFTSpanners.Greedy
+replaying VFTSpanners.Extremal
+replaying VFTSpanners.Ceiling
+replaying VFTSpanners.Moore
+replaying VFTSpanners.Padding
+replaying VFTSpanners.Main
+replaying VFTSpanners.EdgeLimitation
+replaying VFTSpanners.Distance
+replaying VFTSpanners.ExactLimitation
+replaying VFTSpanners.Cartesian
+replaying VFTSpanners.ShortestPaths
+replaying VFTSpanners.PaperTheorem
+replaying VFTSpanners.EdgeFault
+replaying VFTSpanners.Corollary
+replaying VFTSpanners.EdgeShortestPaths
+replaying VFTSpanners.EdgeGreedy
+replaying VFTSpanners.Runtime
+replaying VFTSpanners.EdgeMain
+replaying VFTSpanners.Exhaustive
+replaying VFTSpanners.EdgeBlocking
+replaying VFTSpanners.Rounding
+replaying VFTSpanners.RealBounds
+replaying VFTSpanners.TieOrders
+replaying VFTSpanners.EdgeLimitation
+replaying VFTSpanners.EdgeShortestPaths
+replaying VFTSpanners.BlockingSet
+replaying VFTSpanners.ShortestPaths
+replaying VFTSpanners.Greedy
+replaying VFTSpanners.Corollary
+replaying VFTSpanners.Ceiling
+replaying VFTSpanners.EdgeBlocking
+replaying VFTSpanners.Weighted
+replaying VFTSpanners.EdgeGreedy
+replaying VFTSpanners.PaperTheorem
+replaying VFTSpanners.Distance
+replaying VFTSpanners.EdgeMain
+replaying VFTSpanners.Padding
+replaying VFTSpanners.Runtime
+replaying VFTSpanners.Rounding
+replaying VFTSpanners.EdgeFault
+replaying VFTSpanners.Moore
+replaying VFTSpanners.ExactLimitation
+replaying VFTSpanners.Sampling
+replaying VFTSpanners.FiniteBound
+replaying VFTSpanners.Extremal
+replaying VFTSpanners.Main
+replaying VFTSpanners.Cartesian
+replaying VFTSpanners.TieOrders
+replaying VFTSpanners.RealBounds
+replaying VFTSpanners.Exhaustive
+replaying VFTSpanners
+Fresh compilation, recursive audit, smoke tests and kernel replay passed for 27 proof modules and the root.
