@@ -1,0 +1,7 @@
+import LengthExpander
+#check LengthExpander.evenThreshold_eq
+#check LengthExpander.evenThreshold_exponent
+#check LengthExpander.rounded_union
+#check LengthExpander.rounded_decomposition
+#print axioms LengthExpander.rounded_union
+#print axioms LengthExpander.rounded_decomposition
