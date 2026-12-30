@@ -1,0 +1,33 @@
+name: Bridge Girth v4
+on:
+  push:
+    branches: ['release/bridge-girth-2212.11944v4']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          mk_all-check: "false"
+          axiom-audit: "false"
+      - name: Check package, build strictly, audit all declarations and replay
+        working-directory: Bridge Girth
+        run: |
+          set -eu
+          sha256sum --check --strict SHA256SUMS
+          python3 -B verify.py
