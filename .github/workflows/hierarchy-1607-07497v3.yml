@@ -1,0 +1,35 @@
+name: Hierarchy spanners v3
+on:
+  push:
+    branches: ['release/hierarchy-1607.07497v3']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@a1e4f67744f24ab80ec3c7ab1bd37d7d419207d5
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "true"
+          mk_all-check: "false"
+          axiom-audit: "false"
+      - name: Audit exact paper package and replay all roots together
+        working-directory: A Hierarchy of Lower Bounds for Sublinear Additive Spanners
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS
+          paper="A Hierarchy of Lower Bounds for Sublinear Additive Spanners"
+          python3 -B "$paper/checks.py" | cmp - "$paper/checks.json"
+          for suite in review original ports sequence paths internal; do
+            python3 -B "$paper/${suite}_checks.py"
+          done
+          python3 -B "$paper/verify.py" --ci

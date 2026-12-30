@@ -1,0 +1,426 @@
+{
+  "edition": "1607.07497v3",
+  "extraction_sha256": "5cc19c7d4a854213919bb3e07879459e11d717a5dcdf5b2704905c9b2279a4e1",
+  "items": [
+    {
+      "id": "2.1",
+      "line": 741,
+      "status": "Variant",
+      "file": "Modular21.lean",
+      "title": "Original modular paths",
+      "scope": "Under the source average-free condition, through and unique identify every intermediate vertex of a forward path in the one- and two-coordinate graphs, including unequal coordinate sizes.",
+      "through": 864,
+      "excerpt_sha256": "992755afa866a921d1950e7917216f8b005a563a43cbb9b6af0714ca40cdefab"
+    },
+    {
+      "id": "2.2",
+      "line": 865,
+      "status": "Correction",
+      "file": "Scale22.lean",
+      "title": "Retained count and lower bound",
+      "scope": "At L872 replace “on the order of” with “at least on the order of”. Retained22.shared and Tower.number count the exact aggregate for each bijection. Tower.lower22 gives p²≤|P_K|D^(2(K−1)) at recursively square orders. Tower.roundedLoss handles floors. Tower.Jump.separation rules out the reverse bound in general.",
+      "through": 899,
+      "excerpt_sha256": "7cceb765a56b68967439f794d4c96e003cb2571b6f60e36552e50a97866c9a94"
+    },
+    {
+      "id": "2.3",
+      "line": 900,
+      "status": "Main",
+      "file": "Visits23.lean",
+      "title": "Unweighted modular paths",
+      "scope": "The length is (2(K−1)ℓ+1)(2ℓ−1)^(K−1). Tower.fromBiclique and replaceMatch prove ordered uniqueness. Tower.unitTally and tallyNext count (2ℓ−1)^(K−1) distinct base copies on the actual path.",
+      "through": 929,
+      "excerpt_sha256": "21fefd119037bc91d2c496c254d592f35ec29e383c38b653a00ae28012727d8a"
+    },
+    {
+      "id": "2.4",
+      "line": 930,
+      "status": "Definition",
+      "file": "Equiv59.lean",
+      "title": "Critical edges",
+      "scope": "Tower.onePath and Tower.pathCell characterize consecutive path steps inside each child in both directions. Tower.descend lifts these marks from the biclique. Tower.criticalIff identifies exactly the edges removed by the query mask.",
+      "through": 931,
+      "excerpt_sha256": "1e9f04cebf04f937dddfbbf1b18a4fbe19aa6e0ea6c2f03793a40fef6ac8f665"
+    },
+    {
+      "id": "2.5",
+      "line": 932,
+      "status": "Main",
+      "file": "Amplify.lean",
+      "title": "Deletion gap",
+      "scope": "Tower.detour and promote force the extra 2(2ℓ−1)^(K−1) for a deleted query. The inequality applies to every walk, including walks through subdivision vertices.",
+      "through": 949,
+      "excerpt_sha256": "bd2f6304e31fde7f4b75f1b24367cb1b7181be0699050e67bbd151448e38f633"
+    },
+    {
+      "id": "2.6",
+      "line": 950,
+      "status": "Main",
+      "file": "Private59.lean",
+      "title": "Disjoint charges",
+      "scope": "Tower.privateStep excludes every other selected query’s key from the ordered path. Tower.exactSplit derives the covering property. Tower.edges injects demands into retained edges and Tower.bits distinguishes all subsets.",
+      "through": 988,
+      "excerpt_sha256": "6b0a8a94cf92ea3c6e67199ae1c14794ea8a679372b8bfd333466302629d8bc4"
+    },
+    {
+      "id": "2.7",
+      "line": 989,
+      "status": "Qualified",
+      "file": "AllOrders27.lean",
+      "title": "Original size recursion",
+      "scope": "Tower.allOrders27 and allEdges27 bound vertices, pairs and actual unordered edges. Tower.anyAlphabet propagates a monotone subpolynomial alphabet loss through every large nominal order, with any fixed factor 1+δ per rounding. The input alphabet existence in 2.1 is cited.",
+      "through": 1049,
+      "excerpt_sha256": "4191fed5ff89858f34c7021ba746cf6918db4cef45f8a307d56cee0deb40bf60"
+    },
+    {
+      "id": "2.8",
+      "line": 1050,
+      "status": "Main",
+      "file": "Quant211.lean",
+      "title": "Sublinear lower bound",
+      "scope": "For fixed K≥2 and c<2/(K−1)^(1−1/K), Tower.polylog211 bounds the loss by exp(C√(log n log log n)) for fixed log-power terms and cutoff. Tower.intro2 and introGraph separately prescribe any diverging subpolynomial integer distance and any fixed smaller exponent.",
+      "through": 1071,
+      "excerpt_sha256": "e79326d3e9a0a0b1604a9aa75b06e2471038b6a3f33bb6cb6582406d2742e9fd"
+    },
+    {
+      "id": "2.9",
+      "line": 1072,
+      "status": "Correction",
+      "file": "Light29.lean",
+      "title": "Emulator lower bound at the test distance",
+      "scope": "Expand only same-terminal emulator edges of weight at most f(d_K). Tower.Steiner.expand preserves every designated test with at most 2m floor(f(d_K)) input edges, enough for the original lower bound. Tower.Drift.growing refutes the general diameter premise. Tower.Star.tests covers the separate Steiner observation.",
+      "through": 1078,
+      "excerpt_sha256": "ace092ffb9b38ec1a9ada512f63894d05fb3174657fdd944a2fcff08a9fc8631"
+    },
+    {
+      "id": "2.10",
+      "line": 1079,
+      "status": "Qualified",
+      "file": "Odd2.lean",
+      "title": "Mixed lower bound",
+      "scope": "Tower.beta_lower uses odd r in the original product. At any fixed exponent below the threshold, 0<ε with ε(K−1)²≤1/4 and 1/ε+2≤n^η force β≥(1/(ε(K−1)))^(K−1)/4 for every sufficiently large n.",
+      "through": 1125,
+      "excerpt_sha256": "1bdcf677688cc71a199353b49713a0649df005727354c7501f34c1ffa240b9e1"
+    },
+    {
+      "id": "2.11",
+      "line": 1126,
+      "status": "Qualified",
+      "file": "Steiner211.lean",
+      "title": "Distance oracles",
+      "scope": "Tower.rate211 and polylog211 give the quantitative sublinear bound. Tower.mixed gives the fixed smaller exponent at sufficiently small inverse-subpolynomial accuracy. Tower.Steiner.encode handles arbitrary nonnegative real weights with one extra additive unit. Tower.mixedSteiner and bitPrice account for rounding and storage.",
+      "through": 1371,
+      "excerpt_sha256": "5436d2ac33a2d4ce1a48f71c99fc6b7d75b715c1bad2722fa05a1615013db792"
+    },
+    {
+      "id": "3.1",
+      "line": 1372,
+      "status": "Correction",
+      "file": "Strict31.lean",
+      "title": "Strict center pairs",
+      "scope": "Zero31.theorem_3_1 uses 0<q₂<q₁≤1 and q₂≤q₁³ with nested promotion. It supplies additive two on strict pairs for any initial set at mean cost ≤8nq₁²/q₂. Failure.lean treats the unrestricted rates. The balanced first two draws obey equality.",
+      "through": 1481,
+      "excerpt_sha256": "14c084007d396fe5c31d16b8cb2cbd9ba749dc63fddc0ef7b45a90bf0f2e0623"
+    },
+    {
+      "id": "3.2",
+      "line": 1482,
+      "status": "Discussion",
+      "file": "Law31.lean",
+      "title": "Level substitution",
+      "scope": "The level-one substitution keeps the exponent. The discussion about other levels invokes [47] and is outside the verified level-one claim.",
+      "through": 1526,
+      "excerpt_sha256": "a63b98d37449ed7d979c5ec0785c415858f006c88c8470baee1340eb293883f4"
+    },
+    {
+      "id": "3.3",
+      "line": 1527,
+      "status": "Definition",
+      "file": "Hierarchy/Intervals.lean",
+      "title": "Local alternative",
+      "scope": "Local requires either the complete distance or access for both endpoints in the output. A nearest-center forest converts access to the appropriate nearest distance.",
+      "through": 1532,
+      "excerpt_sha256": "48fc6795ca1a552a1086d2075bedd292ce40232c9977a174b60fe718dd07cb72"
+    },
+    {
+      "id": "3.4",
+      "line": 1533,
+      "status": "Correction",
+      "file": "Joint35.lean",
+      "title": "Case recurrence",
+      "scope": "Use the maximum. Endpoints35.local_purchase proves the graph-level alternative for every history and 2≤ℓ≤R with either printed or enlarged higher cutoffs.",
+      "through": 1627,
+      "excerpt_sha256": "6554bd126c5899ba537de48e20d04097d9f649a245e4b49c758d98f755d418cc"
+    },
+    {
+      "id": "3.5",
+      "line": 1628,
+      "status": "Correction",
+      "file": "Exact35.lean",
+      "title": "Scale bounds",
+      "scope": "At ℓ=2 use 2·3^(i+1), since 102>81. Endpoints35 handles the small scales. Exact35 proves both larger-scale estimates and the high-girth shift.",
+      "through": 1681,
+      "excerpt_sha256": "ed0254f018794345a6e9a105c9cc2e7ba2499da71b36a7ce5167ca327bc62dda"
+    },
+    {
+      "id": "3.6",
+      "line": 1682,
+      "status": "Correction",
+      "file": "Plateau36.lean",
+      "title": "Full plateau composition",
+      "scope": "Use Q=max(R,K), joins (Q+4)^i, nearest forests, capped promotions and sampling parameter R if K≤R or 2K otherwise. Plateau36.full includes every 4≤ℓ<K. Plateau36.ordered gives the monotone integer guarantee with leading 4K at fixed K uniformly over R≥4. Mixed accuracy uses 0<ε≤1.",
+      "through": 1919,
+      "excerpt_sha256": "028bdad28027af3cd0bdd2e8034b57db471eaea5dd143f8beba8cc02668028f0"
+    },
+    {
+      "id": "4.1",
+      "line": 1920,
+      "status": "Main",
+      "file": "Unique41.lean",
+      "title": "Unique weighted shortest paths",
+      "scope": "For the actual recursive graph, Ports.uniqueShortest proves uniqueness of the entire ordered edge list. The distance is (2K−1)ℓ(2ℓ−1)^(K−1).",
+      "through": 1930,
+      "excerpt_sha256": "fdbeade98db02e67007aa58922233159136dbb747d302d194782cb10c253fa4c"
+    },
+    {
+      "id": "4.2",
+      "line": 1931,
+      "status": "Definition",
+      "file": "Cells43.lean",
+      "title": "Long edges",
+      "scope": "Cells.IsLong uses the least containing order. Exterior ports and individual bottom vertices are singleton cells.",
+      "through": 1942,
+      "excerpt_sha256": "392411e383b5bab7431b46e6799e6cb364f64a0a113de5914a729a03355441a2"
+    },
+    {
+      "id": "4.3",
+      "line": 1943,
+      "status": "Variant",
+      "file": "PortBox.lean",
+      "title": "Long-only metric hops",
+      "scope": "Ports.convert uses the recursively built cells. The replacement has at most 2|H| metric hops, budget (2K+1)β and the same accuracy.",
+      "through": 1968,
+      "excerpt_sha256": "21379c16210199bed7dd4cb0c53b79f709379ff950c76d21074f8e06a3201806"
+    },
+    {
+      "id": "4.4",
+      "line": 1969,
+      "status": "Main",
+      "file": "Own44.lean",
+      "title": "Ownership",
+      "scope": "Ports.attestedFamily and corresponds identify the recursive visit table with passage through both least enclosing cells. Ports.ownership44 gives uniqueness for long edges on the actual modular family.",
+      "through": 1998,
+      "excerpt_sha256": "c491c17521063b57a59815a56f6702a670007b16534587ab06a714db35a80a01"
+    },
+    {
+      "id": "4.5",
+      "line": 1999,
+      "status": "Variant",
+      "file": "PortChain.lean",
+      "title": "Unowned query gap",
+      "scope": "Ports.grow and Chain.spine realize the recursive rails, including reversed copies. Spine.lemma45 gives the gap 2(ℓ+1)^(K−1) within (ℓ−1)^K hops on an unowned query.",
+      "through": 2046,
+      "excerpt_sha256": "564ab84ae3a8adc425d10757fb4ee4e8646e3805c5683582880d815a91a9f624"
+    },
+    {
+      "id": "4.6",
+      "line": 2047,
+      "status": "Main",
+      "file": "Full46.lean",
+      "title": "Original modular hopset tradeoff",
+      "scope": "Radix.full46 proves the asymptotic hop bound for every sufficiently large N and 1/ε+2≤N^η. The modular label construction, recursion, padding, metric lower bound and quantitative substitution are checked together.",
+      "through": 2093,
+      "excerpt_sha256": "b8835325dccebff5387f03a04ea8ac92492bdcb7e2daf738d883e6ad4c8336d9"
+    },
+    {
+      "id": "4.7",
+      "line": 2094,
+      "status": "Discussion",
+      "file": "Hierarchy/HopTheorem.lean",
+      "title": "Constants",
+      "scope": "A suggested possible improvement in the source. The formal theorem gives its own explicit constant.",
+      "through": 2096,
+      "excerpt_sha256": "7898c0ce9eccfe7cda65b262f3c0aecf40f6988af6f63fa68802482f4cf06b9b"
+    },
+    {
+      "id": "4.8",
+      "line": 2097,
+      "status": "Discussion",
+      "file": "Hierarchy/HopLayer.lean",
+      "title": "Alternative base",
+      "scope": "The hypothetical biclique substitution is outside the proof. The verified weighted base gives exponent K.",
+      "through": 2109,
+      "excerpt_sha256": "7de3fdb8f499e680b31855d50181bdfd7a423cf3c5ccc85bd74157547764eea1"
+    },
+    {
+      "id": "5.1",
+      "line": 2110,
+      "status": "Main",
+      "file": "Hierarchy/HighSpanner.lean",
+      "title": "Additive spanner",
+      "scope": "The cited [9] conclusion is also reproved by Upper.theorem_5_15_additive. At girth ≥2γ+1, the error is 6γ and the size exponent is 1+1/(2γ+1).",
+      "through": 2118,
+      "excerpt_sha256": "61574a0ea68b026a75a13b6ccfe180992fc0531b4d4fb451ec9e8065ed97c462"
+    },
+    {
+      "id": "5.2",
+      "line": 2119,
+      "status": "Premise",
+      "file": "Hierarchy/GirthPremise.lean",
+      "title": "Girth conjecture",
+      "scope": "The explicit High.Conjecture γ asks for a fixed positive reciprocal degree constant for all sufficiently large orders and girth at least 2γ+2. Only the conditional lower bound needs it.",
+      "through": 2123,
+      "excerpt_sha256": "8cad0193e230697e136b608a893c65ffe56faf5bfa6121a1b6f9a2d3d2084b90"
+    },
+    {
+      "id": "5.3",
+      "line": 2124,
+      "status": "Main",
+      "file": "Main53.lean",
+      "title": "High-girth oracle bound",
+      "scope": "Under 5.2 for fixed γ≥1 and K≥2, Tower.main53 gives the claimed bit bound at any fixed smaller exponent and coefficient on the original modular family. Tower.intro5 also covers prescribed diverging subpolynomial integer distances.",
+      "through": 2140,
+      "excerpt_sha256": "3fe09c9a585e40745d7ff1178d6b9d6d79329cc1e1d10de95dc952a384e9fbad"
+    },
+    {
+      "id": "5.4",
+      "line": 2141,
+      "status": "Main",
+      "file": "Spheres54.lean",
+      "title": "Exact sphere growth",
+      "scope": "Tower.observation54 gives at least (c/2)^d n^(d/γ) vertices at distance exactly d from each vertex for 0≤d≤γ, all large n, minimum degree ≥c n^(1/γ) and girth ≥2γ+1.",
+      "through": 2148,
+      "excerpt_sha256": "cd75edf1fd225e8451dd922a2ce3643e691c98b7b649693d9cd2be1470f02401"
+    },
+    {
+      "id": "5.5",
+      "line": 2149,
+      "status": "Definition",
+      "file": "Actual56.lean",
+      "title": "Required edges",
+      "scope": "Terminal.actual supplies for every retained edge a pair at distance γ for which every walk of length at most γ+1 contains that edge.",
+      "through": 2150,
+      "excerpt_sha256": "7b3423f26ec9b19be8ff5755efe2d63a505ccbd0a217ba1ef7d358f6443eaf27"
+    },
+    {
+      "id": "5.6",
+      "line": 2151,
+      "status": "Correction",
+      "file": "Finish56.lean",
+      "title": "Disjoint terminal selection",
+      "scope": "Ring56.full56 derives exact girth 2γ+2, disjoint terminal sets at the stated orders and the required-edge property for 1≤i≤γ. The conjectured host is needed at every sufficiently large order.",
+      "through": 2172,
+      "excerpt_sha256": "44bab7281dab81272956c89effca61408fb159fd012066b0e22e4b889b2c06c4"
+    },
+    {
+      "id": "5.7",
+      "line": 2173,
+      "status": "Main",
+      "file": "Cover57.lean",
+      "title": "Distinct witnesses",
+      "scope": "Private57.unrestricted first chooses one witness per edge. The light-edge selection on that cover gives at least |E|/(4γ³) selected paths with private edges, without a terminal-size upper bound. Base57 supplies simultaneous deletion masks.",
+      "through": 2352,
+      "excerpt_sha256": "2e99e658ee929f60e9beaeb10a75525b20fd4cffe5fedf6b8303337de718b12d"
+    },
+    {
+      "id": "5.8",
+      "line": 2353,
+      "status": "Main",
+      "file": "Position58.lean",
+      "title": "Imbalanced recursive product",
+      "scope": "Tower.rigidStep, markedHost and replaceMatch give ordered shortest-path uniqueness for the imbalanced family. The length is γ(2(K−1)ℓ+1)(2ℓ−1)^(K−1). Tower.excursion supplies the off-route lower bound above the floor.",
+      "through": 2436,
+      "excerpt_sha256": "5af4ba22acc11f2f5ff6706be9bbbfcd40947ca8003210e306e422a064f76c0a"
+    },
+    {
+      "id": "5.9",
+      "line": 2437,
+      "status": "Definition",
+      "file": "Marked59.lean",
+      "title": "Critical edges",
+      "scope": "Tower.markedHost keeps the private edge assignment from 5.7. Each replacement propagates the assignment in every prescribed child. Tower.criticalIff identifies the keys with exactly the deleted edges, and Tower.pathCell checks their locations.",
+      "through": 2459,
+      "excerpt_sha256": "6b1886caa9345be3e219e7bc26259c950a8e0de3d01159a975d5f45bc42ddfd0"
+    },
+    {
+      "id": "5.10",
+      "line": 2460,
+      "status": "Main",
+      "file": "Iteration.lean",
+      "title": "Masked detour",
+      "scope": "Tower.grow preserves the extra 2(2ℓ−1)^(K−1) for a deleted query and preserves the exact baseline for every retained query. Tower.first accepts the finite selected base.",
+      "through": 2499,
+      "excerpt_sha256": "aaca77f41b84bc19e90b7c610ca54e4ec236c15b1ce94bfac524e4f0392bc3aa"
+    },
+    {
+      "id": "5.11",
+      "line": 2500,
+      "status": "Main",
+      "file": "Restricted5.lean",
+      "title": "Preserving one pair",
+      "scope": "Tower.retainOne preserves the selected distance after deleting the other queries’ critical edges. Tower.restricted and Tower.output give the subsequent high-girth encoding bound after padding. Tower.fitModel proves girth at least 2γ+1 and the exact counts after a replacement.",
+      "through": 2668,
+      "excerpt_sha256": "9c66b2374e1c6e8ba8de7b256a9ec31669f9670bdc3a81ddcba89cf86a8b625d"
+    },
+    {
+      "id": "5.12",
+      "line": 2669,
+      "status": "Premise",
+      "file": "Hierarchy/Clusters.lean",
+      "title": "Sampled base",
+      "scope": "The sampled base estimate is credited to [9]. The new randomized bound adds its mean explicitly. The deterministic theorem proves its own clustering result.",
+      "through": 2755,
+      "excerpt_sha256": "9544903829b72f184f4a423be2132802c32a5ec924566f755ca3e1d6405b8585"
+    },
+    {
+      "id": "5.13",
+      "line": 2756,
+      "status": "Correction",
+      "file": "Base513.lean",
+      "title": "Complete or incomplete",
+      "scope": "For independent samples at the balanced rates, one rule supplies H=E₀∪F, expected added size ≤(16γ+5)na and a fixed nearest pivot in H. For d≤ℓ either distance is ≤d+6γ or pivot access costs ≤ℓ+3γ. This replaces the strict center-pair assertion.",
+      "through": 2769,
+      "excerpt_sha256": "aaf45cc7e5de675bfdad8144e76fcd5ea003f3cabe73a08413ed76e68883d4e3"
+    },
+    {
+      "id": "5.14",
+      "line": 2770,
+      "status": "Correction",
+      "file": "Remark514.lean",
+      "title": "Touched clusters",
+      "scope": "A geodesic has at most (2γ+1) times the number of touched clusters in missing steps. Two tails in the same cluster differ in index by at most 2γ. Score accounting bounds repeated improvements separately.",
+      "through": 2913,
+      "excerpt_sha256": "5c997b7cb821f3c88cba177852cce50a346fbced5ce3c0c6064668aee54c59d7"
+    },
+    {
+      "id": "5.15",
+      "line": 2914,
+      "status": "Qualified",
+      "file": "Monotone515.lean",
+      "title": "High-girth upper bounds",
+      "scope": "For fixed K and γ use error max{24γ·4^K,38Kγd^(1−1/K)}. The second term suffices at d≥16^K. The mixed clause uses 0<ε≤1. The 4γ emulator, 6γ spanner and stated asymptotic powers are retained. Rates515.randomized keeps the prescribed sampling analysis.",
+      "through": 3000,
+      "excerpt_sha256": "e3f162f1d940a0bf7cec99aa4d9a6afd0e71aaefbaff3455c2c84f198932e5ed"
+    },
+    {
+      "id": "6.1",
+      "line": 3001,
+      "status": "Variant",
+      "file": "Shortcuts61.lean",
+      "title": "Periodic product",
+      "scope": "Original k-coordinate schedule. Diameter kℓ for nonempty query family. Every closure-preserving replacement of diameter D with D(k−1)<kℓ uses at least (p·|L[p]|)^k edges for per-coordinate modulus p.",
+      "through": 3033,
+      "excerpt_sha256": "9b9705114c9b4984b969d3b1ce335bf0802ba7c232fde93fe8f0bfcf7148951a"
+    },
+    {
+      "id": "6.2",
+      "line": 3034,
+      "status": "Main",
+      "file": "Full62.lean",
+      "title": "Transitive closure",
+      "scope": "Cyl.full62 proves the cited conclusion on the original modular product. For every ε>0 there are δ,B>0 and graphs of every sufficiently large order n with diameter ceil(n^δ), ≤n^(1+ε) arcs and ≥n^(2−ε) arcs required by any closure-equivalent graph of diameter D with BD<ceil(n^δ).",
+      "through": 3043,
+      "excerpt_sha256": "84ca797138536a7de89a138995eb7ae4798c6bbba647663b08f5fb395868964c"
+    }
+  ]
+}

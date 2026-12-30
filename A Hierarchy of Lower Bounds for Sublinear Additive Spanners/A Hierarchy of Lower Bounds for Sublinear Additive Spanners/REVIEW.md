@@ -1,0 +1,57 @@
+# Mathematical review of the modular constructions
+
+This formalization concerns arXiv 1607.07497v3 alone. The source locations and extraction hashes are in [the statement index](STATEMENTS.md) and [the machine-readable map](statements.json). A separate reviewer compared the mathematical contracts and scope notes with the pinned extraction. Subsequent independent reviews covered the finite high-girth reduction, its asymptotic specialization and the preceding group of 30 mathematical modules and the current internal proofs. The reviewer did not compile the project. The [verification record](../verification.log) and the computation tests address separate questions.
+
+## What changed after review
+
+* **2.2 through 2.7**. The shared permutation does not give independent images of equal letters. Counting all retained tuples bypasses that pointwise calculation. The actual modular recursion, subdivisions and padding for the chosen alphabets are implemented. The witness graph at a given scale may depend on the scale.
+* **3.6**. In the plateau composition the rate formula uses the actual sampling parameter. This is R for K≤R and 2K otherwise. Q=max(R,K) sets the cutoff (Q+4)^i for joins. The records include the nearest forests. Caps apply to promotions. The monotone leading-coefficient estimate is uniform in R at fixed K. The small-accuracy mixed clause is separate.
+* **4.1**. The ordered shortest-walk result concerns the designated input-to-output queries with ℓ≥2. Its proof uses the vanishing downward weight on these queries.
+* **5.6**. The retained graph contains the union of all simple paths of length γ joining the two selected terminal sets. The double hits witness sufficiently many retained edges. Ring56.full56 derives the orders and enforces exact girth. Tower.main53 independently uses the sufficient girth lower bound.
+* **5.11**. For a mask keeping exactly one request, its designated distance is unchanged. The following encoding argument uses all subsets. It requires the specified minimum girth for every mask and a noncontracting decoder on that class.
+* **5.15**. The large-distance emulator bound fixes K and γ. Its explicit error is max{24γ·4^K,38Kγd^(1−1/K)}, with the second term sufficient at d≥16^K. The mixed accuracy range is 0<ε≤1.
+* **6.1 and 6.2**. The exact modular diameter lemma is Periodic61.diameter in Shortcuts61.lean. For ℓ≥2 the coordinate alphabet count follows from Cyl.letters. A separate path rounds the final diameter. Contraction preserves the modular reachability relation and cannot increase the replacement arc count.
+
+## Finite high-girth reduction
+
+Tower.host takes a host of order n with girth at least 2γ+2, minimum degree at least t+γ+1 and two disjoint slot sets meeting its three numerical conditions. The output has at least nt/(8(C+1)(D+1)cγ²) retained requests. Each replacement uses two alphabets of sufficient sizes. Tower.fitModel trims them without changing their moduli. If their product is p and the old terminal counts are x,y, the new request count is pq and the new order is
+
+    2p + (2ℓ−1)pn + ℓp(x+y)(t′−1),    t′ = γ(2ℓ−1)^(K−1).
+
+Tower.inheritGirth proves girth at least 2γ+1. This is precisely the restriction required for the encoder. Tower.output lower-bounds its bit length by the retained request count for every padded size at least the constructed order and every stretch function below the deletion threshold at the designated distance.
+
+## Source audit and corrections
+
+The 42 numbered items have individual entries and pinned spans in [the index](STATEMENTS.md). The following review accounts for the additional claims in the intervening text. It distinguishes Lean contracts from paper deductions, bibliographic inputs and scope qualifications. A successful verification checks only the assertions stated in the Lean files.
+
+**Corrected Lemma 2.2 at L871–875.** The wording is “at least on the order of”. Tower.lower22 proves the lower estimate for exact squares at every replacement. Tower.roundedLoss handles the general rounded count. Tower.Jump.separation refutes the upper estimate under the general loss conditions. At K=3 the ratio to the proposed estimate exceeds every constant, already for ℓ=2. All prescribed moduli across the examples are distinct. The same nondecreasing subpolynomial loss function works throughout. The simultaneous selection of a global family uses the disjoint intervals in the theorem. See [Scope](SCOPE.md) for the calculation and corrected wording. The proof at L887–899 needs only the lower bound. This issue leaves the subsequent exponents and coefficients unchanged.
+
+**L1–645, introduction and scale quantifiers.** Tower.intro2 and intro5 now give a test at exactly any prescribed diverging subpolynomial integer distance. Tower.introGraph and witnessSize give the sparse input witness in the ordinary case. The graph can depend on the scale. The asymptotic formulation and cutoffs are in Scope.
+
+**L646–780, original label graphs.** Tower.singlePartition, dotCounts, doubleCounts and doubleBounds give the edge partition and exact counts for positive modular labels. The general alphabet-existence assertion in Lemma 2.1 is credited to earlier work. Tower.rounding21 accounts for nonsquares.
+
+**L781–1049, unweighted recursion.** The common-permutation marginal at L880–886 fails for repeated letters. Retained22.shared and Tower.number count the aggregate for every permutation. Tower.Jump.separation addresses the upper direction in 2.2. Tower.rigidStep, pathCell and replaceMatch give the ordered path and key invariants. Tower.tallyNext counts the distinct base visits. Tower.anyAlphabet and allEdges27 propagate the alphabet and rounding losses to the original family. The wire count uses t−1 actual private vertices. See Scope for the exact inequalities.
+
+**L1050–1186, spanners and encoders.** Tower.polylog211 proves the explicit exponent loss. Tower.Steiner.encode bounds the finite number of strings for arbitrary nonnegative weights with a one-unit decoding slack. Tower.mixedSteiner accounts for it in the small-accuracy regime. Tower.Drift.growing disproves the general diameter premise of 2.9 within a single component. Tower.Steiner.expand gives a test-pair repair and Tower.Star.tests proves the separate star observation. The corrected argument uses at most 2m floor(f(d_K)) input edges and suffices for the emulator lower bound.
+
+**L1187–1895, upper bounds.** Preliminary.stz30 handles the original truncation and expectation before the improved purchase. The nominal level charges are upper estimates, with the cited emulator sign read as in L1225. The corrected sampling, maximum recurrence, scale-two bound, uniform leading coefficient and geometric refinement are recorded in Scope. The level-one substitution uses K=2 at L1470. Other levels discussed in Remark 3.2 invoke [47].
+
+**L1896–2102, weighted graphs.** The recursive port graph, trace compression, ordered shortest-path proof, inverse assignment, unowned-hop induction, thresholds and rounding are detailed in Scope. Ports.corresponds now proves both directions of the ownership identification. Suggested improvements of constants and hypothetical base changes remain discussion.
+
+**L2103–2657, high-girth lower bounds.** The external hypothesis is required at all sufficiently large host orders. For the intended fixed γ and K, Tower.family53, original53, main53 and scales53 now reach the original-family exponent. The superconstant-γ aside does not enter that theorem. Tower.observation54 proves the stated simultaneous exact-distance growth. Ring56.full56 proves the corrected 5.6 including exact girth. Tower.markedHost records the selected private edges, and Tower.criticalIff proves the deletion test. The formulas for imbalanced alphabets, the floor argument in place of arbitrary-path equalities at L2405–2412 and the restricted encoder are detailed in Scope.
+
+**L2658–2930, high-girth upper bounds.** The sampled base is attributed to [9]. The expected cost adds its mean explicitly. The approved replacement for 5.13 supplies the complete or incomplete alternative required downstream. The standalone additive 2γ center-pair guarantee is not claimed. The touched-cluster charge, independent draws, higher promotions, fixed K and γ, asymptotic distance clause and restricted mixed range are given in the index and Scope. As with Section 3, rate-balancing formulas bound cost and are not identities for actual graph sizes.
+
+**L2931–3215, directed result and conclusion.** The formalization proves the periodic product, the replacement lower bound, exact integer diameter with a rounding component and the order estimates for every sufficiently large n. The claimed little-o condition follows from the formal constant threshold. The conclusion’s restatements inherit the scale qualifications above. Literature comparisons, proposed improvements, open questions and references are not internal theorem certificates.
+
+## Independent checks
+
+The independent reviewer confirmed the fixed-parameter coefficient and fixed smaller exponents for the new original-family proof of 5.3, the exact-girth and terminal-order conclusions, and the ordered uniqueness and path-mask results for the concrete constructions. The reviewer verified the separation in 2.2, including compatibility of the prescribed moduli with one common loss bound. The reviewer also identified the count, packaging and source-quantifier qualifications above. The computational checks in paths_checks.py independently compare the predicted ordered paths and critical marks with full shortest-path searches and test the exact coloring and loss arithmetic.
+
+The added review covers arbitrary-alphabet counting with rounded port orders, the prescribed-distance quantifiers, quantitative exponent loss, numerical coding overhead, the preliminary truncation, ownership, the base-copy tally and exact spheres. A separate review of Remark 2.9 confirmed that restricting the conversion to the tested distance is sufficient and that the half-unit star argument preserves only designated distances.
+
+The script internal_checks.py independently constructs a two-round graph with ℓ=2, coordinate modulus 68 and letters 1 and 2. It has 138,720 vertices. Breadth-first search finds distance 272 between input ports (0,0) and (34,0), compared with test distance 15. The asymptotic counterexample uses the dense alphabets of Tower.Drift.growing. The script also compares 764 designated distances in ordinary and half-unit star graphs, checks same-side contraction, tests 482 sphere profiles in incidence graphs and verifies 100,000 rounding inequalities.
+
+The final review also checked Growing29, Spheres54 and the 42-item crosswalk. It identified the distinction between a square top order and exact squares throughout the recursion. The last addition, Private57.unrestricted, was independently reviewed against L2173–2232. Choosing one witness per edge before the original selection supplies the required average-load bound for any covering family. No terminal upper bound is needed for the conclusion.
+
+The final independent source review compared all 42 entries and their pinned spans with the corrected mathematical contracts. It confirmed the lower-bound direction in Lemma 2.2 and the light-edge argument in Remark 2.9. The latter uses a same-terminal noncontracting emulator with nonnegative weights. The review treats the external premises and the stated parameter ranges as part of the scope of the results.

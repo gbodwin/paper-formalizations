@@ -1,0 +1,20 @@
+{
+  "balanced rates": 160,
+  "clipped steps": 650,
+  "cutoff checks": 19968,
+  "endpoint identities": 200,
+  "exhaustive graphs": 75,
+  "geometric levels": 2465,
+  "girth-controlled larger graphs": 240,
+  "graph sample cases": 17172,
+  "incomplete in output": 27388,
+  "incomplete pairs": 111332,
+  "joint probabilities": 4372,
+  "left tickets": 295,
+  "output tests": 443293,
+  "path purchases": 1625,
+  "reachable ordered pairs": 443293,
+  "right tickets": 1649,
+  "schedules": 864,
+  "touched checks": 1625
+}

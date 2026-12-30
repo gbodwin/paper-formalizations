@@ -1,0 +1,2064 @@
+lean --githash 0.23 0 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b
+
+4a382b54876b2351f3314a9da6fc022ad1be67b2f36ce9e307c43af22bb9a0cf Balance13.lean
+4688e50d3cd5dad57dc48c1b78253e605c301d79da38904a58a88de8a6f8a2f7 Base513.lean
+067887867007dfd143c1edee3d2760a97867cb5825bd2fbe12a5c839aa709770 First36.lean
+d5e51e2086981f6c3b8d32e54a4081b81fb4c4c5c4eaef90483c30a9556807f2 CapLong.lean
+ede4c3825cc5b963c8d3f295b6517707e7e8ebf69708d0077366af48d7466d19 Hierarchy.lean
+7f27033d12165dced805bc549f1b1535ed1ab24fcd022e537b8cd9309aa60654 Endpoints35.lean
+942ece2e006a8123b7228525973a6c07975a74c6dee10340bac44fd5e346af03 Basin.lean
+6dce6d74ffb328f8628b5d7d5b7a8399f1d8feaeb45f830e3e038fa6083d297b Sparse36.lean
+1ff120ddee647b59c89cf0df605688b7eafb49feaa5f65730821856ee7741ff6 Wide.lean
+67409201d16799f34868975e63114663bd9337e90cdac08ba03676f3685f8e9f Higher36.lean
+3f62259bdde89e3ab49939fe34a12bab78a1184799de4429f2592d105fce278d Balanced31.lean
+25fe32328a9062266bed1864744650026d72f2b2e8a19bb5ef87d70fb7f0152f Improved36.lean
+7968b4c0bf60da8c402aa9537b33c96a3ec99051b402927396dbc547e72809c6 Envelope36.lean
+07b17517df4d5714d4cea73db81f9fe5b1cb28a7ab5d9fd6dc56d62cbdbede7e Lanes.lean
+c18002e62e3a6b220ff9efac4917bb96a442b36cdb41f8b04753bc806fbdec33 Full31.lean
+ad7fe4fed722047c667d522a36c1002d91d5bff7bd2c26b7555ff45441bc289c Variable36.lean
+f39db45d174fbaab6109a4d1291e89736866a86f4004a325654a8d1c5f886ed6 Price36.lean
+d3647ac0955dda433bbcb3f216e23c13b68cc17c6fa745c2e3d8ea298223f691 Stitch31.lean
+0727015d1b0c478fc54772b34722ec7cb37bf42c0c8411b3fd1f240542d34ac1 Simultaneous36.lean
+28f7f17e44a532ea2a70e2adca3de114572e166e9ef7b00fe905913b47d59200 Build13.lean
+cd6e7a1ced9db42f0c0c8cb4fb52cc4fbe56e8be5c16fc19e380b75eb13eb6f8 Rates515.lean
+17c98ca8cf65604c97379f1a4e01e1240ea887066db9d1333c6fe85d40ab2660 Geometric36.lean
+6542b55c06da25d8b9b0a5f57e504e5c1fb822ad75be787f79ef41efcbe76ba0 RandomLanes.lean
+5f82376365b71cb47cdabc086479b0ad8afddb66826f3f25e38b0ee29cbd0645 Ledger.lean
+0e5f546af843ea30fe78c8da3707375fbf9b85635626ad56776adc6b7cb63b3e Probes36.lean
+77f02199d8a452a41d2377922fefd1246bb00b3ead5dde627a130d10825f8dcc CapProfile.lean
+b97657c6cd88d203f4b34e7b6eb947ba548ce620b2f3a80a4d70886f9bc49a7e Packing.lean
+ef7275c7c3ac14fb3efc928bf2b44ea8a3c9496a778d244f47928218d6a4114e Paired36.lean
+bacbff926bf547f662f13eca6b0c844fea57b3650a77214105b8d1f42e3478b0 CapBuy.lean
+015fce54c8b5de5514abf3e64dc72f4fb65601b1a8c0156ac95374bc058cb7aa Mixed13.lean
+8bc0f4a99f0e6d4cb9454e43cea4d1cebe3e26816c202ef0d8da64019dd5c33f Cost31.lean
+7683aea99b11cf8077d56d039cef85cf4b9ddf1537ad207d2606152ec99f3ffa Stages36.lean
+152f79d42476852f08b8810da6da3555f91d4c71e07ac8ca4ff472443cbcc840 Law31.lean
+395e1eb5586607233739cfb73b11487827de120778b252958daa445df3dc0906 Mixed.lean
+dd0b7952dcf543e27af3b979af25f19612a2613c30819bcabc69c38ffb108945 Both.lean
+7ecf2fc4bacd34e9709c16a9c0829685b253279bf8c4dc4e836a0b653da64aab Independent13.lean
+95c668004bb08fda19d962809d9800a4bd7f39303d53b719f43b63c1dbe20d8f Failure.lean
+a68e53716685b869702e710b9d4f8ce74782143667931d15c58f7127bbd20709 Charge31.lean
+8906f9bf7ecc0e9bf2a053167fd4ac08acfbbffa4dcbb8e8b1f935d668cde45a Common36.lean
+399716d49ee474e10a479e9e9fab69fc15261a0b8f2e44ac006ed9a45124e114 Whole36.lean
+54187c6f2e925f74d0e6baab3209ea6fa57339751a05b33b979c2b5db65e30be Uniform36.lean
+a35cf581af60d08ec99b488cf0c8b6da45790e39eb2f3d124acc01fc4902b93b Random515.lean
+b9e465e2919ecf32d7c750475ba5f209c09f376be0627f6cd7cfce51fe3986b4 System13.lean
+123662ddfcd07b03583ed90a0152af5e4893ea696c44791296b1c7f120e05356 Chain515.lean
+c5740ab59ae9362855d60b81cbb6528a2bdd10209728d95f96462f7d70b205d3 Accuracy36.lean
+1da31cf2f67d0a8b2f181e62880bdcf3842fb2f8984661c39abf0d227065d335 Coins.lean
+e47888c5af5162aae6af763d46b378a4510d281725b3eae1663be7c5f251897f Volume.lean
+96ed9b2f157a76893bcdbb46a247a7fa50032deb3a5afecb4ff9668c540d0a87 Walk13.lean
+17b721a5873fc96a4a1e200599f5966f595373def8c3c2684c47690d31e9b74b Rates31.lean
+e943dbcf5646c71cdb5c7e93bc125aabb227e346b6af9360a2e925fc0832f232 Review36.lean
+d3e91127ca890055ee4f00a6981f87de5fe60ade810804a62917b31bf5d42917 Strict31.lean
+91aaeb3360443e14f053e5585ad096723f91f5c133897cc44662c01d741c0e8f Cap.lean
+77be377aaf32a5be3a0750b5b5ceabf4eca5f00be186c4dcffd7cc42a0b73ce9 Toll.lean
+4e3168355fde00b05a968822a706ae969a5046aab67bd96a6d73f809c98592fb Prefix31.lean
+bc41a5ee2bbd2d821f0a5a9defa84a92785ab5f988e970a44b217e0159cec034 Two36.lean
+6ecda85f12b73bbaa45c84d8b27a6157ff4d81f79cf1a9d053fd5c816b1753c6 Invoice.lean
+7079a2ea8d5d83127f6c1fb50752cc957fc4d1a864fabb0bef8e3d83255a2397 Stage13.lean
+dc5478d557c8918c3cff0d26a61461a214fcd46bb606de5ae5f3998935e60226 Bounds13.lean
+07c608fa85e4862179f695763c435fd93614f6f12e59eacb686c08e029470d3d Reweight.lean
+087ded6120ef0539c4e85fc191f051abc96e9ab816bcb8c5a863bf01d5953bc8 Schedule31.lean
+76d3ae7ab8d2318f9a3457d623255eb4825de1c85b59db757e0339e3aa4637fc Remark514.lean
+42aa032cab9c2967a7796a845f4fff1cca11f6a5cf30d72ff443ad1b21ddf8ac Sweep36.lean
+9a51f48101c3f2f21725ba665a2af33ae8a8a3ebbae085d65c3ef44c468a089f Hierarchy/Line.lean
+a30286fee78c243532b520e23569fc94a101c9b2376ffb3d3c7745ec4880bbe4 Hierarchy/HighOracle.lean
+fba2184b678f25d3b1d2a65c4f304481d6ffbee1e12352f212172fc50a8c5e04 Hierarchy/Basic.lean
+e0600f129dcd44221ffad8e23a2aed2d9bb0aaf6592b31d89ea86ef1bce30eaa Hierarchy/PromotionChain.lean
+3271f004cf547bf3efc46c62b686723cabf51d91e228f5fae7a723f562f26067 Hierarchy/NoSmall.lean
+8f3dbcd5195d2ac9c0498cbdd15065bf72e25eb7afae164e89eb2a26cc7a1dc7 Hierarchy/StrictValue.lean
+6fb5b4f612a2933950547079f2fe51cfd45d080561aa665088096ca8c1c439fe Hierarchy/HighSchedule.lean
+6eb1afd83e6dcfb91f5d12f365c9dbf118aada16bc305e393d6778d081cc9f9e Hierarchy/Global.lean
+f53c4480a94db7ec256c20ce1c0150235d52652c90a6035e998b8adbba9ef21d Hierarchy/SharpDistance.lean
+44063c15ebe28113b33140567c58b342f378b81402b4c543bce6abbe808c01e3 Hierarchy/Shortcut.lean
+778ee305b86ca3f384ea35dd2197973beb66697fef40794d177ea4831d8847cb Hierarchy/PromotionCost.lean
+8e8f64dde6921f4c57656c071d4dae7213790f4d95ce3c47a6faaa980ba39c5e Hierarchy/Family.lean
+38e3b76428609e37a649ef5343b4cc7fd88a0f9c73e5635c7e6dcbf8cd3f9a6c Hierarchy/HopPad.lean
+6a2e357cfeb96ae63712ef3c09f6a10b732fbd393876d693824cc7704e76aa45 Hierarchy/Peel.lean
+c4be9ae5f0766ef740ee8774ee3a28f79a3367547e2773840509d44315dab000 Hierarchy/ProductGirth.lean
+131bb6cd4250624771572a63203b2d56b963bb62d37a3aaf5ea76b6b204c3c4c Hierarchy/HopPack.lean
+c0d9a9b8f80ab81c0a3e2a9a97125fe7e556db37b514186ad4b8271405c0831c Hierarchy/LongDistance.lean
+558019f93d42bfaeda583b31c4aefcc62cef0a94c8d2f82a788c46580da35fd5 Hierarchy/Thin.lean
+67788fcab6e763d7975473b6179f5aaa589537fd217142ce61d4f6d047b6fbf0 Hierarchy/Sampling.lean
+d5883f62b233ccba0f01411373453f0e4e236c2e9f57ac4a8a467857925810c8 Hierarchy/FullScale.lean
+8ae7f5bd4edde8f20260a05d0097edc063fd0c3edb0aa02b5222efdc183f2e00 Hierarchy/Reserve.lean
+d396fb5f107ed921fee220e73f66f13dd5905ac66afd66318332909d1b0a06b4 Hierarchy/Sublinear.lean
+6ad46c38d401da5254fae19be480131581177321c8d3aad521e2ba58ee9863c6 Hierarchy/Rising.lean
+2999c096c254ea3680917748c973755298e200b78301bd0e71e4deac755f8c3b Hierarchy/Construct.lean
+1d1f01083f6f4b237fbd269fc81bf7fcde82e8a0f296cf5b266790b6bf2619b7 Hierarchy/SharpTheorem.lean
+a5bb6af2226ef088314831cda1a884f62f0ad95fca6261ae10a4aff7964833d2 Hierarchy/PowerRatio.lean
+aa6f6c0a82bfcd7520fedcc28eb9802f1d45d93e720c01cfc82a1045fa3acfdb Hierarchy/Padding.lean
+1fdc4c95e2640615252ae93d99e9115d8efde4aa0ff27985947cc3a0e4335bc7 Hierarchy/HighFamily.lean
+061296fff26973ded9f7f7acdf66338cf0ffb9f834d35006700672188ac5a0b8 Hierarchy/Stretch.lean
+8c1f913adc58a89534198dc832d8e6b8bd9ce5b672c8b86c2bb2d5a05a9fb775 Hierarchy/ShortcutCounts.lean
+0b211cb679255fa70a25fe1db00d6b1530959b228c14067b822d7f2d29f80b22 Hierarchy/Prune.lean
+8efa390893b2373008fd801eb9376fe6984ac6b48d7972ebaef0b2a5a98dc975 Hierarchy/LongEnds.lean
+a7a50bdc131df389536e91957a94f62878041321bcb8453f30b3b8fd13a347a2 Hierarchy/StrictBalls.lean
+84286aa3ee5f5e9d1dc4467250fbd76f7614c22af8e4372124ed64a534c1e0b9 Hierarchy/FullBudget.lean
+49a4791fdd032bb0b5873e55f905b8bbc118e3cfdc030f607776fb655ef7fa46 Hierarchy/Schedule.lean
+41b18999cf5e3bb676d94a7994d91cab71840629e08d0b0dbbd36dd9783cbfa9 Hierarchy/Epsilon.lean
+6070fcf8f7035f413ca7fe9f5d297aca83750eaef268201f750fcc48ab378f0f Hierarchy/Stage.lean
+eae79c04680ec2479b791f31c019849049dcda1433bdeee8164510bafed19201 Hierarchy/HighScale.lean
+a92a9ba72509725d6d8bc79a659b8267498bb0b08db7f2af563bbbcf04a8a113 Hierarchy/Recurrence.lean
+9558963d717d0063f9bf9f0e8f9277f603e9965cbbe1a28803fe540aba97ae7c Hierarchy/Expansion.lean
+274d66542a246e4eaa0c76b9f4bd2fc4b204628c63cdf3fa57bf060671170874 Hierarchy/HopLayer.lean
+e932b247306eb95c12211d9016c925aac0054998cb3bd37835fb5c1bb36b02a9 Hierarchy/Size.lean
+c40c63207f4105ae47880e628f23103ce923b80863a347fa4506eb3f29df50dd Hierarchy/HopCross.lean
+66b4e639fd74e63a62dfd50cca8add3fa32f5dc5acc464d95acdb2e4e8ec1646 Hierarchy/HopBuild.lean
+6715f3307a0a78fb018dcc76f7fb01342bc22c351fe83971206011f7c4d5f5a5 Hierarchy/Hesse.lean
+66e54912db232f78cd558465c814b9ef540b7405f056ed184259a8049cf7a4b4 Hierarchy/TwoEnds.lean
+e15eb71ee0b964562c42a4c11f4de440189172e8fda8df3a1e6dc1fb55ee0a8a Hierarchy/EmuBuild.lean
+a9ded165f3912311999fce7930d19d9da696d59914b6557f69f55b7dec4e1194 Hierarchy/HighEmulator.lean
+3c9026cde35efbc81e9389572bfd284802aaa469615011e2ba5d817b83a38c75 Hierarchy/Charge.lean
+da42ded4af6b55e26ad42b7bf22875fac7dfcefc6693ebaf72cb2a4d68aafcd4 Hierarchy/Track.lean
+d2200d8b6bafd9a63b091defecfd107f26af563a30b6dc5e75ba7e0807942549 Hierarchy/FullLocal.lean
+a8ba9238604b5819d6bb626975c5bb277f40d9e5e447ffe049abf100bfaa56a7 Hierarchy/Extend.lean
+8f0ff9a58d22b430cde8f707c042ca89389a1de0854391ffc34dee2cceba0c5c Hierarchy/HopBase.lean
+03625d9aa11cdbdcec63f6e56cfea00649264ad0124ca6914d91ecf1850485a6 Hierarchy/Packing.lean
+3a5d2b9cef6555f2d93ca34bfeaa34f0c5ff6329d9ab8f35997d892e5aa19c04 Hierarchy/HopScore.lean
+292b717dab10c13b82faaed2de2a54388800f343d90eec7c08c2153c682eadd1 Hierarchy/Corrections.lean
+6e0270b9d9eae24ad0a5906a93b796f226bd8fbcfbb04f45cef61abd59ad7212 Hierarchy/HopFamily.lean
+cf1fbe557a0af606e6a950606fa1dabf49ea3d75943896b696ed6d5dd551db71 Hierarchy/Clusters.lean
+38a2cd2fc58cbf708e2e59af140007afb43f74e94851e400ec66e5f1f88c592a Hierarchy/HopTheorem.lean
+1ac64098aa6224d9b4c507458a6ec86946e7b10b024267777c594549948dc2f4 Hierarchy/Mixed.lean
+12ca2376847342e8a7a4c065acbfa88f8aa90fbc9837a1eb8ca1ec3f0cdcb39e Hierarchy/Core.lean
+7629179c2c32e27bff08f069ed0da9f82a47b90a7e38249701fc2a782056e69b Hierarchy/Paint.lean
+db98df37f4ed48c419e715be0e715853e9ff1cd093a3fad29434eaea59681ad0 Hierarchy/Buying.lean
+b4706d8ba5b3d772f8c4f9209d1821a40b0e469dff15adee36c21804ad2b131f Hierarchy/Intervals.lean
+9bd91f4b30488b3e0281cad4a6d03c562168876a0f2125eaa48aae2ce6ce08be Hierarchy/HighSpanner.lean
+427e63c11dd7a1af027e0b3fc88f6b773fce4b99364ae031f4038ce062a076d3 Hierarchy/Forest.lean
+22a702de187da93b8801422dcbc68bd2eb4475f79732b584a01a264fc1116a0f Hierarchy/TwoRegimes.lean
+1500230b23be5f21c1e6e0375f1b55a3e67dbf86a166b9c357bd49abd9f0913e Hierarchy/RandomSpanner.lean
+da1cfc9fde77ea59b3c7fe1050b75f3e1ffdffcc65c16df94be028c9a0511ae5 Hierarchy/Geometry.lean
+c3b25515eb72610ad8ba9344c4c774b4a70711657c8d7ea8d2ee1d3590c32198 Hierarchy/Fidelity.lean
+961d6c2b937f05045f4758f671d3cc013881156b39282597bcfb447c67060605 Hierarchy/Wiring.lean
+6c9ab3f270a32bdb3705eab80cf341789f537bcbb0503498a98a918e2e6a968c Hierarchy/Paper.lean
+ae00ec77721ab309f99bcff04fb1bb102dca6db388f3f26a572c0aa7230d4c30 Hierarchy/SharpRate.lean
+be9f6f04d0ecab07d6824c2d0917ffa7c1594ed413f95f549c211842b9612e31 Hierarchy/PromotionBuild.lean
+ca92aab2e899993d8ff67b0310c0aaa68782d63aaf8b64479ba5b09c5b5561ff Hierarchy/HopMetric.lean
+0ec2e49dfee30f197fcc2a9981bb2e12fc6388820f5e8221f61d91b1555d18d2 Hierarchy/Counts.lean
+0aa90f9950d7a4f0141eda7ef2d549f522190e6e8e537efba766514fe1f6e5f5 Hierarchy/Clock.lean
+49bf84169606f77da505120f6dc1f348cccf641f2d49547df52d837aea03a24d Hierarchy/Bernoulli.lean
+043d3610f764f254ac470f14592176542b9dc8f2e5210e48869c8c5e81b92604 Hierarchy/HighTheorem.lean
+6ab1e180d9ea4aff8ecf051070c2695289de40ec84fff2858777b60ca7c2efe1 Hierarchy/HighCount.lean
+bbadc3b6c0de7ae7dd2187e613b6822e044f3bb095af50d080322d0a8c00ce5a Hierarchy/UpperTheorem.lean
+8aa06225b58eaf8593aad26be32251f5b9630f770adb39c809553595a8109a99 Hierarchy/HopStage.lean
+c2f77089f673744dd4aae775eae9fe99b86e7684ca4637105ba5f687cfd4dd3a Hierarchy/GirthPremise.lean
+df897880cc55ba22a9b2d12612ed4ff850090e7afb6ea6efe7bdc0bfc009d531 Hierarchy/LongTheorem.lean
+a6d1f549c36ef6eaf0bbdb8219d27f7cd23a6f9565adec509b3fbcd4b40cb8a1 Hierarchy/Emulator.lean
+aefbddede6881ec8f963527cde144b4c4b220126062c3aa6d016cf4cadce82c3 Hierarchy/LongRate.lean
+1f76da38e4ba9396a9aea20c6cff68eeeb3a3b74ee277783296c63c102d8cb67 Hierarchy/HighBase.lean
+216d760e04ef9a25fb8657cb6e301007efc2163f623e7ef3c127c1d3b800aaff Hierarchy/Frame.lean
+91825788da20a1741268e2232325fb81025d8e36fe085bd0d2120a428f89f787 Hierarchy/Box.lean
+8a4bfa5a397b6241b3c1fc6e11f764f8699c4d06e7020102332bc6e4637827eb Hierarchy/EmuRatio.lean
+0e2f6dea17f6780e08d31ca0f86529e206f57d9e4df13545ffe570bf0aff8857 Hierarchy/ThinBox.lean
+06696a47719ef577c6e15cd4c741508aeeeba6ae82711e270d5e8c353867beea Hierarchy/Directed.lean
+31fa8398bc0bda5137ce836d108f1097dffb60e2f12269f4219a84051f164003 Hierarchy/MixedUpper.lean
+d8ad814c0eda26df47f86a9ccff51609681251092fd970412f8df284e32853b1 Hierarchy/Product.lean
+ec64fa0d8675578f2bbfd7ad1276a8c3a9749a88c48fd90ddada5be365fe16c5 Hierarchy/Asymmetric.lean
+5fdb96c350823bd805baa9ea508a2beebbad54434b18f2ee5c1e7bae2b85afea Hierarchy/SharpLocal.lean
+b9e01c8d855d659f52f2f32ae80b2571c9b72ac728b2af0dbf00138a9de15bc7 Hierarchy/Scale.lean
+a1e262bb53e3953ffcfa04f1531b11bb29e91a84a9500775b489c8feb1e690f2 Hierarchy/WireGirth.lean
+c8b0f9db8cdda66d7f42c3e28d64c107f90cc961cb17bbd216b248530d732f2c Hierarchy/Margin.lean
+43c3f3b2b3491606649a09f4d6ebfede66f56601eb5fc080bc2d460ad20d0454 Hierarchy/EmuPaths.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Endpoints35.olean Endpoints35.lean 3.79 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Basic.olean Hierarchy/Basic.lean 12.06 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Packing.olean Packing.lean 12.25 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Frame.olean Hierarchy/Frame.lean 3.67 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Clock.olean Hierarchy/Clock.lean 4.49 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Geometry.olean Hierarchy/Geometry.lean 7.03 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Mixed.olean Mixed.lean 10.74 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Track.olean Hierarchy/Track.lean 4.36 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopBase.olean Hierarchy/HopBase.lean 6.97 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Directed.olean Hierarchy/Directed.lean 4.38 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Box.olean Hierarchy/Box.lean 4.71 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Stage.olean Hierarchy/Stage.lean 5.27 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Thin.olean Hierarchy/Thin.lean 5.29 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopScore.olean Hierarchy/HopScore.lean 3.37 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Shortcut.olean Hierarchy/Shortcut.lean 4.09 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Wiring.olean Hierarchy/Wiring.lean 4.87 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ThinBox.olean Hierarchy/ThinBox.lean 4.51 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopLayer.olean Hierarchy/HopLayer.lean 3.56 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopStage.olean Hierarchy/HopStage.lean 3.42 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Product.olean Hierarchy/Product.lean 3.15 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopCross.olean Hierarchy/HopCross.lean 3.26 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Counts.olean Hierarchy/Counts.lean 5.77 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopPack.olean Hierarchy/HopPack.lean 4.82 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopBuild.olean Hierarchy/HopBuild.lean 2.63 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Family.olean Hierarchy/Family.lean 3.24 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Packing.olean Hierarchy/Packing.lean 4.14 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopFamily.olean Hierarchy/HopFamily.lean 6.17 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Intervals.olean Hierarchy/Intervals.lean 7.95 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopMetric.olean Hierarchy/HopMetric.lean 8.28 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Padding.olean Hierarchy/Padding.lean 6.86 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopPad.olean Hierarchy/HopPad.lean 6.55 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Extend.olean Hierarchy/Extend.lean 7.58 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Stretch.olean Hierarchy/Stretch.lean 8.7 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Scale.olean Hierarchy/Scale.lean 7.09 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Line.olean Hierarchy/Line.lean 5.69 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ShortcutCounts.olean Hierarchy/ShortcutCounts.lean 16.27 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopTheorem.olean Hierarchy/HopTheorem.lean 10.65 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Sublinear.olean Hierarchy/Sublinear.lean 4.75 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Hesse.olean Hierarchy/Hesse.lean 4.53 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Recurrence.olean Hierarchy/Recurrence.lean 15.29 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Global.olean Hierarchy/Global.lean 4.74 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Mixed.olean Hierarchy/Mixed.lean 7.15 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Fidelity.olean Hierarchy/Fidelity.lean 3.65 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Epsilon.olean Hierarchy/Epsilon.lean 6.82 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Corrections.olean Hierarchy/Corrections.lean 3.45 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Charge.olean Hierarchy/Charge.lean 3.61 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Paper.olean Hierarchy/Paper.lean 2.9 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Buying.olean Hierarchy/Buying.lean 3.8 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Forest.olean Hierarchy/Forest.lean 3.7 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Sampling.olean Hierarchy/Sampling.lean 3.82 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Construct.olean Hierarchy/Construct.lean 3.36 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Schedule.olean Hierarchy/Schedule.lean 6.14 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Size.olean Hierarchy/Size.lean 4.32 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Bernoulli.olean Hierarchy/Bernoulli.lean 3.32 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/UpperTheorem.olean Hierarchy/UpperTheorem.lean 4.24 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/StrictBalls.olean Hierarchy/StrictBalls.lean 4.15 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PowerRatio.olean Hierarchy/PowerRatio.lean 4.46 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Expansion.olean Hierarchy/Expansion.lean 4.65 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Basin.olean Basin.lean 4.97 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Coins.olean Coins.lean 3.83 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Margin.olean Hierarchy/Margin.lean 5.09 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionChain.olean Hierarchy/PromotionChain.lean 4.2 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Lanes.olean Lanes.lean 4.34 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Prefix31.olean Prefix31.lean 3.85 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Prune.olean Hierarchy/Prune.lean 4.76 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/StrictValue.olean Hierarchy/StrictValue.lean 5.0 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Peel.olean Hierarchy/Peel.lean 8.82 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionCost.olean Hierarchy/PromotionCost.lean 5.46 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Toll.olean Toll.lean 5.94 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cost31.olean Cost31.lean 5.01 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Charge31.olean Charge31.lean 6.7 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Clusters.olean Hierarchy/Clusters.lean 5.69 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Core.olean Hierarchy/Core.lean 4.76 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/TwoEnds.olean Hierarchy/TwoEnds.lean 7.51 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionBuild.olean Hierarchy/PromotionBuild.lean 6.97 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Ledger.olean Ledger.lean 6.93 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Strict31.olean Strict31.lean 6.36 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighScale.olean Hierarchy/HighScale.lean 7.4 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Reserve.olean Hierarchy/Reserve.lean 5.34 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpLocal.olean Hierarchy/SharpLocal.lean 5.56 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/RandomSpanner.olean Hierarchy/RandomSpanner.lean 4.75 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighSchedule.olean Hierarchy/HighSchedule.lean 4.69 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Paint.olean Hierarchy/Paint.lean 4.25 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/RandomLanes.olean RandomLanes.lean 9.53 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpRate.olean Hierarchy/SharpRate.lean 5.18 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighSpanner.olean Hierarchy/HighSpanner.lean 4.2 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Rising.olean Hierarchy/Rising.lean 4.27 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpDistance.olean Hierarchy/SharpDistance.lean 4.52 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Emulator.olean Hierarchy/Emulator.lean 4.38 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Volume.olean Volume.lean 7.04 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighBase.olean Hierarchy/HighBase.lean 4.22 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuPaths.olean Hierarchy/EmuPaths.lean 4.7 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/TwoRegimes.olean Hierarchy/TwoRegimes.lean 6.63 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/NoSmall.olean Hierarchy/NoSmall.lean 5.01 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Asymmetric.olean Hierarchy/Asymmetric.lean 5.81 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpTheorem.olean Hierarchy/SharpTheorem.lean 3.52 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuBuild.olean Hierarchy/EmuBuild.lean 4.12 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Failure.olean Failure.lean 16.16 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/WireGirth.olean Hierarchy/WireGirth.lean 5.11 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullBudget.olean Hierarchy/FullBudget.lean 7.13 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuRatio.olean Hierarchy/EmuRatio.lean 4.72 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ProductGirth.olean Hierarchy/ProductGirth.lean 3.68 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongEnds.olean Hierarchy/LongEnds.lean 4.32 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighEmulator.olean Hierarchy/HighEmulator.lean 4.12 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/GirthPremise.olean Hierarchy/GirthPremise.lean 4.23 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullScale.olean Hierarchy/FullScale.lean 4.7 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Reweight.olean Reweight.lean 15.37 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/MixedUpper.olean Hierarchy/MixedUpper.lean 5.4 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighFamily.olean Hierarchy/HighFamily.lean 3.5 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullLocal.olean Hierarchy/FullLocal.lean 3.83 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighOracle.olean Hierarchy/HighOracle.lean 3.03 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongRate.olean Hierarchy/LongRate.lean 3.66 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighCount.olean Hierarchy/HighCount.lean 4.02 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongDistance.olean Hierarchy/LongDistance.lean 3.3 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongTheorem.olean Hierarchy/LongTheorem.lean 3.46 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighTheorem.olean Hierarchy/HighTheorem.lean 4.08 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy.olean Hierarchy.lean 3.29 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Review36.olean Review36.lean 7.67 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Envelope36.olean Envelope36.lean 4.49 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Wide.olean Wide.lean 3.92 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Both.olean Both.lean 4.56 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rates31.olean Rates31.lean 5.83 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cap.olean Cap.lean 7.4 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Schedule31.olean Schedule31.lean 5.1 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapBuy.olean CapBuy.lean 4.79 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapProfile.olean CapProfile.lean 7.06 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Invoice.olean Invoice.lean 4.35 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapLong.olean CapLong.lean 5.04 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Balanced31.olean Balanced31.lean 3.95 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stitch31.olean Stitch31.lean 4.78 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Law31.olean Law31.lean 4.46 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Full31.olean Full31.lean 3.63 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Variable36.olean Variable36.lean 5.49 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Price36.olean Price36.lean 5.05 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Accuracy36.olean Accuracy36.lean 4.54 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Simultaneous36.olean Simultaneous36.lean 5.83 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Improved36.olean Improved36.lean 5.19 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Probes36.olean Probes36.lean 6.38 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Paired36.olean Paired36.lean 5.24 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/First36.olean First36.lean 4.41 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Two36.olean Two36.lean 4.78 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sweep36.olean Sweep36.lean 5.12 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stages36.olean Stages36.lean 8.06 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Higher36.olean Higher36.lean 5.51 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Whole36.olean Whole36.lean 5.53 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Common36.olean Common36.lean 4.23 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Uniform36.olean Uniform36.lean 4.13 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Geometric36.olean Geometric36.lean 5.11 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sparse36.olean Sparse36.lean 4.39 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Independent13.olean Independent13.lean 4.14 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Walk13.olean Walk13.lean 4.13 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stage13.olean Stage13.lean 4.25 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/System13.olean System13.lean 3.44 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Bounds13.olean Bounds13.lean 4.64 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Build13.olean Build13.lean 4.44 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Mixed13.olean Mixed13.lean 5.43 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Balance13.olean Balance13.lean 6.02 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Base513.olean Base513.lean 5.19 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Remark514.olean Remark514.lean 3.59 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rates515.olean Rates515.lean 4.65 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Chain515.olean Chain515.lean 4.03 0 
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Random515.olean Random515.lean 4.74 0 
+STRICT PASS 162 458.46
+lean --githash 0.07 0 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b
+
+36c8e00f6bfa74d4ca764d52bffa0cf714fca6da1e5df6d6a6aa5a5ab0c0450d Accuracy211.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Accuracy211.olean Accuracy211.lean 3.8 0 
+2c6358f02ac6fc8d0f176eb7db07ff438c40dd0a06e083880e0eef6ada0055ae Exact35.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Exact35.olean Exact35.lean 8.42 0 
+8af2c17c2eb7d3a530caabff3658ad1b4054c9f2493c4fc5f50bfed25a15a726 Joint35.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Joint35.olean Joint35.lean 4.75 0 
+5292839318055e1b509cb38c43949e0a6a6ab9e069ce264dca0bfeec7638e8de Scales53.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Scales53.olean Scales53.lean 5.17 0 
+aae18b051fb7dc32659a4c6c15107820ffa0e61abfcfd117d05b65972605cc0d Monotone515.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Monotone515.olean Monotone515.lean 5.25 0 
+4089e3f3c2c43c36d1d1303244df41d6a74fdad29bd09c55ea9fb562e89849dc HierarchyRC.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/HierarchyRC.olean HierarchyRC.lean 4.53 0 
+lean -DwarningAsError=true -DautoImplicit=false AuditRC.lean 5.98 0 Recursive audit passed for 3550 declarations, 71 new, 167 proof modules including import-only roots. Allowed [propext,
+ Classical.choice,
+ Quot.sound].
+def Base513.Valid : {V : Type} → Hierarchy.Graph V → Hierarchy.Graph V → Set V → ℕ → Prop :=
+fun {V} G S B γ =>
+  ∃ p,
+    (∀ (x : V) (m : ℕ), Hierarchy.Upper.Access G B m x → p x ∈ B ∧ Hierarchy.Upper.Near S x (p x) m) ∧
+      ∀ (x y : V) (n ℓ : ℕ),
+        Hierarchy.Shortest G x y n →
+          n ≤ ℓ → Hierarchy.Upper.Near S x y (n + 6 * γ) ∨ p x ∈ B ∧ Hierarchy.Upper.Near S x (p x) (ℓ + 3 * γ)
+def Base513.Result : {V : Type} →
+  [Fintype V] → Hierarchy.Graph V → (Finset V → Hierarchy.Upper.Edges V) → ℕ → ℝ → ℝ → ℝ → Prop :=
+fun {V} [Fintype V] G E γ q r cost =>
+  ∃ F,
+    (∀ (A B : Finset V),
+        Disjoint (F A B) (E A) ∧
+          (∀ e ∈ F A B, G.adj e.1 e.2) ∧ Base513.Valid G (Hierarchy.Upper.subgraph G (E A ∪ F A B)) (↑B) γ) ∧
+      (Independent13.law q r fun A B => ↑(Finset.card (F A B))) ≤ cost
+Base513.square {V : Type} {γ : ℕ} [Fintype V] {q r : ℝ} (G : Hierarchy.Graph V) (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ) (hq : 0 < q)
+  (hq' : q ≤ 1) (hr : 0 < r) (hr' : r < q) (hs : r ≤ q ^ 2) :
+  Base513.Result G E γ q r ((16 * ↑γ + 5) * (↑(Fintype.card V) * q ^ 2 / r))
+Base513.balanced {V : Type} {γ : ℕ} [Fintype V] (G : Hierarchy.Graph V) (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ) {a : ℝ} (ha : 1 < a)
+  (hg : 1 ≤ γ) : Base513.Result G E γ (1 / a ^ γ) (1 / a ^ (2 * γ + 1)) ((16 * ↑γ + 5) * (↑(Fintype.card V) * a))
+Base513.cost {V : Type} {G : Hierarchy.Graph V} {γ n : ℕ} (E : Hierarchy.Upper.Edges V) (f : ℕ → V)
+  (path : ∀ i < n, G.adj (f i) (f (i + 1))) (opt : Hierarchy.Shortest G (f 0) (f n) n) (T : Finset V)
+  (cover : ∀ i < n, ¬Hierarchy.arc E (f i) (f (i + 1)) → Hierarchy.Upper.Access G (↑T) γ (f i)) :
+  {i ∈ Finset.range n | ¬Hierarchy.arc E (f i) (f (i + 1))}.card ≤ (2 * γ + 1) * T.card
+Rates515.randomized {V : Type} [Fintype V] {γ R j : ℕ} {a : ℝ} (G : Hierarchy.Graph V)
+  (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ)
+  (hn : 0 < Fintype.card V) (hg : 0 < γ) (hj : 1 ≤ j) (hR : (j + 1) * (2 * γ) ≤ R)
+  (ha : a = Hierarchy.Upper.growthRate (Fintype.card V) γ (j + 1) R) :
+  ∃ H,
+    (∀ (A : Finset V) (s : Hierarchy.Upper.Promote.History V),
+        E A ⊆ H A s ∧
+          ∃ T, T.centers 1 = ↑A ∧ ∀ (i : ℕ), 1 ≤ i → i ≤ j → T.centers (i + 1) = ↑(Hierarchy.Upper.Promote.pool s i)) ∧
+      (Hierarchy.Upper.Promote.avg Finset.univ (1 / a ^ γ) fun A =>
+          Hierarchy.Upper.Promote.chain (Rates515.prob (Fintype.card V) γ R a) j fun s => ↑(Finset.card (H A s))) ≤
+        (Hierarchy.Upper.Promote.avg Finset.univ (1 / a ^ γ) fun A => ↑(Finset.card (E A))) +
+              4 * (4 * ↑γ + 1) * (↑(Fintype.card V) * a) +
+            (↑j + 2) * ↑(Fintype.card V) +
+          (↑j + 1) * (Real.exp 1 * (↑(Fintype.card V) * a))
+Walk13.mixed {V : Type} {γ K : ℕ} {ε : ℝ} [Fintype V] (G : SimpleGraph V) (hg : 0 < γ) (hn : 0 < Fintype.card V)
+  (h : ↑(2 * γ + 1) ≤ G.egirth) (hk : 2 ≤ K) (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ S,
+    ↑S.edgeFinset.card ≤
+        (2 * ↑K + 10 * ↑γ + 11) * ↑(Fintype.card V) ^ (1 + 1 / ↑(Hierarchy.Upper.den γ K)) *
+          ((4 * ↑K + 13) * ↑γ / ε) ^ Hierarchy.Upper.highH γ K ∧
+      Hierarchy.Preserves G S fun d => (1 + ε) * ↑d + ↑γ * ((4 * ↑K + 448) * ↑γ / ε) ^ (K - 1)
+'Base513.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Base513.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rates515.randomized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Walk13.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.mixed_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.beta_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.High.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Endpoints35.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Endpoints35.excess' depends on axioms: [propext, Quot.sound]
+'Endpoints35.local_purchase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Upper.Emulator.integer_emulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Upper.Emulator.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+leanchecker --fresh -v HierarchyRC 513.98 0 replaying HierarchyRC with --fresh
+
+PASS wall=551.97 cpu=556.10 peakRSS=2671824 KiB
+c0f4d47253d8983134069097c76b84c326ffcb6663949dd7b75bf86c8d05b141 Detour43.lean
+db13c0a01450ef0d41039b4685e533a57be3d88e6debd21cdb971d4b0781a459 Terminals56.lean
+Recursive audit passed for 101 declarations, 101 new, 2 proof modules including import-only roots. Allowed [propext,
+ Classical.choice,
+ Quot.sound].
+'Terminals56.choose_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Detour43.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Terminals56 with --fresh
+
+real	3m41.605s
+user	3m38.238s
+sys	0m2.907s
+PASS supplement
+
+9313dc5ab9f0029f382655ffa77b1bf689d572ed311dccf5117ba5165edb18f5 Plateau36.lean
+Recursive audit passed for 14 declarations
+'Plateau36.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Plateau36.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Plateau36 with --fresh
+
+real	10m33.642s
+user	10m21.333s
+sys	0m8.823s
+SUCCESS
+
+3e93c2a3a9e85dc4ae623bcef726397a56c5f30b757d7ad86adce25376a74051 Cells43.lean
+c0f4d47253d8983134069097c76b84c326ffcb6663949dd7b75bf86c8d05b141 Detour43.lean
+1f657c7c1bfefc557122cfeaedeb9e905fc83d606d57292f6ebfb1e6d3461c03 Geodesic43.lean
+106f781ad4d1912f0d4014f8028a5334014adf1b92ecd7d078d50763b427f3c3 Lift43.lean
+9a8d66ff9b388188c01ab531c5ca8c5e254074b2799d56152b2e409e4ca4f694 Original43.lean
+c42c6cd54f6067f45bbcadfd0401a375bed2929c425ff14fbd930d93cdc95f3e Substitution43.lean
+84da7fcc51a14c69153427fc33d30afedbe6ebc0f77ccc96e0052b6ad50b035f Owner44.lean
+74e6789ca8d3f11035d4e9a5e7c308806a174a2f6955841b6effa481e388fbf0 Gap45.lean
+6ed9411e91e142633aabc87d802fbd5656257fa66b3d6541ae1387a0991236e8 Rail45.lean
+2f767c874677c68cbd918a565f24b20a96e28bd0e92bd7f1a2f0d697687e5594 Original46.lean
+Recursive audit passed for 400 declarations in 9 modules
+'Hierarchy.Hop.Weighted.Cells.lemma43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Substitution.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Cells.Queries.lemma44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Rail.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Spine.lemma45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Original46 with --fresh
+
+real	8m48.347s
+user	8m36.641s
+sys	0m8.361s
+SUCCESS
+
+ecec1519016e802e8d1ebd130603915c32a9fa5c036e705e27fc84bcae128e3d Modular21.lean
+e7688fb2d50690b1c6bc957d20c72373c61de8d012897af209678fdb48be2cee Retained22.lean
+e907bb8a777d770b0d5336548516769dbadd3add9093b236941aacf51178d2f6 Private57.lean
+278d33230ec0218c8cd956ebc7249fdda73383293ee517b6423473a8b23daa39 Periodic61.lean
+5a0dc8a70f90e2cf21b388cee50fb210a933aa611818259f29cbe9048ae46186 Shortcuts61.lean
+db2f1934ab306834256d8913e64a082dd94a30f06eea9408df0b2e5c45092037 ProductRC.lean
+Recursive audit passed for 165 declarations in 5 modules
+'Modular21.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Retained22.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Private57.lemma57' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periodic61.diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periodic61.lemma61' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ProductRC with --fresh
+
+real	4m6.787s
+user	4m2.048s
+sys	0m3.880s
+SUCCESS
+
+2b75ff9ec9b4970237684bf3f09f898235e532a8bfb157523c49c44d0d699d86 PortBox.lean
+e4e81c1f01946a58d5ab78c1a3f1ce1b19ac1ddf0b38f81005be83d858ed5f07 PortCells.lean
+0292ee01fa960c72579083c05dec1fa22bccf5ad398176883b047cfd81da7f87 PortChain.lean
+24cc41372dc1477cc24c1bfa0e3f3ea61771d1ae65bd2716ed12cb66e1ddd580 PortCopy.lean
+8d18b7c907a4cc67e299a7200d887007924141096d8aea7ecb04b5a2b32b1655 PortCount.lean
+c97b12369f9dcfd565df7a1015329d1b3cfb814035ebae2bb1b54f38c8baad39 PortEmbedding.lean
+1285f9fa1e066b2d49aabe3c9cc8fe302d5ba2e3a963da9942b186cce6b94e31 PortLeaf.lean
+3133f547db9b2ad9700345ac6826db503ee3080dff3b4e6acab419cf9d9f7e57 PortLift.lean
+d308c0ae4e8737bcaf7e116577780e4f28f4eea37657c91b5ca9f09da6bb79c4 PortPad.lean
+296d3e60802cebf50820d7f7edce18cfcc8d3b2cd4ac8004233593c32e423507 PortPaths.lean
+f3e50e0b29b431d5bbcbd5424f5596145fd486d95545f104f91c15b78059fe3b PortProduct.lean
+bed79b04316574eb784c8ae7c652f9b88b307066c75d7d384f32d4d3941eef34 PortProjection.lean
+a0cbf2622596ea7dbf982724680f90ffa5f5fec7fb9dcf2d29bb5fb96389e0e6 PortQueries.lean
+666078ebec5d719f82e55d744bc0bdcb0e69350d3b7468ce919dbcfb353ac458 PortRail.lean
+d1433eb0edb3a0c4894882805afdb70f19fe799f3f30e556ff622b0690be6a32 PortReverse.lean
+c84a6271b4f2e5c7e205d2bc8f1e06eb5b6d7389f78d076508e19e42abbdf414 PortTable.lean
+ea2e79ecf6ac078c6750a71247e91f310b2b6be9489593bff8972000dbe7f04d PortTrade.lean
+0a106393b39a1e577b7e7e7367cfedc31b034e5e0276b1e63c7153051a7a1451 PortTravel.lean
+64d56bc0a31ed432481e76773e04cf88f6762df0f6b3bf5ef753c2aaf2ccf7c7 Ports.lean
+2091e99ad03e4d6f16ecca5a0cb29003d857da9aeea85572ab8f92b1ef1082c3 AuditPorts.lean
+Recursive audit passed for 509 declarations in 19 modules
+'Ports.Built.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.Chain.spine' depends on axioms: [propext]
+'Ports.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.finiteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying PortPad with --fresh
+
+real	8m42.180s
+user	8m30.707s
+sys	0m7.111s
+SUCCESS
+
+2aafc491d322f416cc671730310419a49876fd5177db185e736b9260b0d8b9c3 UnequalFit.lean
+63ac4e81f1866506a0b8e48cb2988c8cd14ce79aab71d53d52aa91b4dedcddc5 UnequalGraph.lean
+d11efa0688cf7bb30580e1251037e3dab2d9cf53ee8505ad28571509237d7e2c UnequalPath.lean
+27b51ac5a1a9e1013f4634993b5c6453cfce5fbcdb9cedea65257a59ecda1a57 UnequalPorts.lean
+8620e205cfad2768beff4c25c7536af0971fa80b6430014937ee356f90dbb939 AuditUnequal.lean
+Recursive audit passed for 90 declarations in 4 modules
+'Unequal.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.full' depends on axioms: [propext, Quot.sound]
+'Unequal.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying UnequalFit with --fresh
+
+real	3m52.152s
+user	3m47.044s
+sys	0m3.518s
+SUCCESS
+
+Second strict build and byte comparison
+64d56bc0a31ed432481e76773e04cf88f6762df0f6b3bf5ef753c2aaf2ccf7c7  Ports.lean
+e4e81c1f01946a58d5ab78c1a3f1ce1b19ac1ddf0b38f81005be83d858ed5f07  PortCells.lean
+f3e50e0b29b431d5bbcbd5424f5596145fd486d95545f104f91c15b78059fe3b  PortProduct.lean
+2b75ff9ec9b4970237684bf3f09f898235e532a8bfb157523c49c44d0d699d86  PortBox.lean
+296d3e60802cebf50820d7f7edce18cfcc8d3b2cd4ac8004233593c32e423507  PortPaths.lean
+0a106393b39a1e577b7e7e7367cfedc31b034e5e0276b1e63c7153051a7a1451  PortTravel.lean
+a0cbf2622596ea7dbf982724680f90ffa5f5fec7fb9dcf2d29bb5fb96389e0e6  PortQueries.lean
+3133f547db9b2ad9700345ac6826db503ee3080dff3b4e6acab419cf9d9f7e57  PortLift.lean
+c84a6271b4f2e5c7e205d2bc8f1e06eb5b6d7389f78d076508e19e42abbdf414  PortTable.lean
+c97b12369f9dcfd565df7a1015329d1b3cfb814035ebae2bb1b54f38c8baad39  PortEmbedding.lean
+d1433eb0edb3a0c4894882805afdb70f19fe799f3f30e556ff622b0690be6a32  PortReverse.lean
+0292ee01fa960c72579083c05dec1fa22bccf5ad398176883b047cfd81da7f87  PortChain.lean
+24cc41372dc1477cc24c1bfa0e3f3ea61771d1ae65bd2716ed12cb66e1ddd580  PortCopy.lean
+1285f9fa1e066b2d49aabe3c9cc8fe302d5ba2e3a963da9942b186cce6b94e31  PortLeaf.lean
+bed79b04316574eb784c8ae7c652f9b88b307066c75d7d384f32d4d3941eef34  PortProjection.lean
+666078ebec5d719f82e55d744bc0bdcb0e69350d3b7468ce919dbcfb353ac458  PortRail.lean
+8d18b7c907a4cc67e299a7200d887007924141096d8aea7ecb04b5a2b32b1655  PortCount.lean
+ea2e79ecf6ac078c6750a71247e91f310b2b6be9489593bff8972000dbe7f04d  PortTrade.lean
+d308c0ae4e8737bcaf7e116577780e4f28f4eea37657c91b5ca9f09da6bb79c4  PortPad.lean
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+63ac4e81f1866506a0b8e48cb2988c8cd14ce79aab71d53d52aa91b4dedcddc5  UnequalGraph.lean
+d11efa0688cf7bb30580e1251037e3dab2d9cf53ee8505ad28571509237d7e2c  UnequalPath.lean
+27b51ac5a1a9e1013f4634993b5c6453cfce5fbcdb9cedea65257a59ecda1a57  UnequalPorts.lean
+2aafc491d322f416cc671730310419a49876fd5177db185e736b9260b0d8b9c3  UnequalFit.lean
+STRICT IDENTICAL
+
+0b3d18b08d4a4ed292118d5e97c8da7765dccf78e1d9b1c08fc29dd08d1b7801 Sequence41.lean
+98c0c2990b6b9e5b489ce34d48cfb4d7da1147981cd90ff3da5a9a17321dc413 Unique41.lean
+c30bff20891100a13eef59717f865c64d6099a8e7b0e19d1d600604af254d6d6 Digits.lean
+dd71b03deb8455d0efe21d669b3978aebddf161e4ce36902f13de422d123ef8c Alphabet.lean
+b3bd44bd579cb6307e9e900e080b772fff926f65a8ed3a3a7515908bf0c790da ModCounts.lean
+75303c9379edcdd03c0184c75632f48dea84321db09878825c0b5a72db5f669f ModLimit.lean
+5e6dc2c1adbfe32f475f86a17d765f0bf66858caf692277c6c9ad84bb1d701b3 OriginalHop.lean
+c6cb2eee8ecce026a94f106774f3c4db317f24c9a46a3cf404506a42820f3205 Full46.lean
+2f2c899164a1fb493f82c3c4e8b178dbc26c8778616f511500fc39b6edcbecba AuditFamily46.lean
+Recursive audit passed for 142 declarations in 8 modules
+'Ports.uniqueShortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.full46' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Full46 with --fresh
+
+real	8m53.020s
+user	8m43.100s
+sys	0m7.120s
+SUCCESS
+
+455f40c4e43d745a02e348510424627973667c5c323c696701fc7e79e5b41d7b Cut56.lean
+76597c0f9065084dd2b56f5c8706677b2faed0dc70d2a8fab95988974d3c7371 Sides56.lean
+c3a8ec25ff45b53993b55de2308773b106eb33c46b6ae464f35bcd09c05e9b17 Select56.lean
+9629d9fc4fa84b8405b682e4b2397565e4b7009436bf8aef35b514bcc489525d Cover56.lean
+2382e588ddbcb4cde41923535b87ee440223453fc25a7b43c73b80a6dd8724c4 Base57.lean
+b9923e18dfa43d7deefd9b7ab227f06763b1969e069bc85af806f1c82b856837 Actual56.lean
+f3b2efadd8186591a2d769bd953c6c2f9ec9f0a03f58db6f46a470f7b52f7a81 Skeleton.lean
+32419c7641109162d59fc1dc784f57c57c9f0cef87afadde0c8aee32dbfc2889 WireGap.lean
+4c144c3ed5ca8372ac933940e594444b6484b47635fb1663ad73973f71b7c649 Switch.lean
+013bec6582799aded097c1bf3df03988742f9ca5533ee87cfac7241afd437400 Height.lean
+ae338a3bac648aa682ac31ecd6f328f14cf9580c7b0f0bcb71d49c49dc547dbf Traverse.lean
+1a2b260761cc1f8ada1ee5a6fd94397250727a02a9b784f6f8bf1669b90b57c0 Selective.lean
+2812ec8ffa7dc1a598eff581dd6b97abb6a6b0d4a882b8dd1399e4ca2d66c58b Amplify.lean
+65d486d961306ebdbd2bb95c0675462be3b2f93939a6e250c2ed5aa1486cbdf8 Repeat.lean
+6420e0ba1a81bdfe69fda0ea9591a0fb26f1fbea25e5677dc709f838b187eaec Iteration.lean
+598d69f66c6f417c88e18f0ab1ffb886d5bf1a605185a1d295f7e86b0421c892 Starts.lean
+855ac4d80b063d695762dfec3950cf0681699d224641460a1a1721d983794c52 Excursion.lean
+705ccd6feaa02ee12eee9eb88ec8eb836ba857d304127f5b620c539b9991b141 AuditTower.lean
+Recursive audit passed for 367 declarations in 17 modules
+'Terminal.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.biclique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.excursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Excursion with --fresh
+
+real	8m20.857s
+user	8m10.887s
+sys	0m6.422s
+SUCCESS
+
+898e64677bc216bddc1255d22ab70b47d351425a814d8a50e465517e36fba8c0 Coordinate62.lean
+0550aeec641919430c5bf769098e2331f845381d5309dbe93baededbad80b468 Strip.lean
+6f752dc0cee175422ca3d385f163902c7e29264c422621e383cc47225fb0d567 Contract61.lean
+a432e497142364627e8b6c60a390df5a0e71a85a33df6655d8461b82b85e554f Exact62.lean
+b1da835b3f9b8ad9ee49afccb996affba3c9c232aa4c638f52f84109587d898e Full62.lean
+fe8b346a3a1efeac35a3014a94f0fe070bb36e9da1ec98238823c730a4ca6267 AuditCylinder.lean
+Recursive audit passed for 60 declarations in 5 modules
+'Cyl.letters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.exactSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.full62' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Full62 with --fresh
+
+real	8m17.441s
+user	8m8.486s
+sys	0m6.880s
+SUCCESS
+
+20782e98bd853e9e71db92887d3a722fad211c955ca6722a84a7ecc278ab7638 Removed.lean
+d6d33cee3a999d640f7b923de39fe980b8c2c56930bfa11ef76527a2dbf7f8f4 Information.lean
+9ad22dabff385e4d8c4c4a8222ab9974cd21523fa017057284e4273a52ac337a Unweighted.lean
+b1c1ef99455ec38b8812fdfeae07dd0bce8e9355ed885a9d9436c750933f22ad Order2.lean
+8570ed280a8f8ae692b614fd4611305fd9422826ec0b9893c00da61914e8257e Limit2.lean
+719e20a979621b41369a1a3cbcb41c794188fa31d8a06c60dab6b9adb75f6226 Source2.lean
+4db2030e3471f0c7bfb57b3087e0e12f501722a1450ba86ac1c7bc18daef77e0 Odd2.lean
+ef70d273ef94487b36faee3ae37e8e71d21fe3740047a79c3418db1d38775dee AuditBiclique.lean
+Recursive audit passed for 55 declarations in 7 modules
+'Tower.edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.uniqueFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.sublinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.oddChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.beta_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Odd2 with --fresh
+
+real	8m32.643s
+user	8m21.975s
+sys	0m6.751s
+SUCCESS
+
+62c44590ecd46977153ba5b56d19544d0e9e2190a5b60db8e66996442a873761 WireLength.lean
+f880d8a3e2f589e859ee69abbeeb2cd92c95f398ac86dd7408ec1f26e990324a Through.lean
+383342817f712d2ae15e5888f827e4ba93299f95698efb595fba0a8cf830675e Preserve5.lean
+5b6cbaa4892a785c7e66acdd56e2613b42a0bf44289dcff61eb3be5804f739f3 Restricted5.lean
+7864d56f4ffb969cf10dc42f1d7751a4fca50e6e611c20d5553983e3bb4aff77 Host5.lean
+42ddd1408e4a68a59a3755eab91a2093c328af80688bb61dec82cd78f623910e Tower5.lean
+07e20215bfc32539603d651268ce5e98196ad220f87276fdca96e04772d44e87 AuditRestricted.lean
+Recursive audit passed for 50 declarations in 6 modules
+'Tower.inheritGirth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.retainOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.raiseModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.fitModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.output' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Tower5 with --fresh
+
+real	9m49.641s
+user	9m32.003s
+sys	0m10.218s
+SUCCESS
+
+Second strict build and byte comparison
+Sequence41 checked
+Unique41 checked
+Digits checked
+Alphabet checked
+ModCounts checked
+ModLimit checked
+OriginalHop checked
+Full46 checked
+Cut56 checked
+Sides56 checked
+Select56 checked
+Cover56 checked
+Base57 checked
+Actual56 checked
+Skeleton checked
+WireGap checked
+Switch checked
+Height checked
+Traverse checked
+Selective checked
+Amplify checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Repeat checked
+Iteration checked
+Starts checked
+Excursion checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Coordinate62 checked
+Strip checked
+Contract61 checked
+Exact62 checked
+Full62 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Removed checked
+Information checked
+Unweighted checked
+Order2 checked
+Limit2 checked
+Source2 checked
+Odd2 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+WireLength checked
+Through checked
+Preserve5 checked
+Restricted5 checked
+Host5 checked
+Tower5 checked
+STRICT IDENTICAL
+
+c3a4e45c82698ccda18afd75e0667e1e565bb74bda5c7dfb369929850c6192ff Slots53.lean
+3e99edd4cd789cb8245077a2a18fb89dbf2ddf223a68f324e28b7c4daeb62e63 Grow53.lean
+2728e37cb6dec58f2b0a84a3ae446dff6998f707cb4b79c3f466b7d362df319d Orders53.lean
+add3eb5f20a139967315cf317bf1339b72b7aaac8afe0e10e26f7d1d3a8c15dc Limit53.lean
+9289963ac3efb2408a540a8d5fea43ec9d9ce645ce64202321eb7d8ca30725a8 Main53.lean
+b1308ea56b1ce13677da38cb70315dc4b5a1bed7085bf4b4139ffb64db8f4772 AuditScale53.lean
+Recursive audit passed for 75 declarations in 5 modules
+'Tower.requirements' depends on axioms: [propext, Quot.sound]
+'Tower.initialCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.family53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.original53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.main53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.scales53' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Main53 with --fresh
+
+real	9m40.517s
+user	9m27.603s
+sys	0m8.899s
+SUCCESS
+
+49147b0d2f65b2e86dbc19cfa6c75470a6420fb47fe6ddc4f85b8e6e4e58beb8 Minimum56.lean
+933496617b946b0ce29c82c4ea8f1483d4c0715107ce9a60f4c0d2d45010081c Loop56.lean
+5362e92f0e080641358fbdaba45de178dc958b5bd6cb74ffc34181a1ec025a40 Colors56.lean
+5fc39c4ead8c69b50ebb7e5d76050790da3e00e0f6953ffbcdb90c20044ae9ea Join56.lean
+48fe177c6305a73d055214930b41b9b495a41a1f24d1350cce43d77cf60d65f8 Finish56.lean
+4529d95d9caa8e07f9ebdd316ef2132c8f896f9d1830a2d90f7104c821f60bbf AuditGirth56.lean
+Recursive audit passed for 95 declarations in 5 modules
+'Ring56.tall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.circleServes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.exactJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.full56' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Finish56 with --fresh
+
+real	10m3.329s
+user	9m49.435s
+sys	0m9.811s
+SUCCESS
+
+e3f39ec4800d77f727b5b802b52fbfea293ef589935696d25462b5da63387558 Clock58.lean
+9ac53b60dd516a815b787eb840500e999f2d83658538fcff50a4d46426e67644 Corridor58.lean
+c39d8c6f529cac2c05a3c14a3db0e1dd2e9d07968ce7ebf1ce3418096c8ca251 Stamp58.lean
+f5b31b75227a28c4c10f5bedb6bf216b6b6178623d6f1c40f2740f0b49698ce3 Inside58.lean
+1c2b09eeb8e009526b7496036d4ec9bf0d3db3e4981dbe5fc1e60734e9761a40 Position58.lean
+37decb71180aa5ba9c460585498fb75b827c48fbf11a58e6fb83b004b159a8ef Path58.lean
+2f6cd897d1f733fc237f63728fd756fdf48d99f5eaf423d8d154ba02818f1e08 Lift58.lean
+d4ceb8ee83f19090bfe91eb803786a3236e68349b38dc53fb6738a5d91e82a4d Order58.lean
+069358868a9eb2f8730ccb320043a6d3289d47b69fdbaea27303fda334ec4e31 AuditOrders58.lean
+Recursive audit passed for 203 declarations in 8 modules
+'Tower.determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.canonicalPut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.propagate' depends on axioms: [propext, Quot.sound]
+'Tower.standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.cellTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.pinTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.rigidStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.uniqueBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.liftTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.liftFollows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.promoteOrdered' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Order58 with --fresh
+
+real	9m42.444s
+user	9m30.685s
+sys	0m8.060s
+SUCCESS
+
+2a2e1d4ed3ad92431dccbd9af1480e17736ed1985b26e8206482bc6168f74d5b Disjoint59.lean
+07234bc79bba40cba94aeae28811d2a63422dba5e4702144e1f48a149dca0b86 Masks59.lean
+95ca2692d3d462987bd89c1ea7913d103e58f971ca9e42668bdf66c32600e04d Child59.lean
+e4fc6833adaa83fc3be89f1d0cdd2f8963ac39c95c588e29722db64d5e9fafac Label59.lean
+b1e59e8633e4b30a494f80096c7f1af2a6de59febac22e2da2c99573cdf3fd7e Private59.lean
+98fc5469311fc37a6bcccbd65790be5061212fc3698c47e1c0a7a0acb0a8a89f Equiv59.lean
+51fcca89a890dfabaa7c022ca4cf0fb88b5d9f2d93f51e91e58da911adece718 Stage59.lean
+6a935d8320485543a64b78801394ed6ef14f18510a87127d97a00ea7e4296d55 Marked59.lean
+5a0ff666e3ec8aacee1eb47d22984a29cd1d7b472910c04cac5aee8b34f272cb AuditCritical59.lean
+Recursive audit passed for 53 declarations in 8 modules
+'Tower.permitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.matchStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.labelled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.matchDirect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.privateStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.pathCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.onePath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.fromBiclique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.replaceMatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.criticalIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.exactSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.markedHost' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Marked59 with --fresh
+
+real	8m26.216s
+user	8m18.474s
+sys	0m5.500s
+SUCCESS
+
+3acf5547afc49241c531310f0eba1d7d36246c480da8dd3856de8f27ee20a258 Scale22.lean
+45150d9b48f130ca43ad418c01d41246d775cdc5d6a70efd706e378e9ae4df97 Extend22.lean
+96eed260656ebdade8ed9056f434bd7d3cd4ddca6d5606e496d7d87d77c3ad4b Stair22.lean
+afb2883c1990fac3327e217ce69b9df6c4b5137cc9da5857b5bafe4fd7bd77f8 Separation22.lean
+5d58eb492d7ea668726fb19b9e2bb681d1b8a032a260d605efa2e699ea73e480 AuditLoss22.lean
+Recursive audit passed for 69 declarations in 4 modules
+'Tower.lower22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.twoScales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.coverXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.monoXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.slowXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Separation22 with --fresh
+
+real	9m9.171s
+user	8m58.522s
+sys	0m7.467s
+SUCCESS
+
+Second strict build and byte comparison
+Slots53 checked
+Grow53 checked
+Orders53 checked
+Limit53 checked
+Main53 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Minimum56 checked
+Loop56 checked
+Colors56 checked
+Join56 checked
+Finish56 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Clock58 checked
+Corridor58 checked
+Stamp58 checked
+Inside58 checked
+Position58 checked
+Path58 checked
+Lift58 checked
+Order58 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Disjoint59 checked
+Masks59 checked
+Child59 checked
+Label59 checked
+Private59 checked
+Equiv59 checked
+Stage59 checked
+Marked59 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Scale22 checked
+Extend22 checked
+Stair22 checked
+Separation22 checked
+STRICT IDENTICAL
+
+Combined 17-root recursive standard-axiom audit
+All together 5997 declarations in 279 nonempty modules
+
+5b88a18361ed26115386cc5183f05131b40d1d411980a8aeeeb3a13617f3c80b Visits23.lean
+0e6673cbdb3b0da9cd0c864fb109454a2d6526960ce7da548dd64dee01b62298 Copies27.lean
+a4aec166fa41117a9cbbbce0f6c01a092491ce2b4361ef1a7b7d801fdd0dc49e Census27.lean
+c5880774ddd4b511ec36c1928cf741986b5f19c106d2c0e8117116153111ee04 Dot21.lean
+a219c433b76ad919eed8eadb878f114673cb3b0590db549ed0824aa8c7e2fbe8 Double21.lean
+c20040a9ff70e5f36be8fa490426af039b7a1b0c468f2f34470e1328ee354de2 Vertices27.lean
+89b70e09dc2df771b1e1b68c1068db5d1ba1e059a82f5a72bfeea0fb2d68cf40 Density27.lean
+a0617d8fce47eeef2e278d4978651431c20682e1068282b6077f72847ef0a37d Round21.lean
+8bc4bb344b3a501686f88cba49650d96b5fce1217212ee93654b2ef961b9d183 AuditCounts27.lean
+Recursive audit passed for 72 declarations in 8 modules
+'Tower.tallyNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.singlePartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.doubleBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.density27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.rounding21' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Round21 with --fresh
+
+real	7m0.303s
+user	6m51.840s
+sys	0m6.048s
+SUCCESS
+
+4f80dc80486fa4c351cf7ba69ccc7732099551f1929a2f004a3dc8816fef5ffc Tips2.lean
+4ed6f330dfe21a7461c1282cc02b6be93bb2913bacfa53e845c528d85516087c TailGirth.lean
+d07a3e4dd844951f9d6955eee4fb5fa9f15d00cf0d914110b0d489d5cd75ef64 BudgetTips.lean
+52121ecfb8ae00d6db695a810ba140f929282b4d3ab88da80716f5222a431e84 DistanceTips.lean
+85c832968c0fbdd9810746bc63e3b87f9ce8aabc11829ac0573c215cec9ab2a0 Prescribed.lean
+d26cfddf748dbdac89d53ed61448ebdb826a56eb4308ca2964e60ac104cfa4a0 AuditDistance.lean
+Recursive audit passed for 48 declarations in 5 modules
+'Tower.tailGirth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.intro2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.intro5' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Prescribed with --fresh
+
+real	7m14.987s
+user	7m8.037s
+sys	0m5.288s
+SUCCESS
+
+4b6b79688378dad3d8b9f4dbfec9c63cab716d222c0d834bc502ddcc08d8868b LogChoice.lean
+82026ddd7a30e553e5de2d3c2aecef3431e9d85bdb25a3ad02f2db2bb89f136d LogOrder.lean
+a14a7b5e8f7c99727e208b476d0e4150a0526a37111eca51bb5134167f1bb64c LogSize.lean
+1fe6c93738879b33ace3503679aae6d06bd2b3f1efeeb22e1e40f27ae188c8e2 Rate211.lean
+5386f6f5beeb2647dea9946b6bd1b255b771bdae76463db625bbeab6c2625e21 Darts211.lean
+7b55e31cb3c8324293f67df4a528aef6a19389cab2eeecad2f1e8a0e0b549f0a Code211.lean
+f600c232021f564cb9d5e4fc32e7ea646de38f2994887f6b110ef800da3c70eb Decode211.lean
+8232028da4a0db6477b804165c67211a7a45bf3c6581a417a71aa2cc73c9a880 Steiner211.lean
+d401791b3d1d75474d3254885be420f24a2221071abbc54c26a7d0b7c51b0654 Quant211.lean
+e2342bf29125a6d151d0dfa098286a8e408f35a9e2214077ca53be648dfa487c AuditWeights.lean
+Recursive audit passed for 98 declarations in 9 modules
+'Tower.rate211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Steiner.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.polylog211' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Quant211 with --fresh
+
+real	8m11.535s
+user	8m1.828s
+sys	0m7.258s
+SUCCESS
+
+944842e18c50fc76e59f942c44e51c53eaa1a6dccf5ba9e302bf13538e39e9c2 Cross44.lean
+ebb3af90cd8934bead8f3f3347682762518ee9970077ffe464c3f95a7c2519c2 Visit44.lean
+4c161f4d7697d48889d44065c74e4659c75847876e2618bd956cc0bbba8452c5 Attend44.lean
+8809ff8a912d98f4a5eb0262ee13664c7331b2762d846be2ab0de91ad738597c Own44.lean
+865c8ca036a7082f9ec732d6476a7938b8fe247f1fcd490e4c46c9ebeca2821c Balance30.lean
+2ded78e873f4472fed5ac1b4b17a0367b682c638dce7dcad8834defd1e0c9a52 Draw30.lean
+1feabbb9835e2c45c786a4168913628a4b78965c47752ec6dd92c64d7a7d3290 Window30.lean
+54ca3cc259fab60f76d13f8f6fd222e38a29ea6bc28b4a873dad476e71fab8a2 Local30.lean
+8c53fbb478b161810d38a8a039c35b13afede3349fa4a0d14d12a9e96d4be60e Stretch30.lean
+96a5094941774aacf454dd5bfdca491a1c68ce3099f3da1e6fd329c873df3c7a Assemble30.lean
+ebade37c8461a950070dbe968766edb97fbfed0beee4cd84504ff253766fe516 Truncate30.lean
+90d4c97c71e897e9daf35712bb056cc33e065a061ee00c894132bdee8a050a5c AuditPreview30.lean
+Recursive audit passed for 161 declarations in 11 modules
+'Ports.corresponds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.attestedFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.ownership44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Preliminary.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Preliminary.stz30' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Truncate30 with --fresh
+
+real	7m54.123s
+user	7m44.710s
+sys	0m7.181s
+SUCCESS
+
+d4bd3fb9d80c828b9c32b8a9e1fdba59683a80813d93446e6d09a3402111262d Dummies27.lean
+83dbf57b2d11ff9b51202435c3596160f3cceff7e5038192cc35384face8bb1e Pad27.lean
+6fa54b9f01218cc9d4120f9dd55b3fed0e9879e4f6571639ad7b9188fd7f325d RoundSize.lean
+a936878d065a4da5a77dc4db32c8a12fbd3f170aabdde635697174239a3c9441 AllOrders27.lean
+9c858e0b84152aab9d3c7fecc4dc35fa6fe9e8775725379815537f254b0f2727 Uniform27.lean
+c1a35e4ae459a40917f8d8f787e8f314ff0386e3d7e72ec28e8d884197f5dac2 SparseIntro.lean
+a9e664ffd6e2ad926372de28f318eeb3e004635a240813781749a97cb142b3be EdgesIntro.lean
+c7268cb3f4872912bed8452ca5f3a94ea7cce60a3f181397b9a84efa04f229ce MixedSteiner.lean
+64b3663c178250c8f80784817a771a6653f6dbcc458966bec10cb39f00103244 AuditRounded.lean
+Recursive audit passed for 47 declarations in 8 modules
+'Tower.allEdges27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.anyAlphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.introGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.witnessSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.mixedSteiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.bitPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying MixedSteiner with --fresh
+
+real	7m52.251s
+user	7m43.527s
+sys	0m6.662s
+SUCCESS
+
+cfd5692751268d3af01cb0d583fbc51070007c9f1420e02ffbfc51aec576104b Drift29.lean
+b445d2e2cc829d5a86097043d621c4c52e06703b0e35d35fe7f99104f2146c37 Switch29.lean
+ad10bab1adb6a17a055048128e7d54eaf69d58874ecdb56e1c7bf40d1f0929a2 Far29.lean
+fa4eb3695525d49f30373da2a881d7c5f7e5b64cbdd19b6c9d8b699c36577734 Light29.lean
+2e53222cbf039eaeef98fa11dda746c61d3a8428c0b6b0c1bf7ef168dac34421 Stars29.lean
+47e22cc474bb7a70d82e7032eca7ca595ec9c902165ba4adac7c52942c6211d4 Midpoints29.lean
+2aec9459385b7fccf33c8647c376def2b654b8aa81313e54c72d4575de39cb4a Remark29.lean
+17cd48fd907274f84d4e22e1cf78a3dc4b4ccd3023c7a69f9cf31b2528c47baf AuditDiameter.lean
+Recursive audit passed for 121 declarations in 7 modules
+'Tower.Drift.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Steiner.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Star.nextSystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Star.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Remark29 with --fresh
+
+real	7m18.864s
+user	7m10.973s
+sys	0m5.838s
+SUCCESS
+
+f7fda7020bb1ebc7f0c5581b81426bd00cbc602c47f97169db8e31fdcc4255bd Growing29.lean
+0f7cfbc50706a6d02e82fdfbbfbe07bd0778e0e175e1fde69772c6c1c0201643 Spheres54.lean
+a9b070ea828a23f116e0ee27f03caeeb03cb0b607753c0f77635a4e820498a92 AuditSpheres.lean
+Recursive audit passed for 17 declarations in 2 modules
+'Tower.Drift.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.sphereCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.observation54' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Spheres54 with --fresh
+
+real	7m34.939s
+user	7m29.179s
+sys	0m4.656s
+SUCCESS
+
+bee9a9e63fd61a455525b2ceb95c91159e077a08da5b0644822a014a033b58d2 Cover57.lean
+29b3e1d904f40291febdc56e244695880a3609bdf3ebf46b66cda2829623f81a AuditCover.lean
+Recursive audit passed for 2 declarations in 1 modules
+'Private57.unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Cover57 with --fresh
+
+real	4m4.534s
+user	3m59.648s
+sys	0m4.014s
+SUCCESS
+
+Second strict build and byte comparison
+Visits23 checked
+Copies27 checked
+Census27 checked
+Dot21 checked
+Double21 checked
+Vertices27 checked
+Density27 checked
+Round21 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Tips2 checked
+TailGirth checked
+BudgetTips checked
+DistanceTips checked
+Prescribed checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+LogChoice checked
+LogOrder checked
+LogSize checked
+Rate211 checked
+Darts211 checked
+Code211 checked
+Decode211 checked
+Steiner211 checked
+Quant211 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Cross44 checked
+Visit44 checked
+Attend44 checked
+Own44 checked
+Balance30 checked
+Draw30 checked
+Window30 checked
+Local30 checked
+Stretch30 checked
+Assemble30 checked
+Truncate30 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Dummies27 checked
+Pad27 checked
+RoundSize checked
+AllOrders27 checked
+Uniform27 checked
+SparseIntro checked
+EdgesIntro checked
+MixedSteiner checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Drift29 checked
+Switch29 checked
+Far29 checked
+Light29 checked
+Stars29 checked
+Midpoints29 checked
+Remark29 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Growing29 checked
+Spheres54 checked
+STRICT IDENTICAL
+
+Second strict build and byte comparison
+Cover57 checked
+STRICT IDENTICAL
+
+Combined 25-root recursive standard-axiom audit
+All together 6563 declarations in 330 nonempty modules
+
+Full clean build and individual recursive audits
+lean --githash 0.12 0 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b
+
+7864d56f4ffb969cf10dc42f1d7751a4fca50e6e611c20d5553983e3bb4aff77 Host5.lean
+3e99edd4cd789cb8245077a2a18fb89dbf2ddf223a68f324e28b7c4daeb62e63 Grow53.lean
+4a382b54876b2351f3314a9da6fc022ad1be67b2f36ce9e307c43af22bb9a0cf Balance13.lean
+c97b12369f9dcfd565df7a1015329d1b3cfb814035ebae2bb1b54f38c8baad39 PortEmbedding.lean
+4688e50d3cd5dad57dc48c1b78253e605c301d79da38904a58a88de8a6f8a2f7 Base513.lean
+0a106393b39a1e577b7e7e7367cfedc31b034e5e0276b1e63c7153051a7a1451 PortTravel.lean
+4db2030e3471f0c7bfb57b3087e0e12f501722a1450ba86ac1c7bc18daef77e0 Odd2.lean
+e907bb8a777d770b0d5336548516769dbadd3add9093b236941aacf51178d2f6 Private57.lean
+067887867007dfd143c1edee3d2760a97867cb5825bd2fbe12a5c839aa709770 First36.lean
+20782e98bd853e9e71db92887d3a722fad211c955ca6722a84a7ecc278ab7638 Removed.lean
+d5e51e2086981f6c3b8d32e54a4081b81fb4c4c5c4eaef90483c30a9556807f2 CapLong.lean
+ede4c3825cc5b963c8d3f295b6517707e7e8ebf69708d0077366af48d7466d19 Hierarchy.lean
+62c44590ecd46977153ba5b56d19544d0e9e2190a5b60db8e66996442a873761 WireLength.lean
+98c0c2990b6b9e5b489ce34d48cfb4d7da1147981cd90ff3da5a9a17321dc413 Unique41.lean
+f3e50e0b29b431d5bbcbd5424f5596145fd486d95545f104f91c15b78059fe3b PortProduct.lean
+76597c0f9065084dd2b56f5c8706677b2faed0dc70d2a8fab95988974d3c7371 Sides56.lean
+7f27033d12165dced805bc549f1b1535ed1ab24fcd022e537b8cd9309aa60654 Endpoints35.lean
+942ece2e006a8123b7228525973a6c07975a74c6dee10340bac44fd5e346af03 Basin.lean
+6dce6d74ffb328f8628b5d7d5b7a8399f1d8feaeb45f830e3e038fa6083d297b Sparse36.lean
+3133f547db9b2ad9700345ac6826db503ee3080dff3b4e6acab419cf9d9f7e57 PortLift.lean
+1ff120ddee647b59c89cf0df605688b7eafb49feaa5f65730821856ee7741ff6 Wide.lean
+2382e588ddbcb4cde41923535b87ee440223453fc25a7b43c73b80a6dd8724c4 Base57.lean
+45150d9b48f130ca43ad418c01d41246d775cdc5d6a70efd706e378e9ae4df97 Extend22.lean
+f880d8a3e2f589e859ee69abbeeb2cd92c95f398ac86dd7408ec1f26e990324a Through.lean
+67409201d16799f34868975e63114663bd9337e90cdac08ba03676f3685f8e9f Higher36.lean
+0550aeec641919430c5bf769098e2331f845381d5309dbe93baededbad80b468 Strip.lean
+74e6789ca8d3f11035d4e9a5e7c308806a174a2f6955841b6effa481e388fbf0 Gap45.lean
+64d56bc0a31ed432481e76773e04cf88f6762df0f6b3bf5ef753c2aaf2ccf7c7 Ports.lean
+2aafc491d322f416cc671730310419a49876fd5177db185e736b9260b0d8b9c3 UnequalFit.lean
+1285f9fa1e066b2d49aabe3c9cc8fe302d5ba2e3a963da9942b186cce6b94e31 PortLeaf.lean
+4c144c3ed5ca8372ac933940e594444b6484b47635fb1663ad73973f71b7c649 Switch.lean
+e7688fb2d50690b1c6bc957d20c72373c61de8d012897af209678fdb48be2cee Retained22.lean
+c20040a9ff70e5f36be8fa490426af039b7a1b0c468f2f34470e1328ee354de2 Vertices27.lean
+944842e18c50fc76e59f942c44e51c53eaa1a6dccf5ba9e302bf13538e39e9c2 Cross44.lean
+3f62259bdde89e3ab49939fe34a12bab78a1184799de4429f2592d105fce278d Balanced31.lean
+a0cbf2622596ea7dbf982724680f90ffa5f5fec7fb9dcf2d29bb5fb96389e0e6 PortQueries.lean
+598d69f66c6f417c88e18f0ab1ffb886d5bf1a605185a1d295f7e86b0421c892 Starts.lean
+dd71b03deb8455d0efe21d669b3978aebddf161e4ce36902f13de422d123ef8c Alphabet.lean
+933496617b946b0ce29c82c4ea8f1483d4c0715107ce9a60f4c0d2d45010081c Loop56.lean
+6ed9411e91e142633aabc87d802fbd5656257fa66b3d6541ae1387a0991236e8 Rail45.lean
+25fe32328a9062266bed1864744650026d72f2b2e8a19bb5ef87d70fb7f0152f Improved36.lean
+d1433eb0edb3a0c4894882805afdb70f19fe799f3f30e556ff622b0690be6a32 PortReverse.lean
+add3eb5f20a139967315cf317bf1339b72b7aaac8afe0e10e26f7d1d3a8c15dc Limit53.lean
+898e64677bc216bddc1255d22ab70b47d351425a814d8a50e465517e36fba8c0 Coordinate62.lean
+9ad22dabff385e4d8c4c4a8222ab9974cd21523fa017057284e4273a52ac337a Unweighted.lean
+fa4eb3695525d49f30373da2a881d7c5f7e5b64cbdd19b6c9d8b699c36577734 Light29.lean
+4ed6f330dfe21a7461c1282cc02b6be93bb2913bacfa53e845c528d85516087c TailGirth.lean
+383342817f712d2ae15e5888f827e4ba93299f95698efb595fba0a8cf830675e Preserve5.lean
+7968b4c0bf60da8c402aa9537b33c96a3ec99051b402927396dbc547e72809c6 Envelope36.lean
+07234bc79bba40cba94aeae28811d2a63422dba5e4702144e1f48a149dca0b86 Masks59.lean
+f3b2efadd8186591a2d769bd953c6c2f9ec9f0a03f58db6f46a470f7b52f7a81 Skeleton.lean
+65d486d961306ebdbd2bb95c0675462be3b2f93939a6e250c2ed5aa1486cbdf8 Repeat.lean
+e3f39ec4800d77f727b5b802b52fbfea293ef589935696d25462b5da63387558 Clock58.lean
+c0f4d47253d8983134069097c76b84c326ffcb6663949dd7b75bf86c8d05b141 Detour43.lean
+d4bd3fb9d80c828b9c32b8a9e1fdba59683a80813d93446e6d09a3402111262d Dummies27.lean
+95ca2692d3d462987bd89c1ea7913d103e58f971ca9e42668bdf66c32600e04d Child59.lean
+9289963ac3efb2408a540a8d5fea43ec9d9ce645ce64202321eb7d8ca30725a8 Main53.lean
+07b17517df4d5714d4cea73db81f9fe5b1cb28a7ab5d9fd6dc56d62cbdbede7e Lanes.lean
+5fc39c4ead8c69b50ebb7e5d76050790da3e00e0f6953ffbcdb90c20044ae9ea Join56.lean
+6f752dc0cee175422ca3d385f163902c7e29264c422621e383cc47225fb0d567 Contract61.lean
+278d33230ec0218c8cd956ebc7249fdda73383293ee517b6423473a8b23daa39 Periodic61.lean
+c5880774ddd4b511ec36c1928cf741986b5f19c106d2c0e8117116153111ee04 Dot21.lean
+c18002e62e3a6b220ff9efac4917bb96a442b36cdb41f8b04753bc806fbdec33 Full31.lean
+a4aec166fa41117a9cbbbce0f6c01a092491ce2b4361ef1a7b7d801fdd0dc49e Census27.lean
+106f781ad4d1912f0d4014f8028a5334014adf1b92ecd7d078d50763b427f3c3 Lift43.lean
+2aec9459385b7fccf33c8647c376def2b654b8aa81313e54c72d4575de39cb4a Remark29.lean
+2b75ff9ec9b4970237684bf3f09f898235e532a8bfb157523c49c44d0d699d86 PortBox.lean
+aae18b051fb7dc32659a4c6c15107820ffa0e61abfcfd117d05b65972605cc0d Monotone515.lean
+42ddd1408e4a68a59a3755eab91a2093c328af80688bb61dec82cd78f623910e Tower5.lean
+b1c1ef99455ec38b8812fdfeae07dd0bce8e9355ed885a9d9436c750933f22ad Order2.lean
+9629d9fc4fa84b8405b682e4b2397565e4b7009436bf8aef35b514bcc489525d Cover56.lean
+afb2883c1990fac3327e217ce69b9df6c4b5137cc9da5857b5bafe4fd7bd77f8 Separation22.lean
+ad7fe4fed722047c667d522a36c1002d91d5bff7bd2c26b7555ff45441bc289c Variable36.lean
+1f657c7c1bfefc557122cfeaedeb9e905fc83d606d57292f6ebfb1e6d3461c03 Geodesic43.lean
+f39db45d174fbaab6109a4d1291e89736866a86f4004a325654a8d1c5f886ed6 Price36.lean
+5b6cbaa4892a785c7e66acdd56e2613b42a0bf44289dcff61eb3be5804f739f3 Restricted5.lean
+a0617d8fce47eeef2e278d4978651431c20682e1068282b6077f72847ef0a37d Round21.lean
+d3647ac0955dda433bbcb3f216e23c13b68cc17c6fa745c2e3d8ea298223f691 Stitch31.lean
+a9e664ffd6e2ad926372de28f318eeb3e004635a240813781749a97cb142b3be EdgesIntro.lean
+e4e81c1f01946a58d5ab78c1a3f1ce1b19ac1ddf0b38f81005be83d858ed5f07 PortCells.lean
+75303c9379edcdd03c0184c75632f48dea84321db09878825c0b5a72db5f669f ModLimit.lean
+83dbf57b2d11ff9b51202435c3596160f3cceff7e5038192cc35384face8bb1e Pad27.lean
+54ca3cc259fab60f76d13f8f6fd222e38a29ea6bc28b4a873dad476e71fab8a2 Local30.lean
+85c832968c0fbdd9810746bc63e3b87f9ce8aabc11829ac0573c215cec9ab2a0 Prescribed.lean
+2f767c874677c68cbd918a565f24b20a96e28bd0e92bd7f1a2f0d697687e5594 Original46.lean
+455f40c4e43d745a02e348510424627973667c5c323c696701fc7e79e5b41d7b Cut56.lean
+0727015d1b0c478fc54772b34722ec7cb37bf42c0c8411b3fd1f240542d34ac1 Simultaneous36.lean
+b1da835b3f9b8ad9ee49afccb996affba3c9c232aa4c638f52f84109587d898e Full62.lean
+013bec6582799aded097c1bf3df03988742f9ca5533ee87cfac7241afd437400 Height.lean
+f7fda7020bb1ebc7f0c5581b81426bd00cbc602c47f97169db8e31fdcc4255bd Growing29.lean
+855ac4d80b063d695762dfec3950cf0681699d224641460a1a1721d983794c52 Excursion.lean
+96a5094941774aacf454dd5bfdca491a1c68ce3099f3da1e6fd329c873df3c7a Assemble30.lean
+ae338a3bac648aa682ac31ecd6f328f14cf9580c7b0f0bcb71d49c49dc547dbf Traverse.lean
+666078ebec5d719f82e55d744bc0bdcb0e69350d3b7468ce919dbcfb353ac458 PortRail.lean
+5e6dc2c1adbfe32f475f86a17d765f0bf66858caf692277c6c9ad84bb1d701b3 OriginalHop.lean
+8809ff8a912d98f4a5eb0262ee13664c7331b2762d846be2ab0de91ad738597c Own44.lean
+82026ddd7a30e553e5de2d3c2aecef3431e9d85bdb25a3ad02f2db2bb89f136d LogOrder.lean
+c30bff20891100a13eef59717f865c64d6099a8e7b0e19d1d600604af254d6d6 Digits.lean
+ebade37c8461a950070dbe968766edb97fbfed0beee4cd84504ff253766fe516 Truncate30.lean
+c42c6cd54f6067f45bbcadfd0401a375bed2929c425ff14fbd930d93cdc95f3e Substitution43.lean
+28f7f17e44a532ea2a70e2adca3de114572e166e9ef7b00fe905913b47d59200 Build13.lean
+89b70e09dc2df771b1e1b68c1068db5d1ba1e059a82f5a72bfeea0fb2d68cf40 Density27.lean
+d308c0ae4e8737bcaf7e116577780e4f28f4eea37657c91b5ca9f09da6bb79c4 PortPad.lean
+c3a8ec25ff45b53993b55de2308773b106eb33c46b6ae464f35bcd09c05e9b17 Select56.lean
+e4fc6833adaa83fc3be89f1d0cdd2f8963ac39c95c588e29722db64d5e9fafac Label59.lean
+6420e0ba1a81bdfe69fda0ea9591a0fb26f1fbea25e5677dc709f838b187eaec Iteration.lean
+ecec1519016e802e8d1ebd130603915c32a9fa5c036e705e27fc84bcae128e3d Modular21.lean
+a432e497142364627e8b6c60a390df5a0e71a85a33df6655d8461b82b85e554f Exact62.lean
+cd6e7a1ced9db42f0c0c8cb4fb52cc4fbe56e8be5c16fc19e380b75eb13eb6f8 Rates515.lean
+17c98ca8cf65604c97379f1a4e01e1240ea887066db9d1333c6fe85d40ab2660 Geometric36.lean
+3e93c2a3a9e85dc4ae623bcef726397a56c5f30b757d7ad86adce25376a74051 Cells43.lean
+8570ed280a8f8ae692b614fd4611305fd9422826ec0b9893c00da61914e8257e Limit2.lean
+bed79b04316574eb784c8ae7c652f9b88b307066c75d7d384f32d4d3941eef34 PortProjection.lean
+6542b55c06da25d8b9b0a5f57e504e5c1fb822ad75be787f79ef41efcbe76ba0 RandomLanes.lean
+8d18b7c907a4cc67e299a7200d887007924141096d8aea7ecb04b5a2b32b1655 PortCount.lean
+5f82376365b71cb47cdabc086479b0ad8afddb66826f3f25e38b0ee29cbd0645 Ledger.lean
+0e5f546af843ea30fe78c8da3707375fbf9b85635626ad56776adc6b7cb63b3e Probes36.lean
+77f02199d8a452a41d2377922fefd1246bb00b3ead5dde627a130d10825f8dcc CapProfile.lean
+c7268cb3f4872912bed8452ca5f3a94ea7cce60a3f181397b9a84efa04f229ce MixedSteiner.lean
+1feabbb9835e2c45c786a4168913628a4b78965c47752ec6dd92c64d7a7d3290 Window30.lean
+b97657c6cd88d203f4b34e7b6eb947ba548ce620b2f3a80a4d70886f9bc49a7e Packing.lean
+ef7275c7c3ac14fb3efc928bf2b44ea8a3c9496a778d244f47928218d6a4114e Paired36.lean
+865c8ca036a7082f9ec732d6476a7938b8fe247f1fcd490e4c46c9ebeca2821c Balance30.lean
+0b3d18b08d4a4ed292118d5e97c8da7765dccf78e1d9b1c08fc29dd08d1b7801 Sequence41.lean
+32419c7641109162d59fc1dc784f57c57c9f0cef87afadde0c8aee32dbfc2889 WireGap.lean
+bacbff926bf547f662f13eca6b0c844fea57b3650a77214105b8d1f42e3478b0 CapBuy.lean
+c6cb2eee8ecce026a94f106774f3c4db317f24c9a46a3cf404506a42820f3205 Full46.lean
+9c858e0b84152aab9d3c7fecc4dc35fa6fe9e8775725379815537f254b0f2727 Uniform27.lean
+015fce54c8b5de5514abf3e64dc72f4fb65601b1a8c0156ac95374bc058cb7aa Mixed13.lean
+8bc0f4a99f0e6d4cb9454e43cea4d1cebe3e26816c202ef0d8da64019dd5c33f Cost31.lean
+296d3e60802cebf50820d7f7edce18cfcc8d3b2cd4ac8004233593c32e423507 PortPaths.lean
+b3bd44bd579cb6307e9e900e080b772fff926f65a8ed3a3a7515908bf0c790da ModCounts.lean
+5b88a18361ed26115386cc5183f05131b40d1d411980a8aeeeb3a13617f3c80b Visits23.lean
+c84a6271b4f2e5c7e205d2bc8f1e06eb5b6d7389f78d076508e19e42abbdf414 PortTable.lean
+1a2b260761cc1f8ada1ee5a6fd94397250727a02a9b784f6f8bf1669b90b57c0 Selective.lean
+7683aea99b11cf8077d56d039cef85cf4b9ddf1537ad207d2606152ec99f3ffa Stages36.lean
+6a935d8320485543a64b78801394ed6ef14f18510a87127d97a00ea7e4296d55 Marked59.lean
+152f79d42476852f08b8810da6da3555f91d4c71e07ac8ca4ff472443cbcc840 Law31.lean
+395e1eb5586607233739cfb73b11487827de120778b252958daa445df3dc0906 Mixed.lean
+dd0b7952dcf543e27af3b979af25f19612a2613c30819bcabc69c38ffb108945 Both.lean
+1c2b09eeb8e009526b7496036d4ec9bf0d3db3e4981dbe5fc1e60734e9761a40 Position58.lean
+7ecf2fc4bacd34e9709c16a9c0829685b253279bf8c4dc4e836a0b653da64aab Independent13.lean
+2e53222cbf039eaeef98fa11dda746c61d3a8428c0b6b0c1bf7ef168dac34421 Stars29.lean
+95c668004bb08fda19d962809d9800a4bd7f39303d53b719f43b63c1dbe20d8f Failure.lean
+a68e53716685b869702e710b9d4f8ce74782143667931d15c58f7127bbd20709 Charge31.lean
+8906f9bf7ecc0e9bf2a053167fd4ac08acfbbffa4dcbb8e8b1f935d668cde45a Common36.lean
+399716d49ee474e10a479e9e9fab69fc15261a0b8f2e44ac006ed9a45124e114 Whole36.lean
+47e22cc474bb7a70d82e7032eca7ca595ec9c902165ba4adac7c52942c6211d4 Midpoints29.lean
+b445d2e2cc829d5a86097043d621c4c52e06703b0e35d35fe7f99104f2146c37 Switch29.lean
+7b55e31cb3c8324293f67df4a528aef6a19389cab2eeecad2f1e8a0e0b549f0a Code211.lean
+9a8d66ff9b388188c01ab531c5ca8c5e254074b2799d56152b2e409e4ca4f694 Original43.lean
+63ac4e81f1866506a0b8e48cb2988c8cd14ce79aab71d53d52aa91b4dedcddc5 UnequalGraph.lean
+54187c6f2e925f74d0e6baab3209ea6fa57339751a05b33b979c2b5db65e30be Uniform36.lean
+0f7cfbc50706a6d02e82fdfbbfbe07bd0778e0e175e1fde69772c6c1c0201643 Spheres54.lean
+b1e59e8633e4b30a494f80096c7f1af2a6de59febac22e2da2c99573cdf3fd7e Private59.lean
+2728e37cb6dec58f2b0a84a3ae446dff6998f707cb4b79c3f466b7d362df319d Orders53.lean
+27b51ac5a1a9e1013f4634993b5c6453cfce5fbcdb9cedea65257a59ecda1a57 UnequalPorts.lean
+a35cf581af60d08ec99b488cf0c8b6da45790e39eb2f3d124acc01fc4902b93b Random515.lean
+b9e465e2919ecf32d7c750475ba5f209c09f376be0627f6cd7cfce51fe3986b4 System13.lean
+8232028da4a0db6477b804165c67211a7a45bf3c6581a417a71aa2cc73c9a880 Steiner211.lean
+db2f1934ab306834256d8913e64a082dd94a30f06eea9408df0b2e5c45092037 ProductRC.lean
+2812ec8ffa7dc1a598eff581dd6b97abb6a6b0d4a882b8dd1399e4ca2d66c58b Amplify.lean
+36c8e00f6bfa74d4ca764d52bffa0cf714fca6da1e5df6d6a6aa5a5ab0c0450d Accuracy211.lean
+0292ee01fa960c72579083c05dec1fa22bccf5ad398176883b047cfd81da7f87 PortChain.lean
+1fe6c93738879b33ace3503679aae6d06bd2b3f1efeeb22e1e40f27ae188c8e2 Rate211.lean
+6fa54b9f01218cc9d4120f9dd55b3fed0e9879e4f6571639ad7b9188fd7f325d RoundSize.lean
+a14a7b5e8f7c99727e208b476d0e4150a0526a37111eca51bb5134167f1bb64c LogSize.lean
+8c53fbb478b161810d38a8a039c35b13afede3349fa4a0d14d12a9e96d4be60e Stretch30.lean
+2a2e1d4ed3ad92431dccbd9af1480e17736ed1985b26e8206482bc6168f74d5b Disjoint59.lean
+8af2c17c2eb7d3a530caabff3658ad1b4054c9f2493c4fc5f50bfed25a15a726 Joint35.lean
+f600c232021f564cb9d5e4fc32e7ea646de38f2994887f6b110ef800da3c70eb Decode211.lean
+5362e92f0e080641358fbdaba45de178dc958b5bd6cb74ffc34181a1ec025a40 Colors56.lean
+49147b0d2f65b2e86dbc19cfa6c75470a6420fb47fe6ddc4f85b8e6e4e58beb8 Minimum56.lean
+123662ddfcd07b03583ed90a0152af5e4893ea696c44791296b1c7f120e05356 Chain515.lean
+d4ceb8ee83f19090bfe91eb803786a3236e68349b38dc53fb6738a5d91e82a4d Order58.lean
+c5740ab59ae9362855d60b81cbb6528a2bdd10209728d95f96462f7d70b205d3 Accuracy36.lean
+96eed260656ebdade8ed9056f434bd7d3cd4ddca6d5606e496d7d87d77c3ad4b Stair22.lean
+4c161f4d7697d48889d44065c74e4659c75847876e2618bd956cc0bbba8452c5 Attend44.lean
+cfd5692751268d3af01cb0d583fbc51070007c9f1420e02ffbfc51aec576104b Drift29.lean
+84da7fcc51a14c69153427fc33d30afedbe6ebc0f77ccc96e0052b6ad50b035f Owner44.lean
+2f6cd897d1f733fc237f63728fd756fdf48d99f5eaf423d8d154ba02818f1e08 Lift58.lean
+1da31cf2f67d0a8b2f181e62880bdcf3842fb2f8984661c39abf0d227065d335 Coins.lean
+e47888c5af5162aae6af763d46b378a4510d281725b3eae1663be7c5f251897f Volume.lean
+5a0dc8a70f90e2cf21b388cee50fb210a933aa611818259f29cbe9048ae46186 Shortcuts61.lean
+a219c433b76ad919eed8eadb878f114673cb3b0590db549ed0824aa8c7e2fbe8 Double21.lean
+ad10bab1adb6a17a055048128e7d54eaf69d58874ecdb56e1c7bf40d1f0929a2 Far29.lean
+96ed9b2f157a76893bcdbb46a247a7fa50032deb3a5afecb4ff9668c540d0a87 Walk13.lean
+17b721a5873fc96a4a1e200599f5966f595373def8c3c2684c47690d31e9b74b Rates31.lean
+f5b31b75227a28c4c10f5bedb6bf216b6b6178623d6f1c40f2740f0b49698ce3 Inside58.lean
+2c6358f02ac6fc8d0f176eb7db07ff438c40dd0a06e083880e0eef6ada0055ae Exact35.lean
+c3a4e45c82698ccda18afd75e0667e1e565bb74bda5c7dfb369929850c6192ff Slots53.lean
+ebb3af90cd8934bead8f3f3347682762518ee9970077ffe464c3f95a7c2519c2 Visit44.lean
+e943dbcf5646c71cdb5c7e93bc125aabb227e346b6af9360a2e925fc0832f232 Review36.lean
+d3e91127ca890055ee4f00a6981f87de5fe60ade810804a62917b31bf5d42917 Strict31.lean
+5292839318055e1b509cb38c43949e0a6a6ab9e069ce264dca0bfeec7638e8de Scales53.lean
+d11efa0688cf7bb30580e1251037e3dab2d9cf53ee8505ad28571509237d7e2c UnequalPath.lean
+db13c0a01450ef0d41039b4685e533a57be3d88e6debd21cdb971d4b0781a459 Terminals56.lean
+52121ecfb8ae00d6db695a810ba140f929282b4d3ab88da80716f5222a431e84 DistanceTips.lean
+d6d33cee3a999d640f7b923de39fe980b8c2c56930bfa11ef76527a2dbf7f8f4 Information.lean
+91aaeb3360443e14f053e5585ad096723f91f5c133897cc44662c01d741c0e8f Cap.lean
+77be377aaf32a5be3a0750b5b5ceabf4eca5f00be186c4dcffd7cc42a0b73ce9 Toll.lean
+a936878d065a4da5a77dc4db32c8a12fbd3f170aabdde635697174239a3c9441 AllOrders27.lean
+4e3168355fde00b05a968822a706ae969a5046aab67bd96a6d73f809c98592fb Prefix31.lean
+0e6673cbdb3b0da9cd0c864fb109454a2d6526960ce7da548dd64dee01b62298 Copies27.lean
+51fcca89a890dfabaa7c022ca4cf0fb88b5d9f2d93f51e91e58da911adece718 Stage59.lean
+bc41a5ee2bbd2d821f0a5a9defa84a92785ab5f988e970a44b217e0159cec034 Two36.lean
+d401791b3d1d75474d3254885be420f24a2221071abbc54c26a7d0b7c51b0654 Quant211.lean
+9313dc5ab9f0029f382655ffa77b1bf689d572ed311dccf5117ba5165edb18f5 Plateau36.lean
+4b6b79688378dad3d8b9f4dbfec9c63cab716d222c0d834bc502ddcc08d8868b LogChoice.lean
+6ecda85f12b73bbaa45c84d8b27a6157ff4d81f79cf1a9d053fd5c816b1753c6 Invoice.lean
+ea2e79ecf6ac078c6750a71247e91f310b2b6be9489593bff8972000dbe7f04d PortTrade.lean
+7079a2ea8d5d83127f6c1fb50752cc957fc4d1a864fabb0bef8e3d83255a2397 Stage13.lean
+719e20a979621b41369a1a3cbcb41c794188fa31d8a06c60dab6b9adb75f6226 Source2.lean
+bee9a9e63fd61a455525b2ceb95c91159e077a08da5b0644822a014a033b58d2 Cover57.lean
+dc5478d557c8918c3cff0d26a61461a214fcd46bb606de5ae5f3998935e60226 Bounds13.lean
+24cc41372dc1477cc24c1bfa0e3f3ea61771d1ae65bd2716ed12cb66e1ddd580 PortCopy.lean
+4f80dc80486fa4c351cf7ba69ccc7732099551f1929a2f004a3dc8816fef5ffc Tips2.lean
+b9923e18dfa43d7deefd9b7ab227f06763b1969e069bc85af806f1c82b856837 Actual56.lean
+2ded78e873f4472fed5ac1b4b17a0367b682c638dce7dcad8834defd1e0c9a52 Draw30.lean
+48fe177c6305a73d055214930b41b9b495a41a1f24d1350cce43d77cf60d65f8 Finish56.lean
+07c608fa85e4862179f695763c435fd93614f6f12e59eacb686c08e029470d3d Reweight.lean
+c39d8c6f529cac2c05a3c14a3db0e1dd2e9d07968ce7ebf1ce3418096c8ca251 Stamp58.lean
+087ded6120ef0539c4e85fc191f051abc96e9ab816bcb8c5a863bf01d5953bc8 Schedule31.lean
+9ac53b60dd516a815b787eb840500e999f2d83658538fcff50a4d46426e67644 Corridor58.lean
+c1a35e4ae459a40917f8d8f787e8f314ff0386e3d7e72ec28e8d884197f5dac2 SparseIntro.lean
+37decb71180aa5ba9c460585498fb75b827c48fbf11a58e6fb83b004b159a8ef Path58.lean
+3acf5547afc49241c531310f0eba1d7d36246c480da8dd3856de8f27ee20a258 Scale22.lean
+d07a3e4dd844951f9d6955eee4fb5fa9f15d00cf0d914110b0d489d5cd75ef64 BudgetTips.lean
+4089e3f3c2c43c36d1d1303244df41d6a74fdad29bd09c55ea9fb562e89849dc HierarchyRC.lean
+76d3ae7ab8d2318f9a3457d623255eb4825de1c85b59db757e0339e3aa4637fc Remark514.lean
+98fc5469311fc37a6bcccbd65790be5061212fc3698c47e1c0a7a0acb0a8a89f Equiv59.lean
+5386f6f5beeb2647dea9946b6bd1b255b771bdae76463db625bbeab6c2625e21 Darts211.lean
+42aa032cab9c2967a7796a845f4fff1cca11f6a5cf30d72ff443ad1b21ddf8ac Sweep36.lean
+9a51f48101c3f2f21725ba665a2af33ae8a8a3ebbae085d65c3ef44c468a089f Hierarchy/Line.lean
+a30286fee78c243532b520e23569fc94a101c9b2376ffb3d3c7745ec4880bbe4 Hierarchy/HighOracle.lean
+fba2184b678f25d3b1d2a65c4f304481d6ffbee1e12352f212172fc50a8c5e04 Hierarchy/Basic.lean
+e0600f129dcd44221ffad8e23a2aed2d9bb0aaf6592b31d89ea86ef1bce30eaa Hierarchy/PromotionChain.lean
+3271f004cf547bf3efc46c62b686723cabf51d91e228f5fae7a723f562f26067 Hierarchy/NoSmall.lean
+8f3dbcd5195d2ac9c0498cbdd15065bf72e25eb7afae164e89eb2a26cc7a1dc7 Hierarchy/StrictValue.lean
+6fb5b4f612a2933950547079f2fe51cfd45d080561aa665088096ca8c1c439fe Hierarchy/HighSchedule.lean
+6eb1afd83e6dcfb91f5d12f365c9dbf118aada16bc305e393d6778d081cc9f9e Hierarchy/Global.lean
+f53c4480a94db7ec256c20ce1c0150235d52652c90a6035e998b8adbba9ef21d Hierarchy/SharpDistance.lean
+44063c15ebe28113b33140567c58b342f378b81402b4c543bce6abbe808c01e3 Hierarchy/Shortcut.lean
+778ee305b86ca3f384ea35dd2197973beb66697fef40794d177ea4831d8847cb Hierarchy/PromotionCost.lean
+8e8f64dde6921f4c57656c071d4dae7213790f4d95ce3c47a6faaa980ba39c5e Hierarchy/Family.lean
+38e3b76428609e37a649ef5343b4cc7fd88a0f9c73e5635c7e6dcbf8cd3f9a6c Hierarchy/HopPad.lean
+6a2e357cfeb96ae63712ef3c09f6a10b732fbd393876d693824cc7704e76aa45 Hierarchy/Peel.lean
+c4be9ae5f0766ef740ee8774ee3a28f79a3367547e2773840509d44315dab000 Hierarchy/ProductGirth.lean
+131bb6cd4250624771572a63203b2d56b963bb62d37a3aaf5ea76b6b204c3c4c Hierarchy/HopPack.lean
+c0d9a9b8f80ab81c0a3e2a9a97125fe7e556db37b514186ad4b8271405c0831c Hierarchy/LongDistance.lean
+558019f93d42bfaeda583b31c4aefcc62cef0a94c8d2f82a788c46580da35fd5 Hierarchy/Thin.lean
+67788fcab6e763d7975473b6179f5aaa589537fd217142ce61d4f6d047b6fbf0 Hierarchy/Sampling.lean
+d5883f62b233ccba0f01411373453f0e4e236c2e9f57ac4a8a467857925810c8 Hierarchy/FullScale.lean
+8ae7f5bd4edde8f20260a05d0097edc063fd0c3edb0aa02b5222efdc183f2e00 Hierarchy/Reserve.lean
+d396fb5f107ed921fee220e73f66f13dd5905ac66afd66318332909d1b0a06b4 Hierarchy/Sublinear.lean
+6ad46c38d401da5254fae19be480131581177321c8d3aad521e2ba58ee9863c6 Hierarchy/Rising.lean
+2999c096c254ea3680917748c973755298e200b78301bd0e71e4deac755f8c3b Hierarchy/Construct.lean
+1d1f01083f6f4b237fbd269fc81bf7fcde82e8a0f296cf5b266790b6bf2619b7 Hierarchy/SharpTheorem.lean
+a5bb6af2226ef088314831cda1a884f62f0ad95fca6261ae10a4aff7964833d2 Hierarchy/PowerRatio.lean
+aa6f6c0a82bfcd7520fedcc28eb9802f1d45d93e720c01cfc82a1045fa3acfdb Hierarchy/Padding.lean
+1fdc4c95e2640615252ae93d99e9115d8efde4aa0ff27985947cc3a0e4335bc7 Hierarchy/HighFamily.lean
+061296fff26973ded9f7f7acdf66338cf0ffb9f834d35006700672188ac5a0b8 Hierarchy/Stretch.lean
+8c1f913adc58a89534198dc832d8e6b8bd9ce5b672c8b86c2bb2d5a05a9fb775 Hierarchy/ShortcutCounts.lean
+0b211cb679255fa70a25fe1db00d6b1530959b228c14067b822d7f2d29f80b22 Hierarchy/Prune.lean
+8efa390893b2373008fd801eb9376fe6984ac6b48d7972ebaef0b2a5a98dc975 Hierarchy/LongEnds.lean
+a7a50bdc131df389536e91957a94f62878041321bcb8453f30b3b8fd13a347a2 Hierarchy/StrictBalls.lean
+84286aa3ee5f5e9d1dc4467250fbd76f7614c22af8e4372124ed64a534c1e0b9 Hierarchy/FullBudget.lean
+49a4791fdd032bb0b5873e55f905b8bbc118e3cfdc030f607776fb655ef7fa46 Hierarchy/Schedule.lean
+41b18999cf5e3bb676d94a7994d91cab71840629e08d0b0dbbd36dd9783cbfa9 Hierarchy/Epsilon.lean
+6070fcf8f7035f413ca7fe9f5d297aca83750eaef268201f750fcc48ab378f0f Hierarchy/Stage.lean
+eae79c04680ec2479b791f31c019849049dcda1433bdeee8164510bafed19201 Hierarchy/HighScale.lean
+a92a9ba72509725d6d8bc79a659b8267498bb0b08db7f2af563bbbcf04a8a113 Hierarchy/Recurrence.lean
+9558963d717d0063f9bf9f0e8f9277f603e9965cbbe1a28803fe540aba97ae7c Hierarchy/Expansion.lean
+274d66542a246e4eaa0c76b9f4bd2fc4b204628c63cdf3fa57bf060671170874 Hierarchy/HopLayer.lean
+e932b247306eb95c12211d9016c925aac0054998cb3bd37835fb5c1bb36b02a9 Hierarchy/Size.lean
+c40c63207f4105ae47880e628f23103ce923b80863a347fa4506eb3f29df50dd Hierarchy/HopCross.lean
+66b4e639fd74e63a62dfd50cca8add3fa32f5dc5acc464d95acdb2e4e8ec1646 Hierarchy/HopBuild.lean
+6715f3307a0a78fb018dcc76f7fb01342bc22c351fe83971206011f7c4d5f5a5 Hierarchy/Hesse.lean
+66e54912db232f78cd558465c814b9ef540b7405f056ed184259a8049cf7a4b4 Hierarchy/TwoEnds.lean
+e15eb71ee0b964562c42a4c11f4de440189172e8fda8df3a1e6dc1fb55ee0a8a Hierarchy/EmuBuild.lean
+a9ded165f3912311999fce7930d19d9da696d59914b6557f69f55b7dec4e1194 Hierarchy/HighEmulator.lean
+3c9026cde35efbc81e9389572bfd284802aaa469615011e2ba5d817b83a38c75 Hierarchy/Charge.lean
+da42ded4af6b55e26ad42b7bf22875fac7dfcefc6693ebaf72cb2a4d68aafcd4 Hierarchy/Track.lean
+d2200d8b6bafd9a63b091defecfd107f26af563a30b6dc5e75ba7e0807942549 Hierarchy/FullLocal.lean
+a8ba9238604b5819d6bb626975c5bb277f40d9e5e447ffe049abf100bfaa56a7 Hierarchy/Extend.lean
+8f0ff9a58d22b430cde8f707c042ca89389a1de0854391ffc34dee2cceba0c5c Hierarchy/HopBase.lean
+03625d9aa11cdbdcec63f6e56cfea00649264ad0124ca6914d91ecf1850485a6 Hierarchy/Packing.lean
+3a5d2b9cef6555f2d93ca34bfeaa34f0c5ff6329d9ab8f35997d892e5aa19c04 Hierarchy/HopScore.lean
+292b717dab10c13b82faaed2de2a54388800f343d90eec7c08c2153c682eadd1 Hierarchy/Corrections.lean
+6e0270b9d9eae24ad0a5906a93b796f226bd8fbcfbb04f45cef61abd59ad7212 Hierarchy/HopFamily.lean
+cf1fbe557a0af606e6a950606fa1dabf49ea3d75943896b696ed6d5dd551db71 Hierarchy/Clusters.lean
+38a2cd2fc58cbf708e2e59af140007afb43f74e94851e400ec66e5f1f88c592a Hierarchy/HopTheorem.lean
+1ac64098aa6224d9b4c507458a6ec86946e7b10b024267777c594549948dc2f4 Hierarchy/Mixed.lean
+12ca2376847342e8a7a4c065acbfa88f8aa90fbc9837a1eb8ca1ec3f0cdcb39e Hierarchy/Core.lean
+7629179c2c32e27bff08f069ed0da9f82a47b90a7e38249701fc2a782056e69b Hierarchy/Paint.lean
+db98df37f4ed48c419e715be0e715853e9ff1cd093a3fad29434eaea59681ad0 Hierarchy/Buying.lean
+b4706d8ba5b3d772f8c4f9209d1821a40b0e469dff15adee36c21804ad2b131f Hierarchy/Intervals.lean
+9bd91f4b30488b3e0281cad4a6d03c562168876a0f2125eaa48aae2ce6ce08be Hierarchy/HighSpanner.lean
+427e63c11dd7a1af027e0b3fc88f6b773fce4b99364ae031f4038ce062a076d3 Hierarchy/Forest.lean
+22a702de187da93b8801422dcbc68bd2eb4475f79732b584a01a264fc1116a0f Hierarchy/TwoRegimes.lean
+1500230b23be5f21c1e6e0375f1b55a3e67dbf86a166b9c357bd49abd9f0913e Hierarchy/RandomSpanner.lean
+da1cfc9fde77ea59b3c7fe1050b75f3e1ffdffcc65c16df94be028c9a0511ae5 Hierarchy/Geometry.lean
+c3b25515eb72610ad8ba9344c4c774b4a70711657c8d7ea8d2ee1d3590c32198 Hierarchy/Fidelity.lean
+961d6c2b937f05045f4758f671d3cc013881156b39282597bcfb447c67060605 Hierarchy/Wiring.lean
+6c9ab3f270a32bdb3705eab80cf341789f537bcbb0503498a98a918e2e6a968c Hierarchy/Paper.lean
+ae00ec77721ab309f99bcff04fb1bb102dca6db388f3f26a572c0aa7230d4c30 Hierarchy/SharpRate.lean
+be9f6f04d0ecab07d6824c2d0917ffa7c1594ed413f95f549c211842b9612e31 Hierarchy/PromotionBuild.lean
+ca92aab2e899993d8ff67b0310c0aaa68782d63aaf8b64479ba5b09c5b5561ff Hierarchy/HopMetric.lean
+0ec2e49dfee30f197fcc2a9981bb2e12fc6388820f5e8221f61d91b1555d18d2 Hierarchy/Counts.lean
+0aa90f9950d7a4f0141eda7ef2d549f522190e6e8e537efba766514fe1f6e5f5 Hierarchy/Clock.lean
+49bf84169606f77da505120f6dc1f348cccf641f2d49547df52d837aea03a24d Hierarchy/Bernoulli.lean
+043d3610f764f254ac470f14592176542b9dc8f2e5210e48869c8c5e81b92604 Hierarchy/HighTheorem.lean
+6ab1e180d9ea4aff8ecf051070c2695289de40ec84fff2858777b60ca7c2efe1 Hierarchy/HighCount.lean
+bbadc3b6c0de7ae7dd2187e613b6822e044f3bb095af50d080322d0a8c00ce5a Hierarchy/UpperTheorem.lean
+8aa06225b58eaf8593aad26be32251f5b9630f770adb39c809553595a8109a99 Hierarchy/HopStage.lean
+c2f77089f673744dd4aae775eae9fe99b86e7684ca4637105ba5f687cfd4dd3a Hierarchy/GirthPremise.lean
+df897880cc55ba22a9b2d12612ed4ff850090e7afb6ea6efe7bdc0bfc009d531 Hierarchy/LongTheorem.lean
+a6d1f549c36ef6eaf0bbdb8219d27f7cd23a6f9565adec509b3fbcd4b40cb8a1 Hierarchy/Emulator.lean
+aefbddede6881ec8f963527cde144b4c4b220126062c3aa6d016cf4cadce82c3 Hierarchy/LongRate.lean
+1f76da38e4ba9396a9aea20c6cff68eeeb3a3b74ee277783296c63c102d8cb67 Hierarchy/HighBase.lean
+216d760e04ef9a25fb8657cb6e301007efc2163f623e7ef3c127c1d3b800aaff Hierarchy/Frame.lean
+91825788da20a1741268e2232325fb81025d8e36fe085bd0d2120a428f89f787 Hierarchy/Box.lean
+8a4bfa5a397b6241b3c1fc6e11f764f8699c4d06e7020102332bc6e4637827eb Hierarchy/EmuRatio.lean
+0e2f6dea17f6780e08d31ca0f86529e206f57d9e4df13545ffe570bf0aff8857 Hierarchy/ThinBox.lean
+06696a47719ef577c6e15cd4c741508aeeeba6ae82711e270d5e8c353867beea Hierarchy/Directed.lean
+31fa8398bc0bda5137ce836d108f1097dffb60e2f12269f4219a84051f164003 Hierarchy/MixedUpper.lean
+d8ad814c0eda26df47f86a9ccff51609681251092fd970412f8df284e32853b1 Hierarchy/Product.lean
+ec64fa0d8675578f2bbfd7ad1276a8c3a9749a88c48fd90ddada5be365fe16c5 Hierarchy/Asymmetric.lean
+5fdb96c350823bd805baa9ea508a2beebbad54434b18f2ee5c1e7bae2b85afea Hierarchy/SharpLocal.lean
+b9e01c8d855d659f52f2f32ae80b2571c9b72ac728b2af0dbf00138a9de15bc7 Hierarchy/Scale.lean
+a1e262bb53e3953ffcfa04f1531b11bb29e91a84a9500775b489c8feb1e690f2 Hierarchy/WireGirth.lean
+c8b0f9db8cdda66d7f42c3e28d64c107f90cc961cb17bbd216b248530d732f2c Hierarchy/Margin.lean
+43c3f3b2b3491606649a09f4d6ebfede66f56601eb5fc080bc2d460ad20d0454 Hierarchy/EmuPaths.lean
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Detour43.olean Detour43.lean 1.77 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Endpoints35.olean Endpoints35.lean 1.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Basic.olean Hierarchy/Basic.lean 7.81 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Packing.olean Packing.lean 6.17 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Modular21.olean Modular21.lean 6.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Retained22.olean Retained22.lean 2.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Terminals56.olean Terminals56.lean 2.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Frame.olean Hierarchy/Frame.lean 3.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Periodic61.olean Periodic61.lean 3.1 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Private57.olean Private57.lean 3.0 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Clock.olean Hierarchy/Clock.lean 2.72 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Mixed.olean Mixed.lean 8.15 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Geometry.olean Hierarchy/Geometry.lean 3.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopBase.olean Hierarchy/HopBase.lean 3.33 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Track.olean Hierarchy/Track.lean 2.39 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Shortcuts61.olean Shortcuts61.lean 2.41 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cover57.olean Cover57.lean 2.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Directed.olean Hierarchy/Directed.lean 3.02 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/UnequalGraph.olean UnequalGraph.lean 5.93 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopScore.olean Hierarchy/HopScore.lean 3.26 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Box.olean Hierarchy/Box.lean 3.95 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/ProductRC.olean ProductRC.lean 2.56 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Stage.olean Hierarchy/Stage.lean 4.55 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Thin.olean Hierarchy/Thin.lean 5.4 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Shortcut.olean Hierarchy/Shortcut.lean 4.1 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/UnequalPath.olean UnequalPath.lean 3.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopLayer.olean Hierarchy/HopLayer.lean 3.14 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopStage.olean Hierarchy/HopStage.lean 3.48 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Wiring.olean Hierarchy/Wiring.lean 3.95 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ThinBox.olean Hierarchy/ThinBox.lean 3.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/UnequalPorts.olean UnequalPorts.lean 2.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopCross.olean Hierarchy/HopCross.lean 3.95 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Product.olean Hierarchy/Product.lean 4.21 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/UnequalFit.olean UnequalFit.lean 3.73 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopPack.olean Hierarchy/HopPack.lean 5.93 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Counts.olean Hierarchy/Counts.lean 5.17 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopBuild.olean Hierarchy/HopBuild.lean 3.4 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Family.olean Hierarchy/Family.lean 3.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Packing.olean Hierarchy/Packing.lean 4.64 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopFamily.olean Hierarchy/HopFamily.lean 5.77 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopMetric.olean Hierarchy/HopMetric.lean 5.78 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Padding.olean Hierarchy/Padding.lean 5.79 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Intervals.olean Hierarchy/Intervals.lean 5.87 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Extend.olean Hierarchy/Extend.lean 4.09 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopPad.olean Hierarchy/HopPad.lean 4.2 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Geodesic43.olean Geodesic43.lean 4.95 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Scale.olean Hierarchy/Scale.lean 7.83 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Stretch.olean Hierarchy/Stretch.lean 8.71 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Lift43.olean Lift43.lean 8.21 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Digits.olean Digits.lean 7.33 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ShortcutCounts.olean Hierarchy/ShortcutCounts.lean 15.48 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Line.olean Hierarchy/Line.lean 5.64 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Sublinear.olean Hierarchy/Sublinear.lean 6.9 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HopTheorem.olean Hierarchy/HopTheorem.lean 8.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cells43.olean Cells43.lean 6.13 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Alphabet.olean Alphabet.lean 8.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Recurrence.olean Hierarchy/Recurrence.lean 12.0 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Hesse.olean Hierarchy/Hesse.lean 5.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Original43.olean Original43.lean 3.54 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Global.olean Hierarchy/Global.lean 5.59 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Mixed.olean Hierarchy/Mixed.lean 8.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Coordinate62.olean Coordinate62.lean 5.91 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Substitution43.olean Substitution43.lean 4.87 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Fidelity.olean Hierarchy/Fidelity.lean 3.58 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Epsilon.olean Hierarchy/Epsilon.lean 7.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Strip.olean Strip.lean 4.94 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Owner44.olean Owner44.lean 7.57 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Charge.olean Hierarchy/Charge.lean 5.86 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Corrections.olean Hierarchy/Corrections.lean 6.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Paper.olean Hierarchy/Paper.lean 5.38 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Contract61.olean Contract61.lean 5.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rail45.olean Rail45.lean 7.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Accuracy211.olean Accuracy211.lean 7.38 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Buying.olean Hierarchy/Buying.lean 7.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Exact62.olean Exact62.lean 6.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Forest.olean Hierarchy/Forest.lean 4.22 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Gap45.olean Gap45.lean 4.91 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Full62.olean Full62.lean 6.48 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Original46.olean Original46.lean 5.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Sampling.olean Hierarchy/Sampling.lean 6.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Construct.olean Hierarchy/Construct.lean 3.81 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Ports.olean Ports.lean 5.59 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortCells.olean PortCells.lean 4.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Schedule.olean Hierarchy/Schedule.lean 8.22 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortProduct.olean PortProduct.lean 4.18 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Size.olean Hierarchy/Size.lean 4.14 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortBox.olean PortBox.lean 5.89 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Bernoulli.olean Hierarchy/Bernoulli.lean 6.19 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/UpperTheorem.olean Hierarchy/UpperTheorem.lean 7.06 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortPaths.olean PortPaths.lean 5.59 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/StrictBalls.olean Hierarchy/StrictBalls.lean 6.0 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Expansion.olean Hierarchy/Expansion.lean 5.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PowerRatio.olean Hierarchy/PowerRatio.lean 5.77 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortTravel.olean PortTravel.lean 4.79 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Basin.olean Basin.lean 4.81 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Coins.olean Coins.lean 4.23 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionChain.olean Hierarchy/PromotionChain.lean 3.93 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Margin.olean Hierarchy/Margin.lean 5.84 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Lanes.olean Lanes.lean 5.7 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Prefix31.olean Prefix31.lean 4.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Prune.olean Hierarchy/Prune.lean 5.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortQueries.olean PortQueries.lean 6.71 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Peel.olean Hierarchy/Peel.lean 11.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionCost.olean Hierarchy/PromotionCost.lean 8.18 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/StrictValue.olean Hierarchy/StrictValue.lean 5.96 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Toll.olean Toll.lean 6.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Charge31.olean Charge31.lean 7.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cost31.olean Cost31.lean 7.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Clusters.olean Hierarchy/Clusters.lean 6.33 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Core.olean Hierarchy/Core.lean 5.61 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortLift.olean PortLift.lean 5.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/TwoEnds.olean Hierarchy/TwoEnds.lean 7.2 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/PromotionBuild.olean Hierarchy/PromotionBuild.lean 7.12 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Ledger.olean Ledger.lean 6.33 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cut56.olean Cut56.lean 5.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Strict31.olean Strict31.lean 7.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighScale.olean Hierarchy/HighScale.lean 6.89 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Reserve.olean Hierarchy/Reserve.lean 4.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortTable.olean PortTable.lean 4.35 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpLocal.olean Hierarchy/SharpLocal.lean 6.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Balance30.olean Balance30.lean 5.5 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/RandomSpanner.olean Hierarchy/RandomSpanner.lean 5.4 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sides56.olean Sides56.lean 5.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighSchedule.olean Hierarchy/HighSchedule.lean 5.94 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/RandomLanes.olean RandomLanes.lean 10.57 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Paint.olean Hierarchy/Paint.lean 4.1 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortEmbedding.olean PortEmbedding.lean 4.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpRate.olean Hierarchy/SharpRate.lean 7.39 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Draw30.olean Draw30.lean 7.67 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Window30.olean Window30.lean 7.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Select56.olean Select56.lean 5.59 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighSpanner.olean Hierarchy/HighSpanner.lean 5.32 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Volume.olean Volume.lean 7.07 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Rising.olean Hierarchy/Rising.lean 5.67 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortReverse.olean PortReverse.lean 4.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpDistance.olean Hierarchy/SharpDistance.lean 5.22 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Local30.olean Local30.lean 4.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cover56.olean Cover56.lean 4.17 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Emulator.olean Hierarchy/Emulator.lean 3.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighBase.olean Hierarchy/HighBase.lean 5.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortChain.olean PortChain.lean 5.41 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/TwoRegimes.olean Hierarchy/TwoRegimes.lean 6.09 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stretch30.olean Stretch30.lean 6.0 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Failure.olean Failure.lean 16.36 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Base57.olean Base57.lean 5.64 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuPaths.olean Hierarchy/EmuPaths.lean 5.98 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/Asymmetric.olean Hierarchy/Asymmetric.lean 7.2 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/NoSmall.olean Hierarchy/NoSmall.lean 6.12 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortCopy.olean PortCopy.lean 5.65 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/SharpTheorem.olean Hierarchy/SharpTheorem.lean 4.27 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Assemble30.olean Assemble30.lean 4.61 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Actual56.olean Actual56.lean 4.44 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuBuild.olean Hierarchy/EmuBuild.lean 4.62 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/WireGirth.olean Hierarchy/WireGirth.lean 4.2 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortLeaf.olean PortLeaf.lean 3.73 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Reweight.olean Reweight.lean 15.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Skeleton.olean Skeleton.lean 4.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullBudget.olean Hierarchy/FullBudget.lean 6.97 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/ProductGirth.olean Hierarchy/ProductGirth.lean 5.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/EmuRatio.olean Hierarchy/EmuRatio.lean 7.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortProjection.olean PortProjection.lean 6.25 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongEnds.olean Hierarchy/LongEnds.lean 6.19 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/GirthPremise.olean Hierarchy/GirthPremise.lean 5.72 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/WireGap.olean WireGap.lean 8.32 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortRail.olean PortRail.lean 3.54 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighEmulator.olean Hierarchy/HighEmulator.lean 5.06 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullScale.olean Hierarchy/FullScale.lean 4.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighFamily.olean Hierarchy/HighFamily.lean 4.85 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Switch.olean Switch.lean 7.22 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortCount.olean PortCount.lean 6.63 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/MixedUpper.olean Hierarchy/MixedUpper.lean 6.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Monotone515.olean Monotone515.lean 5.07 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/FullLocal.olean Hierarchy/FullLocal.lean 4.98 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighOracle.olean Hierarchy/HighOracle.lean 4.48 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortTrade.olean PortTrade.lean 4.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Height.olean Height.lean 4.81 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/PortPad.olean PortPad.lean 4.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighCount.olean Hierarchy/HighCount.lean 4.87 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongRate.olean Hierarchy/LongRate.lean 7.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sequence41.olean Sequence41.lean 4.72 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Traverse.olean Traverse.lean 4.97 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/HighTheorem.olean Hierarchy/HighTheorem.lean 4.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongDistance.olean Hierarchy/LongDistance.lean 3.04 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Unique41.olean Unique41.lean 4.62 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Selective.olean Selective.lean 5.25 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy/LongTheorem.olean Hierarchy/LongTheorem.lean 4.33 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Scales53.olean Scales53.lean 6.26 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cross44.olean Cross44.lean 4.51 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Amplify.olean Amplify.lean 4.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Hierarchy.olean Hierarchy.lean 3.15 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/ModCounts.olean ModCounts.lean 4.56 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Visit44.olean Visit44.lean 3.89 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Repeat.olean Repeat.lean 3.99 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Review36.olean Review36.lean 8.13 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Attend44.olean Attend44.lean 4.76 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/ModLimit.olean ModLimit.lean 6.62 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Iteration.olean Iteration.lean 5.52 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Envelope36.olean Envelope36.lean 6.78 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Own44.olean Own44.lean 5.28 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Starts.olean Starts.lean 3.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/OriginalHop.olean OriginalHop.lean 7.98 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Wide.olean Wide.lean 7.19 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Truncate30.olean Truncate30.lean 5.23 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Excursion.olean Excursion.lean 5.79 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Full46.olean Full46.lean 5.94 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Both.olean Both.lean 4.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Removed.olean Removed.lean 3.97 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rates31.olean Rates31.lean 5.73 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Cap.olean Cap.lean 6.85 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Information.olean Information.lean 5.11 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Schedule31.olean Schedule31.lean 4.72 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapBuy.olean CapBuy.lean 4.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Unweighted.olean Unweighted.lean 7.27 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Invoice.olean Invoice.lean 8.32 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapProfile.olean CapProfile.lean 11.78 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Order2.olean Order2.lean 5.29 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/CapLong.olean CapLong.lean 4.29 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Limit2.olean Limit2.lean 5.0 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Balanced31.olean Balanced31.lean 5.71 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Source2.olean Source2.lean 6.65 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/LogChoice.olean LogChoice.lean 8.39 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stitch31.olean Stitch31.lean 6.63 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/LogOrder.olean LogOrder.lean 6.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Law31.olean Law31.lean 5.56 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Full31.olean Full31.lean 4.55 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/LogSize.olean LogSize.lean 5.55 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Odd2.olean Odd2.lean 14.58 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rate211.olean Rate211.lean 3.96 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Variable36.olean Variable36.lean 5.5 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/WireLength.olean WireLength.lean 4.22 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Darts211.olean Darts211.lean 4.18 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Price36.olean Price36.lean 4.25 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Through.olean Through.lean 5.37 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Code211.olean Code211.lean 4.7 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Accuracy36.olean Accuracy36.lean 6.11 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Preserve5.olean Preserve5.lean 4.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Decode211.olean Decode211.lean 3.69 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Restricted5.olean Restricted5.lean 3.67 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Simultaneous36.olean Simultaneous36.lean 4.78 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Steiner211.olean Steiner211.lean 4.4 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Host5.olean Host5.lean 4.13 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Improved36.olean Improved36.lean 4.18 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Quant211.olean Quant211.lean 7.06 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Tower5.olean Tower5.lean 6.2 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Probes36.olean Probes36.lean 6.85 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Slots53.olean Slots53.lean 4.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Paired36.olean Paired36.lean 6.85 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Grow53.olean Grow53.lean 7.38 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/First36.olean First36.lean 5.3 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Orders53.olean Orders53.lean 5.92 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Two36.olean Two36.lean 4.26 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Limit53.olean Limit53.lean 3.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sweep36.olean Sweep36.lean 4.51 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Main53.olean Main53.lean 6.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stages36.olean Stages36.lean 8.81 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Tips2.olean Tips2.lean 5.86 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Minimum56.olean Minimum56.lean 5.89 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Higher36.olean Higher36.lean 6.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/TailGirth.olean TailGirth.lean 5.39 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Loop56.olean Loop56.lean 5.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Whole36.olean Whole36.lean 4.75 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Colors56.olean Colors56.lean 5.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/BudgetTips.olean BudgetTips.lean 5.61 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Common36.olean Common36.lean 5.1 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Join56.olean Join56.lean 5.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/DistanceTips.olean DistanceTips.lean 7.04 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Uniform36.olean Uniform36.lean 5.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Finish56.olean Finish56.lean 5.99 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Geometric36.olean Geometric36.lean 6.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Prescribed.olean Prescribed.lean 9.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Clock58.olean Clock58.lean 8.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Sparse36.olean Sparse36.lean 6.5 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/SparseIntro.olean SparseIntro.lean 5.36 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Corridor58.olean Corridor58.lean 4.21 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Independent13.olean Independent13.lean 5.08 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Plateau36.olean Plateau36.lean 6.46 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stamp58.olean Stamp58.lean 7.73 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Walk13.olean Walk13.lean 7.03 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stage13.olean Stage13.lean 5.28 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Inside58.olean Inside58.lean 6.44 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/System13.olean System13.lean 4.66 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Position58.olean Position58.lean 5.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Bounds13.olean Bounds13.lean 7.21 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Path58.olean Path58.lean 6.08 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Exact35.olean Exact35.lean 10.76 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Lift58.olean Lift58.lean 4.06 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Build13.olean Build13.lean 4.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Joint35.olean Joint35.lean 3.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Order58.olean Order58.lean 3.72 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Mixed13.olean Mixed13.lean 4.35 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Disjoint59.olean Disjoint59.lean 3.7 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Balance13.olean Balance13.lean 4.47 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Masks59.olean Masks59.lean 4.29 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Base513.olean Base513.lean 5.12 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Child59.olean Child59.lean 3.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Remark514.olean Remark514.lean 4.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Label59.olean Label59.lean 4.85 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Rates515.olean Rates515.lean 4.32 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Private59.olean Private59.lean 3.79 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Chain515.olean Chain515.lean 4.53 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Equiv59.olean Equiv59.lean 3.86 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Random515.olean Random515.lean 5.67 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stage59.olean Stage59.lean 4.89 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/HierarchyRC.olean HierarchyRC.lean 3.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Marked59.olean Marked59.lean 3.58 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Visits23.olean Visits23.lean 5.1 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Scale22.olean Scale22.lean 6.32 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Extend22.olean Extend22.lean 3.88 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Copies27.olean Copies27.lean 4.74 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stair22.olean Stair22.lean 4.02 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Census27.olean Census27.lean 4.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Separation22.olean Separation22.lean 4.7 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Dot21.olean Dot21.lean 4.59 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Double21.olean Double21.lean 4.02 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Vertices27.olean Vertices27.lean 5.45 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Density27.olean Density27.lean 4.49 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Round21.olean Round21.lean 3.23 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Dummies27.olean Dummies27.lean 3.01 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Pad27.olean Pad27.lean 3.16 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/RoundSize.olean RoundSize.lean 3.24 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/AllOrders27.olean AllOrders27.lean 3.42 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Uniform27.olean Uniform27.lean 5.84 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/EdgesIntro.olean EdgesIntro.lean 4.08 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/MixedSteiner.olean MixedSteiner.lean 4.8 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Drift29.olean Drift29.lean 3.29 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Switch29.olean Switch29.lean 3.43 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Far29.olean Far29.lean 3.5 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Light29.olean Light29.lean 3.34 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Stars29.olean Stars29.lean 3.14 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Midpoints29.olean Midpoints29.lean 5.36 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Remark29.olean Remark29.lean 3.24 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Growing29.olean Growing29.lean 3.76 0
+lean -DwarningAsError=true -DautoImplicit=false -o BUILD/Spheres54.olean Spheres54.lean 5.0 0
+STRICT PASS 333 705.59
+Completed clean strict build
+lean -DwarningAsError=true -DautoImplicit=false AuditCover.lean 3.29 0 Recursive audit passed for 2 declarations in 1 modules
+'Private57.unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditCounts27.lean 4.8 0 Recursive audit passed for 72 declarations in 8 modules
+'Tower.tallyNext' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.singlePartition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.doubleBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.density27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.rounding21' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditBiclique.lean 5.07 0 Recursive audit passed for 55 declarations in 7 modules
+'Tower.edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.uniqueFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.sublinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.oddChoice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.beta_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditCritical59.lean 4.34 0 Recursive audit passed for 53 declarations in 8 modules
+'Tower.permitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.matchStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.labelled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.matchDirect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.privateStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.pathCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.onePath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.fromBiclique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.replaceMatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.criticalIff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.exactSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.markedHost' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditCylinder.lean 4.16 0 Recursive audit passed for 60 declarations in 5 modules
+'Cyl.letters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.exactSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cyl.full62' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditDiameter.lean 4.58 0 Recursive audit passed for 121 declarations in 7 modules
+'Tower.Drift.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Steiner.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Star.nextSystem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Star.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditDistance.lean 3.91 0 Recursive audit passed for 48 declarations in 5 modules
+'Tower.tailGirth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.intro2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.intro5' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditFamily46.lean 4.31 0 Recursive audit passed for 142 declarations in 8 modules
+'Ports.uniqueShortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radix.full46' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditGirth56.lean 4.1 0 Recursive audit passed for 95 declarations in 5 modules
+'Ring56.tall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.circleServes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.exactJoin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ring56.full56' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditLoss22.lean 4.19 0 Recursive audit passed for 69 declarations in 4 modules
+'Tower.lower22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.twoScales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.coverXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.monoXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.slowXi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Jump.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditOrders58.lean 4.3 0 Recursive audit passed for 203 declarations in 8 modules
+'Tower.determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.canonicalPut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.propagate' depends on axioms: [propext, Quot.sound]
+'Tower.standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.cellTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.pinTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.rigidStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.uniqueBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.liftTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.liftFollows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.promoteOrdered' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditOriginal.lean 4.24 0 Recursive audit passed for 400 declarations in 9 modules
+'Hierarchy.Hop.Weighted.Cells.lemma43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Substitution.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Cells.Queries.lemma44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Rail.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.Spine.lemma45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Hop.Weighted.tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditPlateau.lean 3.77 0 Recursive audit passed for 14 declarations
+'Plateau36.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Plateau36.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditPorts.lean 4.37 0 Recursive audit passed for 509 declarations in 19 modules
+'Ports.Built.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.Chain.spine' depends on axioms: [propext]
+'Ports.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.finiteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.padded' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditPreview30.lean 4.49 0 Recursive audit passed for 161 declarations in 11 modules
+'Ports.corresponds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.attestedFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ports.ownership44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Preliminary.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Preliminary.stz30' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditProduct.lean 3.07 0 Recursive audit passed for 165 declarations in 5 modules
+'Modular21.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Retained22.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Private57.lemma57' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periodic61.diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Periodic61.lemma61' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditRounded.lean 4.03 0 Recursive audit passed for 47 declarations in 8 modules
+'Tower.allEdges27' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.anyAlphabet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.introGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.witnessSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.mixedSteiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.bitPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditRC.lean 5.45 0 Recursive audit passed for 3550 declarations, 71 new, 167 proof modules including import-only roots. Allowed [propext,
+ Classical.choice,
+ Quot.sound].
+def Base513.Valid : {V : Type} → Hierarchy.Graph V → Hierarchy.Graph V → Set V → ℕ → Prop :=
+fun {V} G S B γ =>
+  ∃ p,
+    (∀ (x : V) (m : ℕ), Hierarchy.Upper.Access G B m x → p x ∈ B ∧ Hierarchy.Upper.Near S x (p x) m) ∧
+      ∀ (x y : V) (n ℓ : ℕ),
+        Hierarchy.Shortest G x y n →
+          n ≤ ℓ → Hierarchy.Upper.Near S x y (n + 6 * γ) ∨ p x ∈ B ∧ Hierarchy.Upper.Near S x (p x) (ℓ + 3 * γ)
+def Base513.Result : {V : Type} →
+  [Fintype V] → Hierarchy.Graph V → (Finset V → Hierarchy.Upper.Edges V) → ℕ → ℝ → ℝ → ℝ → Prop :=
+fun {V} [Fintype V] G E γ q r cost =>
+  ∃ F,
+    (∀ (A B : Finset V),
+        Disjoint (F A B) (E A) ∧
+          (∀ e ∈ F A B, G.adj e.1 e.2) ∧ Base513.Valid G (Hierarchy.Upper.subgraph G (E A ∪ F A B)) (↑B) γ) ∧
+      (Independent13.law q r fun A B => ↑(Finset.card (F A B))) ≤ cost
+Base513.square {V : Type} {γ : ℕ} [Fintype V] {q r : ℝ} (G : Hierarchy.Graph V) (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ) (hq : 0 < q)
+  (hq' : q ≤ 1) (hr : 0 < r) (hr' : r < q) (hs : r ≤ q ^ 2) :
+  Base513.Result G E γ q r ((16 * ↑γ + 5) * (↑(Fintype.card V) * q ^ 2 / r))
+Base513.balanced {V : Type} {γ : ℕ} [Fintype V] (G : Hierarchy.Graph V) (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ) {a : ℝ} (ha : 1 < a)
+  (hg : 1 ≤ γ) : Base513.Result G E γ (1 / a ^ γ) (1 / a ^ (2 * γ + 1)) ((16 * ↑γ + 5) * (↑(Fintype.card V) * a))
+Base513.cost {V : Type} {G : Hierarchy.Graph V} {γ n : ℕ} (E : Hierarchy.Upper.Edges V) (f : ℕ → V)
+  (path : ∀ i < n, G.adj (f i) (f (i + 1))) (opt : Hierarchy.Shortest G (f 0) (f n) n) (T : Finset V)
+  (cover : ∀ i < n, ¬Hierarchy.arc E (f i) (f (i + 1)) → Hierarchy.Upper.Access G (↑T) γ (f i)) :
+  {i ∈ Finset.range n | ¬Hierarchy.arc E (f i) (f (i + 1))}.card ≤ (2 * γ + 1) * T.card
+Rates515.randomized {V : Type} [Fintype V] {γ R j : ℕ} {a : ℝ} (G : Hierarchy.Graph V)
+  (E : Finset V → Hierarchy.Upper.Edges V)
+  (base : ∀ (A : Finset V), Hierarchy.Upper.Local G (Hierarchy.Upper.subgraph G (E A)) (↑A) 1 0 γ)
+  (hn : 0 < Fintype.card V) (hg : 0 < γ) (hj : 1 ≤ j) (hR : (j + 1) * (2 * γ) ≤ R)
+  (ha : a = Hierarchy.Upper.growthRate (Fintype.card V) γ (j + 1) R) :
+  ∃ H,
+    (∀ (A : Finset V) (s : Hierarchy.Upper.Promote.History V),
+        E A ⊆ H A s ∧
+          ∃ T, T.centers 1 = ↑A ∧ ∀ (i : ℕ), 1 ≤ i → i ≤ j → T.centers (i + 1) = ↑(Hierarchy.Upper.Promote.pool s i)) ∧
+      (Hierarchy.Upper.Promote.avg Finset.univ (1 / a ^ γ) fun A =>
+          Hierarchy.Upper.Promote.chain (Rates515.prob (Fintype.card V) γ R a) j fun s => ↑(Finset.card (H A s))) ≤
+        (Hierarchy.Upper.Promote.avg Finset.univ (1 / a ^ γ) fun A => ↑(Finset.card (E A))) +
+              4 * (4 * ↑γ + 1) * (↑(Fintype.card V) * a) +
+            (↑j + 2) * ↑(Fintype.card V) +
+          (↑j + 1) * (Real.exp 1 * (↑(Fintype.card V) * a))
+Walk13.mixed {V : Type} {γ K : ℕ} {ε : ℝ} [Fintype V] (G : SimpleGraph V) (hg : 0 < γ) (hn : 0 < Fintype.card V)
+  (h : ↑(2 * γ + 1) ≤ G.egirth) (hk : 2 ≤ K) (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ S,
+    ↑S.edgeFinset.card ≤
+        (2 * ↑K + 10 * ↑γ + 11) * ↑(Fintype.card V) ^ (1 + 1 / ↑(Hierarchy.Upper.den γ K)) *
+          ((4 * ↑K + 13) * ↑γ / ε) ^ Hierarchy.Upper.highH γ K ∧
+      Hierarchy.Preserves G S fun d => (1 + ε) * ↑d + ↑γ * ((4 * ↑K + 448) * ↑γ / ε) ^ (K - 1)
+'Base513.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Base513.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rates515.randomized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Walk13.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.mixed_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Source.beta_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.High.at_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Endpoints35.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Endpoints35.excess' depends on axioms: [propext, Quot.sound]
+'Endpoints35.local_purchase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Upper.Emulator.integer_emulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hierarchy.Upper.Emulator.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditRestricted.lean 5.55 0 Recursive audit passed for 50 declarations in 6 modules
+'Tower.inheritGirth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.retainOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.host' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.raiseModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.fitModel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.output' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditSupplement.lean 2.52 0 Recursive audit passed for 101 declarations, 101 new, 2 proof modules including import-only roots. Allowed [propext,
+ Classical.choice,
+ Quot.sound].
+'Terminals56.choose_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Detour43.compress' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditScale53.lean 4.11 0 Recursive audit passed for 75 declarations in 5 modules
+'Tower.requirements' depends on axioms: [propext, Quot.sound]
+'Tower.initialCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.family53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.original53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.main53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.scales53' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditSpheres.lean 3.93 0 Recursive audit passed for 17 declarations in 2 modules
+'Tower.Drift.growing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.sphereCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.observation54' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditUnequal.lean 3.01 0 Recursive audit passed for 90 declarations in 4 modules
+'Unequal.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.full' depends on axioms: [propext, Quot.sound]
+'Unequal.choose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unequal.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditTower.lean 4.67 0 Recursive audit passed for 367 declarations in 17 modules
+'Terminal.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.biclique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.excursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+lean -DwarningAsError=true -DautoImplicit=false AuditWeights.lean 4.67 0 Recursive audit passed for 98 declarations in 9 modules
+'Tower.rate211' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.Steiner.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tower.polylog211' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS wall=741.60 cpu=1997.81 peakRSS=2693568 KiB
+
+Combined fresh replay
+All together 6563 declarations in 330 nonempty modules
+replaying Whole with --fresh
+
+real	11m18.823s
+user	10m13.912s
+sys	0m9.116s
+SUCCESS
+
+PASS exact source identity, 333 modules covered by 25 roots
+PASS all 42 corrected source spans and links
+PASS recursive standard axiom audits, 6564 checks
+All together 6563 declarations in 330 nonempty modules
+IDENTICAL 333 modules and Whole.olean
